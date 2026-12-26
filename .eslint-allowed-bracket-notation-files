@@ -3,8 +3,6 @@
 
 extensions/copilot/src/extension/inlineChat/node/rendererVisualization.ts
 src/vs/platform/agentHost/test/electron-browser/agentHostProtocolClient.test.ts
-src/vs/platform/agentHost/test/node/agentHostSessionTitleController.test.ts
-src/vs/platform/agentHost/test/node/agentSideEffects.test.ts
 src/vs/platform/agentHost/test/node/claudeAgent.test.ts
 src/vs/platform/agentHost/test/node/codex/codexCreateChat.test.ts
 src/vs/platform/agentHost/test/node/codex/codexModelRefresh.test.ts

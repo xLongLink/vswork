@@ -1031,7 +1031,7 @@ suite('AgentHostSessionTitleController', () => {
 		assert.ok((await controller.prepareInstructionForAgent(session.toString(), chat))?.includes('`rename_chat`'));
 	});
 
-	test('clearSession cancels generation and clears every title-state collection', () => {
+	test('clearSession cancels pending generation and forgets provisional and renamed chat titles', async () => {
 		const copilotUtilityModelService = new TestCopilotUtilityModelService();
 		copilotUtilityModelService.responsePromise = new Promise(() => { });
 		const { controller, stateManager, session } = setup(copilotUtilityModelService);
@@ -1044,21 +1044,17 @@ suite('AgentHostSessionTitleController', () => {
 		controller.markTitleAuto(session.toString(), renamedChat, 'Automatic');
 		controller.markTitleRenamed(session.toString(), renamedChat);
 
-		controller.clearSession(session.toString(), [provisionalChat, renamedChat]);
+		await waitForCondition(() => copilotUtilityModelService.utilityCalls.length === 1, 'generation should start');
+		const token = copilotUtilityModelService.utilityCalls[0].cancellationToken;
+		assert.ok(token && !token.isCancellationRequested);
+		assert.ok(controller.isTitleRenamed(session.toString(), renamedChat));
 
-		assert.deepStrictEqual({
-			cancellations: controller['_titleGenerationCancellationSources'].size,
-			lastApplied: controller['_lastAppliedTitle'].size,
-			provisional: controller['_provisionalTitles'].size,
-			auto: controller['_autoTitles'].size,
-			renamed: controller['_renamedTitles'].size,
-		}, {
-			cancellations: 0,
-			lastApplied: 0,
-			provisional: 0,
-			auto: 0,
-			renamed: 0,
-		});
+		controller.clearSession(session.toString(), [buildDefaultChatUri(session), provisionalChat, renamedChat]);
+
+		assert.ok(token.isCancellationRequested);
+		assert.strictEqual(controller.isTitleRenamed(session.toString(), renamedChat), false);
+		controller.seedTitleFromFirstMessage(session.toString(), 'New request', provisionalChat);
+		assert.strictEqual(stateManager.getChatState(provisionalChat)?.title, 'Provisional');
 	});
 
 	test('GitHub title enrichment requests credentials for the authoritative session', async () => {

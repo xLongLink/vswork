@@ -57,7 +57,7 @@ import { AgentHostClientConnectionService, IAgentHostClientConnectionService } f
 import { AgentHostClientType } from '../../common/agentHostClientInfo.js';
 import { AgentHostClientConnectionKind, AgentHostLaunchKind, AgentHostTransportKind } from '../../common/agentHostTelemetry.js';
 import { IAgentHostCheckpointService, NULL_CHECKPOINT_SERVICE } from '../../common/agentHostCheckpointService.js';
-import { IAgentHostChatContributions } from '../../common/agentHostChatContributionsService.js';
+import { IAgentHostChatContributions, ITurnEnd } from '../../common/agentHostChatContributionsService.js';
 import { IAgentHostChangesetService, StaticChangesetKind } from '../../common/agentHostChangesetService.js';
 import { IAgentHostGitService } from '../../common/agentHostGitService.js';
 import { IAgentHostGitStateService } from '../../common/agentHostGitStateService.js';
@@ -262,6 +262,7 @@ function createTestSideEffects(
 		worktreeIsolation?: IAgentHostWorktreeIsolation;
 		fileService?: IFileService;
 		onDidCreateTurnService?: (turnService: IAgentHostTurnService) => void;
+		onDidCreateChatContributions?: (service: IAgentHostChatContributions) => void;
 		/** Moves folders for a real {@link FolderIsolationService}, instead of a service that moves none. */
 		folderIsolationHost?: IFolderIsolationHost;
 		onDidCreateFolderIsolation?: (service: IFolderIsolationService) => void;
@@ -364,6 +365,7 @@ function createTestSideEffects(
 	services.set(IAgentHostLocalCommands, localCommands);
 	services.set(IAgentServiceNextActionPrediction, nullNextActionPrediction);
 	disposables.add(registerBuiltInChatContributions(chatContributions));
+	options.onDidCreateChatContributions?.(chatContributions);
 	const resolvedOptions: IAgentSideEffectsOptions = {
 		...options,
 		localTurns,
@@ -393,6 +395,7 @@ suite('AgentSideEffects', () => {
 	let stateManager: AgentHostStateManager;
 	let agent: MockAgent;
 	let sideEffects: AgentSideEffects;
+	let contributions: IAgentHostChatContributions;
 	let agentList: ReturnType<typeof observableValue<readonly IAgent[]>>;
 	let telemetryService: CapturingTelemetryService;
 	let authenticationService: AgentHostAuthenticationService;
@@ -476,6 +479,7 @@ suite('AgentSideEffects', () => {
 		authenticationService = disposables.add(new AgentHostAuthenticationService(new NullLogService()));
 		customizationEnablementService = createNoopCustomizationEnablementService();
 		sideEffects = createTestSideEffects(disposables, stateManager, {
+			onDidCreateChatContributions: service => contributions = service,
 			getAgent: () => agent,
 			agents: agentList,
 			sessionDataService: createNullSessionDataService(),
@@ -6993,7 +6997,7 @@ suite('AgentSideEffects', () => {
 			});
 			assert.deepStrictEqual(
 				state.activeTurn?.responseParts.map(p => p.kind === ResponsePartKind.ToolCall
-					? p.toolCall._meta?.['autoApproveBySetting']
+					? p.toolCall._meta?.autoApproveBySetting
 					: undefined),
 				[true, undefined, undefined, true, undefined, undefined],
 				'only PowerShell auto-approves; Bash and missing language require confirmation');
@@ -9152,14 +9156,28 @@ suite('AgentSideEffects', () => {
 			stateManager.createSession({ resource: otherSession, provider: 'mock', title: 'Other', status: SessionStatus.Idle, createdAt: new Date().toISOString(), modifiedAt: new Date().toISOString(), defaultChat: buildDefaultChatUri(otherSession) });
 			const peerChat = buildChatUri(sessionUri.toString(), 'peer');
 			stateManager.addChat(sessionUri.toString(), peerChat, creationTimeChatStorageResource(sessionUri.toString(), peerChat, buildDefaultChatUri(sessionUri.toString())));
-			const recorded = sideEffects['_recordedChatOwners'];
-			const cancelled = sideEffects['_cancelledTurnOwners'];
-			recorded.set(peerChat, sessionUri.toString());
-			cancelled.set(peerChat, sessionUri.toString());
-
+			disposables.add(sideEffects.registerProgressListener(agent));
+			startTurn('cancelled', peerChat);
+			stateManager.dispatchServerAction(peerChat, { type: ActionType.ChatTurnCancelled, turnId: 'cancelled', duration: 100 });
 			stateManager.reassignChatOwner(peerChat, otherSession);
+			stateManager.removeChat(sessionUri.toString(), peerChat);
+			sideEffects.removeSubagentSessions(sessionUri.toString());
+			stateManager.removeSession(sessionUri.toString());
 
-			assert.deepStrictEqual({ recorded: recorded.get(peerChat), cancelled: cancelled.get(peerChat) }, { recorded: otherSession, cancelled: otherSession });
+			const ended: string[] = [];
+			disposables.add(contributions.registerContribution(class {
+				static readonly id = 'test.turnEnd';
+				onTurnEnd(turn: ITurnEnd) { ended.push(turn.session); }
+				dispose() { }
+			}));
+			const complete = (turnId: string) => agent.fireProgress({ kind: 'action', resource: URI.parse(peerChat), action: chatTurnComplete(turnId, 200) });
+			complete('cancelled');
+			assert.deepStrictEqual(ended, [], 'tearing down the old owner must preserve cancellation');
+			complete('late');
+			assert.deepStrictEqual(ended, [otherSession], 'late signals must still reach the new owner');
+			sideEffects.removeSubagentSessions(otherSession);
+			complete('cancelled');
+			assert.deepStrictEqual(ended, [otherSession, otherSession], 'the new owner clears cancellation on teardown');
 		});
 
 		test('removeSubagentSessions removes all subagent chats from state', () => {
