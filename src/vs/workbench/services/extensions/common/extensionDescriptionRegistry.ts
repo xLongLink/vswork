@@ -7,7 +7,6 @@ import { ExtensionIdentifier, ExtensionIdentifierMap, ExtensionIdentifierSet, IE
 import { Emitter } from '../../../../base/common/event.js';
 import * as path from '../../../../base/common/path.js';
 import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { promiseWithResolvers } from '../../../../base/common/async.js';
 
 export class DeltaExtensionsResult {
 	constructor(
@@ -330,7 +329,7 @@ class LockCustomer {
 	constructor(
 		public readonly name: string
 	) {
-		const withResolvers = promiseWithResolvers<IDisposable>();
+		const withResolvers = Promise.withResolvers<IDisposable>();
 		this.promise = withResolvers.promise;
 		this._resolve = withResolvers.resolve;
 	}

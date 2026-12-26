@@ -17,7 +17,7 @@ import {
 import { summarizeAnthropicRequest, summarizeResponsesRequest } from '../harness/capiWireCodec.js';
 import { fetchSessionWithChat, getActionEnvelope, isActionNotification, defaultChatChannel } from '../../serverIntegrationTestHelpers.js';
 import type { IAgentHostE2ETestContext } from './e2eTestContext.js';
-import { createTestDirectory } from '../harness/testDirectories.js';
+import { createTestDirectory, ownCodexProtectedDirectories } from '../harness/testDirectories.js';
 
 export function defineTurnLifecycleTests(context: IAgentHostE2ETestContext): void {
 	const { config, createdSessions, tempDirs, runRecordOnlyTests } = context;
@@ -30,6 +30,7 @@ export function defineTurnLifecycleTests(context: IAgentHostE2ETestContext): voi
 
 		const tempDir = createTestDirectory(`${tmpdir()}/ahp-plan-test-`);
 		tempDirs.push(tempDir);
+		ownCodexProtectedDirectories(tempDir, config.provider, context.isLinux);
 		const sessionUri = await createRealSession(context.client, config, `real-sdk-plan-mode-${config.provider}`, createdSessions, URI.file(tempDir));
 
 		context.client.dispatch({

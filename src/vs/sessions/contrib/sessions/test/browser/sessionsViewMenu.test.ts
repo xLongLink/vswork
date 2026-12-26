@@ -1308,12 +1308,17 @@ suite('Sessions - View Menu', () => {
 			list.setSelectedItems(unrelatedSelection ? [{ session: other.resource }, { session: existingAcknowledged.resource }] : [{ session: session.resource }]);
 			list.setFocusedItem({ session: source === 'toolbar click' ? existingAcknowledged.resource : session.resource });
 			list.focus();
-			const row = list.getItemRow({ session: session.resource })!;
-			await retry(async () => assert.ok(row.querySelector('.session-title-toolbar [aria-label^="Acknowledge"]')), 10, 100);
-			const button = row.querySelector<HTMLElement>('.session-title-toolbar [aria-label^="Acknowledge"]')!;
+			const button = await retry(async () => {
+				const row = list.getItemRow({ session: session.resource })!;
+				const action = row.querySelector<HTMLElement>('.session-title-toolbar [aria-label^="Acknowledge"]');
+				assert.ok(action);
+				if (source !== 'toolbar click') {
+					action.focus();
+					assert.strictEqual(getActiveElement(), action);
+				}
+				return action;
+			}, 10, 100);
 			if (source !== 'toolbar click') {
-				button.focus();
-				assert.strictEqual(getActiveElement(), button);
 				button.dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', keyCode: 9, bubbles: true }));
 			}
 			if (source === 'toolbar click') {
