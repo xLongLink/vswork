@@ -26,6 +26,10 @@ env:
   DPKG_DEB_COMPRESSOR_TYPE: zstd
   DPKG_DEB_COMPRESSOR_LEVEL: '10'
 jobs:
+  regression:
+    uses: ./.github/workflows/checks.yml
+    with:
+      revision: ${{ inputs.publish_tag && format('refs/tags/{0}', inputs.publish_tag) || inputs.source || github.sha }}
   build:
     if: ${{ !inputs.defer_mac }}
     strategy:
@@ -139,8 +143,8 @@ jobs:
           docker tag vswork:test "$tag"
           docker push "$tag"
   publish:
-    needs: [build, server]
-    if: ${{ !cancelled() && (needs.build.result == 'success' || (inputs.recover_run && inputs.defer_mac)) && (needs.server.result == 'success' || inputs.recover_run) && (github.event_name == 'push' || (inputs.publish_tag && !inputs.windows_only)) }}
+    needs: [regression, build, server]
+    if: ${{ !cancelled() && needs.regression.result == 'success' && (needs.build.result == 'success' || (inputs.recover_run && inputs.defer_mac)) && (needs.server.result == 'success' || inputs.recover_run) && (github.event_name == 'push' || (inputs.publish_tag && !inputs.windows_only)) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
