@@ -17,7 +17,7 @@ import { AgentHostWorkspaceTrustConfigKey } from '../../../../common/agentHostSc
 import { createRealSession, driveTurnToCompletion, initTestGitRepo, resolveGitHubToken } from '../harness/agentHostE2ETestHarness.js';
 import { defaultChatChannel, getActionEnvelope, isActionNotification } from '../../serverIntegrationTestHelpers.js';
 import { providerHostOnlyTest, type IAgentHostE2ETestContext } from './e2eTestContext.js';
-import { createTestDirectory } from '../harness/testDirectories.js';
+import { createTestDirectory, ownCodexProtectedDirectories } from '../harness/testDirectories.js';
 
 export function defineCustomizationDiscoveryTests(context: IAgentHostE2ETestContext): void {
 	const { config, createdSessions, tempDirs } = context;
@@ -35,6 +35,7 @@ export function defineCustomizationDiscoveryTests(context: IAgentHostE2ETestCont
 	function createWorkspace(prefix: string): string {
 		const workspace = createTestDirectory(join(tmpdir(), `ahp-customizations-${prefix}-`));
 		tempDirs.push(workspace);
+		ownCodexProtectedDirectories(workspace, config.provider, context.isLinux);
 		mkdirSync(join(workspace, '.git'), { recursive: true });
 		return workspace;
 	}

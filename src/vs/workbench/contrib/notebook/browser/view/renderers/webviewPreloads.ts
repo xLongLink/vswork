@@ -100,16 +100,6 @@ async function webviewPreloads(ctx: PreloadContext) {
 	const textEncoder = new TextEncoder();
 	const textDecoder = new TextDecoder();
 
-	function promiseWithResolvers<T>(): { promise: Promise<T>; resolve: (value: T | PromiseLike<T>) => void; reject: (err?: any) => void } {
-		let resolve: (value: T | PromiseLike<T>) => void;
-		let reject: (reason?: any) => void;
-		const promise = new Promise<T>((res, rej) => {
-			resolve = res;
-			reject = rej;
-		});
-		return { promise, resolve: resolve!, reject: reject! };
-	}
-
 	let currentOptions = ctx.options;
 	const isWorkspaceTrusted = ctx.isWorkspaceTrusted;
 	let currentRenderOptions = ctx.renderOptions;
@@ -1010,7 +1000,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 		getOutputItem(outputId: string, mime: string) {
 			const requestId = this._requestPool++;
 
-			const { promise, resolve } = promiseWithResolvers<webviewMessages.OutputItemEntry | undefined>();
+			const { promise, resolve } = Promise.withResolvers<webviewMessages.OutputItemEntry | undefined>();
 			this._requests.set(requestId, { resolve });
 
 			postNotebookMessage<webviewMessages.IGetOutputItemMessage>('getOutputItem', { requestId, outputId, mime });
@@ -2521,7 +2511,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 			this.id = id;
 			this._content = { value: content, version: 0, metadata: metadata };
 
-			const { promise, resolve, reject } = promiseWithResolvers<void>();
+			const { promise, resolve, reject } = Promise.withResolvers<void>();
 			this.ready = promise;
 
 			let cachedData: { readonly version: number; readonly value: Uint8Array } | undefined;
