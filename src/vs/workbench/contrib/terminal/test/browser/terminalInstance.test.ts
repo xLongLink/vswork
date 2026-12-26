@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, ok, strictEqual } from 'assert';
-import { createSandbox, spy } from 'sinon';
+import { createSandbox } from 'sinon';
 import { Dimension } from '../../../../../base/browser/dom.js';
 import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
 import { AutoOpenBarrier, timeout } from '../../../../../base/common/async.js';
@@ -21,12 +21,13 @@ import { IConfigurationService } from '../../../../../platform/configuration/com
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { CodeDataTransfers } from '../../../../../platform/dnd/browser/dnd.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
+import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
 import { ResultKind } from '../../../../../platform/keybinding/common/keybindingResolver.js';
 import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickDidAcceptEvent, IQuickPickItem, QuickInputHideReason } from '../../../../../platform/quickinput/common/quickInput.js';
 import { TerminalCapability, type ICwdDetectionCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
 import { PromptInputState } from '../../../../../platform/terminal/common/capabilities/commandDetection/promptInputModel.js';
 import { TerminalCapabilityStore } from '../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
-import { GeneralShellType, ITerminalChildProcess, ITerminalProfile, PosixShellType, remoteResolverTerminal, TitleEventSource, type IShellLaunchConfig, type ITerminalBackend, type ITerminalProcessOptions } from '../../../../../platform/terminal/common/terminal.js';
+import { GeneralShellType, type IProcessProperty, ITerminalChildProcess, ProcessPropertyType, ITerminalProfile, PosixShellType, remoteResolverTerminal, TitleEventSource, type IShellLaunchConfig, type ITerminalBackend, type ITerminalProcessOptions } from '../../../../../platform/terminal/common/terminal.js';
 import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
 import { IWorkspaceTrustRequestService } from '../../../../../platform/workspace/common/workspaceTrust.js';
 import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
@@ -79,7 +80,8 @@ class TestTerminalChildProcess extends Disposable implements ITerminalChildProce
 	id: number = 0;
 	get capabilities() { return []; }
 	constructor(
-		readonly shouldPersist: boolean
+		readonly shouldPersist: boolean,
+		private readonly _onStart?: () => void
 	) {
 		super();
 	}
@@ -91,13 +93,17 @@ class TestTerminalChildProcess extends Disposable implements ITerminalChildProce
 	readonly onProcessResolvedShellLaunchConfig?: Event<any> | undefined;
 	readonly onDidChangeHasChildProcesses?: Event<any> | undefined;
 
-	onDidChangeProperty = Event.None;
+	readonly property = this._register(new Emitter<IProcessProperty>());
+	readonly onDidChangeProperty = this.property.event;
 	onProcessData = Event.None;
-	onProcessExit = Event.None;
-	onProcessReady = Event.None;
+	readonly exit = this._register(new Emitter<number>());
+	readonly onProcessExit = this.exit.event;
+	readonly onProcessReady = Event.None;
 	onProcessTitleChanged = Event.None;
 	onProcessShellTypeChanged = Event.None;
-	async start(): Promise<undefined> { return undefined; }
+	async start(): Promise<undefined> {
+		this._onStart?.();
+	}
 	shutdown(immediate: boolean): void { }
 	input(data: string): void { }
 	sendSignal(signal: string): void { }
@@ -113,17 +119,8 @@ class TestTerminalChildProcess extends Disposable implements ITerminalChildProce
 
 class TestTerminalInstanceService extends Disposable implements Partial<ITerminalInstanceService> {
 	createProcessCount = 0;
-	private readonly _processCreatedPromise: Promise<void>;
-	private _resolveProcessCreated!: () => void;
-
-	constructor() {
-		super();
-		this._processCreatedPromise = new Promise(resolve => this._resolveProcessCreated = resolve);
-	}
-
-	get processCreatedPromise(): Promise<void> {
-		return this._processCreatedPromise;
-	}
+	child!: TestTerminalChildProcess;
+	readonly started = Promise.withResolvers<void>();
 
 	async getBackend() {
 		return {
@@ -145,8 +142,8 @@ class TestTerminalInstanceService extends Disposable implements Partial<ITermina
 				shouldPersist: boolean
 			) => {
 				this.createProcessCount++;
-				this._resolveProcessCreated();
-				return this._register(new TestTerminalChildProcess(shouldPersist));
+				this.child = this._register(new TestTerminalChildProcess(shouldPersist, this.started.resolve));
+				return this.child;
 			},
 			getLatency: () => Promise.resolve([])
 		} as unknown as ITerminalBackend;
@@ -166,8 +163,6 @@ suite('Workbench - TerminalInstance', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('TerminalInstance', () => {
-		let terminalInstance: ITerminalInstance;
-
 		function createTerminalInstantiationService(
 			terminalInstanceService?: TestTerminalInstanceService,
 			workspace?: Workspace,
@@ -400,14 +395,15 @@ suite('Workbench - TerminalInstance', () => {
 		});
 
 		test('should create an instance of TerminalInstance with env from default profile', async () => {
-			terminalInstance = await createTerminalInstance();
-			// Wait for the terminal instance to resolve shell launch config env.
-			await new Promise(resolve => setTimeout(resolve, 100));
+			const service = store.add(new TestTerminalInstanceService());
+			const terminalInstance = await createTerminalInstance(service);
+			await service.started.promise;
 			deepStrictEqual(terminalInstance.shellLaunchConfig.env, { TEST: 'TEST' });
 		});
 		test('marked remote resolver terminal bypasses workspace trust request', async () => {
 			const workspaceTrustRequestService = new TestTerminalWorkspaceTrustRequestService();
-			const instance = await createTerminalInstance(undefined, undefined, {
+			const service = store.add(new TestTerminalInstanceService());
+			const instance = await createTerminalInstance(service, undefined, {
 				executable: '/usr/bin/zsh',
 				cwd: URI.file('/home/test'),
 				[remoteResolverTerminal]: true,
@@ -415,7 +411,7 @@ suite('Workbench - TerminalInstance', () => {
 				isTransient: true
 			}, workspaceTrustRequestService);
 
-			await (instance as unknown as Record<string, () => Promise<void>>)['_createProcess']();
+			await service.started.promise;
 
 			deepStrictEqual({
 				trustRequestCount: workspaceTrustRequestService.requestCount,
@@ -435,7 +431,7 @@ suite('Workbench - TerminalInstance', () => {
 				isTransient: true
 			}, workspaceTrustRequestService);
 
-			await (instance as unknown as Record<string, () => Promise<void>>)['_createProcess']();
+			await Event.toPromise(instance.onExit);
 
 			strictEqual(workspaceTrustRequestService.requestCount, 1);
 			instance.dispose();
@@ -463,10 +459,16 @@ suite('Workbench - TerminalInstance', () => {
 		});
 
 		test('reusing a task terminal after a failed exit reports the next exit', async () => {
-			const instance = await createTerminalInstance(undefined, undefined, { type: 'Task' });
+			const service = store.add(new TestTerminalInstanceService());
+			const instance = await createTerminalInstance(service, undefined, { type: 'Task' });
+			await service.started.promise;
 			const exits: unknown[] = [];
 			store.add(instance.onExit(e => exits.push(e)));
-			const exitProcess = (code: number) => (instance as unknown as Record<string, (code: number) => Promise<void>>)['_onProcessExit'](code);
+			const exitProcess = (code: number) => {
+				const exited = Event.toPromise(instance.onExit);
+				service.child.exit.fire(code);
+				return exited;
+			};
 			await exitProcess(1);
 			await instance.reuseTerminal({ type: 'Task' });
 			await exitProcess(2);
@@ -489,20 +491,20 @@ suite('Workbench - TerminalInstance', () => {
 
 		test('should not create a process with an unexpected cwd in an empty workspace', async () => {
 			const terminalInstanceService = store.add(new TestTerminalInstanceService());
-			const instance = await createTerminalInstance(terminalInstanceService, new Workspace('empty'));
-			await terminalInstanceService.processCreatedPromise;
-			await new Promise(resolve => setTimeout(resolve, 0));
-			const testInstance = instance as unknown as { _cwd: string; _userHome: string };
-			const createProcess = () => (instance as unknown as Record<string, () => Promise<void>>)['_createProcess']();
-			testInstance._cwd = '/unexpected';
-			testInstance._userHome = '/home';
+			let allowLaunch!: (value: boolean) => void;
+			const trust = new Promise<boolean>(resolve => allowLaunch = resolve);
+			const services = createTerminalInstantiationService(terminalInstanceService, new Workspace('empty'), () => trust);
+			const instance = store.add(services.createInstance(TerminalInstance, terminalShellTypeContextKey, {}));
+			const xterm = await instance.xtermReadyPromise;
+			await writeP(xterm!.raw, '\x1b]633;P;Cwd=/unexpected\x07');
+			strictEqual(instance.cwd, '/unexpected');
+			ok(instance.userHome);
 			const exitPromise = Event.toPromise(instance.onExit);
-
-			await createProcess();
+			allowLaunch(true);
 			const exitResult = await exitPromise;
 
 			ok(exitResult && typeof exitResult === 'object' && typeof exitResult.message === 'string');
-			strictEqual(terminalInstanceService.createProcessCount, 1);
+			strictEqual(terminalInstanceService.createProcessCount, 0);
 		});
 
 		test('should preserve title for task terminals', async () => {
@@ -526,14 +528,11 @@ suite('Workbench - TerminalInstance', () => {
 
 		test('should only load the line data event addon once when listeners are re-added', async () => {
 			const instance = await createTerminalInstance();
-			const lineDataEventAddon = instance['_lineDataEventAddon']!;
-			const activateSpy = spy(lineDataEventAddon, 'activate');
-
-			const firstListener = instance.onLineData(() => { });
-			firstListener.dispose();
-			store.add(instance.onLineData(() => { }));
-
-			strictEqual(activateSpy.callCount, 1);
+			const lines: string[] = [];
+			instance.onLineData(() => { }).dispose();
+			store.add(instance.onLineData(line => lines.push(line)));
+			await writeP(instance.xterm!.raw, 'first\r\nsecond\r\n');
+			deepStrictEqual(lines, ['first', 'second']);
 		});
 
 		for (const title of ['', undefined]) {
@@ -605,12 +604,14 @@ suite('Workbench - TerminalInstance', () => {
 		});
 
 		test('should preserve agent shell type detected from sequence until the parent shell returns', async () => {
-			const instance = await createTerminalInstance() as TerminalInstance;
-			const onTitleChange = (title: string) => (instance as unknown as Record<string, (value: string) => void>)['_onTitleChange'](title);
-			const handleShellTypeChange = (shellType: GeneralShellType | PosixShellType | undefined) => (instance as unknown as Record<string, (value: GeneralShellType | PosixShellType | undefined) => void>)['_handleShellTypeChange'](shellType);
+			const service = store.add(new TestTerminalInstanceService());
+			const instance = await createTerminalInstance(service, undefined, { executable: 'node' });
+			await service.started.promise;
+			await instance.rename(undefined);
+			const handleShellTypeChange = (value: GeneralShellType | PosixShellType | undefined) => service.child.property.fire({ type: ProcessPropertyType.ShellType, value });
 
 			strictEqual(instance.shellType, undefined);
-			onTitleChange('Claude Code');
+			await writeP(instance.xterm!.raw, '\x1b]2;Claude Code\x07');
 			strictEqual(instance.shellType, GeneralShellType.Claude);
 
 			handleShellTypeChange(GeneralShellType.Node);
@@ -624,11 +625,11 @@ suite('Workbench - TerminalInstance', () => {
 		});
 
 		test('should detect Command Code agent shell type from its OSC title', async () => {
-			const instance = await createTerminalInstance() as TerminalInstance;
-			const onTitleChange = (title: string) => (instance as unknown as Record<string, (value: string) => void>)['_onTitleChange'](title);
+			const instance = await createTerminalInstance();
+			await instance.rename(undefined);
 
 			strictEqual(instance.shellType, undefined);
-			onTitleChange('\u2733 Command Code \u00b7 my-project');
+			await writeP(instance.xterm!.raw, '\x1b]2;\u2733 Command Code \u00b7 my-project\x07');
 			strictEqual(instance.shellType, GeneralShellType.CommandCode);
 		});
 
@@ -782,8 +783,10 @@ suite('Workbench - TerminalInstance', () => {
 		});
 
 		test('custom key event handler should handle commands in DEFAULT_COMMANDS_TO_SKIP_SHELL in VS Code and not xterm when sendKeybindingsToShell is disabled', async () => {
-			const instance = await createTerminalInstance();
-			const keybindingService = instance['_keybindingService'];
+			const services = createTerminalInstantiationService();
+			const instance = store.add(services.createInstance(TerminalInstance, terminalShellTypeContextKey, {}));
+			await instance.xtermReadyPromise;
+			const keybindingService = services.get(IKeybindingService);
 			const originalSoftDispatch = keybindingService.softDispatch;
 			keybindingService.softDispatch = () => ({ kind: ResultKind.KbFound, commandId: 'workbench.action.zoomIn', commandArgs: undefined, isBubble: false });
 
@@ -806,8 +809,10 @@ suite('Workbench - TerminalInstance', () => {
 		});
 
 		test('custom key event handler should intercept Meta-modified keys that resolve to a command when sendKeybindingsToShell is disabled', async () => {
-			const instance = await createTerminalInstance();
-			const keybindingService = instance['_keybindingService'];
+			const services = createTerminalInstantiationService();
+			const instance = store.add(services.createInstance(TerminalInstance, terminalShellTypeContextKey, {}));
+			await instance.xtermReadyPromise;
+			const keybindingService = services.get(IKeybindingService);
 			const originalSoftDispatch = keybindingService.softDispatch;
 			strictEqual(DEFAULT_COMMANDS_TO_SKIP_SHELL.includes('test.metaKeyInterceptCommand'), false);
 			keybindingService.softDispatch = () => ({ kind: ResultKind.KbFound, commandId: 'test.metaKeyInterceptCommand', commandArgs: undefined, isBubble: false });
