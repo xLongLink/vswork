@@ -52,8 +52,41 @@ jobs:
         env:
           TMPDIR: ${{ runner.temp }}
         run: pnpm -C build test
-      - name: Run application tests
+      - name: Plan application tests
+        id: ripple
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          test -x build/ripple/target/release/ripple || (cd build/ripple && cargo build --release --locked)
+          build/ripple/target/release/ripple plan --config build/ripple/vscode.jsonc \
+            --base "${BASE_SHA:-HEAD^}" --head HEAD --out-dir .build/test-plan > /dev/null
+      - name: Use selected tests and always include core and editor tests
+        if: steps.ripple.outcome == 'success' && steps.ripple.outputs.select == 'true'
+        run: |
+          printf '%s\n' src/vs/base/test/common/arrays.test.ts src/vs/editor/test/common/core/range.test.ts >> .build/test-plan/unit.txt
+          echo 'UNIT_ARGS=--runList .build/test-plan/unit.txt' >> "$GITHUB_ENV"
+          if jq -e '.integration.select' .build/test-plan/plan.json; then
+            echo 'INTEGRATION_ARGS=--runList .build/test-plan/integration.txt' >> "$GITHUB_ENV"
+          fi
+      - name: Transpile client
+        run: |
+          pnpm run gulp transpile-client-esbuild
+          bash build/artcraft/install.sh .
+      - name: Run Node.js and Electron unit tests
         env:
           TMPDIR: ${{ runner.temp }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: xvfb-run -a bash scripts/test-pr.sh "${BASE_SHA:-HEAD^}"
+        shell: bash
+        run: |
+          pnpm run test-node --workers 2 $UNIT_ARGS | tee "$RUNNER_TEMP/node.log"
+          xvfb-run -a ./scripts/test.sh --workers 2 $UNIT_ARGS | tee "$RUNNER_TEMP/electron.log"
+          # Each worker can pass its harness self-check without running application tests.
+          grep -Eq '([2-9]|[1-9][0-9]+) passing' "$RUNNER_TEMP/node.log"
+          grep -Eq '([2-9]|[1-9][0-9]+) passing' "$RUNNER_TEMP/electron.log"
+      - name: Run core integration tests
+        if: env.INTEGRATION_ARGS == '' || hashFiles('.build/test-plan/integration.txt') != ''
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          xvfb-run -a ./scripts/test-integration.sh --only-node-tests $INTEGRATION_ARGS
+          xvfb-run -a ./scripts/test-agent-host-e2e.sh --storage disk --jobs 2 $INTEGRATION_ARGS
