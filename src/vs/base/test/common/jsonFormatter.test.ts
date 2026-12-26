@@ -171,6 +171,10 @@ suite('JSON - formatter', () => {
 		format(content, expected);
 	});
 
+	test('formats a complete array followed by an unmatched closing bracket', () => {
+		format('[1] ]', '[\n  1\n]\n]');
+	});
+
 	test('empty lines', () => {
 		const content = [
 			'{',
