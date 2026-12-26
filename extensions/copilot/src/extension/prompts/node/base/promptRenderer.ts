@@ -20,7 +20,7 @@ import { URI } from '../../../../util/vs/base/common/uri';
 import { IInstantiationService } from '../../../../util/vs/platform/instantiation/common/instantiation';
 import { ServiceCollection } from '../../../../util/vs/platform/instantiation/common/serviceCollection';
 import { ChatResponseReferencePart, Location, Uri } from '../../../../vscodeTypes';
-import { RendererVisualizations } from '../../../inlineChat/node/rendererVisualization';
+import { VisualizationTestRun, VisualizationTracer } from '../../../inlineChat/node/rendererVisualization';
 import { getUniqueReferences, PromptReference } from '../../../prompt/common/conversation';
 import { IBuildPromptContext } from '../../../prompt/common/intents';
 import { IIntent } from '../../../prompt/node/intents';
@@ -66,14 +66,7 @@ export class PromptRenderer<P extends BasePromptElementProps> extends BasePrompt
 		const hydratedInstaService = instantiationService.createChild(new ServiceCollection([IPromptEndpoint, endpoint]));
 		return hydratedInstaService.invokeFunction((accessor) => {
 			const tokenizerProvider = accessor.get(ITokenizerProvider);
-			let renderer = new PromptRenderer(hydratedInstaService, endpoint, ctor, props, tokenizerProvider, accessor.get(IRequestLogger), accessor.get(ILogService), accessor.get(IConfigurationService));
-
-			const visualizations = RendererVisualizations.getIfVisualizationTestIsRunning();
-			if (visualizations) {
-				renderer = visualizations.decorateAndRegister(renderer, ctor.name);
-			}
-
-			return renderer;
+			return new PromptRenderer(hydratedInstaService, endpoint, ctor, props, tokenizerProvider, accessor.get(IRequestLogger), accessor.get(ILogService), accessor.get(IConfigurationService));
 		});
 	}
 
@@ -92,6 +85,10 @@ export class PromptRenderer<P extends BasePromptElementProps> extends BasePrompt
 
 		if (configurationService.getConfig(ConfigKey.TeamInternal.EnablePromptRendererTracing)) {
 			this.ctorName = ctor.name || '<anonymous>';
+		}
+		if (VisualizationTestRun.instance) {
+			this.tracer = new VisualizationTracer(VisualizationTestRun.instance, ctor.name);
+		} else if (this.ctorName) {
 			this.tracer = new HTMLTracer();
 		}
 	}
@@ -104,8 +101,8 @@ export class PromptRenderer<P extends BasePromptElementProps> extends BasePrompt
 		const result = await super.render(progress, token);
 		const defaultOptions = { trace: true };
 		opts = { ...defaultOptions, ...opts };
-		if (this.tracer && !!opts.trace) {
-			this._requestLogger.addPromptTrace(this.ctorName!, this.endpoint, result, this.tracer as HTMLTracer);
+		if (this.ctorName && this.tracer instanceof HTMLTracer && opts.trace) {
+			this._requestLogger.addPromptTrace(this.ctorName, this.endpoint, result, this.tracer);
 		}
 
 		// Collapse consecutive system messages because CAPI currently expects a single
