@@ -4,8 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { Emitter } from '../../../../../base/common/event.js';
-import { dispose, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { Emitter, Event } from '../../../../../base/common/event.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
 import { ILanguageSelection, ILanguageService } from '../../../../../editor/common/languages/language.js';
@@ -25,6 +24,10 @@ suite('PerfModelContentProvider', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('discards listeners for a disposed model', async () => {
+		function track<T>(emitter: Emitter<T>): Event<T> {
+			return (listener, thisArgs) => store.add(emitter.event(listener, thisArgs));
+		}
+		const languages: Emitter<string>[] = [];
 		const modelStates: Array<{ disposed: boolean }> = [];
 		const modelService = {
 			getModel: () => null,
@@ -40,12 +43,14 @@ suite('PerfModelContentProvider', () => {
 		const languageService = {
 			createById: () => {
 				const emitter = store.add(new Emitter<string>());
-				return { languageId: 'markdown', onDidChange: emitter.event } as ILanguageSelection;
+				languages.push(emitter);
+				return { languageId: 'markdown', onDidChange: track(emitter) } as ILanguageSelection;
 			}
 		} as unknown as ILanguageService;
-		const extensionStatusEmitter = store.add(new Emitter());
+		let statusDisconnects = 0;
+		const extensionStatusEmitter = store.add(new Emitter({ onDidRemoveLastListener: () => statusDisconnects++ }));
 		const extensionService = {
-			onDidChangeExtensionsStatus: extensionStatusEmitter.event,
+			onDidChangeExtensionsStatus: track(extensionStatusEmitter),
 			whenInstalledExtensionsRegistered: () => Promise.resolve(true)
 		} as unknown as IExtensionService;
 		const neverReady = new Promise<boolean>(() => { });
@@ -61,12 +66,15 @@ suite('PerfModelContentProvider', () => {
 			{ whenConnected: Promise.resolve() } as unknown as ITerminalService,
 		);
 
-		store.add(toDisposable(() => dispose(provider['_modelDisposables'])));
 		await provider.provideTextContent(URI.parse('perf:Startup Performance'));
-		assert.strictEqual(provider['_modelDisposables'].length, 2);
+		assert.ok(languages[0].hasListeners());
+		assert.ok(extensionStatusEmitter.hasListeners());
 
 		modelStates[0].disposed = true;
 		await provider.provideTextContent(URI.parse('perf:Startup Performance'));
-		assert.strictEqual(provider['_modelDisposables'].length, 2);
+		assert.strictEqual(languages[0].hasListeners(), false);
+		assert.ok(languages[1].hasListeners());
+		assert.strictEqual(statusDisconnects, 1);
+		assert.ok(extensionStatusEmitter.hasListeners());
 	});
 });

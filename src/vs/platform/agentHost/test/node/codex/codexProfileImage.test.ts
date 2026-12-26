@@ -7,9 +7,9 @@ import * as assert from 'assert';
 import { DeferredPromise } from '../../../../../base/common/async.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { MAX_CODEX_PROFILE_IMAGE_BYTES } from '../../../common/codexAccount.js';
+import { CODEX_PROFILE_IMAGE_SCHEME, MAX_CODEX_PROFILE_IMAGE_BYTES } from '../../../common/codexAccount.js';
 import { FileService } from '../../../../files/common/fileService.js';
-import { FileOperationResult, toFileOperationResult } from '../../../../files/common/files.js';
+import { FileOperationResult, hasReadWriteCapability, toFileOperationResult } from '../../../../files/common/files.js';
 import { NullLogService } from '../../../../log/common/log.js';
 import { CodexProfileImageStore, fetchCodexProfileImage, getChatGPTAccountId, getCodexProfileImageUrl, type ICodexProfileImage } from '../../../node/codex/codexProfileImage.js';
 
@@ -188,7 +188,8 @@ suite('Codex profile image', () => {
 	test('serializes clearing after an in-flight update', async () => {
 		const fileService = disposables.add(new FileService(new NullLogService()));
 		const store = disposables.add(new CodexProfileImageStore(fileService));
-		const provider = store['_provider'];
+		const provider = fileService.getProvider(CODEX_PROFILE_IMAGE_SCHEME);
+		assert.ok(provider && hasReadWriteCapability(provider));
 		const originalWriteFile = provider.writeFile.bind(provider);
 		const writeStarted = new DeferredPromise<void>();
 		const resumeWrite = new DeferredPromise<void>();

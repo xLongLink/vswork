@@ -13,6 +13,7 @@ import { CancellationToken } from '../../../../../util/vs/base/common/cancellati
 import { IInstantiationService } from '../../../../../util/vs/platform/instantiation/common/instantiation';
 import { LanguageModelToolExtensionSource, LanguageModelToolMCPSource } from '../../../../../vscodeTypes';
 import { createExtensionUnitTestingServices } from '../../../../test/node/services';
+import { IToolEmbeddingsComputer } from '../../../common/virtualTools/toolEmbeddingsComputer';
 import { VIRTUAL_TOOL_NAME_PREFIX, VirtualTool } from '../../../common/virtualTools/virtualTool';
 import { VirtualToolGrouper } from '../../../common/virtualTools/virtualToolGrouper';
 import { GROUP_WITHIN_TOOLSET, MIN_TOOLSET_SIZE_TO_GROUP, START_GROUPING_AFTER_TOOL_COUNT } from '../../../common/virtualTools/virtualToolsConstants';
@@ -474,7 +475,7 @@ describe.skip('Virtual Tools - Grouper', () => {
 			});
 
 			// Mock the tool embeddings computer to return specific predicted tools
-			vi.spyOn(grouper['_toolEmbeddingsComputer'], 'retrieveSimilarEmbeddingsForAvailableTools')
+			vi.spyOn(accessor.get(IToolEmbeddingsComputer), 'retrieveSimilarEmbeddingsForAvailableTools')
 				.mockResolvedValue(['predicted_tool1', 'predicted_tool2']);
 
 			const query = 'test query for embeddings';
@@ -532,7 +533,7 @@ describe.skip('Virtual Tools - Grouper', () => {
 				}]
 			});
 
-			vi.spyOn(grouper['_toolEmbeddingsComputer'], 'retrieveSimilarEmbeddingsForAvailableTools')
+			vi.spyOn(accessor.get(IToolEmbeddingsComputer), 'retrieveSimilarEmbeddingsForAvailableTools')
 				.mockResolvedValue(['predicted1', 'predicted2']);
 
 			await grouper.recomputeEmbeddingRankings('test query', root, CancellationToken.None);
@@ -569,7 +570,7 @@ describe.skip('Virtual Tools - Grouper', () => {
 			});
 
 			// First call - predict tool1
-			vi.spyOn(grouper['_toolEmbeddingsComputer'], 'retrieveSimilarEmbeddingsForAvailableTools')
+			vi.spyOn(accessor.get(IToolEmbeddingsComputer), 'retrieveSimilarEmbeddingsForAvailableTools')
 				.mockResolvedValueOnce(['tool1']);
 
 			await grouper.recomputeEmbeddingRankings('query1', root, CancellationToken.None);
@@ -581,7 +582,7 @@ describe.skip('Virtual Tools - Grouper', () => {
 			expect(embeddingsGroup.contents[0].name).toBe('tool1');
 
 			// Second call - predict tool2 and tool3
-			vi.spyOn(grouper['_toolEmbeddingsComputer'], 'retrieveSimilarEmbeddingsForAvailableTools')
+			vi.spyOn(accessor.get(IToolEmbeddingsComputer), 'retrieveSimilarEmbeddingsForAvailableTools')
 				.mockResolvedValueOnce(['tool2', 'tool3']);
 
 			await grouper.recomputeEmbeddingRankings('query2', root, CancellationToken.None);
@@ -607,7 +608,7 @@ describe.skip('Virtual Tools - Grouper', () => {
 			});
 
 			// Return no predicted tools
-			vi.spyOn(grouper['_toolEmbeddingsComputer'], 'retrieveSimilarEmbeddingsForAvailableTools')
+			vi.spyOn(accessor.get(IToolEmbeddingsComputer), 'retrieveSimilarEmbeddingsForAvailableTools')
 				.mockResolvedValue([]);
 
 			await grouper.recomputeEmbeddingRankings('query', root, CancellationToken.None);
@@ -637,7 +638,7 @@ describe.skip('Virtual Tools - Grouper', () => {
 			});
 
 			// Return predicted tools that don't exist in root
-			vi.spyOn(grouper['_toolEmbeddingsComputer'], 'retrieveSimilarEmbeddingsForAvailableTools')
+			vi.spyOn(accessor.get(IToolEmbeddingsComputer), 'retrieveSimilarEmbeddingsForAvailableTools')
 				.mockResolvedValue(['nonexistent1', 'nonexistent2']);
 
 			await grouper.recomputeEmbeddingRankings('query', root, CancellationToken.None);

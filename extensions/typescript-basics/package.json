@@ -10,7 +10,7 @@
     "vscode": "*"
   },
   "scripts": {
-    "update-grammar": "node ./build/update-grammars.mjs"
+    "update-grammar": "node ../update-grammar.mts"
   },
   "categories": ["Programming Languages"],
   "contributes": {
