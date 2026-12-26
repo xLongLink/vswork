@@ -13,6 +13,8 @@ VSWork extends Code - OSS with 16 ArtCraft editors. Edit code, documents, spread
 
 </div>
 
+<br >
+
 ## Editors and file formats
 
 | Category | Engine | File formats |
@@ -40,6 +42,8 @@ VSWork extends Code - OSS with 16 ArtCraft editors. Edit code, documents, spread
 | Material graphs | [<img src="https://raw.githubusercontent.com/storytold/materialcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.materialcraft.png" width="24" height="24" align="absmiddle" alt="MaterialCraft">](https://github.com/storytold/materialcraft) | `.mcraft`, `.sbs`, `.mcmat` |
 | 3D textures | [<img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.texturecraft.png" width="24" height="24" align="absmiddle" alt="TextureCraft">](https://github.com/storytold/texturecraft) | `.tcraft`, `.glb`, `.gltf`, `.fbx`, `.dae`, `.usd`, `.usda`, `.usdc`, `.usdz`, `.abc`, `.obj`, `.ply`, `.stl` |
 
+<br >
+
 ## New features
 
 - 📝 16 built-in ArtCraft editors
@@ -50,11 +54,19 @@ VSWork extends Code - OSS with 16 ArtCraft editors. Edit code, documents, spread
 - 🐳 Multi-architecture container builds (`amd64`, `arm64`)
 - ⚙️ Simplified CI/CD
 
+<br >
+
 ## Removed
 
 - 🤖 Upstream issue triage automation
 - 📐 Copilot’s `tsfmt` command
 - 📦 Deprecated dependencies
+
+<br >
+
+## TODO
+- Native multi AI client, not only copilot
+
 
 <br >
 
