@@ -59,6 +59,7 @@
 		"script"
 	],
 	"scripts": {
+		"prepack": "node ../../../build/lib/licenses.ts --package",
 		"clean": "rimraf dist",
 		"build": "npm-run-all compile copy",
 		"compile": "tsc6",

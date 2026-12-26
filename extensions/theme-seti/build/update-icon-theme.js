@@ -449,12 +449,13 @@ exports.update = function () {
 					try {
 						writeFileIconContent(info);
 
-						const cgmanifestPath = './cgmanifest.json';
-						const cgmanifest = fs.readFileSync(cgmanifestPath).toString();
-						const cgmanifestContent = JSON.parse(cgmanifest);
-						cgmanifestContent['registrations'][0]['component']['git']['commitHash'] = info.commitSha;
-						fs.writeFileSync(cgmanifestPath, JSON.stringify(cgmanifestContent, null, '\t'));
-						console.log('updated ' + cgmanifestPath);
+						const licensePath = path.resolve(__dirname, '../../../LICENSE.txt');
+						const license = fs.readFileSync(licensePath, 'utf8');
+						const section = /(^=== extensions\/theme-seti\/cgmanifest\.json ===\r?\n\r?\n[^=]*?"commitHash": ")[a-f0-9]{40}/m;
+						if (!section.test(license)) {
+							throw new Error('Missing Seti commit in LICENSE.txt');
+						}
+						fs.writeFileSync(licensePath, license.replace(section, (_, prefix) => prefix + info.commitSha));
 
 						console.log('Updated to jesseweed/seti-ui@' + info.commitSha.substr(0, 7) + ' (' + info.commitDate.substr(0, 10) + ')');
 

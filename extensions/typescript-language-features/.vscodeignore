@@ -7,5 +7,4 @@ out/**
 tsconfig*.json
 **/*.tsbuildinfo
 esbuild*.mts
-cgmanifest.json
 package-lock.json
