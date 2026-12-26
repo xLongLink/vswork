@@ -108,17 +108,12 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 	}
 
 	public override get(): T {
-		const checkEnabled = false; // TODO set to true
-		if (this._isComputing && checkEnabled) {
-			// investigate why this fails in the diff editor!
-			throw new BugIndicatingError('Cyclic deriveds are not supported yet!');
-		}
-
 		if (this._observers.size === 0) {
 			let result;
 			// Without observers, we don't know when to clean up stuff.
 			// Thus, we don't cache anything to prevent memory leaks.
 			try {
+				this._isComputing = true;
 				this._isReaderValid = true;
 				let changeSummary = undefined;
 				if (this._changeTracker) {
@@ -127,10 +122,10 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 				}
 				result = this._computeFn(this, changeSummary!);
 			} finally {
+				this._isComputing = false;
 				this._isReaderValid = false;
+				this.onLastObserverRemoved();
 			}
-			// Clear new dependencies
-			this.onLastObserverRemoved();
 			return result;
 
 		} else {
@@ -377,6 +372,20 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 	}
 
 	public override addObserver(observer: IObserver): void {
+		if (this._isComputing && observer instanceof Derived) {
+			// A reentrant read only forms a cycle if the reader already has a path back to us.
+			const readers = new Set<IObserver>([observer]);
+			for (const reader of readers) {
+				if (reader === this) {
+					throw new BugIndicatingError('Cyclic derived dependency');
+				}
+				if (reader instanceof Derived) {
+					for (const parent of reader._observers) {
+						readers.add(parent);
+					}
+				}
+			}
+		}
 		const shouldCallBeginUpdate = !this._observers.has(observer) && this._updateCount > 0;
 		super.addObserver(observer);
 
