@@ -1,76 +1,70 @@
-# Visual Studio Code - Open Source ("Code - OSS")
-[![Feature Requests](https://img.shields.io/github/issues/microsoft/vscode/feature-request.svg)](https://github.com/microsoft/vscode/issues?q=is%3Aopen+is%3Aissue+label%3Afeature-request+sort%3Areactions-%2B1-desc)
-[![Bugs](https://img.shields.io/github/issues/microsoft/vscode/bug.svg)](https://github.com/microsoft/vscode/issues?utf8=✓&q=is%3Aissue+is%3Aopen+label%3Abug)
+<div align="center">
 
-## The Repository
+<img src="dev/readme/vswork.png" width="960" alt="VSWork showing a SQL query beside a monthly revenue workbook in GridCraft." />
 
-This repository ("`Code - OSS`") is where we (Microsoft) develop the [Visual Studio Code](https://code.visualstudio.com) product together with the community. Not only do we work on code and issues here, but we also publish our [roadmap](https://github.com/microsoft/vscode/wiki/Roadmap), [monthly iteration plans](https://github.com/microsoft/vscode/wiki/Iteration-Plans), and our [endgame plans](https://github.com/microsoft/vscode/wiki/Running-the-Endgame). This source code is available to everyone under the standard [MIT license](https://github.com/microsoft/vscode/blob/main/LICENSE.txt).
+<h1>VSWork</h1>
 
-## Visual Studio Code
+VSWork extends Code - OSS with 16 ArtCraft editors. Edit code, documents, spreadsheets, presentations, designs, and media side by side on your desktop or in a browser.
 
-<p align="center">
-  <img alt="VS Code in action" src="https://github.com/user-attachments/assets/56af271c-949d-454c-a3ea-16188c063414">
-</p>
+[![Latest release](https://img.shields.io/github/v/release/xLongLink/vswork)](https://github.com/xLongLink/vswork/releases/latest)
+[![Checks](https://github.com/xLongLink/vswork/actions/workflows/checks.yml/badge.svg)](https://github.com/xLongLink/vswork/actions/workflows/checks.yml)
+[![Container](https://img.shields.io/badge/ghcr.io-vswork-285eb9)](https://github.com/xLongLink/vswork/pkgs/container/vswork)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.txt)
 
-[Visual Studio Code](https://code.visualstudio.com) is a distribution of the `Code - OSS` repository with Microsoft-specific customizations released under a traditional [Microsoft product license](https://code.visualstudio.com/License/).
+</div>
 
-[Visual Studio Code](https://code.visualstudio.com) combines the simplicity of a code editor with what developers need for their core edit-build-debug cycle. It provides comprehensive code editing, navigation, and understanding support along with lightweight debugging, a rich extensibility model, and lightweight integration with existing tools.
+## Editors and file formats
 
-Visual Studio Code is updated monthly with new features and bug fixes. You can download it for Windows, macOS, and Linux on the [Visual Studio Code website](https://code.visualstudio.com/Download). To get the latest releases every day, install the [Insiders build](https://code.visualstudio.com/insiders).
+| Category | Engine | File formats |
+| --- | :---: | --- |
+| Programming | [<img src="resources/linux/code.png" width="24" alt="Code - OSS">](https://github.com/microsoft/vscode) | `.py`, `.pyi`, `.js`, `.jsx`, `.ts`, `.tsx`, `.java`, `.c`, `.cpp`, `.h`, `.hpp`, `.cs`, `.go`, `.rs`, `.swift`, `.php`, `.rb`, `.dart`, `.lua`, `.jl`, `.R`, `.sql` |
+| Web | [<img src="resources/linux/code.png" width="24" alt="Code - OSS">](https://github.com/microsoft/vscode) | `.html`, `.css`, `.scss`, `.less`, `.hbs`, `.pug`, `.razor` |
+| Scripts | [<img src="resources/linux/code.png" width="24" alt="Code - OSS">](https://github.com/microsoft/vscode) | `.sh`, `.bash`, `.zsh`, `.fish`, `.ps1`, `.bat`, `.cmd`, `.pl` |
+| Data and configuration | [<img src="resources/linux/code.png" width="24" alt="Code - OSS">](https://github.com/microsoft/vscode) | `.json`, `.jsonc`, `.jsonl`, `.xml`, `.yaml`, `.yml`, `.ini`, `.cfg`, `.env`, `.properties` |
+| Text and markup | [<img src="resources/linux/code.png" width="24" alt="Code - OSS">](https://github.com/microsoft/vscode) | `.txt`, `.md`, `.markdown`, `.rst`, `.tex`, `.bib`, `.log`, `.diff`, `.patch` |
+| Notebooks | [<img src="resources/linux/code.png" width="24" alt="Code - OSS notebooks">](https://github.com/microsoft/vscode/tree/main/extensions/ipynb) | `.ipynb` |
+| Documents | [<img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.wordcraft.png" width="24" height="24" align="absmiddle" alt="WordCraft">](https://github.com/storytold/wordcraft) | `.docx`, `.doc`, `.odt`, `.rtf` |
+| Spreadsheets | [<img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.gridcraft.png" width="24" height="24" align="absmiddle" alt="GridCraft">](https://github.com/storytold/gridcraft) | `.xlsx`, `.xls`, `.xlsm`, `.xlsb`, `.ods`, `.csv`, `.tsv`, `.slk` |
+| Presentations | [<img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png" width="24" height="24" align="absmiddle" alt="DeckCraft">](https://github.com/storytold/deckcraft) | `.pptx`, `.deckcraft`, `.potx`, `.ppsx`, `.ppt`, `.pot`, `.pps` |
+| PDFs | [<img src="https://raw.githubusercontent.com/storytold/pdfcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.pdfcraft.png" width="24" height="24" align="absmiddle" alt="PdfCraft">](https://github.com/storytold/pdfcraft) | `.pdf` |
+| CAD drawings | [<img src="https://raw.githubusercontent.com/storytold/cadcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.cadcraft.png" width="24" height="24" align="absmiddle" alt="CADCraft">](https://github.com/storytold/cadcraft) | `.dxf`, `.dwg` |
+| Interface design | [<img src="https://raw.githubusercontent.com/storytold/figcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.figcraft.png" width="24" height="24" align="absmiddle" alt="FigCraft">](https://github.com/storytold/figcraft) | `.figcraft`, `.fig` |
+| Vector graphics | [<img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.vectorcraft.png" width="24" height="24" align="absmiddle" alt="VectorCraft">](https://github.com/storytold/vectorcraft) | `.vectorcraft`, `.svg`, `.svgz`, `.ai`, `.eps`, `.emf`, `.wmf`, `.jxl` |
+| Page layout | [<img src="https://raw.githubusercontent.com/storytold/designcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.designcraft.png" width="24" height="24" align="absmiddle" alt="DesignCraft">](https://github.com/storytold/designcraft) | `.designcraft`, `.idml`, `.indd` |
+| Images | [<img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png" width="24" height="24" align="absmiddle" alt="PhotoCraft">](https://github.com/storytold/photocraft) | `.pcraft`, `.pdn`, `.ora`, `.xcf`, `.xcfgz`, `.kra`, `.krz`, `.psd`, `.psb`, `.psdt`, `.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`, `.tx`, `.webp`, `.gif`, `.bmp`, `.tga`, `.ico`, `.qoi`, `.exr`, `.hdr`, `.pbm`, `.pgm`, `.ppm`, `.pam`, `.pfm`, `.dds`, `.fits`, `.fit`, `.fts`, `.dpx`, `.cin`, `.dcm`, `.dicom`, `.dc3`, `.iff`, `.lbm`, `.ilbm`, `.afdesign`, `.afphoto`, `.afpub` |
+| RAW photos | [<img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.lightcraft.png" width="24" height="24" align="absmiddle" alt="LightCraft">](https://github.com/storytold/lightcraft) | `.lightcraft`, `.dng`, `.nef`, `.cr2`, `.arw`, `.cr3`, `.nrw`, `.sr2`, `.srf`, `.raf`, `.orf`, `.rw2`, `.rwl`, `.raw`, `.pef`, `.srw`, `.iiq`, `.crw`, `.mrw`, `.x3f`, `.kdc`, `.mos`, `.erf`, `.3fr`, `.fff`, `.mef` |
+| Animation | [<img src="https://raw.githubusercontent.com/storytold/anicraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.anicraft.png" width="24" height="24" align="absmiddle" alt="AniCraft">](https://github.com/storytold/anicraft) | `.anicraft`, `.fla`, `.xfl` |
+| Compositing | [<img src="https://raw.githubusercontent.com/storytold/effectcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.effectcraft.png" width="24" height="24" align="absmiddle" alt="EffectCraft">](https://github.com/storytold/effectcraft) | `.ecproj` |
+| Video | [<img src="https://raw.githubusercontent.com/storytold/filmcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.filmcraft.png" width="24" height="24" align="absmiddle" alt="FilmCraft">](https://github.com/storytold/filmcraft) | `.fcproj`, `.mp4`, `.m4v`, `.mov`, `.mkv`, `.webm`, `.avi`, `.mxf`, `.mts`, `.m2ts`, `.m2t`, `.mpg`, `.mpeg`, `.vob`, `.tod`, `.m2v`, `.m1v`, `.mpv`, `.3gp`, `.y4m`, `.apv` |
+| Audio | [<img src="https://raw.githubusercontent.com/storytold/soundcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.soundcraft.png" width="24" height="24" align="absmiddle" alt="SoundCraft">](https://github.com/storytold/soundcraft) | `.scraft`, `.scraftz`, `.wav`, `.wave`, `.bwf`, `.rf64`, `.aif`, `.aiff`, `.aifc`, `.flac`, `.mp3`, `.mp2`, `.mp1`, `.mpa`, `.ogg`, `.oga`, `.opus`, `.m4a`, `.m4b`, `.aac`, `.adts`, `.ac3`, `.eac3`, `.ec3`, `.caf`, `.mka`, `.mid`, `.midi`, `.smf` |
+| Material graphs | [<img src="https://raw.githubusercontent.com/storytold/materialcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.materialcraft.png" width="24" height="24" align="absmiddle" alt="MaterialCraft">](https://github.com/storytold/materialcraft) | `.mcraft`, `.sbs`, `.mcmat` |
+| 3D textures | [<img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.texturecraft.png" width="24" height="24" align="absmiddle" alt="TextureCraft">](https://github.com/storytold/texturecraft) | `.tcraft`, `.glb`, `.gltf`, `.fbx`, `.dae`, `.usd`, `.usda`, `.usdc`, `.usdz`, `.abc`, `.obj`, `.ply`, `.stl` |
 
-## Contributing
+## New features
 
-There are many ways in which you can participate in this project, for example:
+- 📝 16 built-in ArtCraft editors
+- 📁 New file icons
+- 🧩 Open VSX extension marketplace
+- 💻 `work` CLI
+- 🌐 Remote Linux server (`work-server`) with browser access and clipboard support
+- 🐳 Multi-architecture container builds (`amd64`, `arm64`)
+- ⚙️ Simplified CI/CD
 
-* [Submit bugs and feature requests](https://github.com/microsoft/vscode/issues), and help us verify them as they are checked in
-* Review [source code changes](https://github.com/microsoft/vscode/pulls)
-* Review the [documentation](https://github.com/microsoft/vscode-docs) and make pull requests for anything from typos to new content.
+## Removed
 
-If you are interested in fixing issues and contributing directly to the codebase, please see the document [How to Contribute](https://github.com/microsoft/vscode/wiki/How-to-Contribute), which covers the following:
+- 🤖 Upstream issue triage automation
+- 📐 Copilot’s `tsfmt` command
+- 📦 Deprecated dependencies
 
-* [How to build and run from source](https://github.com/microsoft/vscode/wiki/How-to-Contribute)
-* [The development workflow, including debugging and running tests](https://github.com/microsoft/vscode/wiki/How-to-Contribute#debugging)
-* [Coding guidelines](https://github.com/microsoft/vscode/wiki/Coding-Guidelines)
-* [Submitting pull requests](https://github.com/microsoft/vscode/wiki/How-to-Contribute#pull-requests)
-* [Finding an issue to work on](https://github.com/microsoft/vscode/wiki/How-to-Contribute#where-to-contribute)
-* [Contributing to translations](https://aka.ms/vscodeloc)
+<br >
 
-## Feedback
+---
 
-* Ask a question on [Stack Overflow](https://stackoverflow.com/questions/tagged/vscode)
-* [Request a new feature](CONTRIBUTING.md)
-* Upvote [popular feature requests](https://github.com/microsoft/vscode/issues?q=is%3Aopen+is%3Aissue+label%3Afeature-request+sort%3Areactions-%2B1-desc)
-* [File an issue](https://github.com/microsoft/vscode/issues)
-* Connect with the extension author community on [GitHub Discussions](https://github.com/microsoft/vscode-discussions/discussions) or [Slack](https://aka.ms/vscode-dev-community)
-* Follow [@code](https://x.com/code) and let us know what you think!
+<div align="center">
+LongLink 2026
 
-See our [wiki](https://github.com/microsoft/vscode/wiki/Feedback-Channels) for a description of each of these channels and information on some other available community-driven channels.
+[License](./LICENSE.txt) &nbsp; - &nbsp; [Contributing](./CONTRIBUTING.md) &nbsp; - &nbsp; [Code of Conduct](./CODE_OF_CONDUCT.md) &nbsp; - &nbsp; [Contact](mailto:info@longlink.dev)
 
-## Related Projects
+</div>
 
-Many of the core components and extensions to VS Code live in their own repositories on GitHub. For example, the [node debug adapter](https://github.com/microsoft/vscode-node-debug) and the [mono debug adapter](https://github.com/microsoft/vscode-mono-debug) repositories are separate from each other. For a complete list, please visit the [Related Projects](https://github.com/microsoft/vscode/wiki/Related-Projects) page on our [wiki](https://github.com/microsoft/vscode/wiki).
-
-## Bundled Extensions
-
-VS Code includes a set of built-in extensions located in the [extensions](extensions) folder, including grammars and snippets for many languages. Extensions that provide rich language support (inline suggestions, Go to Definition) for a language have the suffix `language-features`. For example, the `json` extension provides coloring for `JSON` and the `json-language-features` extension provides rich language support for `JSON`.
-
-## Development Container
-
-This repository includes a Visual Studio Code Dev Containers / GitHub Codespaces development container.
-
-* For [Dev Containers](https://aka.ms/vscode-remote/download/containers), use the **Dev Containers: Clone Repository in Container Volume...** command, which creates a Docker volume for better disk I/O on macOS and Windows.
-  * If you already have VS Code and Docker installed, you can also click [here](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/microsoft/vscode) to get started. This will cause VS Code to automatically install the Dev Containers extension if needed, clone the source code into a container volume, and spin up a dev container for use.
-
-* For Codespaces, install the [GitHub Codespaces](https://marketplace.visualstudio.com/items?itemName=GitHub.codespaces) extension in VS Code, and use the **Codespaces: Create New Codespace** command.
-
-Docker / the Codespace should have at least **4 cores and 6 GB of RAM (8 GB recommended)** to run a full build. See the [development container README](.devcontainer/README.md) for more information.
-
-## Code of Conduct
-
-This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/). For more information, see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
-
-## License
-
-Copyright (c) Microsoft Corporation. All rights reserved.
-
-Licensed under the [MIT](LICENSE.txt) license.
+---
