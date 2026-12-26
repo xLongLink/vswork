@@ -49,16 +49,20 @@ suite('changedFiles', () => {
 					'.github/workflows/workspace_image/image.ts',
 					'README.md',
 					'src/vs/base/browser/ui/button/button.css',
-					// Excluded by .eslint-ignore.
 					'extensions/git/src/api/git.d.ts',
+					'src/vs/workbench/contrib/terminal/browser/xterm-private.d.ts',
+					'extensions/html-language-features/server/lib/jquery.d.ts',
+					'src/vs/workbench/contrib/debug/common/debugProtocol.d.ts',
 				),
 				...deleted('src/vs/base/common/async.ts'),
 			], noFiles), {
 				kind: 'files',
 				files: [
 					'.github/workflows/workspace_image/image.ts',
+					'extensions/git/src/api/git.d.ts',
 					'src/vs/base/common/arrays.ts',
 					'src/vs/base/common/strings.ts',
+					'src/vs/workbench/contrib/terminal/browser/xterm-private.d.ts',
 				],
 				reason: 'changed files',
 			});
