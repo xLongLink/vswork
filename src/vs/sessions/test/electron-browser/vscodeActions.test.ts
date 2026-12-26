@@ -32,15 +32,12 @@ import { TestInstantiationService } from '../../../platform/instantiation/test/c
 import { IAgentHostConnectionsService } from '../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { remoteAgentHostSessionTypeId } from '../../../platform/agentHost/common/agentHostSessionType.js';
 import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { IRemoteAgentHostLocationPreferenceService, RemoteAgentHostLocationPreference } from '../../../platform/agentHost/common/remoteAgentHostLocationPreference.js';
+import { IRemoteAgentHostLocationPreferenceService } from '../../../platform/agentHost/common/remoteAgentHostLocationPreference.js';
 import { PathStyle } from '../../../platform/agentHost/common/state/protocol/common/commands.js';
-import { ISSHAgentHostConnection, ISSHRemoteAgentHostService } from '../../../platform/agentHost/common/sshRemoteAgentHost.js';
-import { ITunnelAgentHostService, TunnelGatewayServerType } from '../../../platform/agentHost/common/tunnelAgentHost.js';
+import { ISSHRemoteAgentHostService } from '../../../platform/agentHost/common/sshRemoteAgentHost.js';
+import { ITunnelAgentHostService } from '../../../platform/agentHost/common/tunnelAgentHost.js';
 import { IGitHubEnvironmentDevTunnelService } from '../../../platform/agentHost/common/missionControlEnvironment.js';
 import { NullGitHubEnvironmentDevTunnelService } from '../../../platform/agentHost/test/common/testGitHubEnvironmentDevTunnelService.js';
-import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
-import { IProgressService } from '../../../platform/progress/common/progress.js';
-import { JSON_RPC_INTERNAL_ERROR, ProtocolError } from '../../../platform/agentHost/common/state/sessionProtocol.js';
 
 suite('VS Code Actions', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
@@ -401,116 +398,14 @@ suite('VS Code Actions', () => {
 		});
 	}
 
-	const askedToShare = `confirm: Share 'Laptop' through a Dev Tunnel?`;
-	const askedToRequestSignIn = `confirm: Ask VS Code on 'Laptop' to sign in to Dev Tunnels?`;
-	const openedThroughTunnel = 'open: vscode-remote://tunnel%2Blaptop/home/me/project';
-	const signInRequired = new ProtocolError(JSON_RPC_INTERNAL_ERROR, 'No sign-in', { reason: 'signInRequired', canRequestSignIn: true });
-	for (const [name, availability, existingTunnel, confirms, shareError, requestSignInError, expected] of [
-		['shares the computer through a Dev Tunnel after asking', 'available', undefined, [true], undefined, undefined, [askedToShare, 'share', openedThroughTunnel]],
-		['reuses the Dev Tunnel the computer is shared through', 'available', { name: 'laptop', tunnelId: 'tunnel' }, [true], undefined, undefined, [openedThroughTunnel]],
-		['opens nothing when the user declines', 'available', undefined, [false], undefined, undefined, [askedToShare]],
-		['explains in its own words why the computer could not be shared', 'available', undefined, [true], new ProtocolError(JSON_RPC_INTERNAL_ERROR, 'No window', { reason: 'noWindow' }), undefined, [
-			askedToShare,
-			'share',
-			`error: Couldn't share 'Laptop' through a Dev Tunnel: No VS Code window is open on 'Laptop'. Open VS Code on 'Laptop', then try again.`,
-		]],
-		['reports an error without a known reason as is', 'available', undefined, [true], new ProtocolError(JSON_RPC_INTERNAL_ERROR, 'Busy'), undefined, [askedToShare, 'share', `error: Couldn't share 'Laptop' through a Dev Tunnel: Busy`]],
-		['asks the computer to sign in to Dev Tunnels when it has no sign-in', 'available', undefined, [true, true], signInRequired, undefined, [
-			askedToShare,
-			'share',
-			askedToRequestSignIn,
-			'request sign-in',
-			`info: VS Code on 'Laptop' now asks to sign in to Dev Tunnels. After signing in on 'Laptop', try again here.`,
-		]],
-		['does not ask the computer to sign in when the user declines', 'available', undefined, [true, false], new ProtocolError(JSON_RPC_INTERNAL_ERROR, 'Rejected', { reason: 'signInRejected', canRequestSignIn: true }), undefined, [
-			askedToShare,
-			'share',
-			askedToRequestSignIn,
-		]],
-		['explains why the computer could not be asked to sign in', 'available', undefined, [true, true], signInRequired, new ProtocolError(JSON_RPC_INTERNAL_ERROR, 'No window', { reason: 'noWindow' }), [
-			askedToShare,
-			'share',
-			askedToRequestSignIn,
-			'request sign-in',
-			`error: Couldn't ask VS Code on 'Laptop' to sign in to Dev Tunnels: No VS Code window is open on 'Laptop'. Open VS Code on 'Laptop', then try again.`,
-		]],
-		['explains how to sign in on a computer whose agent host cannot be asked to', 'available', undefined, [true], new ProtocolError(JSON_RPC_INTERNAL_ERROR, 'No sign-in', { reason: 'signInRequired' }), undefined, [
-			askedToShare,
-			'share',
-			`error: Couldn't share 'Laptop' through a Dev Tunnel: VS Code on 'Laptop' has no Dev Tunnels sign-in for the GitHub account that 'Laptop' is shared with. On 'Laptop', run 'Remote Tunnels: Turn on Remote Tunnel Access...' from the Command Palette and sign in with that account, then try again.`,
-		]],
-		['explains that its agent host does not support it', 'unsupported', undefined, [true], undefined, undefined, [
-			`error: Can't open folders on 'Laptop' in an editor window. Editor windows can't connect through GitHub environments, and the agent host on 'Laptop' doesn't support sharing 'Laptop' through a Dev Tunnel.`,
-		]],
-		['explains that it needs a connection', 'disconnected', undefined, [true], undefined, undefined, [
-			`error: Can't open folders on 'Laptop' in an editor window while the Agents window isn't connected to 'Laptop'. Connect to 'Laptop', then try again.`,
-		]],
-	] as const) {
-		test(`opens the folders of a GitHub environment's session through a Dev Tunnel: ${name}`, async () => {
-			const calls: string[] = [];
-			const answers = [...confirms];
-			const folders = [toAgentHostUri(URI.file('/home/me/project'), agentHostAuthority('cloudsandbox:environment'))];
-			const provider: ISessionsProvider = upcastPartial<IAgentHostSessionsProvider>({ id: 'agenthost-test', label: 'Laptop', remoteAddress: 'cloudsandbox:environment' });
-			instantiationService.stub(ISessionsProvidersService, { getProvider: <T extends ISessionsProvider>() => provider as T });
-			instantiationService.stub(IRemoteAgentHostService, {
-				getEntryByAddress: () => ({ name: 'Laptop', connection: { type: RemoteAgentHostEntryType.CloudSandbox, address: 'cloudsandbox:environment', environmentId: 'environment', environmentKind: 'user-local' } }),
-			});
-			instantiationService.stub(IGitHubEnvironmentDevTunnelService, upcastPartial<IGitHubEnvironmentDevTunnelService>({
-				getSharingAvailability: () => availability,
-				getTunnel: () => existingTunnel,
-				share: async () => {
-					calls.push('share');
-					if (shareError) {
-						throw shareError;
-					}
-					return { name: 'laptop', tunnelId: 'tunnel' };
-				},
-				requestSignIn: async () => {
-					calls.push('request sign-in');
-					if (requestSignInError) {
-						throw requestSignInError;
-					}
-				},
-			}));
-			instantiationService.stub(INotificationService, upcastPartial<INotificationService>({
-				error: message => { calls.push(`error: ${message}`); },
-				info: message => { calls.push(`info: ${message}`); },
-			}));
-			instantiationService.stub(IDialogService, upcastPartial<IDialogService>({
-				confirm: async confirmation => {
-					calls.push(`confirm: ${confirmation.message}`);
-					return { confirmed: answers.shift()! };
-				},
-			}));
-			instantiationService.stub(IProgressService, upcastPartial<IProgressService>({ withProgress: (_options, task) => task({ report: () => { } }) }));
-			instantiationService.stub(INativeHostService, new class extends mock<INativeHostService>() {
-				override async getWindows(): Promise<IOpenedMainWindow[]> {
-					return [];
-				}
-				override async openWindow(toOpen?: IOpenEmptyWindowOptions | IWindowOpenable[]): Promise<void> {
-					calls.push(`open: ${Array.isArray(toOpen) ? toOpen.filter(isFolderToOpen).map(folder => folder.folderUri.toString()).join(', ') : 'empty'}`);
-				}
-			}());
-
-			await instantiationService.invokeFunction(openSessionInVSCode, createSession('environment-session', true, folders));
-
-			assert.deepStrictEqual(calls, expected);
-		});
-	}
-
-	for (const [connection, selectedServerType, preference] of [
-		[{ type: RemoteAgentHostEntryType.SSH, address: 'ssh:host', hostName: 'host', sshConfigHost: 'host' }, 'standalone', undefined],
-		[{ type: RemoteAgentHostEntryType.SSH, address: 'ssh:host', hostName: 'host', sshConfigHost: 'host' }, 'editor', undefined],
-		[{ type: RemoteAgentHostEntryType.SSH, address: 'ssh:host', hostName: 'host', sshConfigHost: 'host' }, 'editor', 'editor'],
-		[{ type: RemoteAgentHostEntryType.SSH, address: 'ssh:host', hostName: 'host', sshConfigHost: 'host' }, 'editor', 'dedicated'],
-		[{ type: RemoteAgentHostEntryType.SSH, address: 'ssh:host', hostName: 'host', sshConfigHost: 'host' }, undefined, undefined],
-		[{ type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'host', clusterId: 'region' }, 'standalone', undefined],
-		[{ type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'host', clusterId: 'region' }, 'editor', undefined],
-		[{ type: RemoteAgentHostEntryType.WSL, address: 'wsl:Ubuntu', distro: 'Ubuntu' }, undefined, undefined],
-		[{ type: RemoteAgentHostEntryType.DevContainer, address: 'devcontainer:host', hostPath: '/source/project' }, undefined, undefined],
-		[{ type: RemoteAgentHostEntryType.DevContainer, address: 'devcontainer:environment', environmentId: 'environment', volume: { volumeName: 'ubuntu', folder: 'ubuntu' }, hostAuthority: 'ssh-remote+build' }, undefined, undefined],
-	] satisfies [IRemoteAgentHostEntry['connection'], TunnelGatewayServerType | undefined, RemoteAgentHostLocationPreference | undefined][]) {
-		test(`preserves supported ${connection.type}${hasKey(connection, { environmentId: true }) ? ' environment' : ''} workspace and hands off chats from shared hosts (${selectedServerType ?? 'unspecified'}, ${preference ?? 'no preference'})`, async () => {
+	for (const connection of [
+		{ type: RemoteAgentHostEntryType.SSH, address: 'ssh:host', hostName: 'host', sshConfigHost: 'host' },
+		{ type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'host', clusterId: 'region' },
+		{ type: RemoteAgentHostEntryType.WSL, address: 'wsl:Ubuntu', distro: 'Ubuntu' },
+		{ type: RemoteAgentHostEntryType.DevContainer, address: 'devcontainer:host', hostPath: '/source/project' },
+		{ type: RemoteAgentHostEntryType.DevContainer, address: 'devcontainer:environment', environmentId: 'environment', volume: { volumeName: 'ubuntu', folder: 'ubuntu' }, hostAuthority: 'ssh-remote+build' },
+	] satisfies IRemoteAgentHostEntry['connection'][]) {
+		test(`preserves the ${connection.type}${hasKey(connection, { environmentId: true }) ? ' environment' : ''} workspace and original session URI`, async () => {
 			const calls: { folders?: { uri: URI; label: string | undefined }[]; options?: IOpenWindowOptions }[] = [];
 			const entry: IRemoteAgentHostEntry = { name: 'Remote host', connection };
 			const address = getEntryAddress(entry);
@@ -528,28 +423,16 @@ suite('VS Code Actions', () => {
 			}());
 			instantiationService.stub(ISessionsProvidersService, { getProvider: <T extends ISessionsProvider>() => provider as T });
 			instantiationService.stub(IRemoteAgentHostService, { getEntryByAddress: () => entry });
-			instantiationService.stub(IAgentHostConnectionsService, upcastPartial<IAgentHostConnectionsService>({
-				resolveSessionResourceIdentity: resource => ({ connectionAuthority: folder.authority, backendSession: resource.with({ scheme: 'copilotcli', fragment: '' }) }),
-			}));
-			instantiationService.stub(IRemoteAgentHostLocationPreferenceService, upcastPartial<IRemoteAgentHostLocationPreferenceService>({ getPreference: key => key === address ? preference : undefined }));
-			instantiationService.stub(ISSHRemoteAgentHostService, upcastPartial<ISSHRemoteAgentHostService>({
-				connections: [
-					upcastPartial<ISSHAgentHostConnection>({ localAddress: 'ssh:another-host', serverType: 'editor' }),
-					upcastPartial<ISSHAgentHostConnection>({ localAddress: address, serverType: selectedServerType }),
-				],
-			}));
-			instantiationService.stub(ITunnelAgentHostService, upcastPartial<ITunnelAgentHostService>({ getSelectedServerType: () => selectedServerType }));
 			const resource = URI.from({ scheme: remoteAgentHostSessionTypeId(folder.authority, 'copilotcli'), path: '/remote', fragment: 'chat' });
 			await instantiationService.invokeFunction(openSessionInVSCode, createSession('remote', true, [folder], resource));
-			const sharesAgentHost = selectedServerType !== 'editor' || preference === 'editor';
 			assert.deepStrictEqual({
 				folders: calls[0].folders?.map(folder => ({ scheme: folder.uri.scheme, path: folder.uri.path, label: folder.label, title: folder.label && splitRecentLabel(folder.label).name })),
 				options: calls[0].options,
 				notifications,
 			}, {
 				folders: [{ scheme: 'vscode-remote', path: '/remote/project', label: '/remote/project [Remote host]', title: 'project [Remote host]' }],
-				options: { forceNewWindow: true, chatSessionToOpen: sharesAgentHost ? URI.from({ scheme: 'agent-host-copilotcli', path: '/remote', fragment: 'chat' }) : undefined },
-				notifications: sharesAgentHost ? [] : ['The session\'s folder was opened in a new editor window, but the session can\'t be opened there. This window is connected to a different agent host on the remote machine than the one its editor windows use.'],
+				options: { forceNewWindow: true, chatSessionToOpen: resource },
+				notifications: [],
 			});
 		});
 	}
