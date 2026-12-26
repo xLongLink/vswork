@@ -156,7 +156,7 @@ export function withFormatting(text: string, edit: Edit, formattingOptions: Form
 	return [{ offset: begin, length: editLength, content: newText.substring(begin, end) }];
 }
 
-export function applyEdit(text: string, edit: Edit): string {
+function applyEdit(text: string, edit: Edit): string {
 	return text.substring(0, edit.offset) + edit.content + text.substring(edit.offset + edit.length);
 }
 
