@@ -636,9 +636,6 @@ importers:
       readable-stream:
         specifier: ^3.6.0
         version: 3.6.0
-      rimraf:
-        specifier: ^2.2.8
-        version: 2.6.3
       sinon:
         specifier: ^12.0.1
         version: 12.0.1
@@ -2030,18 +2027,12 @@ importers:
       '@types/node':
         specifier: 24.x
         version: 24.12.4
-      '@types/rimraf':
-        specifier: ^2.0.4
-        version: 2.0.4
       '@types/tmp':
         specifier: 0.1.0
         version: 0.1.0
       minimist:
         specifier: ^1.2.8
         version: 1.2.8
-      rimraf:
-        specifier: ^2.6.1
-        version: 2.7.1
       tmp:
         specifier: 0.2.7
         version: 0.2.7
@@ -5162,9 +5153,6 @@ packages:
   '@types/estree@1.0.9':
     resolution: {integrity: sha512-GhdPgy1el4/ImP05X05Uw4cw2/M93BCUmnEvWZNStlCzEKME4Fkk+YpoA5OiHNQmoS7Cafb8Xa3Pya8m1Qrzeg==}
 
-  '@types/events@3.0.0':
-    resolution: {integrity: sha512-EaObqwIvayI5a8dCzhFrjKzVwKLxjoG9T6Ppd5CEo07LRKfQ8Yokw54r5+Wq7FaBQ+yXRvQAYPrHwya1/UFt9g==}
-
   '@types/express-serve-static-core@5.1.1':
     resolution: {integrity: sha512-v4zIMr/cX7/d2BpAEX3KNKL/JrT1s43s96lLvvdTmza1oEvDudCqK9aF/djc/SWgy8Yh0h30TZx5VpzqFCxk5A==}
 
@@ -5176,9 +5164,6 @@ packages:
 
   '@types/glob@5.0.38':
     resolution: {integrity: sha512-rTtf75rwyP9G2qO5yRpYtdJ6aU1QqEhWbtW55qEgquEDa6bXW0s2TWZfDm02GuppjEozOWG/F2UnPq5hAQb+gw==}
-
-  '@types/glob@7.1.1':
-    resolution: {integrity: sha512-1Bh06cbWJUHMC97acuD6UMG29nMt0Aqz1vF3guLfG+kHHJhy3AyohZFFxYk2f7Q1SQIrNwvncxAE0N/9s70F2w==}
 
   '@types/glob@7.1.3':
     resolution: {integrity: sha512-SEYeGAIQIQX8NN6LDKprLjbrd5dARM5EXsd8GI/A5l0apYI1fGMWgPHSe4ZKL4eozlAyI+doUE9XbYS4xCkQ1w==}
@@ -5311,9 +5296,6 @@ packages:
 
   '@types/react@17.0.44':
     resolution: {integrity: sha512-Ye0nlw09GeMp2Suh8qoOv0odfgCoowfM/9MG6WeRD60Gq9wS90bdkdRtYbRkNhXOpG4H+YXGvj4wOWhAC0LJ1g==}
-
-  '@types/rimraf@2.0.4':
-    resolution: {integrity: sha512-8gBudvllD2A/c0CcEX/BivIDorHFt5UI5m46TsNj8DjWCCTTZT74kEe4g+QsY7P/B9WdO98d82zZgXO/RQzu2Q==}
 
   '@types/scheduler@0.16.4':
     resolution: {integrity: sha512-2L9ifAGl7wmXwP4v3pN4p2FLhD0O1qsJpvKmNin5VA8+UvNVb447UDaAEV6UdrkA+m/Xs58U1RFps44x6TFsVQ==}
@@ -10495,10 +10477,6 @@ packages:
     resolution: {integrity: sha512-mwqeW5XsA2qAejG46gYdENaxXjx9onRNCfn7L0duuP4hCuTIi/QO7PDK07KJfp1d+izWPrzEJDcSqBa0OZQriA==}
     hasBin: true
 
-  rimraf@2.7.1:
-    resolution: {integrity: sha512-uWjbaKIK3T1OSVptzX7Nl6PvQ3qAGtKEtVRjRuazjfL3Bx5eI409VZSqgND+4UNnmzLVdPj9FqFJNPqBZFve4w==}
-    hasBin: true
-
   rimraf@6.0.1:
     resolution: {integrity: sha512-9dkvaxAsk/xNXSJzMgFqqMCuFgt2+KsOFek3TMLfo8NCPfWpBmqwyNn5Y+NX56QUYfCtsyhF3ayiboEoUmJk/A==}
     engines: {node: 20 || >=22}
@@ -15557,8 +15535,6 @@ snapshots:
 
   '@types/estree@1.0.9': {}
 
-  '@types/events@3.0.0': {}
-
   '@types/express-serve-static-core@5.1.1':
     dependencies:
       '@types/node': 24.13.2
@@ -15578,12 +15554,6 @@ snapshots:
     dependencies:
       '@types/minimatch': 3.0.3
       '@types/node': 24.13.2
-
-  '@types/glob@7.1.1':
-    dependencies:
-      '@types/events': 3.0.0
-      '@types/minimatch': 3.0.3
-      '@types/node': 24.12.4
 
   '@types/glob@7.1.3':
     dependencies:
@@ -15709,11 +15679,6 @@ snapshots:
       '@types/prop-types': 15.7.8
       '@types/scheduler': 0.16.4
       csstype: 3.1.3
-
-  '@types/rimraf@2.0.4':
-    dependencies:
-      '@types/glob': 7.1.1
-      '@types/node': 24.12.4
 
   '@types/scheduler@0.16.4': {}
 
@@ -21657,10 +21622,6 @@ snapshots:
   reusify@1.0.4: {}
 
   rimraf@2.6.3:
-    dependencies:
-      glob: 7.2.3
-
-  rimraf@2.7.1:
     dependencies:
       glob: 7.2.3
 

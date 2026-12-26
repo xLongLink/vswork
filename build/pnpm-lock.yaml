@@ -277,9 +277,6 @@ importers:
       '@types/p-all':
         specifier: ^1.0.0
         version: 1.0.0
-      '@types/rimraf':
-        specifier: ^2.0.4
-        version: 2.0.4
       '@types/svgo':
         specifier: 2.6.4
         version: 2.6.4
@@ -1254,9 +1251,6 @@ packages:
 
   '@types/responselike@1.0.3':
     resolution: {integrity: sha512-H/+L+UkTV33uf49PH5pCAUBVPNj2nDBXTN+qS1dOwyyg24l3CcicicCA7ca+HMvJBZcFgl5r8e+RR6elsb4Lyw==}
-
-  '@types/rimraf@2.0.4':
-    resolution: {integrity: sha512-8gBudvllD2A/c0CcEX/BivIDorHFt5UI5m46TsNj8DjWCCTTZT74kEe4g+QsY7P/B9WdO98d82zZgXO/RQzu2Q==}
 
   '@types/svgo@2.6.4':
     resolution: {integrity: sha512-l4cmyPEckf8moNYHdJ+4wkHvFxjyW6ulm9l4YGaOxeyBWPhBOT0gvni1InpFPdzx1dKf/2s62qGITwxNWnPQng==}
@@ -3345,11 +3339,6 @@ snapshots:
 
   '@types/responselike@1.0.3':
     dependencies:
-      '@types/node': 24.12.4
-
-  '@types/rimraf@2.0.4':
-    dependencies:
-      '@types/glob': 7.1.1
       '@types/node': 24.12.4
 
   '@types/svgo@2.6.4':

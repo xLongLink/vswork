@@ -6,7 +6,6 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import rimraf from 'rimraf';
 import { merge } from './streams.ts';
 import { rename } from './gulp/facade.ts';
 import vfs from 'vinyl-fs';
@@ -136,7 +135,7 @@ function syncMarketplaceExtension(extension: IExtensionDefinition): Stream {
 		return Readable.from([]);
 	}
 
-	rimraf.sync(getExtensionPath(extension));
+	fs.rmSync(getExtensionPath(extension), { recursive: true, force: true, maxRetries: 3 });
 
 	return getExtensionDownloadStream(extension)
 		.pipe(vfs.dest('.build/builtInExtensions'))

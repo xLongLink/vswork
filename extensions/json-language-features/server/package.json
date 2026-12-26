@@ -26,7 +26,7 @@
     "prepublishOnly": "pnpm run clean && pnpm run compile",
     "compile": "pnpm exec gulp compile-extension:json-language-features-server",
     "watch": "pnpm exec gulp watch-extension:json-language-features-server",
-    "clean": "../../../node_modules/.bin/rimraf out",
+    "clean": "node -e \"require('node:fs').rmSync('out', { recursive: true, force: true, maxRetries: 3 })\"",
     "update-dependencies": "pnpm install vscode-languageserver@latest && pnpm install vscode-json-languageservice@next",
     "version": "git commit -m \"JSON Language Server $npm_package_version\" package.json"
   }
