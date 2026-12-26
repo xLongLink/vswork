@@ -517,6 +517,8 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 
 	// Create shared NLS collector (only used if doNls is true)
 	const nlsCollector = createNLSCollector();
+	const sourceMaps = !process.env['VSCODE_NO_SOURCEMAP'];
+	const localization = doNls ? nlsPlugin({ baseDir: path.join(REPO_ROOT, SRC_DIR), collector: nlsCollector }) : undefined;
 	const preserveEnglish = false; // Production mode: replace messages with null
 
 	// Get entry points based on target
@@ -542,11 +544,8 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 		}
 		// Add content mapper plugin to inject product config and builtin extensions
 		plugins.push(contentMapperPlugin);
-		if (doNls) {
-			plugins.unshift(nlsPlugin({
-				baseDir: path.join(REPO_ROOT, SRC_DIR),
-				collector: nlsCollector,
-			}));
+		if (localization) {
+			plugins.unshift(localization);
 		}
 
 		// For entry points that bundle CSS, we need to use outdir instead of outfile
@@ -554,7 +553,7 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 		const needsCssBundling = bundleCssEntryPoints.has(entryPoint);
 
 		const buildOptions: esbuild.BuildOptions = {
-			...getBundleOptions(doMinify, 'neutral'),
+			...getBundleOptions(doMinify, 'neutral', sourceMaps),
 			...(mobile ? { absWorkingDir: REPO_ROOT, metafile: true } : {}),
 			entryPoints: needsCssBundling
 				? [{ in: entryPath, out: entryPoint }]
@@ -588,15 +587,12 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 		if (entry === 'main') {
 			bootstrapPlugins.push(mainImplExternalPlugin());
 		}
-		if (doNls) {
-			bootstrapPlugins.unshift(nlsPlugin({
-				baseDir: path.join(REPO_ROOT, SRC_DIR),
-				collector: nlsCollector,
-			}));
+		if (localization) {
+			bootstrapPlugins.unshift(localization);
 		}
 
 		const result = await esbuild.build({
-			...getBundleOptions(doMinify, 'node'),
+			...getBundleOptions(doMinify, 'node', sourceMaps),
 			entryPoints: [entryPath],
 			outfile: outPath,
 			plugins: bootstrapPlugins,
@@ -703,7 +699,8 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 
 	if (doMinify && target === 'desktop') {
 		const file = path.join(outDirPath, `${desktopWorkbenchEntryPoint}.js`);
-		assertOneByteStartupBundle(file, await fs.promises.readFile(file, 'utf8'), () => fs.readFileSync(`${file}.map`, 'utf8'));
+		const readSourceMap = sourceMaps ? () => fs.readFileSync(`${file}.map`, 'utf8') : undefined;
+		assertOneByteStartupBundle(file, await fs.promises.readFile(file, 'utf8'), readSourceMap);
 	}
 
 	// Syntax-check JS files that were post-processed (mangle-privates, NLS).
