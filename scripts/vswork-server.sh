@@ -8,7 +8,7 @@ trap 'rm -rf "$root"' EXIT
 mkdir -p dist "$root"/{DEBIAN,opt,usr/bin}
 app="$root/opt/vswork-server"
 cp -a "$source_dir" "$app"
-cp LICENSE.txt licenses/code-server.txt "$app/"
+cp LICENSE.txt "$app/"
 ln -s /opt/vswork-server/bin/work-server "$root/usr/bin/work-server"
 cat > "$root/DEBIAN/control" <<EOF
 Package: vswork-server

@@ -12,10 +12,8 @@ server/out/**
 server/test/**
 server/bin/**
 server/build/**
-server/lib/cgmanifest.json
 server/package-lock.json
 server/.npmignore
 package-lock.json
 **/esbuild*.mts
 CONTRIBUTING.md
-cgmanifest.json

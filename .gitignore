@@ -11,6 +11,9 @@ package-lock.json
 .tmp/
 .build/
 /extensionsCG/
+/cgmanifest.json
+/cglicenses.json
+/extensions/copilot/chat-lib/LICENSE.txt
 .vscode/extensions/**/out/
 extensions/**/dist/
 src/vs/base/browser/ui/codicons/codicon/codicon.ttf

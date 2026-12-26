@@ -1,10 +1,10 @@
 ---
-applyTo: '{ThirdPartyNotices.txt,cli/ThirdPartyNotices.txt,cglicenses.json,cgmanifest.json}'
+applyTo: 'LICENSE.txt'
 ---
 
 # OSS License Review
 
-When reviewing changes to these files, verify:
+Review the sections in `LICENSE.txt` by their original paths. Run `node build/lib/licenses.ts` to generate the root Component Governance files before manual scans. Edit the source sections, since the next scan overwrites generated files.
 
 ## ThirdPartyNotices.txt
 
