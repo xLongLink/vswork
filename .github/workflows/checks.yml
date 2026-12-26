@@ -3,8 +3,6 @@ name: VSWork checks
 on:
   pull_request:
     branches: [main]
-  merge_group:
-    types: [checks_requested]
   push:
     branches: [main]
     paths:
@@ -46,14 +44,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
       SUITE: ${{ matrix.suite }}
       AGENT_HOST_TEST_PROFILE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.revision || github.sha }}
-          fetch-depth: ${{ github.event_name == 'merge_group' && '0' || '2' }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -90,14 +88,12 @@ jobs:
         run: |
           plan=.build/test-plan
           printf '%s\n' src/vs/base/test/common/arrays.test.ts src/vs/editor/test/common/core/range.test.ts >> "$plan/unit.txt"
-          if [[ "$GITHUB_EVENT_NAME" == merge_group || '${{ steps.scope.outputs.artcraft }}' == true ]]; then
-            printf '%s\n' src/vs/platform/files/test/browser/fileService.test.ts src/vs/workbench/test/browser/parts/editor/editorInput.test.ts src/vs/workbench/services/workingCopy/test/browser/storedFileWorkingCopy.test.ts >> "$plan/unit.txt"
-          fi
+          printf '%s\n' src/vs/platform/files/test/browser/fileService.test.ts src/vs/workbench/test/browser/parts/editor/editorInput.test.ts src/vs/workbench/services/workingCopy/test/browser/storedFileWorkingCopy.test.ts >> "$plan/unit.txt"
           sort -u -o "$plan/unit.txt" "$plan/unit.txt"
           echo "UNIT_ARGS=--runList $plan/unit.txt" >> "$GITHUB_ENV"
           if [[ "$SUITE" == integration ]] && jq -e '.integration.select' "$plan/plan.json"; then
             if [[ "$GITHUB_EVENT_NAME" == pull_request && '${{ steps.scope.outputs.routine }}' == true && $(wc -l < "$plan/unit.txt") -le 100 ]] && grep -q '^src/vs/platform/agentHost/' "$plan/integration.txt"; then
-              echo 'Deferring indirect Agent Host coverage to the required merge group'
+              echo 'Running the Agent Host handshake here and full coverage nightly and before release'
               sed -i '/^src\/vs\/platform\/agentHost\//d' "$plan/integration.txt"
               echo 'src/vs/platform/agentHost/test/node/protocol/handshake.integrationTest.ts' >> "$plan/integration.txt"
             fi
@@ -255,4 +251,4 @@ jobs:
     steps:
       - run: |
           test '${{ needs.tests.result }}' = success
-          test '${{ needs.desktop.result }}' = '${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'skipped' || 'success' }}'
+          test '${{ needs.desktop.result }}' = '${{ github.event_name == 'pull_request' && 'skipped' || 'success' }}'
