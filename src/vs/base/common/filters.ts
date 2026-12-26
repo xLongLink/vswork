@@ -956,7 +956,8 @@ function _doScore(
 	if (wordPos + 1 === wordLen) {
 		// we always penalize gaps, but this gives unfair advantages to a match that would match the last character in the word
 		// so pretend there is a gap after the last character in the word to normalize things
-		score -= isGapLocation ? 3 : 5;
+		// At the word start there is no preceding boundary to reward for an uppercase letter.
+		score -= wordPos > wordStart && isGapLocation ? 3 : 5;
 	}
 
 	return score;
