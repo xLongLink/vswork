@@ -86,7 +86,7 @@ export function format(documentText: string, range: Range | undefined, options: 
 	let indentLevel = 0;
 	let indentValue: string;
 	if (options.insertSpaces) {
-		indentValue = repeat(' ', options.tabSize || 4);
+		indentValue = ' '.repeat(Math.max(0, Math.ceil(options.tabSize || 4)));
 	} else {
 		indentValue = '\t';
 	}
@@ -95,7 +95,7 @@ export function format(documentText: string, range: Range | undefined, options: 
 	let hasError = false;
 
 	function newLineAndIndent(): string {
-		return eol + repeat(indentValue, initialIndentLevel + indentLevel);
+		return eol + indentValue.repeat(Math.max(0, initialIndentLevel + indentLevel));
 	}
 	function scanNext(): SyntaxKind {
 		let token = scanner.scan();
@@ -118,7 +118,7 @@ export function format(documentText: string, range: Range | undefined, options: 
 
 	if (firstToken !== SyntaxKind.EOF) {
 		const firstTokenStart = scanner.getTokenOffset() + formatTextStart;
-		const initialIndent = repeat(indentValue, initialIndentLevel);
+		const initialIndent = indentValue.repeat(Math.max(0, initialIndentLevel));
 		addEdit(initialIndent, formatTextStart, firstTokenStart);
 	}
 
@@ -213,14 +213,6 @@ export function toFormattedString(obj: unknown, options: FormattingOptions) {
 		return content.replace(/\r\n|\r|\n/g, options.eol);
 	}
 	return content;
-}
-
-function repeat(s: string, count: number): string {
-	let result = '';
-	for (let i = 0; i < count; i++) {
-		result += s;
-	}
-	return result;
 }
 
 function computeIndentLevel(content: string, options: FormattingOptions): number {

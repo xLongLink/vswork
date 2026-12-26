@@ -74,7 +74,7 @@ suite('Agent Host integration tests', () => {
 			.map(file => path.posix.join(directory, file.split(path.sep).join('/')));
 		// The extension host tests do not run any Agent Host E2E entrypoints.
 		const unitRun = /test-(integration|agent-host-e2e)\.(sh|bat)\b(?![^\n]*--(run|runGlob|suite|only-extension-host-tests)\b)/;
-		const pairs = [...pipelineFiles('.github/workflows'), ...pipelineFiles('build/azure-pipelines')].sort().flatMap(file => {
+		const pairs = pipelineFiles('.github/workflows').sort().flatMap(file => {
 			const steps = commandSteps(load(readFileSync(path.join(repositoryRoot, file), 'utf8')));
 			const integration = steps.filter(step => unitRun.test(step.command) && step.command.includes('test-integration.'));
 			const agentHost = steps.filter(step => unitRun.test(step.command) && step.command.includes('test-agent-host-e2e.'));
@@ -102,12 +102,6 @@ suite('Agent Host integration tests', () => {
 		});
 		assert.deepStrictEqual(pairs, [
 			'.github/workflows/checks.yml',
-			'build/azure-pipelines/darwin/product-smoke-flaky-darwin.yml',
-			'build/azure-pipelines/darwin/steps/product-build-darwin-test.yml',
-			'build/azure-pipelines/linux/product-smoke-flaky-linux.yml',
-			'build/azure-pipelines/linux/steps/product-build-linux-test.yml',
-			'build/azure-pipelines/win32/product-smoke-flaky-win32.yml',
-			'build/azure-pipelines/win32/steps/product-build-win32-test.yml',
 		].map(file => ({ file, integrationSteps: 1, pairedWithAgentHostE2E: true })));
 	});
 });

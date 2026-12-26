@@ -44,12 +44,6 @@ jobs:
         run: |
           git fetch --depth=1 origin "$GITHUB_SHA"
           git restore --source=FETCH_HEAD build/win32/code.iss
-      - if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $tool = Get-Item "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
-          if (!$tool) { throw 'Windows SDK SignTool missing' }
-          $tool.DirectoryName >> $env:GITHUB_PATH
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -61,7 +55,7 @@ jobs:
           npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
           VSCODE_SKIP_REMOTE_INSTALL=1 pnpm install --frozen-lockfile
-          pnpm run gulp vscode-min
+          VSCODE_NO_SOURCEMAP=1 pnpm run gulp vscode-min
           mkdir dist
       - if: runner.os == 'Linux'
         run: |
@@ -113,7 +107,7 @@ jobs:
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
           # The separate remote install builds these modules for Node.js, not Electron.
           pnpm install --frozen-lockfile --allow-build='!@vscode/sqlite3,!@vscode/spdlog,!@parcel/watcher,!kerberos,!node-pty'
-          pnpm run gulp "vscode-reh-web-linux-$(node -p process.arch)-min"
+          VSCODE_NO_SOURCEMAP=1 pnpm run gulp "vscode-reh-web-linux-$(node -p process.arch)-min"
           bash build/artcraft/install.sh "../vscode-reh-web-linux-$(node -p process.arch)"
           GITHUB_REF_NAME="$RELEASE_TAG" bash scripts/vswork-server.sh
           sudo dpkg -i dist/*.deb

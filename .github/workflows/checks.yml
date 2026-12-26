@@ -91,7 +91,7 @@ jobs:
           fi
           npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
-          pnpm install --frozen-lockfile
+          GITHUB_TOKEN="${{ github.token }}" pnpm install --frozen-lockfile
       - name: Save shared pnpm store
         if: matrix.suite == 'cache' && steps.store.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4

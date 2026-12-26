@@ -64,6 +64,7 @@ suite('desktop workbench startup encoding', () => {
 	test('reports the first two-byte regex character at its TypeScript source', async () => {
 		const { file, code, readSourceMap } = await bundle('\nexport const flag = /[\u00ff\u0100]/u;', true, 'neutral');
 		assert.throws(() => assertOneByteStartupBundle(file, code, readSourceMap), /fixture\.ts:2:\d+ .*U\+0100/);
+		assert.throws(() => assertOneByteStartupBundle(file, code), /bundle\.js:\d+:\d+: U\+0100/);
 	});
 
 	test('reports an unmapped wide character in a retained comment as a full code point', async () => {
