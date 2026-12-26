@@ -6,9 +6,7 @@
 import * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as path from 'path';
-import { promisify } from 'util';
 
-import glob from 'glob';
 import gulpWatch from '../lib/watch/index.ts';
 import { nlsPlugin, createNLSCollector, finalizeNLS, postProcessNLS } from './nls-plugin.ts';
 import { convertPrivateFields, adjustSourceMap, type ConvertPrivateFieldsResult } from './private-to-property.ts';
@@ -20,14 +18,12 @@ import product from '../../product.json' with { type: 'json' };
 import packageJson from '../../package.json' with { type: 'json' };
 import { isWebExtension, type IScannedBuiltinExtension } from '../lib/extensions.ts';
 import { runBuildFast } from './build-fast.ts';
-import { copyFile, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, transpileFile } from './transpile.ts';
+import { copyFile, getOutputRelativePath, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, transpileFile } from './transpile.ts';
 import { copyResources } from './resources.ts';
 import { optimizeSvgFiles } from './svg.ts';
 import { assertOneByteStartupBundle, bundleAssetLoaders, desktopWorkbenchEntryPoint, getBundleOptions } from './bundle.ts';
 import { compileStandaloneFiles } from './standalone.ts';
 import { copyMobileLibraries, mobileDirectory, mobileEntryPoint, mobilePlugin, mobileQuality, packageMobileExtensions, prepareMobile, writeMobileManifest } from './mobile.ts';
-
-const globAsync = promisify(glob);
 
 // ============================================================================
 // Configuration
@@ -289,39 +285,16 @@ const SRC_NODE_MODULES = '**/node_modules/**';
  * Used for development/transpile builds only - production bundles use
  * copyResources() with curated per-target patterns instead.
  */
-async function copyAllNonTsFiles(outDir: string, excludeTests: boolean): Promise<void> {
+async function copyAllNonTsFiles(outDir: string, files: string[]): Promise<void> {
 	console.log(`[resources] Copying all non-TS files to ${outDir}...`);
 
-	const ignorePatterns = [
-		// Exclude .ts files but keep .d.ts files (they're needed at runtime for type references)
-		'**/*.ts',
-		SRC_NODE_MODULES,
-	];
-	if (excludeTests) {
-		ignorePatterns.push('**/test/**');
-	}
-
-	const files = await globAsync('**/*', {
-		cwd: path.join(REPO_ROOT, SRC_DIR),
-		nodir: true,
-		ignore: ignorePatterns,
-	});
-
-	// Re-include .d.ts files that were excluded by the *.ts ignore
-	const dtsFiles = await globAsync('**/*.d.ts', {
-		cwd: path.join(REPO_ROOT, SRC_DIR),
-		ignore: excludeTests ? [SRC_NODE_MODULES, '**/test/**'] : [SRC_NODE_MODULES],
-	});
-
-	const allFiles = [...new Set([...files, ...dtsFiles])];
-
-	await mapWithConcurrency(allFiles, MAX_CONCURRENT_FILE_OPERATIONS, file => {
+	await mapWithConcurrency(files, MAX_CONCURRENT_FILE_OPERATIONS, file => {
 		const srcPath = path.join(REPO_ROOT, SRC_DIR, file);
 		const destPath = path.join(REPO_ROOT, outDir, file);
 		return copyFile(srcPath, destPath);
 	});
 
-	console.log(`[resources] Copied ${allFiles.length} files`);
+	console.log(`[resources] Copied ${files.length} files`);
 }
 
 // ============================================================================
@@ -443,24 +416,31 @@ function fileContentMapperPlugin(outDir: string, target: BuildTarget): esbuild.P
 // ============================================================================
 
 async function transpile(outDir: string, excludeTests: boolean): Promise<void> {
-	// Find all .ts files
-	const ignorePatterns = ['**/*.d.ts', SRC_NODE_MODULES];
-	if (excludeTests) {
-		ignorePatterns.push('**/test/**');
+	const cwd = path.join(REPO_ROOT, SRC_DIR);
+	const exclude = excludeTests ? [SRC_NODE_MODULES, '**/test/**'] : [SRC_NODE_MODULES];
+	const files: { file: string; output: string }[] = [];
+	const resources: string[] = [];
+	for await (const entry of fs.promises.glob('**/*', { cwd, exclude, withFileTypes: true })) {
+		if (entry.isDirectory()) {
+			continue;
+		}
+		const file = path.relative(cwd, path.join(entry.parentPath, entry.name));
+		const output = getOutputRelativePath(file);
+		if (output !== file) {
+			files.push({ file, output });
+		} else {
+			resources.push(file);
+		}
 	}
-
-	const files = await globAsync('**/*.ts', {
-		cwd: path.join(REPO_ROOT, SRC_DIR),
-		ignore: ignorePatterns,
-	});
 
 	console.log(`[transpile] Found ${files.length} files`);
 
-	await mapWithConcurrency(files, MAX_CONCURRENT_FILE_OPERATIONS, file => {
-		const srcPath = path.join(REPO_ROOT, SRC_DIR, file);
-		const destPath = path.join(REPO_ROOT, outDir, file.replace(/\.ts$/, '.js'));
+	await mapWithConcurrency(files, MAX_CONCURRENT_FILE_OPERATIONS, ({ file, output }) => {
+		const srcPath = path.join(cwd, file);
+		const destPath = path.join(REPO_ROOT, outDir, output);
 		return transpileFile(srcPath, destPath);
 	});
+	await copyAllNonTsFiles(outDir, resources);
 }
 
 // ============================================================================
@@ -767,7 +747,6 @@ async function watch(): Promise<void> {
 	const t1 = Date.now();
 	try {
 		await transpile(outDir, false);
-		await copyAllNonTsFiles(outDir, false);
 		console.log(`Finished transpilation with 0 errors after ${Date.now() - t1} ms`);
 	} catch (err) {
 		console.error('[watch] Initial build failed:', err);
@@ -929,7 +908,6 @@ async function main(): Promise<void> {
 					console.log(`[transpile] ${SRC_DIR} → ${outDir}${options.excludeTests ? ' (excluding tests)' : ''}`);
 					const t1 = Date.now();
 					await transpile(outDir, options.excludeTests);
-					await copyAllNonTsFiles(outDir, options.excludeTests);
 					console.log(`[transpile] Done in ${Date.now() - t1}ms`);
 				}
 				break;
