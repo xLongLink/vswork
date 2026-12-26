@@ -1307,7 +1307,6 @@ suite('Sessions - View Menu', () => {
 			list.setItemCollapsed({ section: SessionInboxSection.Acknowledged }, !acknowledgedExpanded);
 			list.setSelectedItems(unrelatedSelection ? [{ session: other.resource }, { session: existingAcknowledged.resource }] : [{ session: session.resource }]);
 			const button = await retry(async () => {
-				mainWindow.focus();
 				list.focus();
 				assert.ok(list.setFocusedItem({ session: source === 'toolbar click' ? existingAcknowledged.resource : session.resource }));
 				const row = list.getItemRow({ session: session.resource })!;

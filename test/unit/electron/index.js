@@ -87,6 +87,7 @@ const args = minimist(process.argv.slice(2), {
 });
 
 const isCI = !!process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || !!process.env.GITHUB_WORKSPACE;
+const isolateWorkerDisplays = process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true';
 
 /**
  * With more failed tests and suites than this, a rerun repeats whole test files
@@ -262,11 +263,13 @@ function deserializeError(err) {
  * @returns {Promise<IAttemptResult>}
  */
 async function runFirstAttemptInWorkers(count) {
+	// A shared X server gives only one worker keyboard focus, even across separate Electron processes.
+	const args = [__filename, ...removeArgument(removeArgument(process.argv.slice(2), 'workers'), 'rerun-failed-files')];
 	const { failures, unattributedFailures } = await runInWorkers({
 		name: 'Electron unit tests',
 		count,
-		command: process.execPath,
-		args: [__filename, ...removeArgument(removeArgument(process.argv.slice(2), 'workers'), 'rerun-failed-files')],
+		command: isolateWorkerDisplays ? 'xvfb-run' : process.execPath,
+		args: isolateWorkerDisplays ? ['-a', process.execPath, ...args] : args,
 	});
 	// Only reruns check which tests passed
 	return { didFail: failures.length > 0 || unattributedFailures.length > 0, failures, passed: [], unattributedFailures };
@@ -714,7 +717,9 @@ app.on('ready', async () => {
 			}
 		});
 
-		if (isCI) {
+		if (isolateWorkerDisplays && args.worker) {
+			win.show();
+		} else if (isCI) {
 			// Hidden windows throttle requestAnimationFrame on Windows even when background throttling is disabled.
 			win.showInactive();
 		}
