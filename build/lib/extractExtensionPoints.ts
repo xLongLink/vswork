@@ -19,6 +19,7 @@
 import ts from 'typescript';
 import path from 'path';
 import fs from 'fs';
+import { spawnSync } from 'node:child_process';
 
 /**
  * Extract extension point names registered via `registerExtensionPoint` from
@@ -194,19 +195,29 @@ const rootDir = path.resolve(import.meta.dirname, '..', '..');
 const srcDir = path.join(rootDir, 'src');
 const outputPath = path.join(srcDir, 'vs', 'workbench', 'services', 'extensions', 'common', 'extensionPoints.json');
 
-function scanDirectory(dir: string): string[] {
+async function scanDirectory(dir: string): Promise<string[]> {
+	const { rgPath } = await import('@vscode/ripgrep-universal');
+	const result = spawnSync(rgPath, [
+		'--no-config', '--no-ignore', '--hidden', '--text', '--encoding', 'none',
+		'--files-with-matches', '--null', '--fixed-strings', '--glob', '*.ts',
+		'registerExtensionPoint', '.',
+	], { cwd: dir, encoding: 'utf8' });
+	if (result.error) {
+		throw result.error;
+	}
+	if (result.status === 1) {
+		return [];
+	}
+	if (result.status !== 0) {
+		throw new Error(result.stderr || `ripgrep failed: ${result.signal ?? result.status}`);
+	}
+
 	const names: string[] = [];
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const fullPath = path.join(dir, entry.name);
-		if (entry.isDirectory()) {
-			names.push(...scanDirectory(fullPath));
-		} else if (entry.name.endsWith('.ts')) {
-			const content = fs.readFileSync(fullPath, 'utf-8');
-			if (content.includes('registerExtensionPoint')) {
-				const sourceFile = ts.createSourceFile(fullPath, content, ts.ScriptTarget.Latest, true);
-				names.push(...extractExtensionPointNamesFromFile(sourceFile));
-			}
-		}
+	for (const file of result.stdout.split('\0').filter(Boolean)) {
+		const fullPath = path.join(dir, file);
+		const content = fs.readFileSync(fullPath, 'utf-8');
+		const sourceFile = ts.createSourceFile(fullPath, content, ts.ScriptTarget.Latest, true);
+		names.push(...extractExtensionPointNamesFromFile(sourceFile));
 	}
 	return names;
 }
@@ -215,8 +226,8 @@ function normalize(s: string): string {
 	return s.replace(/\r\n/g, '\n');
 }
 
-function main(): void {
-	const names = scanDirectory(path.join(srcDir, 'vs', 'workbench'));
+async function main(): Promise<void> {
+	const names = await scanDirectory(path.join(srcDir, 'vs', 'workbench'));
 	names.sort();
 	const output = JSON.stringify(names, undefined, '\t') + '\n';
 	try {
@@ -233,5 +244,8 @@ function main(): void {
 }
 
 if (import.meta.main) {
-	main();
+	main().catch(error => {
+		console.error(error);
+		process.exitCode = 1;
+	});
 }
