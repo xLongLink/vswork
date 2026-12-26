@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 /// <reference types="@types/vscode-webview" />
-import { provideVSCodeDesignSystem, vsCodeButton } from '@vscode/webview-ui-toolkit';
 
 interface SanitizableHTMLElement extends HTMLElement {
 	setHTML(html: string, options: { readonly sanitizer: Sanitizer | SanitizerConfig | SanitizerPresets }): void;
@@ -19,8 +18,6 @@ const snippetSanitizerElements: SanitizerElementWithAttributes[] = [
 	{ name: 'code' },
 	{ name: 'span', attributes: ['class', 'style'] },
 ];
-
-provideVSCodeDesignSystem().register(vsCodeButton());
 
 type Message = {
 	command: string;
@@ -78,11 +75,10 @@ function createSolutionElements(solution: Message['solutions'][number], index: n
 	snippetContainer.dataset.solutionIndex = String(index);
 	setSnippetHtml(snippetContainer, solution.htmlSnippet);
 
-	const acceptButton = document.createElement('vscode-button');
-	acceptButton.setAttribute('role', 'button');
+	const acceptButton = document.createElement('button');
+	acceptButton.type = 'button';
 	acceptButton.className = 'acceptButton';
 	acceptButton.id = `acceptButton${index}`;
-	acceptButton.setAttribute('appearance', 'secondary');
 	acceptButton.dataset.solutionIndex = String(index);
 	acceptButton.textContent = `Accept suggestion ${solutionNumber}`;
 
@@ -188,8 +184,8 @@ function initializeSolutionEventHandlers(): void {
 	});
 	solutionsContainer.addEventListener('click', (event) => {
 		const target = event.target as HTMLElement | null;
-		const button = target?.closest('vscode-button[data-solution-index]');
-		if (!(button instanceof HTMLElement)) {
+		const button = target?.closest('button[data-solution-index]');
+		if (!(button instanceof HTMLButtonElement)) {
 			return;
 		}
 		const index = extractSolutionIndex(button);

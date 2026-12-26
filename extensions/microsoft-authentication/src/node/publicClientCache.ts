@@ -9,7 +9,7 @@ import { ICachedPublicClientApplication, ICachedPublicClientApplicationManager }
 import { CachedPublicClientApplication } from './cachedPublicClientApplication';
 import { IAccountAccess, ScopedAccountAccess } from '../common/accountAccess';
 import { MicrosoftAuthenticationTelemetryReporter } from '../common/telemetryReporter';
-import { Environment } from '@azure/ms-rest-azure-env';
+import type { Environment } from '../common/environment';
 import { Config } from '../common/config';
 import { DEFAULT_REDIRECT_URI } from '../common/env';
 

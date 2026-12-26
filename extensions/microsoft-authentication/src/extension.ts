@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Environment, EnvironmentParameters } from '@azure/ms-rest-azure-env';
+import { environments, parseCustomEnvironment } from './common/environment';
 import Logger from './logger';
 import { MsalAuthProvider } from './node/authProvider';
 import { UriEventHandler } from './UriEventHandler';
@@ -19,13 +19,14 @@ export async function initMicrosoftSovereignCloudAuthProvider(
 	uriHandler: UriEventHandler
 ): Promise<Disposable | undefined> {
 	const environment = workspace.getConfiguration('microsoft-sovereign-cloud').get<string | undefined>('environment');
-	let authProviderName: string | undefined;
 	if (!environment) {
 		return undefined;
 	}
 
+	let authProviderName = environment;
+	let env = environments.get(environment);
 	if (environment === 'custom') {
-		const customEnv = workspace.getConfiguration('microsoft-sovereign-cloud').get<EnvironmentParameters>('customEnvironment');
+		const customEnv = workspace.getConfiguration('microsoft-sovereign-cloud').get<Record<string, unknown>>('customEnvironment');
 		if (!customEnv) {
 			const res = await window.showErrorMessage(l10n.t('You must also specify a custom environment in order to use the custom environment auth provider.'), l10n.t('Open settings'));
 			if (res) {
@@ -34,7 +35,8 @@ export async function initMicrosoftSovereignCloudAuthProvider(
 			return undefined;
 		}
 		try {
-			Environment.add(customEnv);
+			env = parseCustomEnvironment(customEnv);
+			authProviderName = env.name;
 		} catch (e) {
 			const message = l10n.t('Error validating custom environment setting: {0}', e.message);
 			Logger.error(message);
@@ -47,12 +49,8 @@ export async function initMicrosoftSovereignCloudAuthProvider(
 			}
 			return undefined;
 		}
-		authProviderName = customEnv.name;
-	} else {
-		authProviderName = environment;
 	}
 
-	const env = Environment.get(authProviderName);
 	if (!env) {
 		const message = l10n.t('The environment `{0}` is not a valid environment.', authProviderName);
 		Logger.error(message);

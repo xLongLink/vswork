@@ -168,6 +168,22 @@ export abstract class BaseSuggestionsPanel<TPanelCompletion extends BasePanelCom
 						.solutionHeading {
 							margin-top: 40px;
 						}
+						.acceptButton {
+							font: inherit;
+							color: var(--vscode-button-secondaryForeground);
+							background: var(--vscode-button-secondaryBackground);
+							border: 1px solid var(--vscode-button-border, transparent);
+							border-radius: 2px;
+							padding: 4px 11px;
+							cursor: pointer;
+						}
+						.acceptButton:hover {
+							background: var(--vscode-button-secondaryHoverBackground);
+						}
+						.acceptButton:focus-visible {
+							outline: 1px solid var(--vscode-focusBorder);
+							outline-offset: 2px;
+						}
 						pre:focus-visible {
 							border: 1px solid var(--vscode-focusBorder);
 							outline: none;
