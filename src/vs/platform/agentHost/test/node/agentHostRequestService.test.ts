@@ -869,7 +869,7 @@ suite('AgentHostRequestService', () => {
 		await service.request({ url: 'https://example.com/start', callSite: 'agentHostRequestService.test.redirectDefault' }, CancellationToken.None);
 		const defaultRedirect = proxyResolver.lastInit?.redirect;
 
-		assert.deepStrictEqual({ manualRedirect, defaultRedirect, status: manual.res.statusCode, location: manual.res.headers['location'] }, {
+		assert.deepStrictEqual({ manualRedirect, defaultRedirect, status: manual.res.statusCode, location: manual.res.headers.location }, {
 			manualRedirect: 'manual',
 			defaultRedirect: undefined,
 			status: 302,
@@ -947,7 +947,7 @@ suite('AgentHostRequestService', () => {
 			leaked: messages.filter(message => /SECRET|sig=|skoid=|=OID|=2026-10-09/.test(message)),
 			loggedLocation: messages.some(message => message.includes('"location":"https://acct.blob.core.windows.net/container/model.gguf?<redacted>"')),
 			loggedRequestId: messages.some(message => message.includes('req-1')),
-			response: { status: redirect.res.statusCode, location: redirect.res.headers['location'], contentLocation: redirect.res.headers['content-location'] },
+			response: { status: redirect.res.statusCode, location: redirect.res.headers.location, contentLocation: redirect.res.headers['content-location'] },
 			error: { name: failure?.name, message: failure?.message },
 		}, {
 			leaked: [],
@@ -974,7 +974,7 @@ suite('AgentHostRequestService', () => {
 		const service = disposables.add(new AgentHostRequestService(log, proxyResolver));
 		const redirect = await service.request({ url: signed, type: 'GET', followRedirects: 0, logUrl: false, callSite: 'agentHostRequestService.test.noUrl' }, CancellationToken.None);
 		await service.request({ url: `${signed}&x=/fail`, type: 'HEAD', logUrl: false, callSite: 'agentHostRequestService.test.noUrlError' }, CancellationToken.None).catch(() => undefined);
-		assert.deepStrictEqual({ messages, location: redirect.res.headers['location'] }, {
+		assert.deepStrictEqual({ messages, location: redirect.res.headers.location }, {
 			messages: [
 				'#1: acct.blob.core.windows.net - begin GET',
 				'#1: acct.blob.core.windows.net - end GET 302',
@@ -1124,7 +1124,7 @@ suite('NetworkDiagnosticsService', () => {
 
 		assert.deepStrictEqual({
 			setting: result.proxySettings[AgentHostProxyConfigKey.ProxyKerberosServicePrincipal],
-			environment: result.proxyEnv['COPILOT_PROXY_KERBEROS_SPN'],
+			environment: result.proxyEnv.COPILOT_PROXY_KERBEROS_SPN,
 		}, {
 			setting: 'HTTP/configured.proxy',
 			environment: 'HTTP/environment.proxy',

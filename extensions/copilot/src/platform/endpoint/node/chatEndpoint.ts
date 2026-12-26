@@ -383,7 +383,7 @@ export class ChatEndpoint implements IChatEndpoint {
 		// Remove tool calls from requests that don't support them
 		// We really shouldn't make requests to models that don't support tool calls with tools though
 		if (body && !this.supportsToolCalls) {
-			delete body['tools'];
+			delete body.tools;
 		}
 
 		// If the model doesn't support streaming, don't ask for a streamed request
@@ -416,7 +416,7 @@ export class ChatEndpoint implements IChatEndpoint {
 				}
 			});
 			// Add the messages & model back
-			body['messages'] = newMessages;
+			body.messages = newMessages;
 		}
 	}
 

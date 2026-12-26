@@ -417,7 +417,7 @@ export class OpenAIEndpoint extends ChatEndpoint {
 				if (!this.useMessagesApi && !this.useResponsesApi) {
 					// OpenAI Chat Completions thinking models (e.g. o1/o3) require `max_completion_tokens` instead of `max_tokens`.
 					// Responses bodies use `max_output_tokens` natively, and Messages requires `max_tokens` — neither needs this rename.
-					body['max_completion_tokens'] = body.max_tokens;
+					body.max_completion_tokens = body.max_tokens;
 					delete body.max_tokens;
 				}
 			}
@@ -427,7 +427,7 @@ export class OpenAIEndpoint extends ChatEndpoint {
 				delete body.max_tokens;
 			}
 			if (!this.useResponsesApi && !this.useMessagesApi && body.stream) {
-				body['stream_options'] = { 'include_usage': true };
+				body.stream_options = { 'include_usage': true };
 			}
 		}
 	}
@@ -443,7 +443,7 @@ export class OpenAIEndpoint extends ChatEndpoint {
 		if (this._modelUrl.includes('openai.azure')) {
 			headers['api-key'] = this._apiKey;
 		} else {
-			headers['Authorization'] = `Bearer ${this._apiKey}`;
+			headers.Authorization = `Bearer ${this._apiKey}`;
 		}
 		for (const [key, value] of Object.entries(this._customHeaders)) {
 			headers[key] = value;

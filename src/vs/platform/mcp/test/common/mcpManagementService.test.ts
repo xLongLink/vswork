@@ -1434,7 +1434,7 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 			assert.strictEqual(result.mcpServerConfiguration.inputs?.[0].password, true);
 
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
-				assert.strictEqual(result.mcpServerConfiguration.config.env?.['API_KEY'], 'Bearer ${input:api_key}');
+				assert.strictEqual(result.mcpServerConfiguration.config.env?.API_KEY, 'Bearer ${input:api_key}');
 			}
 		});
 	});

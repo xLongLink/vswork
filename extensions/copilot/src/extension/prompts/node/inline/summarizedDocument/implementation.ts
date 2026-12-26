@@ -267,7 +267,7 @@ export function summarizeDocumentsSyncImpl<TDocument extends AbstractDocument>(
 				label: (n.node.node?.kind || 'unknown') + ` (${allNodesWithScores.find(nws => nws.node === n)?.cost})`,
 				range: n.node.range,
 				children: n.childNodes,
-				isMarked: n['_surviving'],
+				isMarked: n.isSurviving,
 			}))
 		});
 
@@ -403,6 +403,10 @@ class SurvivingTextNode {
 	}
 
 	private _surviving = false;
+
+	get isSurviving(): boolean {
+		return this._surviving;
+	}
 
 	constructor(
 		public readonly node: TextNode,

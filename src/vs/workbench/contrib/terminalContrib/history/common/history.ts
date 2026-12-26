@@ -243,7 +243,7 @@ export async function fetchBashHistory(accessor: ServicesAccessor): Promise<IShe
 		return undefined;
 	}
 	const sourceLabel = '~/.bash_history';
-	const home = remoteEnvironment?.userHome?.fsPath ?? env['HOME'];
+	const home = remoteEnvironment?.userHome?.fsPath ?? env.HOME;
 	const resolvedFile = await fetchFileContents(home, '.bash_history', false, fileService, remoteAgentService);
 	if (resolvedFile === undefined) {
 		return undefined;
@@ -297,7 +297,7 @@ export async function fetchZshHistory(accessor: ServicesAccessor): Promise<IShel
 	}
 
 	const sourceLabel = '~/.zsh_history';
-	const home = remoteEnvironment?.userHome?.fsPath ?? env['HOME'];
+	const home = remoteEnvironment?.userHome?.fsPath ?? env.HOME;
 	const resolvedFile = await fetchFileContents(home, '.zsh_history', false, fileService, remoteAgentService);
 	if (resolvedFile === undefined) {
 		return undefined;
@@ -325,7 +325,7 @@ export async function fetchPythonHistory(accessor: ServicesAccessor): Promise<IS
 	const remoteEnvironment = await remoteAgentService.getEnvironment();
 
 	const sourceLabel = '~/.python_history';
-	const home = remoteEnvironment?.userHome?.fsPath ?? env['HOME'];
+	const home = remoteEnvironment?.userHome?.fsPath ?? env.HOME;
 	const resolvedFile = await fetchFileContents(home, '.python_history', false, fileService, remoteAgentService);
 
 	if (resolvedFile === undefined) {
@@ -358,11 +358,11 @@ export async function fetchPwshHistory(accessor: ServicesAccessor): Promise<IShe
 	const isFileWindows = remoteEnvironment?.os === OperatingSystem.Windows || !remoteEnvironment && isWindows;
 	let sourceLabel: string;
 	if (isFileWindows) {
-		folderPrefix = env['APPDATA'];
+		folderPrefix = env.APPDATA;
 		filePath = 'Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt';
 		sourceLabel = `$APPDATA\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`;
 	} else {
-		folderPrefix = remoteEnvironment?.userHome?.fsPath ?? env['HOME'];
+		folderPrefix = remoteEnvironment?.userHome?.fsPath ?? env.HOME;
 		filePath = '.local/share/powershell/PSReadline/ConsoleHost_history.txt';
 		sourceLabel = `~/${filePath}`;
 	}
@@ -440,7 +440,7 @@ export async function fetchFishHistory(accessor: ServicesAccessor): Promise<IShe
 	 *
 	 * (https://fishshell.com/docs/current/interactive.html#history-search)
 	 */
-	const overridenDataHome = env['XDG_DATA_HOME'];
+	const overridenDataHome = env.XDG_DATA_HOME;
 
 	// TODO: Unchecked fish behavior:
 	// What if XDG_DATA_HOME was defined but somehow $XDG_DATA_HOME/fish/fish_history
@@ -451,11 +451,11 @@ export async function fetchFishHistory(accessor: ServicesAccessor): Promise<IShe
 	let sourceLabel: string;
 	if (overridenDataHome) {
 		sourceLabel = '$XDG_DATA_HOME/fish/fish_history';
-		folderPrefix = env['XDG_DATA_HOME'];
+		folderPrefix = env.XDG_DATA_HOME;
 		filePath = 'fish/fish_history';
 	} else {
 		sourceLabel = '~/.local/share/fish/fish_history';
-		folderPrefix = remoteEnvironment?.userHome?.fsPath ?? env['HOME'];
+		folderPrefix = remoteEnvironment?.userHome?.fsPath ?? env.HOME;
 		filePath = '.local/share/fish/fish_history';
 	}
 	const resolvedFile = await fetchFileContents(folderPrefix, filePath, false, fileService, remoteAgentService);

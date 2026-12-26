@@ -437,7 +437,7 @@ describe('GitHubMcpDefinitionProvider', () => {
 			const resolved = await provider.resolveMcpServerDefinition(definitions[0], CancellationToken.None);
 
 			expect(resolved).toBeDefined();
-			expect(resolved.headers['Authorization']).toBe('Bearer test-token');
+			expect(resolved.headers.Authorization).toBe('Bearer test-token');
 		});
 
 		test('throws when no permissive token is available and session cannot be created', async () => {

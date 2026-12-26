@@ -184,7 +184,7 @@ export class CustomInstructionsService extends Disposable implements ICustomInst
 				const locations = new ResourceSet();
 				for (const extension of this.extensionService.all) {
 
-					const chatInstructions = extension.packageJSON['contributes']?.['chatInstructions'];
+					const chatInstructions = extension.packageJSON.contributes?.chatInstructions;
 					if (Array.isArray(chatInstructions)) {
 						for (const contribution of chatInstructions) {
 							if (contribution.path) {

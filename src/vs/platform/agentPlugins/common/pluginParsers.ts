@@ -326,7 +326,7 @@ export async function readPluginManifest(pluginUri: URI, format: IPluginFormatCo
 
 export function getPluginManifestComponent(format: IPluginFormatConfig, component: PluginComponent, manifest: Record<string, unknown> | undefined): unknown {
 	if (format.manifestExtensionNamespace) {
-		const extensions = manifest?.['extensions'];
+		const extensions = manifest?.extensions;
 		if (!extensions || typeof extensions !== 'object' || Array.isArray(extensions)) {
 			return undefined;
 		}
@@ -505,12 +505,12 @@ export function parseComponentPathConfig(raw: unknown): IComponentPathConfig {
 
 	if (typeof raw === 'object') {
 		const obj = raw as Record<string, unknown>;
-		if (Array.isArray(obj['paths'])) {
-			const paths = (obj['paths'] as unknown[])
+		if (Array.isArray(obj.paths)) {
+			const paths = (obj.paths as unknown[])
 				.filter(v => typeof v === 'string')
 				.map(v => v.trim())
 				.filter(v => v.length > 0);
-			const exclusive = obj['exclusive'] === true;
+			const exclusive = obj.exclusive === true;
 			return { paths, exclusive };
 		}
 	}
@@ -566,29 +566,29 @@ export function normalizeMcpServerConfiguration(rawConfig: unknown): IMcpServerC
 	}
 
 	const candidate = rawConfig as Record<string, unknown>;
-	const type = typeof candidate['type'] === 'string' ? candidate['type'] : undefined;
-	const transport = candidate['transport'] === 'sse' || candidate['transport'] === 'http' ? candidate['transport'] : undefined;
+	const type = typeof candidate.type === 'string' ? candidate.type : undefined;
+	const transport = candidate.transport === 'sse' || candidate.transport === 'http' ? candidate.transport : undefined;
 
-	const command = typeof candidate['command'] === 'string' ? candidate['command'] : undefined;
-	const url = typeof candidate['url'] === 'string' ? candidate['url'] : undefined;
-	const args = Array.isArray(candidate['args']) ? candidate['args'].filter((value): value is string => typeof value === 'string') : undefined;
-	const env = candidate['env'] && typeof candidate['env'] === 'object'
-		? Object.fromEntries(Object.entries(candidate['env'] as Record<string, unknown>)
+	const command = typeof candidate.command === 'string' ? candidate.command : undefined;
+	const url = typeof candidate.url === 'string' ? candidate.url : undefined;
+	const args = Array.isArray(candidate.args) ? candidate.args.filter((value): value is string => typeof value === 'string') : undefined;
+	const env = candidate.env && typeof candidate.env === 'object'
+		? Object.fromEntries(Object.entries(candidate.env as Record<string, unknown>)
 			.filter(([, value]) => typeof value === 'string' || typeof value === 'number' || value === null)
 			.map(([key, value]) => [key, value as string | number | null]))
 		: undefined;
-	const envFile = typeof candidate['envFile'] === 'string' ? candidate['envFile'] : undefined;
-	const cwd = typeof candidate['cwd'] === 'string' ? candidate['cwd'] : undefined;
-	const headers = candidate['headers'] && typeof candidate['headers'] === 'object'
-		? Object.fromEntries(Object.entries(candidate['headers'] as Record<string, unknown>)
+	const envFile = typeof candidate.envFile === 'string' ? candidate.envFile : undefined;
+	const cwd = typeof candidate.cwd === 'string' ? candidate.cwd : undefined;
+	const headers = candidate.headers && typeof candidate.headers === 'object'
+		? Object.fromEntries(Object.entries(candidate.headers as Record<string, unknown>)
 			.filter(([, value]) => typeof value === 'string')
 			.map(([key, value]) => [key, value as string]))
 		: undefined;
-	const rawOAuth = candidate['oauth'] && typeof candidate['oauth'] === 'object' ? candidate['oauth'] as Record<string, unknown> : undefined;
-	const oauthClientId = (typeof rawOAuth?.['clientId'] === 'string' ? rawOAuth['clientId'] : undefined)
-		?? (typeof candidate['oauthClientId'] === 'string' ? candidate['oauthClientId'] : undefined);
+	const rawOAuth = candidate.oauth && typeof candidate.oauth === 'object' ? candidate.oauth as Record<string, unknown> : undefined;
+	const oauthClientId = (typeof rawOAuth?.clientId === 'string' ? rawOAuth.clientId : undefined)
+		?? (typeof candidate.oauthClientId === 'string' ? candidate.oauthClientId : undefined);
 	const oauth = oauthClientId ? { clientId: oauthClientId } : undefined;
-	const dev = candidate['dev'] && typeof candidate['dev'] === 'object' ? candidate['dev'] as IMcpStdioServerConfiguration['dev'] : undefined;
+	const dev = candidate.dev && typeof candidate.dev === 'object' ? candidate.dev as IMcpStdioServerConfiguration['dev'] : undefined;
 
 	if (type === 'ws') {
 		return undefined;

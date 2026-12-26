@@ -139,20 +139,20 @@ function clearNativeBuildEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 function getRemoteEnv(): NodeJS.ProcessEnv {
 	const env: NodeJS.ProcessEnv = { ...process.env };
 	if (process.env['VSCODE_REMOTE_CC']) {
-		env['CC'] = process.env['VSCODE_REMOTE_CC'];
+		env.CC = process.env['VSCODE_REMOTE_CC'];
 	} else {
-		delete env['CC'];
+		delete env.CC;
 	}
 	if (process.env['VSCODE_REMOTE_CXX']) {
-		env['CXX'] = process.env['VSCODE_REMOTE_CXX'];
+		env.CXX = process.env['VSCODE_REMOTE_CXX'];
 	} else {
-		delete env['CXX'];
+		delete env.CXX;
 	}
-	if (process.env['CXXFLAGS']) { delete env['CXXFLAGS']; }
-	if (process.env['CFLAGS']) { delete env['CFLAGS']; }
-	if (process.env['LDFLAGS']) { delete env['LDFLAGS']; }
-	if (process.env['VSCODE_REMOTE_CXXFLAGS']) { env['CXXFLAGS'] = process.env['VSCODE_REMOTE_CXXFLAGS']; }
-	if (process.env['VSCODE_REMOTE_LDFLAGS']) { env['LDFLAGS'] = process.env['VSCODE_REMOTE_LDFLAGS']; }
+	if (process.env['CXXFLAGS']) { delete env.CXXFLAGS; }
+	if (process.env['CFLAGS']) { delete env.CFLAGS; }
+	if (process.env['LDFLAGS']) { delete env.LDFLAGS; }
+	if (process.env['VSCODE_REMOTE_CXXFLAGS']) { env.CXXFLAGS = process.env['VSCODE_REMOTE_CXXFLAGS']; }
+	if (process.env['VSCODE_REMOTE_LDFLAGS']) { env.LDFLAGS = process.env['VSCODE_REMOTE_LDFLAGS']; }
 	return env;
 }
 
@@ -201,10 +201,10 @@ async function main() {
 			// build/.pnpmfile.mjs sets the native module build variables: the `nativeBuild` field of
 			// build/package.json, the running Node.js version and the host architecture.
 			const env: NodeJS.ProcessEnv = { ...process.env };
-			if (process.env['CC']) { env['CC'] = 'gcc'; }
-			if (process.env['CXX']) { env['CXX'] = 'g++'; }
-			if (process.env['CXXFLAGS']) { env['CXXFLAGS'] = ''; }
-			if (process.env['LDFLAGS']) { env['LDFLAGS'] = ''; }
+			if (process.env['CC']) { env.CC = 'gcc'; }
+			if (process.env['CXX']) { env.CXX = 'g++'; }
+			if (process.env['CXXFLAGS']) { env.CXXFLAGS = ''; }
+			if (process.env['LDFLAGS']) { env.LDFLAGS = ''; }
 			nativeTasks.push(install(env));
 		} else if (dir === 'remote') {
 			// remote/.pnpmfile.mjs sets the native module build variables of remote/package.json.

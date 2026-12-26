@@ -155,9 +155,9 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
 	};
 
 	private static _osShellQuotes: IStringDictionary<IShellQuotingOptions> = {
-		'Linux': TerminalTaskSystem._shellQuotes['bash'],
-		'Mac': TerminalTaskSystem._shellQuotes['bash'],
-		'Windows': TerminalTaskSystem._shellQuotes['powershell']
+		'Linux': TerminalTaskSystem._shellQuotes.bash,
+		'Mac': TerminalTaskSystem._shellQuotes.bash,
+		'Windows': TerminalTaskSystem._shellQuotes.powershell
 	};
 
 	private _activeTasks: IStringDictionary<IActiveTerminalData>;

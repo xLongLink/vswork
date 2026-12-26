@@ -98,34 +98,34 @@ function parseSessionArtifactInputAt(rawArgs: unknown, toolName: string, accepts
 	}
 	const args = rawArgs as Record<string, unknown>;
 	const field = (name: string) => fieldPrefix ? `${fieldPrefix}.${name}` : name;
-	const type = args['type'];
+	const type = args.type;
 	if (typeof type !== 'string' || !(SESSION_ARTIFACT_TYPES as readonly string[]).includes(type)) {
 		throw new Error(`Invalid ${toolName} input: ${field('type')} must be one of ${SESSION_ARTIFACT_TYPES.join(', ')}.`);
 	}
-	if (typeof args['isArtifact'] !== 'boolean') {
+	if (typeof args.isArtifact !== 'boolean') {
 		throw new Error(`Invalid ${toolName} input: ${field('isArtifact')} must be a boolean — true for an artifact, false for a reference.`);
 	}
 
 	const artifactType = type as SessionArtifactType;
-	const mode = acceptsMode ? args['mode'] : undefined;
+	const mode = acceptsMode ? args.mode : undefined;
 	if (mode !== undefined && !isSessionArtifactMode(mode)) {
 		throw new Error(`Invalid ${toolName} input: ${field('mode')} must be one of ${SESSION_ARTIFACT_MODES.join(', ')}.`);
 	}
 	const input: { type: SessionArtifactType; label: string; isArtifact: boolean; link?: string; uri?: string; commitHash?: string; mode?: SessionArtifactMode } = {
 		...(mode !== undefined ? { mode } : {}),
 		type: artifactType,
-		label: requireString(args['label'], field('label'), toolName),
-		isArtifact: args['isArtifact'],
+		label: requireString(args.label, field('label'), toolName),
+		isArtifact: args.isArtifact,
 	};
 
 	if (linkTypes.has(artifactType)) {
-		input.link = requireWebLink(args['link'], field('link'), toolName);
+		input.link = requireWebLink(args.link, field('link'), toolName);
 	}
 	if (uriTypes.has(artifactType)) {
-		input.uri = requireUri(args['uri'], field('uri'), toolName);
+		input.uri = requireUri(args.uri, field('uri'), toolName);
 	}
 	if (artifactType === SessionArtifactType.Commit) {
-		input.commitHash = requireString(args['commitHash'], field('commitHash'), toolName);
+		input.commitHash = requireString(args.commitHash, field('commitHash'), toolName);
 	}
 	return input;
 }
@@ -140,7 +140,7 @@ export function parseSessionArtifactInputs(rawArgs: unknown, toolName: string, a
 	if (!rawArgs || typeof rawArgs !== 'object' || Array.isArray(rawArgs)) {
 		throw new Error(`Invalid ${toolName} input: expected an object.`);
 	}
-	const items = (rawArgs as Record<string, unknown>)['items'];
+	const items = (rawArgs as Record<string, unknown>).items;
 	if (items === undefined) {
 		return [parseSessionArtifactInput(rawArgs, toolName, acceptsMode)];
 	}

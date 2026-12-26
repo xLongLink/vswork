@@ -569,7 +569,7 @@ suite('byokResponsesTranslation', () => {
 		assert.deepStrictEqual(body, {
 			id: 'resp_provider',
 			object: 'response',
-			created_at: body['created_at'],
+			created_at: body.created_at,
 			status: 'completed',
 			error: null,
 			incomplete_details: null,

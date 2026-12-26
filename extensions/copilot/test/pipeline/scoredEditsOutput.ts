@@ -76,7 +76,7 @@ export async function publishScoredEditsFiles(
 			if (!match?.groups) {
 				throw new Error(`Unexpected file in scoredEdits staging output: ${path.join(stagingDirectory, entry.name)}`);
 			}
-			const sampleId = Number(match.groups['sampleId']);
+			const sampleId = Number(match.groups.sampleId);
 			if (stagedFiles.has(sampleId)) {
 				throw new Error(`Multiple staged scoredEdits files have sample ID ${sampleId}`);
 			}

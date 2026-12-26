@@ -318,7 +318,7 @@ ${notes.join('\n')}`);
 					token = '';
 				}
 			}
-			authHeaders['Authorization'] = `Bearer ${token}`;
+			authHeaders.Authorization = `Bearer ${token}`;
 		}
 		return authHeaders;
 	}

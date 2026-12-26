@@ -304,8 +304,8 @@ export function defineCopilotCoverageTests(context: IAgentHostE2ETestContext): v
 		const chatState = chat.snapshot!.state as ChatState;
 
 		assert.deepStrictEqual({
-			chatMode: chatState.config?.values['mode'],
-			sessionMode: state.config?.values['mode'],
+			chatMode: chatState.config?.values.mode,
+			sessionMode: state.config?.values.mode,
 			response: result.responseText.trim(),
 		}, {
 			chatMode: 'plan',

@@ -244,10 +244,10 @@ forEditsAndAgent((variant, model, configurations) => {
 				validate: async (outcome, workspace, accessor) => {
 					assert.ok(outcome.appliedEdits.length, 'has edits');
 					const pgkJSON = assertJSON(outcome.editedFile);
-					assert.equal(pgkJSON.devDependencies['vitest'], '^0.34.0', 'has vitest');
-					assert.equal(pgkJSON.devDependencies['mocha'], undefined, 'no longer has mocha');
+					assert.equal(pgkJSON.devDependencies.vitest, '^0.34.0', 'has vitest');
+					assert.equal(pgkJSON.devDependencies.mocha, undefined, 'no longer has mocha');
 					assert.deepEqual(pgkJSON.keywords, ['ai'], 'keyword added');
-					assert.equal(pgkJSON.scripts['test'], 'vitest', 'has test script');
+					assert.equal(pgkJSON.scripts.test, 'vitest', 'has test script');
 					assertNoElidedCodeComments(outcome.editedFile);
 					validateConsistentIndentation(outcome.editedFile, false, outcome.annotations);
 				}

@@ -146,24 +146,24 @@ export class SimulationOptions {
 	protected constructor(processArgv: readonly string[]) {
 		const argv = minimist(processArgv.slice(2));
 		this.argv = argv;
-		this.help = boolean(argv['help'], false);
+		this.help = boolean(argv.help, false);
 		this.listModels = boolean(argv['list-models'], false);
 		this.listTests = boolean(argv['list-tests'], false);
 		this.listSuites = boolean(argv['list-suites'], false);
-		this.jsonOutput = boolean(argv['json'], false);
-		this.isUpdateBaseline = boolean(argv['update-baseline'] ?? argv['u'], false);
-		this.boost = boolean(argv['boost'], false);
-		const fetch = boolean(argv['fetch'], true);
+		this.jsonOutput = boolean(argv.json, false);
+		this.isUpdateBaseline = boolean(argv['update-baseline'] ?? argv.u, false);
+		this.boost = boolean(argv.boost, false);
+		const fetch = boolean(argv.fetch, true);
 		this.noFetch = !fetch; // `--no-fetch` becomes argv[`fetch`] because of how minimist works
 		const cachePointer = boolean(argv['cache-pointer'], true);
 		this.noCachePointer = !cachePointer; // `--no-cache-pointer` becomes argv[`cache-pointer`] because of how minimist works
-		this.nRuns = typeof argv['n'] === 'number' ? argv['n'] : (this.isUpdateBaseline || argv['ci'] ? BASELINE_RUN_COUNT : 10);
-		this.chatModel = this.argv['model'];
+		this.nRuns = typeof argv.n === 'number' ? argv.n : (this.isUpdateBaseline || argv.ci ? BASELINE_RUN_COUNT : 10);
+		this.chatModel = this.argv.model;
 		this.smartChatModel = this.argv['smart-model'];
 		this.fastChatModel = this.argv['fast-model'];
 		this.fastRewriteModel = this.argv['fast-rewrite-model'];
 		this.embeddingType = cliOptionsToWellKnownEmbeddingsType(this.argv['embedding-model']);
-		this.parallelism = this.argv['parallelism'] ?? this.argv['p'] ?? 20;
+		this.parallelism = this.argv.parallelism ?? this.argv.p ?? 20;
 		this.modelCacheMode = this.argv['skip-model-cache'] ? CacheMode.Disable : CacheMode.Default;
 		this.lmCacheMode = (
 			this.argv['skip-cache'] ? CacheMode.Disable
@@ -175,19 +175,19 @@ export class SimulationOptions {
 		this.externalScenarios = this.argv['external-scenarios'];
 		this.externalBaseline = this.argv['external-baseline']; // must be set after `externalScenarios`
 		this.validateExternalBaseline();
-		this.output = this.argv['output'];
+		this.output = this.argv.output;
 		this.stageCacheEntries = boolean(this.argv['stage-cache-entries'], false);
-		this.ci = boolean(this.argv['ci'], false);
-		this.gc = boolean(this.argv['gc'], false);
+		this.ci = boolean(this.argv.ci, false);
+		this.gc = boolean(this.argv.gc, false);
 		this.externalCacheLayersPath = argv['external-cache-layers-path'];
-		this.verbose = this.argv['verbose'];
-		this.grep = argv['grep'];
+		this.verbose = this.argv.verbose;
+		this.grep = argv.grep;
 		this.omitGrep = argv['omit-grep'];
 		this.heapSnapshots = argv['heap-snapshots'];
-		this.scenarioTest = argv['scenarioTest'] ?? argv['scenario-test'];
-		this.label = argv['label'] ?? '';
+		this.scenarioTest = argv.scenarioTest ?? argv['scenario-test'];
+		this.label = argv.label ?? '';
 
-		this.nes = SimulationOptions.validateNesArgument(argv['nes']);
+		this.nes = SimulationOptions.validateNesArgument(argv.nes);
 
 		this.nesUrl = argv['nes-url'];
 		// [SuppressMessage("Microsoft.Security", "CS002:SecretInNextLine", Justification="used for local simulation tests")]
@@ -199,16 +199,16 @@ export class SimulationOptions {
 
 		const isNesDatagen = (argv._ as string[]).includes('nes-datagen');
 		this.subcommand = isNesDatagen ? 'nes-datagen' : undefined;
-		this.nesDatagen = isNesDatagen && argv['input']
+		this.nesDatagen = isNesDatagen && argv.input
 			? {
-				input: argv['input'],
-				output: argv['out'],
+				input: argv.input,
+				output: argv.out,
 				rowOffset: typeof argv['row-offset'] === 'number' ? argv['row-offset'] : 0,
-				workerMode: boolean(argv['worker'], false),
+				workerMode: boolean(argv.worker, false),
 				sampleTask: SimulationOptions.validateSampleTask(argv['sample-task']),
 				inputFormat: SimulationOptions.validateInputFormat(argv['input-format']),
 				pivotStrategy: SimulationOptions.validatePivotStrategy(argv['pivot-strategy']),
-				seed: SimulationOptions.resolveSeed(argv['seed']),
+				seed: SimulationOptions.resolveSeed(argv.seed),
 				sameFileJumpMinAbove: typeof argv['same-file-jump-min-above'] === 'number' ? argv['same-file-jump-min-above'] : 2,
 				sameFileJumpMinBelow: typeof argv['same-file-jump-min-below'] === 'number' ? argv['same-file-jump-min-below'] : 5,
 				maxSamplesPerRecording: SimulationOptions.validatePositiveInteger(

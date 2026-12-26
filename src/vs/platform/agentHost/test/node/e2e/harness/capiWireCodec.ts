@@ -98,13 +98,13 @@ export function aggregateAnthropicSse(sseBody: string): IAnthropicMessage | unde
 		switch (evt.type) {
 			case 'message_start': {
 				started = true;
-				const message = evt['message'] as { usage?: { input_tokens?: number } } | undefined;
+				const message = evt.message as { usage?: { input_tokens?: number } } | undefined;
 				inputTokens = message?.usage?.input_tokens;
 				break;
 			}
 			case 'content_block_start': {
-				const index = evt['index'] as number;
-				const block = evt['content_block'] as { type: string; id?: string; name?: string; text?: string };
+				const index = evt.index as number;
+				const block = evt.content_block as { type: string; id?: string; name?: string; text?: string };
 				if (block.type === 'text') {
 					blocks[index] = { type: 'text', text: block.text ?? '' };
 				} else if (block.type === 'tool_use') {
@@ -114,8 +114,8 @@ export function aggregateAnthropicSse(sseBody: string): IAnthropicMessage | unde
 				break;
 			}
 			case 'content_block_delta': {
-				const index = evt['index'] as number;
-				const delta = evt['delta'] as { type: string; text?: string; partial_json?: string };
+				const index = evt.index as number;
+				const delta = evt.delta as { type: string; text?: string; partial_json?: string };
 				const block = blocks[index];
 				if (!block) {
 					break;
@@ -128,7 +128,7 @@ export function aggregateAnthropicSse(sseBody: string): IAnthropicMessage | unde
 				break;
 			}
 			case 'content_block_stop': {
-				const index = evt['index'] as number;
+				const index = evt.index as number;
 				const block = blocks[index];
 				if (block?.type === 'tool_use') {
 					block.input = safeParseJson(toolInputBuffers[index] ?? '{}');
@@ -136,8 +136,8 @@ export function aggregateAnthropicSse(sseBody: string): IAnthropicMessage | unde
 				break;
 			}
 			case 'message_delta': {
-				const delta = evt['delta'] as { stop_reason?: string | null } | undefined;
-				const usage = evt['usage'] as { output_tokens?: number } | undefined;
+				const delta = evt.delta as { stop_reason?: string | null } | undefined;
+				const usage = evt.usage as { output_tokens?: number } | undefined;
 				if (delta?.stop_reason !== undefined) {
 					stopReason = delta.stop_reason;
 				}
@@ -343,7 +343,7 @@ export function aggregateResponsesSse(sseBody: string): IAnthropicMessage | unde
 
 	for (const evt of events) {
 		if (evt.type === 'response.output_item.done') {
-			items.push(evt['item'] as ResponsesItem);
+			items.push(evt.item as ResponsesItem);
 		} else if (evt.type === 'response.completed') {
 			usage = usageFromResponsesEvent(evt);
 		}
@@ -403,11 +403,11 @@ function aggregateResponsesOutput(items: readonly ResponsesItem[], usage?: { inp
 /** Extract token usage from a `response.completed` event (native `usage` field
  * or Copilot's `copilot_usage.token_details`). */
 function usageFromResponsesEvent(evt: ISseEvent): { inputTokens?: number; outputTokens?: number } {
-	const response = evt['response'] as { usage?: { input_tokens?: number; output_tokens?: number } } | undefined;
+	const response = evt.response as { usage?: { input_tokens?: number; output_tokens?: number } } | undefined;
 	if (response?.usage && (response.usage.input_tokens !== undefined || response.usage.output_tokens !== undefined)) {
 		return { inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens };
 	}
-	const details = (evt['copilot_usage'] as { token_details?: Array<{ token_type?: string; token_count?: number }> } | undefined)?.token_details;
+	const details = (evt.copilot_usage as { token_details?: Array<{ token_type?: string; token_count?: number }> } | undefined)?.token_details;
 	if (Array.isArray(details)) {
 		let inputTokens: number | undefined;
 		let outputTokens: number | undefined;

@@ -138,24 +138,24 @@ export function mkBasicResultTelemetry(
 	telemetryBlob: TelemetryWithExp,
 ): BasicResultTelemetry {
 	const result: BasicResultTelemetry = {
-		headerRequestId: telemetryBlob.properties['headerRequestId'],
-		copilot_trackingId: telemetryBlob.properties['copilot_trackingId'],
+		headerRequestId: telemetryBlob.properties.headerRequestId,
+		copilot_trackingId: telemetryBlob.properties.copilot_trackingId,
 	};
 	// copy certain properties if present
-	if (telemetryBlob.properties['sku'] !== undefined) {
-		result.sku = telemetryBlob.properties['sku'];
+	if (telemetryBlob.properties.sku !== undefined) {
+		result.sku = telemetryBlob.properties.sku;
 	}
-	if (telemetryBlob.properties['opportunityId'] !== undefined) {
-		result.opportunityId = telemetryBlob.properties['opportunityId'];
+	if (telemetryBlob.properties.opportunityId !== undefined) {
+		result.opportunityId = telemetryBlob.properties.opportunityId;
 	}
-	if (telemetryBlob.properties['organizations_list'] !== undefined) {
-		result.organizations_list = telemetryBlob.properties['organizations_list'];
+	if (telemetryBlob.properties.organizations_list !== undefined) {
+		result.organizations_list = telemetryBlob.properties.organizations_list;
 	}
-	if (telemetryBlob.properties['enterprise_list'] !== undefined) {
-		result.enterprise_list = telemetryBlob.properties['enterprise_list'];
+	if (telemetryBlob.properties.enterprise_list !== undefined) {
+		result.enterprise_list = telemetryBlob.properties.enterprise_list;
 	}
-	if (telemetryBlob.properties['clientCompletionId'] !== undefined) {
-		result.clientCompletionId = telemetryBlob.properties['clientCompletionId'];
+	if (telemetryBlob.properties.clientCompletionId !== undefined) {
+		result.clientCompletionId = telemetryBlob.properties.clientCompletionId;
 	}
 
 	return result;

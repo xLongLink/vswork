@@ -8815,7 +8815,7 @@ export class CodexAgent extends Disposable implements IAgent {
 		}
 		switch (method) {
 			case 'tools/call': {
-				const tool = params && typeof params['name'] === 'string' ? params['name'] : undefined;
+				const tool = params && typeof params.name === 'string' ? params.name : undefined;
 				if (!tool) {
 					throw new Error(`tools/call missing 'name' parameter`);
 				}
@@ -8824,13 +8824,13 @@ export class CodexAgent extends Disposable implements IAgent {
 					threadId,
 					server: serverName,
 					tool,
-					arguments: (params ? params['arguments'] : undefined) as JsonValue,
+					arguments: (params ? params.arguments : undefined) as JsonValue,
 					// eslint-disable-next-line local/code-no-untyped-meta-access -- Forward opaque MCP request metadata without interpreting it.
-					_meta: params?.['_meta'] as JsonValue | undefined,
+					_meta: params?._meta as JsonValue | undefined,
 				});
 			}
 			case 'resources/read': {
-				const uri = params && typeof params['uri'] === 'string' ? params['uri'] : undefined;
+				const uri = params && typeof params.uri === 'string' ? params.uri : undefined;
 				if (!uri) {
 					throw new Error(`resources/read missing 'uri' parameter`);
 				}

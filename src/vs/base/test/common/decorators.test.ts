@@ -129,7 +129,7 @@ suite('Decorators', () => {
 
 		try {
 			// eslint-disable-next-line local/code-no-any-casts
-			(foo as any)['$memoize$answer'] = 1337;
+			(foo as any).$memoize$answer = 1337;
 			assert(false);
 		} catch (e) {
 			assert.strictEqual(foo.answer, 42);

@@ -19,7 +19,7 @@ suite('contextProviderRegistryTs', function () {
 		accessor = createLibTestingContext().createTestingAccessor();
 		activeExperiments = new Map();
 		telemetryData = TelemetryWithExp.createEmptyConfigForTesting();
-		telemetryData.filtersAndExp.exp.variables['copilottscontextproviderparams'] = JSON.stringify({
+		telemetryData.filtersAndExp.exp.variables.copilottscontextproviderparams = JSON.stringify({
 			booleanProperty: true,
 		});
 	});
@@ -45,7 +45,7 @@ suite('contextProviderRegistryTs', function () {
 	});
 
 	test('bad JSON is ignored', function () {
-		telemetryData.filtersAndExp.exp.variables['copilottscontextproviderparams'] = '{"badJSON": true';
+		telemetryData.filtersAndExp.exp.variables.copilottscontextproviderparams = '{"badJSON": true';
 
 		fillInTsActiveExperiments(accessor, [TS_CONTEXT_PROVIDER_ID], activeExperiments, telemetryData);
 

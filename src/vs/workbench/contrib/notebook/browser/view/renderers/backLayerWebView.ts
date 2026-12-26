@@ -783,7 +783,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
 
 								cell.cellViewModel.outputsViewModels.forEach((vm) => {
 									if (vm.model.metadata) {
-										vm.model.metadata['scrollable'] = true;
+										vm.model.metadata.scrollable = true;
 										vm.resetRenderer();
 									}
 								});

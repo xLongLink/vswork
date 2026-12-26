@@ -444,7 +444,7 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
 						...(anonymous ? {} : { 'X-GitHub-Api-Version': defaultApiVersion }),
 					};
 					if (authenticated) {
-						headers['Authorization'] = `Bearer ${token}`;
+						headers.Authorization = `Bearer ${token}`;
 					}
 					let response: Response;
 					try {
@@ -771,7 +771,7 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
 				headers['Copilot-Integration-Id'] = request.integrationId;
 			}
 			if (account.kind !== 'anonymous') {
-				headers['Authorization'] = `Bearer ${token}`;
+				headers.Authorization = `Bearer ${token}`;
 			}
 			if (cached) {
 				headers['If-None-Match'] = cached.etag;

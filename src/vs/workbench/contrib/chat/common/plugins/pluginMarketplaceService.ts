@@ -1242,9 +1242,9 @@ export class PluginMarketplaceService extends Disposable implements IPluginMarke
 				continue;
 			}
 
-			const manifestName = typeof manifest['name'] === 'string' && manifest['name'] ? manifest['name'] as string : reference.displayLabel;
-			const manifestDescription = typeof manifest['description'] === 'string' ? manifest['description'] as string : '';
-			const manifestVersion = typeof manifest['version'] === 'string' ? manifest['version'] as string : '';
+			const manifestName = typeof manifest.name === 'string' && manifest.name ? manifest.name as string : reference.displayLabel;
+			const manifestDescription = typeof manifest.description === 'string' ? manifest.description as string : '';
+			const manifestVersion = typeof manifest.version === 'string' ? manifest.version as string : '';
 
 			return {
 				name: manifestName,

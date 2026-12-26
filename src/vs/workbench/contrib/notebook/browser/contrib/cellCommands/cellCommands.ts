@@ -556,9 +556,9 @@ registerAction2(class ToggleCellOutputScrolling extends NotebookMultiCellAction 
 		const cellMetadata = viewModel.model.metadata;
 		// TODO: when is cellMetadata undefined? Is that a case we need to support? It is currently a read-only property.
 		if (cellMetadata) {
-			const currentlyEnabled = cellMetadata['scrollable'] !== undefined ? cellMetadata['scrollable'] : globalScrollSetting;
+			const currentlyEnabled = cellMetadata.scrollable !== undefined ? cellMetadata.scrollable : globalScrollSetting;
 			const shouldEnableScrolling = collapsed || !currentlyEnabled;
-			cellMetadata['scrollable'] = shouldEnableScrolling;
+			cellMetadata.scrollable = shouldEnableScrolling;
 			viewModel.resetRenderer();
 		}
 	}

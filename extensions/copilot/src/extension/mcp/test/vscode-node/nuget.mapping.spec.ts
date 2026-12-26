@@ -914,7 +914,7 @@ describe('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 			expect(result.mcpServerConfiguration.inputs?.[0].password).toBe(true);
 
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
-				expect(result.mcpServerConfiguration.config.env?.['API_KEY']).toBe('Bearer ${input:api_key}');
+				expect(result.mcpServerConfiguration.config.env?.API_KEY).toBe('Bearer ${input:api_key}');
 			}
 		});
 	});

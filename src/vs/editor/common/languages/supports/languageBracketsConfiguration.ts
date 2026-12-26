@@ -115,6 +115,10 @@ export class BracketKindBase {
 	public get languageId(): string {
 		return this.config.languageId;
 	}
+
+	protected hasSameConfiguration(other: BracketKindBase): boolean {
+		return this.config === other.config;
+	}
 }
 
 export class OpeningBracketKind extends BracketKindBase {
@@ -149,17 +153,11 @@ export class ClosingBracketKind extends BracketKindBase {
 	 * If the bracket infos come from different configurations, this method will return false.
 	*/
 	public closes(other: OpeningBracketKind): boolean {
-		if (other['config'] !== this.config) {
-			return false;
-		}
-		return this.openingBrackets.has(other);
+		return this.hasSameConfiguration(other) && this.openingBrackets.has(other);
 	}
 
 	public closesColorized(other: OpeningBracketKind): boolean {
-		if (other['config'] !== this.config) {
-			return false;
-		}
-		return this.openingColorizedBrackets.has(other);
+		return this.hasSameConfiguration(other) && this.openingColorizedBrackets.has(other);
 	}
 
 	public getOpeningBrackets(): readonly OpeningBracketKind[] {

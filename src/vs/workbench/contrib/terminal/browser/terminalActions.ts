@@ -352,7 +352,7 @@ export function registerTerminalAction(
 	// Remove run function from options so it's not passed through to registerAction2
 	const runFunc = options.run;
 	const strictOptions: IAction2Options & { run?: (c: ITerminalServicesCollection, accessor: ServicesAccessor, args?: unknown) => void | Promise<unknown> } = options;
-	delete (strictOptions as IAction2Options & { run?: (c: ITerminalServicesCollection, accessor: ServicesAccessor, args?: unknown) => void | Promise<unknown> })['run'];
+	delete (strictOptions as IAction2Options & { run?: (c: ITerminalServicesCollection, accessor: ServicesAccessor, args?: unknown) => void | Promise<unknown> }).run;
 	// Register
 	return registerAction2(class extends Action2 {
 		constructor() {

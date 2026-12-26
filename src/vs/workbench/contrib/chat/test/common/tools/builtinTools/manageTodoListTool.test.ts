@@ -60,7 +60,7 @@ suite('ManageTodoListTool Schema', () => {
 		const toolData = createManageTodoListToolData();
 		const { properties } = getSchemaProperties(toolData);
 
-		const statusProperty = properties['status'];
+		const statusProperty = properties.status;
 		assert.ok(statusProperty, 'Status property should exist');
 		assert.deepStrictEqual(statusProperty.enum, ['not-started', 'in-progress', 'completed'], 'Status should have correct enum values');
 	});

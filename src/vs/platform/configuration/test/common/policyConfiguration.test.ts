@@ -415,7 +415,7 @@ suite('PolicyConfiguration', () => {
 
 		// The owner declares restrictedValue; the reference is a pure pointer. The registered
 		// definition must be the owner's.
-		const definition = policyService.policyDefinitions['PolicyShared'];
+		const definition = policyService.policyDefinitions.PolicyShared;
 		assert.strictEqual(definition?.type, 'boolean');
 		assert.strictEqual(definition?.restrictedValue, true);
 	});
@@ -428,7 +428,7 @@ suite('PolicyConfiguration', () => {
 
 		// The synthesized reference definition carries no restrictedValue.
 		assert.strictEqual(testObject.configurationModel.getValue('policy.orphanReferenceSetting'), false);
-		assert.strictEqual(policyService.policyDefinitions['PolicyOrphanReference']?.restrictedValue, undefined);
+		assert.strictEqual(policyService.policyDefinitions.PolicyOrphanReference?.restrictedValue, undefined);
 
 		const ownerNode: IConfigurationNode = {
 			'id': '_test_late_owner',
@@ -455,7 +455,7 @@ suite('PolicyConfiguration', () => {
 
 		// The owner's definition (with restrictedValue) must now supersede the reference's, and
 		// both settings remain gated by the same policy value.
-		assert.strictEqual(policyService.policyDefinitions['PolicyOrphanReference']?.restrictedValue, true);
+		assert.strictEqual(policyService.policyDefinitions.PolicyOrphanReference?.restrictedValue, true);
 		assert.strictEqual(testObject.configurationModel.getValue('policy.lateOwner'), false);
 		assert.strictEqual(testObject.configurationModel.getValue('policy.orphanReferenceSetting'), false);
 	});
@@ -486,14 +486,14 @@ suite('PolicyConfiguration', () => {
 		let promise = Event.toPromise(testObject.onDidChangeConfiguration);
 		registry.registerConfiguration(ownerNode);
 		await promise;
-		assert.strictEqual(policyService.policyDefinitions['PolicyOrphanReference']?.restrictedValue, true);
+		assert.strictEqual(policyService.policyDefinitions.PolicyOrphanReference?.restrictedValue, true);
 
 		// Removing the owner must re-resolve the policy and fall back to the surviving reference,
 		// so the owner-only restrictedValue no longer applies.
 		promise = Event.toPromise(testObject.onDidChangeConfiguration);
 		registry.deregisterConfigurations([ownerNode]);
 		await promise;
-		assert.strictEqual(policyService.policyDefinitions['PolicyOrphanReference']?.restrictedValue, undefined);
+		assert.strictEqual(policyService.policyDefinitions.PolicyOrphanReference?.restrictedValue, undefined);
 		assert.strictEqual(testObject.configurationModel.getValue('policy.orphanReferenceSetting'), false);
 	});
 

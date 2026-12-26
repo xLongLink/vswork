@@ -25,7 +25,7 @@ export function authBlockedMiddleware(
 	let blockedUntil = 0;
 
 	return (next) => async (request) => {
-		const currentToken = request.headers['Authorization'] ?? request.headers['authorization'];
+		const currentToken = request.headers.Authorization ?? request.headers.authorization;
 
 		// Token changed → clear block
 		if (currentToken !== blockedToken) {

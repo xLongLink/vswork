@@ -323,8 +323,8 @@ export class AgentHostTerminalManager extends Disposable implements IAgentHostTe
 		const env: Record<string, string> = { ...process.env as Record<string, string> };
 		if (options?.vscodeTerminalIdentity) {
 			// Match the identity workbench terminals set in addTerminalEnvironmentKeys.
-			env['TERM_PROGRAM'] = 'vscode';
-			env['TERM_PROGRAM_VERSION'] = this._productService.version;
+			env.TERM_PROGRAM = 'vscode';
+			env.TERM_PROGRAM_VERSION = this._productService.version;
 		}
 		// Attribute these commands to VS Code. Already inherited from the agent
 		// host process; set here as defense in depth.
@@ -334,24 +334,24 @@ export class AgentHostTerminalManager extends Disposable implements IAgentHostTe
 			// (bash) / HIST_IGNORE_SPACE (zsh), or suppress PSReadLine history (pwsh).
 			// Combined with the leading-space prefix applied at command-write time, this
 			// prevents agent-executed commands from polluting the user's shell history.
-			env['VSCODE_PREVENT_SHELL_HISTORY'] = '1';
+			env.VSCODE_PREVENT_SHELL_HISTORY = '1';
 		}
 		// Zsh-specific fixups for agent tool terminals: disable bang history
 		// expansion and enable inline # comments.
 		if (params.claim?.kind === TerminalClaimKind.Session && isZsh(shell)) {
-			env['VSCODE_AGENT_ZSH_FIXUPS'] = '1';
+			env.VSCODE_AGENT_ZSH_FIXUPS = '1';
 		}
 		if (options?.nonInteractive) {
 			// Suppress paging and interactive prompts so that tool-spawned
 			// terminals produce clean, machine-friendly output. An empty
 			// string disables paging in git, less, and most CLI tools and
 			// is safe on all platforms (unlike 'cat' which isn't on Windows PATH).
-			env['LC_ALL'] = 'C.UTF-8';
-			env['PAGER'] = '';
-			env['GIT_PAGER'] = '';
-			env['GH_PAGER'] = '';
-			env['GIT_TERMINAL_PROMPT'] = '0';
-			env['DEBIAN_FRONTEND'] = 'noninteractive';
+			env.LC_ALL = 'C.UTF-8';
+			env.PAGER = '';
+			env.GIT_PAGER = '';
+			env.GH_PAGER = '';
+			env.GIT_TERMINAL_PROMPT = '0';
+			env.DEBIAN_FRONTEND = 'noninteractive';
 		}
 		let shellArgs: string[] = [];
 		if (platform.isMacintosh) {

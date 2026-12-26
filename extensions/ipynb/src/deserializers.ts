@@ -158,23 +158,23 @@ function getNotebookCellMetadata(cell: nbformat.ICell): {
 	// Else we don't use this.
 	const cellMetadata: CellMetadata = {};
 	if (cell.cell_type === 'code') {
-		if (typeof cell['execution_count'] === 'number') {
-			cellMetadata.execution_count = cell['execution_count'];
+		if (typeof cell.execution_count === 'number') {
+			cellMetadata.execution_count = cell.execution_count;
 		} else {
 			cellMetadata.execution_count = null;
 		}
 	}
 
-	if (cell['metadata']) {
-		cellMetadata['metadata'] = JSON.parse(JSON.stringify(cell['metadata']));
+	if (cell.metadata) {
+		cellMetadata.metadata = JSON.parse(JSON.stringify(cell.metadata));
 	}
 
 	if (typeof cell.id === 'string') {
 		cellMetadata.id = cell.id;
 	}
 
-	if (cell['attachments']) {
-		cellMetadata.attachments = JSON.parse(JSON.stringify(cell['attachments']));
+	if (cell.attachments) {
+		cellMetadata.attachments = JSON.parse(JSON.stringify(cell.attachments));
 	}
 	return cellMetadata;
 }
@@ -323,7 +323,7 @@ function createNotebookCellDataFromCodeCell(cell: nbformat.ICodeCell, cellLangua
 		? { executionOrder: cell.execution_count as number }
 		: {};
 
-	const vscodeCustomMetadata = cell.metadata?.['vscode'] as { [key: string]: any } | undefined;
+	const vscodeCustomMetadata = cell.metadata?.vscode as { [key: string]: any } | undefined;
 	const cellLanguageId = vscodeCustomMetadata && vscodeCustomMetadata.languageId && typeof vscodeCustomMetadata.languageId === 'string' ? vscodeCustomMetadata.languageId : cellLanguage;
 	const cellData = new NotebookCellData(NotebookCellKind.Code, source, cellLanguageId);
 

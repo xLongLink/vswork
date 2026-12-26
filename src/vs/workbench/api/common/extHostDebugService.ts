@@ -281,7 +281,7 @@ export abstract class ExtHostDebugServiceBase extends DisposableCls implements I
 
 		for (const ed of extensionRegistry.getAllExtensionDescriptions()) {
 			if (ed.contributes) {
-				const debuggers = <IDebuggerContribution[]>ed.contributes['debuggers'];
+				const debuggers = <IDebuggerContribution[]>ed.contributes.debuggers;
 				if (debuggers && debuggers.length > 0) {
 					for (const dbg of debuggers) {
 						if (isDebuggerMainContribution(dbg)) {
@@ -989,7 +989,7 @@ export abstract class ExtHostDebugServiceBase extends DisposableCls implements I
 
 	private definesDebugType(ed: IExtensionDescription, type: string) {
 		if (ed.contributes) {
-			const debuggers = ed.contributes['debuggers'];
+			const debuggers = ed.contributes.debuggers;
 			if (debuggers && debuggers.length > 0) {
 				for (const dbg of debuggers) {
 					// only debugger contributions with a "label" are considered a "defining" debugger contribution

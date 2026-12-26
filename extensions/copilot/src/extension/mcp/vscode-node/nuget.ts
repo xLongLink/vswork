@@ -304,8 +304,8 @@ stderr: ${installResult.stderr}`);
 		}
 
 		// the original .NET MCP server project template used a schema URL that is deprecated
-		if (manifest['$schema'] === MCP_SERVER_SCHEMA_2025_07_09_GH || !manifest['$schema']) {
-			manifest['$schema'] = McpServerSchemaVersion_v2025_07_09.SCHEMA;
+		if (manifest.$schema === MCP_SERVER_SCHEMA_2025_07_09_GH || !manifest.$schema) {
+			manifest.$schema = McpServerSchemaVersion_v2025_07_09.SCHEMA;
 		}
 
 		// add missing properties to improve mapping

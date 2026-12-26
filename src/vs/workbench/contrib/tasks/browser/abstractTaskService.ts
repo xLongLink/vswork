@@ -1743,7 +1743,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
 			toCustomize = {
 			};
 			const identifier: TaskConfig.ITaskIdentifier = Object.assign(Object.create(null), task.defines);
-			delete identifier['_key'];
+			delete identifier._key;
 			Object.keys(identifier).forEach(key => (toCustomize as unknown as Record<string, unknown>)![key] = identifier[key]);
 			if (task.configurationProperties.problemMatchers && task.configurationProperties.problemMatchers.length > 0 && Types.isStringArray(task.configurationProperties.problemMatchers)) {
 				toCustomize.problemMatcher = task.configurationProperties.problemMatchers;
@@ -2330,8 +2330,8 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
 		}
 		const validTypes: IStringDictionary<boolean> = Object.create(null);
 		TaskDefinitionRegistry.all().forEach(definition => validTypes[definition.taskType] = true);
-		validTypes['shell'] = true;
-		validTypes['process'] = true;
+		validTypes.shell = true;
+		validTypes.process = true;
 		const contributedTaskSets = await new Promise<ITaskSet[]>(resolve => {
 			const result: ITaskSet[] = [];
 			let counter: number = 0;

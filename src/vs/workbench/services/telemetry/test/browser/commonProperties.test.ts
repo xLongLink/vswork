@@ -31,6 +31,7 @@ suite('Browser Telemetry - common properties', function () {
 
 		const props = resolveWorkbenchCommonProperties(testStorageService, undefined!, { isSessionsWindow: false } as IWorkbenchEnvironmentService, false, resolveCommonTelemetryProperties);
 
+		assert.strictEqual(props.userId, '1');
 		assert.ok(hasKey(props, {
 			commitHash: true,
 			sessionID: true,
@@ -44,7 +45,6 @@ suite('Browser Telemetry - common properties', function () {
 			'common.isNewSession': true,
 			'common.machineId': true
 		}));
-		assert.strictEqual(props['userId'], '1');
 	});
 
 	test('mixes in additional dyanmic properties', async function () {
@@ -61,9 +61,9 @@ suite('Browser Telemetry - common properties', function () {
 		};
 
 		const props = resolveWorkbenchCommonProperties(testStorageService, undefined!, { isSessionsWindow: false } as IWorkbenchEnvironmentService, false, resolveCommonTelemetryProperties);
-		assert.strictEqual(props['userId'], 1);
+		assert.strictEqual(props.userId, 1);
 
 		const props2 = resolveWorkbenchCommonProperties(testStorageService, undefined!, { isSessionsWindow: false } as IWorkbenchEnvironmentService, false, resolveCommonTelemetryProperties);
-		assert.strictEqual(props2['userId'], 2);
+		assert.strictEqual(props2.userId, 2);
 	});
 });

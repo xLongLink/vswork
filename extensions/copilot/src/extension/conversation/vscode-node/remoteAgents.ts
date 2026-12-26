@@ -468,7 +468,7 @@ export class RemoteAgentContribution implements IDisposable {
 					}
 				);
 
-				metadata['copilot_references'] = [...new Set(reportedReferences.values()).values(), ...agentReferences];
+				metadata.copilot_references = [...new Set(reportedReferences.values()).values(), ...agentReferences];
 				if (response.type === ChatFetchResponseType.Success && hasIgnoredFiles) {
 					responseStream.markdown(HAS_IGNORED_FILES_MESSAGE);
 				}
@@ -698,7 +698,7 @@ export class RemoteAgentContribution implements IDisposable {
 				}
 			}, { type: RequestType.ListSkills })
 				.then(response => response.json())
-				.then((json) => json?.['skills'].reduce((acc: Set<string>, skill: { slug: string }) => acc.add(skill.slug), new Set()));
+				.then((json) => json?.skills.reduce((acc: Set<string>, skill: { slug: string }) => acc.add(skill.slug), new Set()));
 		}
 		return this.enabledSkillsPromise;
 	}
@@ -759,7 +759,7 @@ function prepareRemoteAgentHistory(agentId: string, context: ChatContext): Raw.C
 		}
 
 		if (h instanceof ChatResponseTurn) {
-			const copilot_references = h.result.metadata?.['copilot_references'];
+			const copilot_references = h.result.metadata?.copilot_references;
 			const content = h.response.map(r => {
 				if (r instanceof ChatResponseMarkdownPart) {
 					return r.value.value;

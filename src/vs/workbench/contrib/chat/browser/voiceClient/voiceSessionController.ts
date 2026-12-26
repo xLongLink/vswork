@@ -1030,18 +1030,18 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 								const toolState = (part as IChatToolInvocation).state.read(reader);
 								if (toolState.type === IChatToolInvocation.StateKind.WaitingForConfirmation) {
 									const params = toolState.parameters as Record<string, unknown> | undefined;
-									const questions = params?.['questions'];
+									const questions = params?.questions;
 									let desc = '';
 									if (Array.isArray(questions) && questions.length > 0) {
 										desc = questions.map((q: Record<string, unknown>) => {
-											const title = q['header'] || q['question'];
+											const title = q.header || q.question;
 											if (!title) {
 												return '';
 											}
-											const options = q['options'];
+											const options = q.options;
 											if (Array.isArray(options) && options.length > 0) {
 												const labels = options
-													.map((o: Record<string, unknown>) => o['label'])
+													.map((o: Record<string, unknown>) => o.label)
 													.filter(Boolean);
 												if (labels.length > 0) {
 													return `${title}: ${labels.join(', ')}`;
@@ -2087,9 +2087,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			const generation = this._connectAttemptGeneration;
 			const initializationGeneration = this._sessionInitializationGeneration;
 			const isCurrent = () => generation === this._connectAttemptGeneration && initializationGeneration === this._sessionInitializationGeneration;
-			const explicitSessionId = typeof e.args?.['coding_session_id'] === 'string' ? this._canonicalSessionId(e.args['coding_session_id']) : undefined;
+			const explicitSessionId = typeof e.args?.coding_session_id === 'string' ? this._canonicalSessionId(e.args.coding_session_id) : undefined;
 			if (explicitSessionId) {
-				e.args['coding_session_id'] = explicitSessionId;
+				e.args.coding_session_id = explicitSessionId;
 			}
 			if ((e.name === 'send_to_chat' || e.name === 'respond_to_session')
 				&& (e.turnId ? this._discardedInputTurns.has(e.turnId) : Date.now() < this._suppressSendToChatUntil)) {
@@ -2097,7 +2097,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				this.voiceClientService.sendToolResult(e.callId, e.name === 'respond_to_session' ? { ok: false, reason: 'stale_pending' } : 'error');
 				return;
 			}
-			this.logService.trace(`[voice] tool_call received name=${e.name} coding_session_id=${typeof e.args?.['coding_session_id'] === 'string' ? String(e.args['coding_session_id']).slice(-32) : '<none>'} activeId=${this._getActiveSessionId()?.slice(-32) ?? '<none>'}`);
+			this.logService.trace(`[voice] tool_call received name=${e.name} coding_session_id=${typeof e.args?.coding_session_id === 'string' ? String(e.args.coding_session_id).slice(-32) : '<none>'} activeId=${this._getActiveSessionId()?.slice(-32) ?? '<none>'}`);
 			const allowedTools = [
 				'send_to_chat',
 				'get_session_info', 'get_session_changes', 'get_session_thread',
@@ -2106,14 +2106,14 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				'focus_session',
 			];
 			if (e.name === 'send_to_chat') {
-				const rawText = typeof e.args?.['text'] === 'string' ? (e.args['text'] as string) : '';
+				const rawText = typeof e.args?.text === 'string' ? (e.args.text as string) : '';
 				// Defensively strip a trailing stop phrase (e.g. "send it") that
 				// the backend should have removed but sometimes leaves in.
 				const text = this._stripStopPhrase(rawText);
 				if (text !== rawText && e.args) {
-					e.args['text'] = text;
+					e.args.text = text;
 				}
-				const createNewSession = e.args?.['new_session'] === true;
+				const createNewSession = e.args?.new_session === true;
 				this._statusText.set(VoiceToolDispatchService.getActionLabel(e.name), undefined);
 				this._persistEntry('agent_tool_call', this._renderToolCallSummary(e.name, e.args), {
 					toolName: e.name,
@@ -2202,9 +2202,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 					// The one tool whose result the backend acts on: it speaks an
 					// acknowledgement only for an outcome it has observed, so this
 					// must report what actually happened rather than a blanket 'ok'.
-					const response = e.args?.['response'];
+					const response = e.args?.response;
 					const responseType = response && typeof response === 'object' && !Array.isArray(response)
-						? (response as Record<string, unknown>)['type']
+						? (response as Record<string, unknown>).type
 						: undefined;
 					const cts = new CancellationTokenSource();
 					const request = this._voiceRequestDisposables.add(toDisposable(() => cts.dispose(true)));
@@ -2212,7 +2212,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 						if (!isCurrent()) {
 							return;
 						}
-						this.logService.trace(`[voice] respond_to_session type=${String(responseType)} ok=${result.ok} reason=${result.reason ?? '<none>'} coding_session_id=${typeof e.args?.['coding_session_id'] === 'string' ? String(e.args['coding_session_id']).slice(-32) : '<none>'}`);
+						this.logService.trace(`[voice] respond_to_session type=${String(responseType)} ok=${result.ok} reason=${result.reason ?? '<none>'} coding_session_id=${typeof e.args?.coding_session_id === 'string' ? String(e.args.coding_session_id).slice(-32) : '<none>'}`);
 						if (responseType === 'approve' || responseType === 'reject') {
 							this.telemetryService.publicLog2<VoiceToolApprovalEvent, VoiceToolApprovalClassification>('voiceToolApproval', {
 								toolName: e.name,
@@ -7547,8 +7547,8 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				const state = invocation.state.get();
 				if (state.type === IChatToolInvocation.StateKind.WaitingForConfirmation) {
 					const params = state.parameters as Record<string, unknown> | undefined;
-					const command = params?.['command'] ?? params?.['input'];
-					const explanation = params?.['explanation'] ?? params?.['goal'];
+					const command = params?.command ?? params?.input;
+					const explanation = params?.explanation ?? params?.goal;
 					if (typeof command === 'string' && command) {
 						desc = typeof explanation === 'string' ? `${command} — ${explanation}` : command;
 					}

@@ -326,7 +326,7 @@ export class SessionStoreTracker extends Disposable implements IExtensionContrib
 
 		for (const event of span.events) {
 			if (event.name === 'user_message') {
-				const content = event.attributes?.['content'] as string | undefined;
+				const content = event.attributes?.content as string | undefined;
 				if (content) {
 					userMessages.push({ turnIndex: turnCounter, content });
 				}

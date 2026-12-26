@@ -110,11 +110,11 @@ export function extractCodexCreatedThreadDirectives(text: string): ICodexCreated
 	for (let index = 0; index < lines.length; index++) {
 		const line = lines[index];
 		const fenceMatch = /^ {0,3}(?<marker>`{3,}|~{3,})(?<remainder>.*)$/.exec(line)?.groups;
-		const fenceMarker = fenceMatch?.['marker'];
+		const fenceMarker = fenceMatch?.marker;
 		if (fenceMarker) {
 			if (!fence) {
 				fence = fenceMarker;
-			} else if (fenceMarker[0] === fence[0] && fenceMarker.length >= fence.length && !fenceMatch?.['remainder']?.trim()) {
+			} else if (fenceMarker[0] === fence[0] && fenceMarker.length >= fence.length && !fenceMatch?.remainder?.trim()) {
 				fence = undefined;
 			}
 			output.push(line);
@@ -124,7 +124,7 @@ export function extractCodexCreatedThreadDirectives(text: string): ICodexCreated
 		const directive = !fence
 			? /^ {0,3}::created-thread\{\s*(?:threadId|clientThreadId)="(?<threadId>[^"\r\n]+)"\s*\}\s*$/.exec(line)?.groups
 			: undefined;
-		const threadId = directive?.['threadId']?.trim();
+		const threadId = directive?.threadId?.trim();
 		if (threadId) {
 			threadIds.push(threadId);
 			if (output.at(-1)?.trim() === '' && lines[index + 1]?.trim() === '') {
@@ -168,7 +168,7 @@ function readThreadResultText(output: readonly string[]): { threadId?: string; c
 }
 
 function readScriptStringProperty(input: string, key: string): string | undefined {
-	const literal = new RegExp(`\\b${key}\\s*:\\s*(?<literal>"(?:\\\\.|[^"\\\\])*")`).exec(input)?.groups?.['literal'];
+	const literal = new RegExp(`\\b${key}\\s*:\\s*(?<literal>"(?:\\\\.|[^"\\\\])*")`).exec(input)?.groups?.literal;
 	if (!literal) {
 		return undefined;
 	}

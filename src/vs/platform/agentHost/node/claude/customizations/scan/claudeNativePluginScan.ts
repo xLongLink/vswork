@@ -53,7 +53,7 @@ async function readEnabledPlugins(uri: URI, fileService: IFileService): Promise<
 	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
 		return result;
 	}
-	const enabledPlugins = (raw as Record<string, unknown>)['enabledPlugins'];
+	const enabledPlugins = (raw as Record<string, unknown>).enabledPlugins;
 	if (!enabledPlugins || typeof enabledPlugins !== 'object' || Array.isArray(enabledPlugins)) {
 		return result;
 	}
@@ -81,7 +81,7 @@ async function resolveEnabledPluginIds(workingDirectory: URI | undefined, userHo
 		if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
 			continue;
 		}
-		const enabledPlugins = (raw as Record<string, unknown>)['enabledPlugins'];
+		const enabledPlugins = (raw as Record<string, unknown>).enabledPlugins;
 		if (!enabledPlugins || typeof enabledPlugins !== 'object' || Array.isArray(enabledPlugins)) {
 			continue;
 		}

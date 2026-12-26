@@ -117,7 +117,7 @@ export class AzureTestEndpoint extends ChatEndpoint {
 
 			if (body && this.isThinkingModel) {
 				delete body.temperature;
-				body['max_completion_tokens'] = body.max_tokens;
+				body.max_completion_tokens = body.max_tokens;
 				delete body.max_tokens;
 			}
 		}

@@ -206,7 +206,7 @@ suite('AgentHostSettingsFileSystemProvider', () => {
 				values: { mode: 'a' },
 			};
 			changed.fire();
-			assert.ok(schemaRegistry.getSchemaContributions().schemas[expectedSchemaId()].properties?.['mode']);
+			assert.ok(schemaRegistry.getSchemaContributions().schemas[expectedSchemaId()].properties?.mode);
 		});
 
 		test('readFile lazily registers a schema + association for the provider', async () => {
@@ -260,7 +260,7 @@ suite('AgentHostSettingsFileSystemProvider', () => {
 
 			const refreshed = schemaRegistry.getSchemaContributions().schemas[schemaId];
 			assert.notStrictEqual(refreshed, initial);
-			assert.ok(refreshed.properties?.['mode'], 'refreshed schema should include the newly added property');
+			assert.ok(refreshed.properties?.mode, 'refreshed schema should include the newly added property');
 		});
 	});
 });
