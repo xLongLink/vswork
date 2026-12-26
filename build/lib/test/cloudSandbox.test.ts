@@ -26,8 +26,8 @@ function fixture(t: TestContext): string {
 	fs.mkdirSync(parent, { recursive: true });
 	const directory = fs.mkdtempSync(path.join(parent, 'cloud-sandbox-test-'));
 	t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
-	fs.writeFileSync(path.join(directory, '.nvmrc'), '24.18.0\n');
 	fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify({
+		engines: { node: '^24.18.0' },
 		nativeBuild: { runtime: 'electron', target: '43.7.7', disturl: 'https://electronjs.org/headers', msBuildId: '15553055' },
 	}));
 	fs.mkdirSync(path.join(directory, 'host-bin'));
@@ -465,7 +465,7 @@ suite('Cloud Sandbox install setup', () => {
 			run: () => { throw new Error('Must not install packages for invalid setup inputs.'); },
 		};
 		assert.throws(() => prepareCloudSandbox(options), /unsupported architecture riscv64/);
-		fs.writeFileSync(path.join(root, '.nvmrc'), '24\n');
+		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ engines: { node: '^24' } }));
 		assert.throws(() => prepareCloudSandbox({ ...options, arch: 'x64' }), /complete Node.js version/);
 	});
 
@@ -647,6 +647,7 @@ suite('Cloud Sandbox install setup', () => {
 		`);
 		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
 			name: 'sandbox-install-test', version: '1.0.0', type: 'module',
+			engines: { node: '^24.18.0' },
 			scripts: {
 				preinstall: 'node build/npm/preinstall.ts',
 				postinstall: 'node build/npm/postinstall.ts',
@@ -754,9 +755,11 @@ suite('Cloud Sandbox install setup', () => {
 			fs.unlinkSync(path.join(root, 'calls'));
 			fs.rmSync(path.join(root, 'node_modules'), { recursive: true, force: true });
 		}
-		fs.unlinkSync(path.join(root, '.build/cloud-sandbox-setup'));
 		// node-gyp failures are retried with delays (see nodeGypHeaders.test.ts); a Node.js version check failure is not.
-		fs.writeFileSync(path.join(root, '.nvmrc'), '24.999.0\n');
+		const manifest = path.join(root, 'package.json');
+		const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+		pkg.engines.node = '^24.999.0';
+		fs.writeFileSync(manifest, JSON.stringify(pkg));
 		const failedStartup = runSetup();
 		assert.notEqual(failedStartup.status, 0);
 		assert.match(failedStartup.stdout + failedStartup.stderr, /Please use Node\.js v24\.999\.0/);

@@ -210,9 +210,7 @@ function buildProductionBuild() {
 			timeout: 10 * 60 * 1000, // 10 minute timeout
 		});
 	} catch (e) {
-		// The copilot shim step may fail locally when the copilot SDK is not
-		// fully packaged (it is normally supplied via CI).  As long as the
-		// Electron executable was produced we can still benchmark.
+		// A partial build can still provide a usable Electron executable.
 		console.warn('[chat-simulation] gulp vscode exited with errors (see above). Checking if executable was still produced...');
 	}
 

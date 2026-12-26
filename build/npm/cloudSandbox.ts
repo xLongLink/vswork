@@ -9,7 +9,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import path from 'node:path';
 import { isExpectedElectronInstalled } from '../lib/electronVersion.ts';
-import { getPinnedPnpmVersion } from '../lib/pnpm.ts';
+import { getMinimumNodeVersion, getPinnedPnpmVersion, isSupportedNodeVersion } from '../lib/pnpm.ts';
 
 interface SandboxSetupOptions {
 	env: NodeJS.ProcessEnv;
@@ -66,10 +66,7 @@ export function prepareCloudSandbox(overrides: Partial<SandboxSetupOptions> = {}
 		return undefined;
 	}
 	const { run, root, home, nodeVersion, arch } = options;
-	const requiredVersion = fs.readFileSync(path.join(root, '.nvmrc'), 'utf8').trim();
-	if (!/^\d+\.\d+\.\d+$/.test(requiredVersion)) {
-		throw new Error('Cloud Sandbox setup: .nvmrc must contain a complete Node.js version.');
-	}
+	const requiredVersion = getMinimumNodeVersion(root);
 	if (arch !== 'x64' && arch !== 'arm64') {
 		throw new Error(`Cloud Sandbox setup: unsupported architecture ${arch}.`);
 	}
@@ -90,12 +87,10 @@ export function prepareCloudSandbox(overrides: Partial<SandboxSetupOptions> = {}
 		run(command, [...apt, 'install', '-y', '--no-install-recommends', ...missing]);
 	}
 
-	const required = requiredVersion.split('.').map(Number);
-	const current = nodeVersion.split('.').map(Number);
 	const directory = path.join(home, '.local', 'share', 'vscode-cloud-sandbox');
 	const nodeDirectory = path.join(directory, `node-v${requiredVersion}-linux-${arch}`);
 	const node = path.join(nodeDirectory, 'bin', 'node');
-	if (options.nodeExecutable !== node && current[0] === required[0] && (current[1] > required[1] || (current[1] === required[1] && current[2] >= required[2]))) {
+	if (options.nodeExecutable !== node && isSupportedNodeVersion(nodeVersion, requiredVersion)) {
 		return options.nodeExecutable;
 	}
 
@@ -119,7 +114,7 @@ export function prepareCloudSandbox(overrides: Partial<SandboxSetupOptions> = {}
 			run('tar', ['-xJf', archive, '-C', temporaryDirectory]);
 			const extracted = path.join(temporaryDirectory, `node-v${requiredVersion}-linux-${arch}`);
 			if (run(path.join(extracted, 'bin', 'node'), ['--version'], true).trim() !== `v${requiredVersion}`) {
-				throw new Error('Cloud Sandbox setup: the downloaded Node.js version does not match .nvmrc.');
+				throw new Error(`Cloud Sandbox setup: the downloaded Node.js version does not match v${requiredVersion}.`);
 			}
 			fs.rmSync(nodeDirectory, { recursive: true, force: true });
 			fs.renameSync(extracted, nodeDirectory);

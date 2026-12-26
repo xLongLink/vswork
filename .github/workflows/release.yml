@@ -50,7 +50,7 @@ jobs:
           git restore --source=FETCH_HEAD build/win32/code.iss
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: package.json
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -103,7 +103,7 @@ jobs:
           ref: ${{ inputs.publish_tag && format('refs/tags/{0}', inputs.publish_tag) || inputs.source || github.sha }}
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: package.json
       - run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev

@@ -57,7 +57,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ~/.local/share/pnpm/store
-        key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', '**/pnpm-lock.yaml') }}
+        key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json', '**/pnpm-lock.yaml') }}
         restore-keys: pnpm-${{ runner.os }}-${{ runner.arch }}-
     - if: steps.validate.outcome == 'success'
       shell: bash

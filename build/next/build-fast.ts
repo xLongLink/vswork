@@ -15,7 +15,7 @@ import { applyIncrementalClientChanges, mapWithConcurrency, MAX_CONCURRENT_FILE_
 const STATE_SCHEMA = 2;
 const BUILD_RECIPE = 4;
 const LOCK_STALE_AFTER_MS = 30_000;
-const BUILD_SCOPES = ['src', 'extensions', '.vscode/extensions', 'build', 'gulpfile.mjs', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.nvmrc'];
+const BUILD_SCOPES = ['src', 'extensions', '.vscode/extensions', 'build', 'gulpfile.mjs', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml'];
 const API_PROPOSALS_OUTPUT = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
 const EXTENSION_POINTS_OUTPUT = 'src/vs/workbench/services/extensions/common/extensionPoints.json';
 const EXTENSION_BUILD_ARGS = ['run', 'gulp', 'transpile-extensions', 'compile-extension-media'];
@@ -367,8 +367,7 @@ function isGlobalBuildInput(filePath: string): boolean {
 		|| filePath === 'gulpfile.mjs'
 		|| filePath === 'package.json'
 		|| filePath === 'pnpm-lock.yaml'
-		|| filePath === 'pnpm-workspace.yaml'
-		|| filePath === '.nvmrc';
+		|| filePath === 'pnpm-workspace.yaml';
 }
 
 function affectsLane(filePath: string, lane: BuildLane): boolean {
