@@ -13,11 +13,6 @@ import { EditorContextKeys } from '../../../editor/common/editorContextKeys.js';
 import { localize2 } from '../../../nls.js';
 import { Action2 } from '../../../platform/actions/common/actions.js';
 import { IRemoteAgentHostService } from '../../../platform/agentHost/common/remoteAgentHostService.js';
-import { IAgentHostConnectionsService } from '../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { IRemoteAgentHostLocationPreferenceService } from '../../../platform/agentHost/common/remoteAgentHostLocationPreference.js';
-import { ISSHRemoteAgentHostService } from '../../../platform/agentHost/common/sshRemoteAgentHost.js';
-import { ITunnelAgentHostService } from '../../../platform/agentHost/common/tunnelAgentHost.js';
-import { INotificationService } from '../../../platform/notification/common/notification.js';
 import { KeyCode, KeyMod } from '../../../base/common/keyCodes.js';
 import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
 import { IsLinuxContext } from '../../../platform/contextkey/common/contextkeys.js';
@@ -34,11 +29,7 @@ import { OpenInVSCodeTitleBarWidget } from '../../browser/widget/openInVSCodeWid
 import { IActionViewItemService } from '../../../platform/actions/browser/actionViewItemService.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { Disposable } from '../../../base/common/lifecycle.js';
-import { getEditorWindowSessionResource, IGitHubEnvironmentTunnelAuthorityServices, notifyEditorWindowSessionUnsupported, resolveGitHubEnvironmentTunnelAuthority, resolveRemoteAuthority, resolveRemoteFolderUri } from '../../../workbench/contrib/sessions/browser/openInVSCodeUtils.js';
-import { AGENT_HOST_SCHEME, fromAgentHostUri } from '../../../platform/agentHost/common/agentHostUri.js';
-import { IGitHubEnvironmentDevTunnelService } from '../../../platform/agentHost/common/missionControlEnvironment.js';
-import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
-import { IProgressService } from '../../../platform/progress/common/progress.js';
+import { resolveRemoteAuthority, resolveRemoteFolderUri } from '../../../workbench/contrib/sessions/browser/openInVSCodeUtils.js';
 import { INativeHostService } from '../../../platform/native/common/native.js';
 import { IFolderToOpen, IOpenedMainWindow } from '../../../platform/window/common/window.js';
 import { ILabelService, Verbosity } from '../../../platform/label/common/label.js';
@@ -82,21 +73,8 @@ export async function openSessionInVSCode(accessor: ServicesAccessor, session: I
 	const nativeHostService = accessor.get(INativeHostService);
 	const sessionsProvidersService = accessor.get(ISessionsProvidersService);
 	const remoteAgentHostService = accessor.get(IRemoteAgentHostService);
-	const agentHostConnectionsService = accessor.get(IAgentHostConnectionsService);
-	const tunnelAgentHostService = accessor.get(ITunnelAgentHostService);
-	const sshRemoteAgentHostService = accessor.get(ISSHRemoteAgentHostService);
-	const locationPreferenceService = accessor.get(IRemoteAgentHostLocationPreferenceService);
-	const notificationService = accessor.get(INotificationService);
 	const labelService = accessor.get(ILabelService);
 	const sessionWorkspacesService = accessor.get(ISessionWorkspacesService);
-	const tunnelAuthorityServices: IGitHubEnvironmentTunnelAuthorityServices = {
-		sessionsProvidersService,
-		devTunnelService: accessor.get(IGitHubEnvironmentDevTunnelService),
-		dialogService: accessor.get(IDialogService),
-		progressService: accessor.get(IProgressService),
-		notificationService,
-	};
-
 	const workspace = (chat ?? session?.mainChat.get())?.workspace.get();
 	const folders = workspace?.folders;
 	if (!session || !folders?.length) {
@@ -105,20 +83,8 @@ export async function openSessionInVSCode(accessor: ServicesAccessor, session: I
 	}
 
 	const foldersToOpen: IFolderToOpen[] = [];
-	let tunnelAuthority: string | undefined;
 	for (const folder of folders) {
-		let folderUri = resolveRemoteFolderUri(folder.workingDirectory, session.providerId, sessionsProvidersService, remoteAgentHostService);
-		if (!folderUri && folder.workingDirectory.scheme === AGENT_HOST_SCHEME) {
-			// Editor windows can't connect through a GitHub environment, but they can through a Dev Tunnel of its computer.
-			tunnelAuthority ??= await resolveGitHubEnvironmentTunnelAuthority(session.providerId, tunnelAuthorityServices);
-			if (tunnelAuthority === 'canceled') {
-				return;
-			}
-			if (tunnelAuthority !== 'unavailable') {
-				// eslint-disable-next-line local/code-agent-host-uri-mapping -- opens a wrapped host folder through the Dev Tunnel's remote authority
-				folderUri = fromAgentHostUri(folder.workingDirectory).with({ scheme: Schemas.vscodeRemote, authority: tunnelAuthority });
-			}
-		}
+		const folderUri = resolveRemoteFolderUri(folder.workingDirectory, session.providerId, sessionsProvidersService, remoteAgentHostService);
 		if (!folderUri) {
 			return nativeHostService.openWindow({ remoteAuthority: null });
 		}
@@ -128,11 +94,7 @@ export async function openSessionInVSCode(accessor: ServicesAccessor, session: I
 		});
 	}
 
-	const chatSessionToOpen = getChatSessionToOpenInEditor(session, chat);
-	const editorChatSession = chatSessionToOpen && getEditorWindowSessionResource(chatSessionToOpen, session.providerId, sessionsProvidersService, remoteAgentHostService, agentHostConnectionsService, tunnelAgentHostService, sshRemoteAgentHostService, locationPreferenceService);
-	if (typeof editorChatSession === 'string') {
-		notifyEditorWindowSessionUnsupported(notificationService, editorChatSession);
-	}
+	const editorChatSession = getChatSessionToOpenInEditor(session, chat);
 	// Even with forceNewWindow, an editor window that already shows the workspace or folder is focused instead
 	const workspaceFile = workspace?.workspaceConfig && await getWorkspaceFileToOpen(workspace.workspaceConfig, foldersToOpen.map(folder => folder.folderUri), sessionWorkspacesService);
 	const workspaceToOpen = workspaceFile ?? await findOpenWorkspaceWithFolders(foldersToOpen.map(folder => folder.folderUri), nativeHostService, sessionWorkspacesService);

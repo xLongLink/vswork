@@ -99,8 +99,6 @@ export const serverOptions: OptionDescriptions<Required<ServerParsedArgs>> = {
 	'remote-auto-shutdown-without-delay': { type: 'boolean' },
 	'inspect-ptyhost': { type: 'string', allowEmptyValue: true },
 
-	'agent-host-port': { type: 'string', cat: 'o', args: 'port', description: nls.localize('agent-host-port', "The port the agent host WebSocket server should listen on.") },
-	'agent-host-path': { type: 'string', cat: 'o', args: 'path', description: nls.localize('agent-host-path', "The path to a socket file for the agent host WebSocket server to listen on.") },
 	// Ignored: CLIs pass these for servers that predate agent host discovery through the endpoint registry.
 	'agent-host-bridge-port': { type: 'string' },
 	'agent-host-bridge-path': { type: 'string' },
@@ -237,8 +235,6 @@ export interface ServerParsedArgs {
 	'remote-auto-shutdown-without-delay'?: boolean;
 	'inspect-ptyhost'?: string;
 
-	'agent-host-port'?: string;
-	'agent-host-path'?: string;
 	'agent-host-bridge-port'?: string;
 	'agent-host-bridge-path'?: string;
 	'agent-host-bridge-host'?: string;

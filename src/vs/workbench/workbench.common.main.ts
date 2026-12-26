@@ -232,8 +232,6 @@ import './contrib/speech/browser/speech.contribution.js';
 import './contrib/chat/browser/chat.shared.contribution.js';
 import './contrib/chat/browser/sessionObserver/sessionObserver.contribution.js';
 import './contrib/chat/browser/chat.contribution.js';
-import './contrib/chat/browser/agentSessions/agentHost/agentHost.contribution.js';
-import './contrib/chat/browser/remoteAgentHost/remoteAgentHost.contribution.js';
 import './contrib/chat/browser/chat.view.contribution.js';
 import './contrib/inlineChat/browser/inlineChat.contribution.js';
 
@@ -250,17 +248,12 @@ import './contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanup.co
 import './contrib/sessions/browser/chatView/chatViewOpenInChatPart.contribution.js';
 import './contrib/sessions/providers/agentsView/browser/agentsViewProviders.contribution.js';
 // Worktree support of the editor window, not of the Agents window or its mobile package
-import './contrib/chat/browser/agentSessions/agentHost/agentHostWorktree.contribution.js';
-import './contrib/sessions/browser/agentsView/agentHostWorktreeComposerFolders.js';
-import './contrib/sessions/browser/agentsView/agentHostWorktreeChatResolver.contribution.js';
 import './contrib/chat/browser/contextContrib/chatContext.contribution.js';
 import './contrib/imageCarousel/browser/imageCarousel.contribution.js';
 import './contrib/sessions/browser/chatView/chatViewSessionsList.contribution.js';
 // Continue on > Web and Mobile for cloud and local sessions
-import './contrib/sessions/browser/openOn/sessionOpenOn.contribution.js';
 // Forwarded ports of the cloud sandbox a chat runs in
 import './contrib/sessions/browser/sessionPorts/editorWindowSessionPorts.contribution.js';
-import './contrib/sessions/providers/remoteAgentHost/browser/editorCloudSandboxPorts.contribution.js';
 
 // Screenshot Tool
 import './contrib/screenshotTool/browser/screenshotTool.contribution.js';

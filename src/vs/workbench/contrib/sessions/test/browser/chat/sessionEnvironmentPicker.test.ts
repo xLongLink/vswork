@@ -15,7 +15,7 @@ import { ActionListItemKind, IActionListItemHover } from '../../../../../../plat
 import { IActionWidgetService } from '../../../../../../platform/actionWidget/browser/actionWidget.js';
 import { IMenuService, MenuItemAction } from '../../../../../../platform/actions/common/actions.js';
 import { IExtensionRemoteAgentHostsService } from '../../../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
-import { IMissionControlEnvironmentService, IMissionControlHost } from '../../../../../../platform/agentHost/common/missionControlEnvironment.js';
+import { IMissionControlEnvironmentService } from '../../../../../../platform/agentHost/common/missionControlEnvironment.js';
 import { getEntryAddress, IRemoteAgentHostEntry, IRemoteAgentHostService, NullRemoteAgentHostService, readWebSocketRemoteAgentHostEntries, RemoteAgentHostConnectionStatus, RemoteAgentHostEntryType, RemoteAgentHostsEnabledSettingId, RemoteAgentHostsSettingId } from '../../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
@@ -388,7 +388,6 @@ suite('SessionEnvironmentPicker', () => {
 		instantiation.stub(ISessionsProvidersService, { getProvider: <T extends ISessionsProvider>(id: string) => providers.find(provider => provider.id === id) as T | undefined });
 		// Mission Control and extensions describe the hosts the service is not dialing: a GitHub Environment and an extension's host the user disconnected.
 		instantiation.stub(IRemoteAgentHostService, { configuredEntries: entries.filter(entry => entry.connection.type !== RemoteAgentHostEntryType.CloudSandbox && entry.connection.type !== RemoteAgentHostEntryType.Extension) });
-		instantiation.stub(IMissionControlEnvironmentService, { enabled: true, accountKey: 'account', hosts: constObservable([{ id: 'remote', name: 'desktop', kind: 'user-local', status: 'online' }]) });
 		instantiation.stub(IExtensionRemoteAgentHostsService, { hosts: constObservable([{ name: 'Jobs', address: '127.0.0.1:8445', extensionId: 'publisher.jobs', extensionDisplayName: 'Job_runner' }]) });
 		instantiation.stub(IWorkbenchEnvironmentService, { isSessionsWindow: true });
 		instantiation.stub(ITelemetryService, new TestExperimentTriggerTelemetryService());
@@ -420,7 +419,7 @@ suite('SessionEnvironmentPicker', () => {
 			{ hover: 'Run this session directly on this computer', aria: 'This Computer, Run this session directly on this computer' },
 			{ hover: 'Run this session in the cloud on GitHub', aria: 'Cloud, Run this session in the cloud on GitHub' },
 			remote('build-box', 'Run this session on build-box over SSH'),
-			remote('desktop', 'Run this session on desktop, shared through GitHub Environments'),
+			remote('desktop', 'Run this session on desktop'),
 			remote('Jobs', 'Run this session on Jobs, registered by the Job_runner extension', 'Run this session on Jobs, registered by the Job\\_runner extension'),
 			remote('laptop', 'Run this session on laptop through a dev tunnel'),
 			remote('my_host*', 'Run this session on my_host*', 'Run this session on my\\_host\\*'),
@@ -513,16 +512,6 @@ suite('SessionEnvironmentPicker', () => {
 						remoteAddress: `cloudsandbox:${host.id}`, connectionStatus: constObservable(RemoteAgentHostConnectionStatus.disconnected),
 					}));
 				}
-				const hosts = observableValue<readonly IMissionControlHost[]>(store, [
-					{ id: 'remote', name: 'Environment', kind: 'user-local', status: 'online' },
-					...otherEnvironments.map(host => ({ ...host, name: host.label, status: 'online' })),
-				]);
-				const inventory = { enabled: true, accountKey: 'account' as string | undefined };
-				instantiation.stub(IMissionControlEnvironmentService, {
-					hosts,
-					get enabled() { return inventory.enabled; },
-					get accountKey() { return inventory.accountKey; },
-				});
 				instantiation.stub(ISessionsProvidersService, { getProvider: <T extends ISessionsProvider>(id: string) => providers.find(provider => provider.id === id) as T | undefined });
 				// A WebSocket host the user disconnected isn't dialed, so only its settings entry describes it.
 				let configuredEntries = entries.filter(entry => entry.connection.type !== RemoteAgentHostEntryType.CloudSandbox && entry.name !== 'Secure WebSocket');
@@ -594,7 +583,7 @@ suite('SessionEnvironmentPicker', () => {
 					hideDefaultKeybindingTooltip: true,
 					remoteSubmenus: [
 						['Manage Dev Container'],
-						showManage ? undefined : ['Manage Environment'],
+						['Manage Environment'],
 						['Manage Future Environment'], ['Manage Managed Sandbox'],
 						showManage ? undefined : ['Manage Secure WebSocket'],
 						showManage ? undefined : ['Manage SSH'],
@@ -619,7 +608,7 @@ suite('SessionEnvironmentPicker', () => {
 				}, {
 					visibleAfterSettingChange: remotesEnabled && environmentPickerEnabled && !manageEnabled,
 					sshSubmenu: remotesEnabled && environmentPickerEnabled && !manageEnabled ? undefined : ['Manage SSH'],
-					environmentSubmenu: remotesEnabled && environmentPickerEnabled && !manageEnabled ? undefined : ['Manage Environment'],
+					environmentSubmenu: ['Manage Environment'],
 					websocketSubmenu: remotesEnabled && environmentPickerEnabled && !manageEnabled ? undefined : ['Manage WebSocket'],
 					triggers: remotesEnabled && environmentPickerEnabled ? [`config.${ENVIRONMENT_PICKER_MANAGE_REMOTES_SETTING}`] : [],
 				});
@@ -635,23 +624,12 @@ suite('SessionEnvironmentPicker', () => {
 					const manageWithoutPicker = menu.some(item => item.label === 'Manage Remote Environments...');
 					await configuration.setUserConfiguration(ENVIRONMENT_PICKER_SETTING, true);
 					const pickerReenabled = environmentSubmenu();
-					hosts.set(hosts.get().map(host => ({ ...host, status: 'offline' })), undefined);
-					const offline = environmentSubmenu();
 					accept!(menu.findIndex(item => item.label === 'Environment'));
 					await Promise.resolve();
 					const selectedEnvironment = selected.get()?.id;
-					inventory.enabled = false;
-					const disabled = environmentSubmenu();
-					inventory.enabled = true;
-					inventory.accountKey = undefined;
-					const signedOut = environmentSubmenu();
-					inventory.accountKey = 'other-account';
-					hosts.set([], undefined);
-					const withdrawn = environmentSubmenu();
-					assert.deepStrictEqual({ pickerDisabled, manageWithoutPicker, pickerReenabled, offline, selectedEnvironment, disabled, signedOut, withdrawn }, {
-						pickerDisabled: ['Manage Environment'], manageWithoutPicker: false, pickerReenabled: undefined,
-						offline: undefined, selectedEnvironment: providers.find(provider => provider.label === 'Environment')?.id,
-						disabled: ['Manage Environment'], signedOut: ['Manage Environment'], withdrawn: ['Manage Environment'],
+					assert.deepStrictEqual({ pickerDisabled, manageWithoutPicker, pickerReenabled, selectedEnvironment }, {
+						pickerDisabled: ['Manage Environment'], manageWithoutPicker: false, pickerReenabled: ['Manage Environment'],
+						selectedEnvironment: providers.find(provider => provider.label === 'Environment')?.id,
 					});
 				}
 			});

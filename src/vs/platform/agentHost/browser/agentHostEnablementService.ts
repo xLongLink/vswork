@@ -5,7 +5,6 @@
 
 import { Disposable } from '../../../base/common/lifecycle.js';
 import { derived, IObservable, observableFromEvent } from '../../../base/common/observable.js';
-import { isWeb } from '../../../base/common/platform.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { ChatAIDisabledSettingId } from '../../chat/common/chatSettings.js';
 import { IContextKeyService } from '../../contextkey/common/contextkey.js';
@@ -48,8 +47,8 @@ class BrowserAgentHostEnablementService extends AgentHostEnablementService {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IManagedSettingsService managedSettingsService: IManagedSettingsService,
 	) {
-		super(!isWeb, configurationService, contextKeyService, managedSettingsService);
+		super(false, configurationService, contextKeyService, managedSettingsService);
 	}
 }
 
-registerSingleton(IAgentHostEnablementService, BrowserAgentHostEnablementService, InstantiationType.Eager);
+registerSingleton(IAgentHostEnablementService, BrowserAgentHostEnablementService, InstantiationType.Delayed);

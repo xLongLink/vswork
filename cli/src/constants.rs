@@ -12,7 +12,6 @@ use std::sync::LazyLock;
 use crate::options::Quality;
 
 pub const CONTROL_PORT: u16 = 31545;
-pub const AGENT_HOST_PORT: u16 = 31546;
 
 /// Protocol version sent to clients. This can be used to indicate new or
 /// changed capabilities that clients may wish to leverage.
@@ -21,13 +20,7 @@ pub const AGENT_HOST_PORT: u16 = 31546;
 ///      are compressed bidirectionally.
 ///  3 - The server's connection token is set to a SHA256 hash of the tunnel ID
 ///  4 - The server's msgpack messages are no longer length-prefixed
-///  5 - The server now exposes an agent host connection
-///  6 - The forwarded agent host port additionally serves a registry-based
-///      endpoint selection WebSocket route (see
-///      `tunnels::agent_host::AGENT_HOST_GATEWAY_SELECT_PATH`); the root
-///      route keeps serving the unchanged v5 direct-reuse behavior, so
-///      older clients that only know the root route are unaffected.
-pub const PROTOCOL_VERSION: u32 = 6;
+pub const PROTOCOL_VERSION: u32 = 4;
 
 /// Prefix for the tunnel tag that includes the version.
 pub const PROTOCOL_VERSION_TAG_PREFIX: &str = "protocolv";
@@ -167,9 +160,9 @@ mod tests {
 	use super::*;
 
 	#[test]
-	fn protocol_version_tag_matches_bumped_version() {
-		assert_eq!(PROTOCOL_VERSION, 6);
-		assert_eq!(PROTOCOL_VERSION_TAG, "protocolv6");
+	fn advertises_control_port_only() {
+		assert_eq!(PROTOCOL_VERSION, 4);
+		assert_eq!(PROTOCOL_VERSION_TAG, "protocolv4");
 		assert!(PROTOCOL_VERSION_TAG.starts_with(PROTOCOL_VERSION_TAG_PREFIX));
 	}
 }
