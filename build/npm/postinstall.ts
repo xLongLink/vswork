@@ -248,8 +248,6 @@ async function main() {
 	log('.', `Running ${parallelTasks.length} pnpm installs with concurrency ${concurrency}...`);
 	await runWithConcurrency(parallelTasks, concurrency);
 
-	child_process.execSync('git config pull.rebase merges');
-
 	finishCloudSandbox();
 }
 
