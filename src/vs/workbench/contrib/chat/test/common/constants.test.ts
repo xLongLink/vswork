@@ -69,22 +69,6 @@ suite('ChatConfiguration defaults', () => {
 		});
 	});
 
-	test('Copilot harness defaults on without experiment controls or experimental tags', () => {
-		const settings = Registry.as<IConfigurationRegistry>(Extensions.Configuration).getConfigurationProperties();
-		assert.deepStrictEqual([ChatConfiguration.DefaultToCopilotHarness, ChatConfiguration.EditorPreferCopilotHarness].map(key => {
-			const setting = settings[key];
-			return {
-				default: setting.default,
-				experiment: setting.experiment,
-				tags: setting.tags,
-			};
-		}), Array.from({ length: 2 }, () => ({
-			default: true,
-			experiment: undefined,
-			tags: undefined,
-		})));
-	});
-
 	function createWorkspace(...resources: URI[]): Workspace {
 		return new Workspace(
 			resources.map(resource => resource.toString()).join(','),
@@ -579,9 +563,9 @@ suite('ChatConfiguration defaults', () => {
 		});
 	});
 
-	test('editor default prefers agent host Copilot when the agent host is enabled', () => {
+	test('explicit Copilot preference applies when the agent host is enabled', () => {
 		const configurationService = new TestConfigurationService({
-			[ChatConfiguration.DefaultToCopilotHarness]: Registry.as<IConfigurationRegistry>(Extensions.Configuration).getConfigurationProperties()[ChatConfiguration.DefaultToCopilotHarness].default,
+			[ChatConfiguration.DefaultToCopilotHarness]: true,
 		});
 		const chatSessionsService = createChatSessionsService(SessionType.AgentHostCopilot);
 		const storageService = disposables.add(new TestStorageService());
@@ -863,11 +847,10 @@ suite('ChatConfiguration defaults', () => {
 		});
 	});
 
-	test('default Copilot preference preserves explicit Local for one conversation and the user opt-out', async () => {
-		const settings = Registry.as<IConfigurationRegistry>(Extensions.Configuration).getConfigurationProperties();
+	test('configured Copilot preference preserves explicit Local for one conversation and the user opt-out', async () => {
 		const configurationService = new TestConfigurationService({
-			[ChatConfiguration.DefaultToCopilotHarness]: settings[ChatConfiguration.DefaultToCopilotHarness].default,
-			[ChatConfiguration.EditorPreferCopilotHarness]: settings[ChatConfiguration.EditorPreferCopilotHarness].default,
+			[ChatConfiguration.DefaultToCopilotHarness]: true,
+			[ChatConfiguration.EditorPreferCopilotHarness]: true,
 		});
 		const chatSessionsService = createChatSessionsService(SessionType.AgentHostCopilot);
 		const storageService = disposables.add(new TestStorageService());

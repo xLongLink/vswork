@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 const inputs = execFileSync('git', ['ls-files', '-s', '-z', '--',
 	'*package.json', '*pnpm-lock.yaml', '*pnpm-workspace.yaml', '*.npmrc', '*.pnpmfile.mjs',
-	'*.patch', 'build/npm', 'build/checksums', 'build/lib/electron*', 'extensions/copilot/script',
+	'*.patch', 'build/npm', 'build/checksums', 'build/lib/electron*',
 	'.github/actions/prepare-linux', 'build/ci/installKey.ts'
 ], { encoding: 'utf8' });
 

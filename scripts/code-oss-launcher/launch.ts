@@ -144,7 +144,7 @@ async function main(): Promise<number> {
 	if (!sourceProfileExists) {
 		log(`no source profile at ${sourceUserDataDir}; launching with an empty isolated profile so the user can sign in.`);
 	}
-	const [cdpPort, extHostPort, mainPort, agentHostPort] = await allocatePorts(4);
+	const [cdpPort, extHostPort, mainPort] = await allocatePorts(3);
 	if (options.extensions?.kind === 'ids' && sourceProfileExists && !options.full) {
 		await validateExtensionSelection(path.join(sourceUserDataDir, 'extensions'), options.extensions.ids);
 	}
@@ -184,7 +184,6 @@ async function main(): Promise<number> {
 			`--remote-debugging-port=${cdpPort}`,
 			`--inspect-extensions=${extHostPort}`,
 			`--inspect=${mainPort}`,
-			`--inspect-agenthost=${agentHostPort}`,
 			...(options.disableWorkspaceTrust ? ['--disable-workspace-trust'] : []),
 			...(options.agents && options.sessionTitle ? [`--session-title-base64=${Buffer.from(options.sessionTitle, 'utf8').toString('base64url')}`] : []),
 			...options.extraArgs,
@@ -231,7 +230,6 @@ async function main(): Promise<number> {
 			cdpPort,
 			extHostPort,
 			mainPort,
-			agentHostPort,
 			userDataDir,
 			extensionsDir,
 			sharedDataDir,

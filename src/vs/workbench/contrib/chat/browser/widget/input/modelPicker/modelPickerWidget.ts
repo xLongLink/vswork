@@ -18,6 +18,8 @@ import { KeyCode } from '../../../../../../../base/common/keyCodes.js';
 import { Disposable, DisposableStore, MutableDisposable } from '../../../../../../../base/common/lifecycle.js';
 import { disposableTimeout } from '../../../../../../../base/common/async.js';
 import { autorun, IObservable } from '../../../../../../../base/common/observable.js';
+import { IAgentHostConnectionsService } from '../../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
+import { getChatSessionTelemetryIds } from '../../../../common/chatService/chatServiceTelemetry.js';
 import { URI } from '../../../../../../../base/common/uri.js';
 import { localize } from '../../../../../../../nls.js';
 import { IActionListHeaderLink } from '../../../../../../../platform/actionWidget/browser/actionList.js';
@@ -825,10 +827,11 @@ export class ModelPickerWidget extends Disposable {
 			return;
 		}
 
-		const telemetrySession = new ModelPickerTelemetrySession(this._telemetryService, this._languageModelsService, trigger, this._selectedModel, {
-			chatSessionId: this._delegate.getChatSessionId?.(),
-			agentSessionId: this._delegate.getAgentSessionId?.(),
-		}, this._delegate.getProvider ? this._delegate.getProvider() : 'unknown');
+		const resource = this._delegate.getSessionResource?.();
+		const sessionIds = resource
+			? this._instantiationService.invokeFunction(accessor => getChatSessionTelemetryIds(resource, accessor.get(IAgentHostConnectionsService)))
+			: {};
+		const telemetrySession = new ModelPickerTelemetrySession(this._telemetryService, this._languageModelsService, trigger, this._selectedModel, sessionIds, this._delegate.getProvider ? this._delegate.getProvider() : 'unknown');
 
 		const localModels = this._getLocalModels();
 		const applySelection = (model: ILanguageModelChatMetadataAndIdentifier) => {

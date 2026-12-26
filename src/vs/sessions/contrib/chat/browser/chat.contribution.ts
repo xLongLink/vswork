@@ -14,7 +14,6 @@ import { CommandsRegistry, ICommandService } from '../../../../platform/commands
 import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { AgentHostSandboxNotifications } from '../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSandboxNotifications.js';
 import { resolveGridCommandView } from '../../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
 import { BranchChatSessionAction } from './branchChatSessionAction.js';
 import './nullInlineChatSessionService.js';
@@ -22,7 +21,6 @@ import './modelPicker.js';
 import './newSessionOnboardingTargets.js';
 import './newSessionPickerTryout.js';
 import './sessionReferenceContextPicker.js';
-import './agentHostDelegation.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { INewSessionComposerService, NewSessionComposerService } from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
 import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
@@ -45,7 +43,6 @@ import { SessionsOpenerParticipantContribution } from './sessionsOpenerParticipa
 import { ActiveSessionChatRevealerContribution } from './activeSessionChatRevealer.js';
 import { OpenSessionLinkOpenerContribution } from './openSessionLinkOpener.contribution.js';
 import { SessionLinkAttachmentWidgetContribution } from './sessionLinkAttachmentWidget.js';
-import { AGENT_HOST_RUN_WORKTREE_CREATED_TASKS_SETTING } from './worktreeCreatedTaskDispatcher.js';
 import { AGENT_SESSIONS_SCOPED_INPUT_HISTORY_SETTING } from '../../../../workbench/contrib/sessions/browser/chat/sessionsChatHistory.js';
 import '../../sessions/browser/mobile/mobileOverlayContribution.js';
 import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
@@ -349,7 +346,6 @@ registerWorkbenchContribution2(OpenSessionLinkOpenerContribution.ID, OpenSession
 // Before chat inputs restore their drafts, whose session links become pills once a widget can show them.
 registerWorkbenchContribution2(SessionLinkAttachmentWidgetContribution.ID, SessionLinkAttachmentWidgetContribution, WorkbenchPhase.BlockStartup);
 registerWorkbenchContribution2(SessionArchiveNudgeContribution.ID, SessionArchiveNudgeContribution, WorkbenchPhase.AfterRestored);
-registerWorkbenchContribution2(AgentHostSandboxNotifications.ID, AgentHostSandboxNotifications, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(ActiveSessionChatRevealerContribution.ID, ActiveSessionChatRevealerContribution, WorkbenchPhase.AfterRestored);
 
 // register services
@@ -444,12 +440,6 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			scope: ConfigurationScope.APPLICATION,
 			description: localize('sessions.chat.compareAgents.openInGrid', "Automatically opens comparison attempts in a grid when they start. When disabled, the attempts start in the background; select their comparison group to open the grid."),
 			tags: ['experimental'],
-		},
-		[AGENT_HOST_RUN_WORKTREE_CREATED_TASKS_SETTING]: {
-			type: 'boolean',
-			default: true,
-			scope: ConfigurationScope.APPLICATION,
-			description: localize('chat.agentHost.runWorktreeCreatedTasks', "Whether to automatically run tasks tagged with `\"runOptions\": { \"runOn\": \"worktreeCreated\" }` when a new agent host session worktree is created. Manual `Run Task` invocations are unaffected."),
 		},
 		[AGENT_SESSIONS_SCOPED_INPUT_HISTORY_SETTING]: {
 			type: 'boolean',

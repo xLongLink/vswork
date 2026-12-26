@@ -14,7 +14,6 @@ import { ServiceCollection } from '../../../../../../../platform/instantiation/c
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { getEditorWindowSessionsSingletons, IEditorWindowSessionsSingleton } from '../../../../browser/editorWindow/editorWindowSessionsServices.js';
 import { ISessionAttentionService } from '../../../../common/sessionAttentionService.js';
-import { IDevContainerAgentHostService } from '../../../../common/devContainerAgentHostService.js';
 import { IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
 import { EditorWindowMainSessionHost, EditorWindowShownChatService } from '../../../../browser/agentsView/editorWindowMainSessionHost.js';
 import { AgentsChatViewHost } from '../../../../browser/agentsView/agentsChatViewHost.js';
@@ -107,7 +106,7 @@ function editorWindowSessionsSingletons(): readonly (IEditorWindowSessionsSingle
 	return [
 		...getEditorWindowSessionsSingletons(),
 		// Registered by their modules, which the Agents window loads too
-		...[ISessionAttentionService, IDevContainerAgentHostService, INewSessionWorktreeSendChoiceService, ISessionsViewLocator, IAutomationService, IAutomationRunner].map(id => {
+		...[ISessionAttentionService, INewSessionWorktreeSendChoiceService, ISessionsViewLocator, IAutomationService, IAutomationRunner].map(id => {
 			const { ctor, staticArguments } = registered.find(([candidate]) => candidate === id)![1];
 			return { id, ctor, staticArguments };
 		}),

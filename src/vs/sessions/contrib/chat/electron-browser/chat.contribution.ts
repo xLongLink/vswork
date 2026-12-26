@@ -8,18 +8,11 @@ import { URI, UriComponents, isUriComponents } from '../../../../base/common/uri
 import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { raceCancellation, Sequencer } from '../../../../base/common/async.js';
-import { isCancellationError } from '../../../../base/common/errors.js';
-import { isEqual, joinPath } from '../../../../base/common/resources.js';
+import { isEqual } from '../../../../base/common/resources.js';
 import { localize } from '../../../../nls.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IAgentHostByokLmHandler } from '../../../../platform/agentHost/common/agentHostByokLm.js';
 import { IAgentHostConnectionsService } from '../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { toRemoteAgentHostSessionType } from '../../../../platform/agentHost/common/agentHostSessionType.js';
 import { buildExternalOpenSessionLinkUri, parseOpenSessionLinkChatId, parseOpenSessionLinkConnectionAuthority, parseOpenSessionLinkTurnId, parseOpenSessionLinkUri } from '../../../../platform/agentHost/common/openSessionLink.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { AgentHostByokLmHandler } from '../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostByokLmHandler.js';
-import { AgentHostModelRouterRegistrar } from '../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostModelRouterRegistrar.js';
-import { AgentHostModelSourceRegistrar } from '../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostModelSourceRegistrar.js';
 import { Extensions as WorkbenchExtensions, IWorkbenchContribution, IWorkbenchContributionsRegistry, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
@@ -42,7 +35,7 @@ import { AgentsWindowUsage } from '../../../../workbench/contrib/chat/common/age
 import { ISessionsWindowOpenContext, ISessionsWindowOpenViewState, SessionsWindowOpenTelemetry, SessionsWindowSessionStartTelemetry } from '../../sessions/browser/sessionsWindowOpenTelemetry.js';
 import { getNonArchivedSessionListCount } from '../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
 import { INewSessionComposerService, NewSessionWorkspacePreselectionSource } from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { getAgentsWindowWorkspaceArgumentKind, getAgentsWindowWorkspaceArgumentRemoteKind, getDefaultDevContainerSelection, resolveAgentsWindowFolderIntent } from '../browser/agentsWindowOpenIntent.js';
+import { getAgentsWindowWorkspaceArgumentKind, getAgentsWindowWorkspaceArgumentRemoteKind, resolveAgentsWindowFolderIntent } from '../browser/agentsWindowOpenIntent.js';
 import { findSessionForOpenSessionLink } from '../browser/openSessionLinkOpener.contribution.js';
 import { getChatWindowLinkSource, IChatWindowLinkSource, openLinkedChatInChatWindow, resolveLinkedChat } from '../browser/chatLinkRouting.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
@@ -58,14 +51,7 @@ import '../../../../workbench/contrib/chat/browser/chatManagement/modelRouters.c
 import './chatBackgroundTool.contribution.js';
 import { ScreenshotWindowToolContribution } from '../browser/screenshotWindowTool.js';
 import { ISession, isSessionCreated } from '../../../../workbench/services/sessions/common/session.js';
-import { IRemoteWorkspaceHandoffService, RemoteAgentHostHandoffResult, RemoteWorkspaceHandoffResult } from '../../../common/remoteWorkspaceHandoff.js';
 import { IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { getRemoteName } from '../../../../platform/remote/common/remoteHosts.js';
-import { IDevContainerAgentHostService, IDevContainerAgentHostTarget } from '../../../../workbench/contrib/sessions/common/devContainerAgentHostService.js';
-import { IWorkspaceTrustRequestService } from '../../../../platform/workspace/common/workspaceTrust.js';
-import { FileOperationResult, IFileService, toFileOperationResult } from '../../../../platform/files/common/files.js';
-import { Schemas } from '../../../../base/common/network.js';
-import { toErrorMessage } from '../../../../base/common/errorMessage.js';
 
 /** Revokes editor request ownership when the next request is submitted here. */
 export class AgentsWindowRequestActivity extends Disposable implements IWorkbenchContribution {
@@ -122,11 +108,7 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 		@INotificationService private readonly notificationService: INotificationService,
 		@IProductService private readonly productService: IProductService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IRemoteWorkspaceHandoffService private readonly remoteWorkspaceHandoffService: IRemoteWorkspaceHandoffService,
 		@IChatWindowService private readonly chatWindowService: IChatWindowService,
-		@IDevContainerAgentHostService private readonly devContainerAgentHostService: IDevContainerAgentHostService,
-		@IWorkspaceTrustRequestService private readonly workspaceTrustRequestService: IWorkspaceTrustRequestService,
-		@IFileService private readonly fileService: IFileService,
 	) {
 		super();
 		// Session providers register in contributions instantiated after restore.
@@ -318,9 +300,7 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 		}
 
 		if (remoteAuthority) {
-			const opening = this.resolveAndOpenRemoteSession(sessionResource, remoteAuthority, token);
-			await this.sessionsPartService.getProgressIndicator().showWhile(opening);
-			return opening;
+			return 'unsupported';
 		}
 
 		// Fast path — already on the target session.
@@ -435,162 +415,6 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 		await this.sessionsService.openChat(session, sessionResource, { source: 'chat' });
 	}
 
-	/**
-	 * Opens a session of a remote editor window. That window reaches the agent host on its remote machine as its own
-	 * agent host, while this window connects to the same host as a remote agent host, which names its sessions differently.
-	 * Returns the session's resource in this window once it is open, or `'unsupported'` when this window does not share
-	 * that agent host.
-	 */
-	private async resolveAndOpenRemoteSession(editorSessionResource: URI, remoteAuthority: string, token: CancellationToken): Promise<URI | 'unsupported' | undefined> {
-		// Unsupported remotes fall back to their source folder without a notification.
-		const remoteName = getRemoteName(remoteAuthority);
-		if (remoteName === 'dev-container') {
-			return this.resolveAndOpenDevContainerSession(editorSessionResource, remoteAuthority, token);
-		}
-		if (remoteName !== 'tunnel' && remoteName !== 'ssh-remote' && remoteName !== 'wsl') {
-			this.logService.info(`[AgentsHandoff] sessions of ${remoteName} windows are not shared with this window`);
-			return 'unsupported';
-		}
-		let host: RemoteAgentHostHandoffResult;
-		try {
-			host = await this.remoteWorkspaceHandoffService.resolveHost(remoteAuthority, token);
-		} catch (error) {
-			if (isCancellationError(error)) {
-				return undefined;
-			}
-			throw error;
-		}
-		if (host.unavailableReason !== undefined) {
-			this.notificationService.warn(localize('agentsHandoff.remoteSessionUnavailable', "The session of your remote window could not be opened in the Agents Window. {0}", host.unavailableReason));
-			return undefined;
-		}
-		const sessionType = toRemoteAgentHostSessionType(editorSessionResource.scheme, host.connectionAuthority);
-		// The handoff reports failures of the connection it starts.
-		if (!sessionType || !await raceCancellation(host.connected, token, false)) {
-			return undefined;
-		}
-		if (!host.sharesEditorWindowAgentHost()) {
-			this.notificationService.warn(localize('agentsHandoff.remoteSessionOtherHost', "The session of your remote window can't be opened in the Agents Window, because the Agents Window is connected to a different agent host on the remote machine than your remote window."));
-			return 'unsupported';
-		}
-		return this.openRemoteWindowSession(editorSessionResource.with({ scheme: sessionType }), token);
-	}
-
-	/**
-	 * Opens a session of a Dev Container editor window. That window and this one share the agent host in the container,
-	 * which this window reaches through the container provider of the window's source folder, connecting it only while the
-	 * container runs. Containers without a source folder, such as those of a volume or a cloned repository, are
-	 * unsupported, and so are those this window wouldn't use for the folder, such as one of another configuration file or
-	 * Docker host.
-	 */
-	private async resolveAndOpenDevContainerSession(editorSessionResource: URI, remoteAuthority: string, token: CancellationToken): Promise<URI | 'unsupported' | undefined> {
-		const intent = resolveAgentsWindowFolderIntent(URI.from({ scheme: Schemas.vscodeRemote, authority: remoteAuthority, path: '/' }), this.configurationService);
-		const selection = getDefaultDevContainerSelection(remoteAuthority);
-		// Set only for a source folder this window can reach while Dev Container sessions are enabled.
-		if (!intent.preferDevContainer || !selection) {
-			this.logService.info('[AgentsHandoff] sessions of this Dev Container window are not shared with this window');
-			return 'unsupported';
-		}
-		let folderUri = intent.folderUri;
-		let hostConnected: Promise<boolean> | undefined;
-		if (!folderUri && intent.remote?.folder) {
-			let resolution: RemoteWorkspaceHandoffResult;
-			try {
-				resolution = await this.remoteWorkspaceHandoffService.resolveFolder(intent.remote.folder, token);
-			} catch (error) {
-				if (isCancellationError(error)) {
-					return undefined;
-				}
-				throw error;
-			}
-			if (resolution.unavailableReason !== undefined) {
-				this.notificationService.warn(localize('agentsHandoff.remoteSessionUnavailable', "The session of your remote window could not be opened in the Agents Window. {0}", resolution.unavailableReason));
-				return undefined;
-			}
-			folderUri = resolution.folderUri;
-			hostConnected = resolution.connected;
-		}
-		if (!folderUri) {
-			return 'unsupported';
-		}
-		// Without a configuration file, the Dev Containers CLI selects `.devcontainer/devcontainer.json` over `.devcontainer.json`.
-		if (selection.configFile === '.devcontainer.json') {
-			// A remote host's files are unavailable until it connects. The handoff reports connection failures.
-			const nestedConfigurationExists = await raceCancellation(hostConnected ?? Promise.resolve(true), token, false)
-				? await this.hasFile(joinPath(folderUri, '.devcontainer', 'devcontainer.json'))
-				: undefined;
-			if (token.isCancellationRequested) {
-				return undefined;
-			}
-			if (nestedConfigurationExists !== false) {
-				this.logService.info('[AgentsHandoff] this Dev Container window may use another configuration file of its folder than this window');
-				return 'unsupported';
-			}
-		}
-		const trusted = await this.workspaceTrustRequestService.requestResourcesTrust({
-			uri: folderUri,
-			message: localize('agentsHandoff.trustDevContainerFolder', "An agent session will be able to read files, run commands, and make changes in this folder."),
-		});
-		if (!trusted || token.isCancellationRequested) {
-			return undefined;
-		}
-		let target: IDevContainerAgentHostTarget;
-		try {
-			target = await this.devContainerAgentHostService.connect(folderUri, token, { requireRunning: true });
-		} catch (error) {
-			if (isCancellationError(error) || token.isCancellationRequested) {
-				return undefined;
-			}
-			this.logService.info(`[AgentsHandoff] could not connect to the Dev Container of the remote window: ${toErrorMessage(error)}`);
-			return 'unsupported';
-		}
-		try {
-			const sessionType = toRemoteAgentHostSessionType(editorSessionResource.scheme, target.workspaceUri.authority);
-			// Without the session, the window likely uses another agent host in the container, so its folder opens instead.
-			return sessionType ? await this.openRemoteWindowSession(editorSessionResource.with({ scheme: sessionType }), token, true) : 'unsupported';
-		} finally {
-			// The connection stays, now with the window's sessions, until the container is idle.
-			await target.release();
-		}
-	}
-
-	/** Whether a file exists, or `undefined` when that can't be told, for example while its host is unavailable. */
-	private async hasFile(resource: URI): Promise<boolean | undefined> {
-		try {
-			await this.fileService.resolve(resource);
-			return true;
-		} catch (error) {
-			return toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND ? false : undefined;
-		}
-	}
-
-	/**
-	 * Opens a remote window's session once this window's provider for its agent host lists it. Returns `'unsupported'`
-	 * when the provider doesn't list it and `unsupportedIfMissing` is set, so the window's folder opens instead.
-	 */
-	private async openRemoteWindowSession(sessionResource: URI, token: CancellationToken, unsupportedIfMissing = false): Promise<URI | 'unsupported' | undefined> {
-		this.logService.info(`[AgentsHandoff] remote session: target=${sessionResource.toString()}`);
-		if (isEqual(this._focusedSessionHostService.focusedHost.get().chatResource.get(), sessionResource)) {
-			return sessionResource;
-		}
-		const found = await this.waitForSessionAvailable(sessionResource, token);
-		if (token.isCancellationRequested) {
-			return undefined;
-		}
-		const session = found ? this.getSessionForResource(sessionResource) : undefined;
-		if (!session) {
-			if (unsupportedIfMissing) {
-				this.logService.info('[AgentsHandoff] remote session never appeared in its host\'s provider');
-				return 'unsupported';
-			}
-			this.logService.warn('[AgentsHandoff] remote session never appeared in its host\'s provider; aborting');
-			this.notificationService.warn(localize('agentsHandoff.remoteSessionNotFound', "The session of your remote window could not be found on the remote agent host."));
-			return undefined;
-		}
-		await this.sessionsService.openChat(session, sessionResource, { source: 'chat' });
-		return sessionResource;
-	}
-
 	private getSessionForResource(chatResource: URI): ISession | undefined {
 		return this.sessionsManagementService.getSessionForChatResource(chatResource)?.session
 			?? this.sessionsManagementService.getSession(chatResource);
@@ -629,16 +453,3 @@ registerWorkbenchContribution2(AgentsWindowRequestActivity.ID, AgentsWindowReque
 registerWorkbenchContribution2(SessionsCopilotConfigSlashSubmitHandlerContribution.ID, SessionsCopilotConfigSlashSubmitHandlerContribution, WorkbenchPhase.AfterRestored);
 // Desktop only: in browsers, capturing the window asks the user to pick a screen.
 registerWorkbenchContribution2(ScreenshotWindowToolContribution.ID, ScreenshotWindowToolContribution, WorkbenchPhase.Eventually);
-
-// Renderer-side BYOK language-model handler that backs the node agent host's
-// OpenAI proxy, mirroring the registration in the workbench's
-// `contrib/chat/electron-browser/chat.contribution`. The Agents app runs a full
-// extension host whose LM API holds the user's BYOK models, so registering the
-// handler here lets the Agents window serve BYOK too — necessary when it is the
-// only window connected to the node host. Lazily instantiated when the node host
-// resolves it via `AgentHostClientByokLmChannel`.
-registerSingleton(IAgentHostByokLmHandler, AgentHostByokLmHandler, InstantiationType.Delayed);
-// Registers the window's BYOK provider groups with agent hosts as model sources, as the workbench does.
-registerWorkbenchContribution2(AgentHostModelSourceRegistrar.ID, AgentHostModelSourceRegistrar, WorkbenchPhase.AfterRestored);
-// Registers the model routers in the user's folders with remote agent hosts, as the workbench does.
-registerWorkbenchContribution2(AgentHostModelRouterRegistrar.ID, AgentHostModelRouterRegistrar, WorkbenchPhase.AfterRestored);

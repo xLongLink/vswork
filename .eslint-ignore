@@ -1,12 +1,5 @@
 **/dist/**/*
 **/extensions/**/colorize-fixtures/**
-**/extensions/copilot/coverage/**
-**/extensions/copilot/.esbuild/**
-**/extensions/copilot/.simulation/**
-**/extensions/copilot/chat-lib/src/**
-**/extensions/copilot/src/util/vs/**
-**/extensions/copilot/src/extension/typescriptContext/serverPlugin/lib/**
-**/extensions/copilot/src/extension/completions-core/**/testdata/*
 **/extensions/css-language-features/server/test/pathCompletionFixtures/**
 **/extensions/html-language-features/server/src/test/pathCompletionFixtures/**
 **/extensions/html-language-features/server/lib/jquery.d.ts
@@ -42,7 +35,6 @@ src/vs/base/common/marked/marked.d.ts
 src/vs/base/common/semver/semver.d.ts
 src/vs/workbench/contrib/debug/common/debugProtocol.d.ts
 **/src/vs/base/test/common/filters.perf.data.js
-**/src/vs/platform/agentHost/node/codex/protocol/generated/**
 **/test/unit/assert.js
 **/typings/**
 **/.build/**

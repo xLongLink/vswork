@@ -13,6 +13,7 @@ import { Emitter } from '../../../../../../../../base/common/event.js';
 import { DisposableStore, MutableDisposable, toDisposable } from '../../../../../../../../base/common/lifecycle.js';
 import { constObservable } from '../../../../../../../../base/common/observable.js';
 import { extUri } from '../../../../../../../../base/common/resources.js';
+import { IAgentHostConnectionsService } from '../../../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { URI } from '../../../../../../../../base/common/uri.js';
 import { upcastPartial } from '../../../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../../base/test/common/utils.js';
@@ -96,6 +97,11 @@ suite('ModelPickerTelemetry', () => {
 
 	function createPicker(selectedModel = model, beforeSave?: (id: string) => Promise<void>, models = [autoModel, model, fastModel, otherModel, thirdPartyModel], entitlement = ChatEntitlement.Pro, supportsProgrammaticSelection = true, showAutoModel = true, controlManifest: IModelsControlManifest = { free: {}, paid: {} }, presentsConfiguration = true, presentConfiguration = (access: IModelConfigurationAccess) => access, addModelsSessionType?: string) {
 		const instantiationService = store.add(new TestInstantiationService());
+		let resource = URI.parse('remote-private-host-copilotcli:/session-1');
+		const openedSessions: unknown[] = [];
+		instantiationService.stub(IAgentHostConnectionsService, {
+			resolveSessionResourceIdentity: () => ({ connectionAuthority: 'local', backendSession: URI.parse('copilotcli:/owner-1') }),
+		});
 		const events: { name: string; data: unknown }[] = [];
 		const pickerEvents: { name: string; data: unknown }[] = [];
 		const pickerSessionIds: string[] = [];
@@ -276,8 +282,13 @@ suite('ModelPickerTelemetry', () => {
 				// is a real elapsed time, so events stay deterministic to compare.
 				const normalized: IStringDictionary<unknown> = { ...data };
 				if (name === 'chat.modelPickerOpened' || name === 'chat.modelChange' || name === 'chat.thinkingEffortChange') {
-					assert.strictEqual(normalized.agentSessionId, 'owner-1');
-					assert.strictEqual(normalized.chatSessionId, 'session-1');
+					if (name === 'chat.modelPickerOpened') {
+						openedSessions.push([normalized.chatSessionId, normalized.agentSessionId]);
+					}
+					if (resource.path === '/session-1') {
+						assert.strictEqual(normalized.agentSessionId, 'owner-1');
+						assert.strictEqual(normalized.chatSessionId, 'session-1');
+					}
 					delete normalized.agentSessionId;
 					if (name === 'chat.thinkingEffortChange') {
 						delete normalized.chatSessionId;
@@ -345,8 +356,7 @@ suite('ModelPickerTelemetry', () => {
 			setModel: model => delegateSelections.push(model.identifier),
 			setModelProgrammatically: supportsProgrammaticSelection ? model => programmaticDelegateSelections.push(model.identifier) : undefined,
 			getModels: () => models,
-			getChatSessionId: () => 'session-1',
-			getAgentSessionId: () => 'owner-1',
+			getSessionResource: () => resource,
 			getProvider: () => 'copilotcli',
 			getSessionType: addModelsSessionType ? () => addModelsSessionType : undefined,
 			getPresentationOptions: () => ({
@@ -359,6 +369,12 @@ suite('ModelPickerTelemetry', () => {
 		picker.show(container);
 
 		return {
+			openedSessions,
+			reopenFor(session: URI) {
+				this.hide();
+				resource = session;
+				picker.show(container);
+			},
 			events, pickerEvents, eventNames, openedLinks, openedExternally, picker, container, configurations, savedConfigurations, pinnedModelIds, delegateSelections, programmaticDelegateSelections, configurationService,
 			get visible() { return visible; },
 			fireManagedSettingsChange: () => managedSettingsChange.fire(),
@@ -419,6 +435,19 @@ suite('ModelPickerTelemetry', () => {
 			});
 		});
 	}
+
+	test('picker opens track the active chat and resolved owner across peer and draft switches', () => {
+		const result = createPicker();
+		for (const path of ['owner#peer-one', 'owner#peer-two', 'untitled-draft']) {
+			result.reopenFor(URI.parse(`agent-host-copilotcli:/${path}`));
+		}
+		assert.deepStrictEqual(result.openedSessions, [
+			['session-1', 'owner-1'],
+			['agent-host-copilotcli:/owner#peer-one', 'owner-1'],
+			['agent-host-copilotcli:/owner#peer-two', 'owner-1'],
+			['agent-host-copilotcli:/untitled-draft', undefined],
+		]);
+	});
 
 	test('Free entitlement falls back to setModel when the delegate has no programmatic selection', () => {
 		const hydraFusion = createModel('hydrafusion', { modelGroup: { id: 'copilotcli' } });

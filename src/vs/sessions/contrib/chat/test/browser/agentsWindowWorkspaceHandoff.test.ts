@@ -37,8 +37,7 @@ import { IChatDraft, reviveChatDraft, serializeChatDraft } from '../../../../../
 import { toFileVariableEntry } from '../../../../../workbench/contrib/chat/common/attachments/chatVariableEntries.js';
 import { writeNewChatDraftState } from '../../../../../workbench/contrib/sessions/common/newChatDraftState.js';
 import { ITestSessionsService, ITestSessionWithChat, stubFocusedSessionHostFromSessionsService, withCreatedStatus } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { IRemoteWorkspaceFolder, IRemoteWorkspaceHandoffService, RemoteWorkspaceHandoffResult } from '../../../../common/remoteWorkspaceHandoff.js';
-import { AGENT_HOST_SCHEME } from '../../../../../platform/agentHost/common/agentHostUri.js';
+import { IRemoteWorkspaceFolder } from '../../../../common/remoteWorkspaceHandoff.js';
 import { IWorkspaceTrustManagementService } from '../../../../../platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchEnvironmentService } from '../../../../../workbench/services/environment/common/environmentService.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
@@ -64,7 +63,6 @@ suite('Agents Window workspace handoff', () => {
 		const selections: { folder: URI; options?: ISelectWorkspaceOptions }[] = [];
 		const notifications: (IPromptChoice | IPromptChoiceWithMenu)[][] = [];
 		const notificationMessages: string[] = [];
-		const remoteRequests: IRemoteWorkspaceFolder[] = [];
 		const states: WorkspaceHandoffState[] = [];
 		const openingOptions: boolean[] = [];
 		let providerReady = true;
@@ -76,7 +74,6 @@ suite('Agents Window workspace handoff', () => {
 		let applies = true;
 		let defaultAllowed = true;
 		let noWorkspaceResult: WorkspaceSelectionResult = 'applied';
-		let remoteResolution: RemoteWorkspaceHandoffResult = { unavailableReason: 'Unavailable.' };
 		let welcome = Promise.resolve();
 		let resolutionError: Error | undefined;
 		let input: IChatDraft = { inputText: '', attachments: [] };
@@ -182,18 +179,12 @@ suite('Agents Window workspace handoff', () => {
 				return new NoOpNotification();
 			},
 		}));
-		instantiationService.stub(IRemoteWorkspaceHandoffService, upcastPartial<IRemoteWorkspaceHandoffService>({
-			resolveFolder: async folder => {
-				remoteRequests.push(folder);
-				return remoteResolution;
-			},
-		}));
 		instantiationService.stub(ICommandService, upcastPartial<ICommandService>({ executeCommand: async () => undefined }));
 		instantiationService.stub(ILogService, upcastPartial<ILogService>({ warn: () => { }, error: () => { } }));
 		const handoff = disposables.add(instantiationService.createInstance(AgentsWindowWorkspaceHandoff, whenStartupProvidersRegistered));
 		return {
 			handoff, composerService, sessionsService, sessionsPartService, activeSession, initialRestoreComplete, onWillSend, states, selections, notifications, openingOptions, storage, drafts,
-			draftOptions, noWorkspaceSelections, notificationMessages, remoteRequests, workspacesEnabled, knownWorkspaces, openedWorkspaceFiles,
+			draftOptions, noWorkspaceSelections, notificationMessages, workspacesEnabled, knownWorkspaces, openedWorkspaceFiles,
 			set openWorkspaceResult(value: (file: URI) => Promise<IRecentSessionWorkspace>) { openWorkspace = value; },
 			set providerReady(value: boolean) { providerReady = value; },
 			set providerId(value: string) { providerId = value; },
@@ -204,7 +195,6 @@ suite('Agents Window workspace handoff', () => {
 			set applies(value: boolean) { applies = value; },
 			set defaultAllowed(value: boolean) { defaultAllowed = value; },
 			set noWorkspaceResult(value: WorkspaceSelectionResult) { noWorkspaceResult = value; },
-			set remoteResolution(value: RemoteWorkspaceHandoffResult) { remoteResolution = value; },
 			set welcome(value: Promise<void>) { welcome = value; },
 			set resolutionError(value: Error) { resolutionError = value; },
 			set inputReady(value: boolean) { inputReady = value; },
@@ -398,35 +388,12 @@ suite('Agents Window workspace handoff', () => {
 	});
 
 	const remoteFolder: IRemoteWorkspaceFolder = { remoteAuthority: 'ssh-remote+host', path: '/home/me/project' };
-	const agentHostFolder = URI.from({ scheme: AGENT_HOST_SCHEME, authority: 'ssh__host', path: '/home/me/project' });
-
-	for (const draft of [false, true]) {
-		test(`selects the remote agent host folder of a remote editor window (draft: ${draft})`, async () => {
-			const harness = createHarness();
-			harness.remoteResolution = { folderUri: agentHostFolder };
-			await harness.handoff.selectWorkspace({
-				remote: { kind: 'ssh', folder: remoteFolder }, preferDevContainer: false, isDefault: false,
-				draft: draft ? serializeChatDraft({ inputText: 'Remote task', attachments: [] }) : undefined,
-			}, state => harness.states.push(state));
-			assert.deepStrictEqual({
-				state: harness.states.at(-1), remoteRequests: harness.remoteRequests, folders: harness.selections.map(selection => selection.folder.toString()),
-				input: harness.input.inputText, noWorkspaceSelections: harness.noWorkspaceSelections, notifications: harness.notificationMessages,
-			}, {
-				state: 'applied', remoteRequests: [remoteFolder], folders: [agentHostFolder.toString()],
-				input: draft ? 'Remote task' : '', noWorkspaceSelections: [], notifications: [],
-			});
-		});
-	}
-
-	for (const { name, remote, resolution, state, message } of [
-		{ name: 'an unsupported remote', remote: { kind: 'codespaces' as const, folder: undefined }, resolution: undefined, state: 'unsupportedWorkspace', message: 'The Agents Window cannot open folders from GitHub Codespaces yet. Choose a workspace to continue.' },
-		{ name: 'an unavailable remote agent host', remote: { kind: 'ssh' as const, folder: remoteFolder }, resolution: { unavailableReason: 'Remote agent hosts are disabled.' }, state: 'providerUnavailable', message: 'The folder of your remote window could not be opened in the Agents Window. Remote agent hosts are disabled.' },
+	for (const { name, remote, state, message } of [
+		{ name: 'an unsupported remote', remote: { kind: 'codespaces' as const, folder: undefined }, state: 'unsupportedWorkspace', message: 'The Agents Window cannot open folders from GitHub Codespaces yet. Choose a workspace to continue.' },
+		{ name: 'an SSH remote', remote: { kind: 'ssh' as const, folder: remoteFolder }, state: 'unsupportedWorkspace', message: 'The Agents Window cannot open folders from this kind of remote yet. Choose a workspace to continue.' },
 	]) {
 		test(`starts without a workspace and explains why for ${name}`, async () => {
 			const harness = createHarness();
-			if (resolution) {
-				harness.remoteResolution = resolution;
-			}
 			await harness.handoff.selectWorkspace({ remote, preferDevContainer: false, isDefault: false }, state => harness.states.push(state));
 			assert.deepStrictEqual({
 				state: harness.states.at(-1), selections: harness.selections, noWorkspaceSelections: harness.noWorkspaceSelections,
@@ -452,11 +419,10 @@ suite('Agents Window workspace handoff', () => {
 	test('an inferred remote default does not add a host while a created session stays visible', async () => {
 		const harness = createHarness();
 		harness.activeSession.set(upcastPartial<ITestSessionWithChat>({ sessionId: 'created', ...withCreatedStatus(observableValue('created', true)) }), undefined);
-		harness.remoteResolution = { folderUri: agentHostFolder };
 		await harness.handoff.selectWorkspace({ remote: { kind: 'ssh', folder: remoteFolder }, preferDevContainer: false, isDefault: true }, state => harness.states.push(state));
 		assert.deepStrictEqual({
-			state: harness.states.at(-1), remoteRequests: harness.remoteRequests, selections: harness.selections, noWorkspaceSelections: harness.noWorkspaceSelections,
-		}, { state: 'preservedSession', remoteRequests: [], selections: [], noWorkspaceSelections: [] });
+			state: harness.states.at(-1), selections: harness.selections, noWorkspaceSelections: harness.noWorkspaceSelections,
+		}, { state: 'preservedSession', selections: [], noWorkspaceSelections: [] });
 	});
 
 	for (const authority of ['ssh-remote+host', 'tunnel+host']) {
@@ -903,7 +869,7 @@ suite('Agents Window workspace handoff', () => {
 		});
 	});
 
-	test('picks quick chat instead of pre-selecting an untrusted local, remote, or multi-root workspace, while keeping trusted folders and drafts', async () => {
+	test('picks quick chat instead of pre-selecting an untrusted local or multi-root workspace, while keeping trusted folders and drafts', async () => {
 		const untrustedLocal = createHarness();
 		untrustedLocal.requiresWorkspaceTrust = true;
 		untrustedLocal.isTrustedUri = () => false;
@@ -913,12 +879,6 @@ suite('Agents Window workspace handoff', () => {
 		trustedLocal.requiresWorkspaceTrust = true;
 		trustedLocal.isTrustedUri = uri => uri.toString() === folderUri.toString();
 		await trustedLocal.open(false);
-
-		const untrustedRemote = createHarness();
-		untrustedRemote.requiresWorkspaceTrust = true;
-		untrustedRemote.isTrustedUri = () => false;
-		untrustedRemote.remoteResolution = { folderUri: agentHostFolder };
-		await untrustedRemote.handoff.selectWorkspace({ remote: { kind: 'ssh', folder: remoteFolder }, preferDevContainer: false, isDefault: false }, state => untrustedRemote.states.push(state));
 
 		const untrustedWorkspaceFile = createHarness();
 		untrustedWorkspaceFile.requiresWorkspaceTrust = true;
@@ -945,14 +905,12 @@ suite('Agents Window workspace handoff', () => {
 		assert.deepStrictEqual({
 			untrustedLocal: { state: untrustedLocal.states.at(-1), selections: untrustedLocal.selections.length, noWorkspace: untrustedLocal.noWorkspaceSelections, notifications: untrustedLocal.notificationMessages },
 			trustedLocal: { state: trustedLocal.states.at(-1), selections: trustedLocal.selections.map(s => s.folder.path), noWorkspace: trustedLocal.noWorkspaceSelections.length },
-			untrustedRemote: { state: untrustedRemote.states.at(-1), selections: untrustedRemote.selections.length, noWorkspace: untrustedRemote.noWorkspaceSelections, notifications: untrustedRemote.notificationMessages },
 			untrustedWorkspaceFile: { state: untrustedWorkspaceFile.states.at(-1), selections: untrustedWorkspaceFile.selections.length, noWorkspace: untrustedWorkspaceFile.noWorkspaceSelections },
 			untrustedOwnedWorkspaceFile: { state: untrustedOwnedWorkspaceFile.states.at(-1), selections: untrustedOwnedWorkspaceFile.selections.map(s => s.folder.path), noWorkspace: untrustedOwnedWorkspaceFile.noWorkspaceSelections.length },
 			untrustedWithDraft: { state: untrustedWithDraft.states.at(-1), selections: untrustedWithDraft.selections.map(s => s.folder.path), noWorkspace: untrustedWithDraft.noWorkspaceSelections.length },
 		}, {
 			untrustedLocal: { state: 'applied', selections: 0, noWorkspace: [{ userSelection: false, preserveNavigation: true, isDefault: false, persist: false, automaticFallback: true }], notifications: [] },
 			trustedLocal: { state: 'applied', selections: ['/private/from-editor'], noWorkspace: 0 },
-			untrustedRemote: { state: 'applied', selections: 0, noWorkspace: [{ userSelection: false, preserveNavigation: true, isDefault: false, persist: false, automaticFallback: true }], notifications: [] },
 			untrustedWorkspaceFile: { state: 'applied', selections: 0, noWorkspace: [{ userSelection: false, preserveNavigation: true, isDefault: false, persist: false, automaticFallback: true }] },
 			untrustedOwnedWorkspaceFile: { state: 'applied', selections: ['/work/client'], noWorkspace: 0 },
 			untrustedWithDraft: { state: 'applied', selections: ['/private/from-editor'], noWorkspace: 0 },
