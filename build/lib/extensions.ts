@@ -13,6 +13,7 @@ import crypto from 'crypto';
 import { Readable, Stream } from 'stream';
 import File from 'vinyl';
 import { createStatsStream } from './stats.ts';
+import { licenseSections } from './licenses.ts';
 import * as util2 from './util.ts';
 import fancyLog from 'fancy-log';
 import ansiColors from 'ansi-colors';
@@ -137,12 +138,24 @@ interface IExtensionFile {
 }
 
 function toVinylFiles(extensionPath: string, entries: readonly IExtensionFile[]): File[] {
-	return entries.map(entry => new File({
+	const files: File[] = entries.map(entry => new File({
 		path: path.join(extensionPath, entry.path),
 		stat: fs.statSync(entry.localPath),
 		base: extensionPath,
 		contents: fs.createReadStream(entry.localPath)
 	}));
+	const prefix = `extensions/${path.basename(extensionPath)}/`;
+	for (const [name, text] of licenseSections()) {
+		if (!name.startsWith(prefix) || name.endsWith('.json')) {
+			continue;
+		}
+		const relative = name.slice(prefix.length);
+		if (relative.startsWith('test/') || relative.startsWith('chat-lib/') || entries.some(entry => entry.path === relative)) {
+			continue;
+		}
+		files.push(new File({ base: extensionPath, path: path.join(extensionPath, relative), contents: Buffer.from(text) }));
+	}
+	return files;
 }
 
 /**

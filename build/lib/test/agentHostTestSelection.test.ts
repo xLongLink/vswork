@@ -101,6 +101,7 @@ suite('Agent Host integration tests', () => {
 			}];
 		});
 		assert.deepStrictEqual(pairs, [
+			'.github/workflows/checks.yml',
 			'build/azure-pipelines/darwin/product-smoke-flaky-darwin.yml',
 			'build/azure-pipelines/darwin/steps/product-build-darwin-test.yml',
 			'build/azure-pipelines/linux/product-smoke-flaky-linux.yml',

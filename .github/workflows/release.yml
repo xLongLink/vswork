@@ -54,7 +54,7 @@ jobs:
       - run: |
           npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
-          pnpm install --frozen-lockfile
+          VSCODE_SKIP_REMOTE_INSTALL=1 pnpm install --frozen-lockfile
           pnpm run gulp vscode-min
           mkdir dist
       - if: runner.os == 'Linux'
@@ -105,12 +105,14 @@ jobs:
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev
           npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
-          pnpm install --frozen-lockfile
+          # The separate remote install builds these modules for Node.js, not Electron.
+          pnpm install --frozen-lockfile --allow-build='!@vscode/sqlite3,!@vscode/spdlog,!@parcel/watcher,!kerberos,!node-pty'
           pnpm run gulp "vscode-reh-web-linux-$(node -p process.arch)-min"
           bash build/artcraft/install.sh "../vscode-reh-web-linux-$(node -p process.arch)"
           GITHUB_REF_NAME="$RELEASE_TAG" bash scripts/vswork-server.sh
           sudo dpkg -i dist/*.deb
           work-server --version
+          (cd /opt/vswork-server && ./node -e 'for (const name of ["@vscode/sqlite3", "@vscode/spdlog", "@parcel/watcher", "kerberos", "node-pty"]) require(name)')
           docker build -f docker/Dockerfile -t vswork:test dist
           docker run --rm --entrypoint /opt/vswork-server/node vswork:test -e 'require("/opt/vswork-server/node_modules/node-pty").spawn("/bin/true", []).onExit(e => process.exitCode = e.exitCode)'
           docker run -d --name server -p 127.0.0.1:8080:8080 vswork:test --connection-token smoke-test

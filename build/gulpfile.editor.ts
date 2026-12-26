@@ -4,6 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { gulp, filter } from './lib/gulp/facade.ts';
+import { componentVersion, licenseSection } from './lib/licenses.ts';
+import { Readable } from 'node:stream';
 import path from 'path';
 import * as util from './lib/util.ts';
 import { getVersion } from './lib/getVersion.ts';
@@ -136,8 +138,11 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 	return merge(
 		// other assets
 		merge(
-			gulp.src('build/monaco/LICENSE'),
-			gulp.src('build/monaco/ThirdPartyNotices.txt'),
+			Readable.from(['LICENSE', 'ThirdPartyNotices.txt'].map(name => new File({
+				base: root,
+				path: path.join(root, name),
+				contents: Buffer.from(licenseSection(`build/monaco/${name}`))
+			}))),
 			gulp.src('src/vs/monaco.d.ts')
 		).pipe(gulp.dest('out-monaco-editor-core')),
 
@@ -158,28 +163,9 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 				const json = JSON.parse(data.contents.toString());
 				json.private = false;
 
-				let markedVersion;
-				let dompurifyVersion;
-				try {
-					const markedManifestPath = path.join(root, 'src/vs/base/common/marked/cgmanifest.json');
-					const dompurifyManifestPath = path.join(root, 'src/vs/base/browser/dompurify/cgmanifest.json');
-
-					const markedManifest = JSON.parse(fs.readFileSync(markedManifestPath, 'utf8'));
-					const dompurifyManifest = JSON.parse(fs.readFileSync(dompurifyManifestPath, 'utf8'));
-
-					markedVersion = markedManifest.registrations[0].version;
-					dompurifyVersion = dompurifyManifest.registrations[0].version;
-
-					if (!markedVersion || !dompurifyVersion) {
-						throw new Error('Unable to read versions from cgmanifest.json files');
-					}
-				} catch (error) {
-					throw new Error(`Failed to read cgmanifest.json files for monaco-editor-core dependencies: ${error.message}`);
-				}
-
 				setUnsetField(json, 'dependencies', {
-					'marked': markedVersion,
-					'dompurify': dompurifyVersion,
+					'marked': componentVersion('src/vs/base/common/marked/cgmanifest.json', 'marked'),
+					'dompurify': componentVersion('src/vs/base/browser/dompurify/cgmanifest.json', 'dompurify'),
 					// Imported by Monaco-only code (see // #if MONACO in build/lib/monacoConditionals.ts).
 					'@vscode/diff': rootPackage.dependencies['@vscode/diff'],
 				});

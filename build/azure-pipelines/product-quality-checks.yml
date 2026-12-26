@@ -157,8 +157,10 @@ jobs:
       # Generate and publish the NOTICE before compiling: every platform compile job
       # blocks on the notice_output artifact before packaging, and notice@0 can take
       # minutes. Component Detection only reads manifests and lockfiles, so scanning
-      # before compile finds the same components (compile only copies src cgmanifest.json
-      # files into out-build).
+      # before compile finds the same components.
+      - script: node build/lib/licenses.ts
+        displayName: Extract Component Governance files from LICENSE.txt
+
       - script: pnpm run download-builtin-extensions-cg
         displayName: Download component details of built-in extensions
         continueOnError: true
