@@ -430,6 +430,7 @@ export function defineCoreTests(context: IAgentHostE2ETestContext): void {
 		assert.ok(modelSwitchReturnTarget);
 		const workspace = createTestDirectory(join(tmpdir(), 'ahp-model-change-context-'));
 		tempDirs.push(workspace);
+		ownCodexProtectedDirectories(workspace, config.provider, context.isLinux);
 		const sessionUri = await createRealSession(context.client, config, `model-change-context-${config.provider}`, createdSessions, URI.file(workspace));
 
 		const first = await driveTurnWithModelToCompletion(
