@@ -14,6 +14,18 @@ const workflow = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const lightweight = changed.length > 0 && changed.every(file => docs.test(file) || (workflow.test(file) && file !== '.github/workflows/checks.yml'));
 const build = changed.some(file => /^(?:build\/|scripts\/|\.eslint-plugin-local\/|\.github\/workflows\/|[^/]+$)/.test(file));
 const extensions = changed.some(file => file.startsWith('extensions/'));
+const extensionSuites = new Set<string>();
+for (const file of changed) {
+	if (file.startsWith('.eslint-allowed-') && !file.includes('/')) {
+		continue;
+	}
+	const match = /^extensions\/(github-authentication|git|git-base|configuration-editing|ipynb|emmet|terminal-suggest|notebook-renderers)\/src\/test\/.*\.test\.ts$/.exec(file);
+	if (!match || !existsSync(file)) {
+		extensionSuites.clear();
+		break;
+	}
+	extensionSuites.add(match[1]);
+}
 const artcraft = changed.some(file => /^(?:build\/artcraft|src\/vs\/workbench\/contrib\/artcraft)\//.test(file));
 
 execFileSync('git', ['diff', '--check', base, 'HEAD', '--'], { stdio: 'inherit' });
@@ -27,6 +39,7 @@ for (const file of changed.filter(file => docs.test(file) && file.endsWith('.md'
 
 const outputs = {
 	lightweight, build, extensions, artcraft,
+	extensionSuites: [...extensionSuites].join(','),
 	routine: changed.length > 0 && changed.length <= 10 && changed.every(file =>
 		/^src\/vs\/(?:base\/common|editor|workbench\/contrib)\/.*\.(?:ts|css)$/.test(file)
 		&& !/\/(?:chat|agentHost|agents|sessions|mcp|terminal|test)\//.test(file)),

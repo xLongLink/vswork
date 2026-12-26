@@ -22,7 +22,7 @@ import { assertRecordedAhpSnapshot } from '../harness/ahpSnapshot.js';
 import { fetchSessionWithChat, getActionEnvelope, isActionNotification, defaultChatChannel } from '../../serverIntegrationTestHelpers.js';
 import { getAgentHostTestProfile, type AgentHostTestProfile } from '../../agentHostTestProfile.js';
 import type { IAgentHostE2ETestContext } from './e2eTestContext.js';
-import { createTestDirectory } from '../harness/testDirectories.js';
+import { createTestDirectory, ownCodexProtectedDirectories } from '../harness/testDirectories.js';
 
 const RECORDING = process.env.AGENT_HOST_REPLAY_RECORD === '1' || process.env.AGENT_HOST_UPDATE_SNAPSHOTS === '1';
 
@@ -710,6 +710,7 @@ Use your file creation tool; do not run a shell command. Then reply exactly "don
 		this.timeout(180_000);
 		const workspace = createTestDirectory(join(tmpdir(), 'ahp-coverage-delete-'));
 		tempDirs.push(workspace);
+		ownCodexProtectedDirectories(workspace, config.provider, context.isLinux);
 		writeFileSync(join(workspace, 'delete-me.txt'), 'DELETE_VALUE');
 		const sessionUri = await createRealSession(context.client, config, `coverage-delete-${config.provider}`, createdSessions, URI.file(workspace));
 
