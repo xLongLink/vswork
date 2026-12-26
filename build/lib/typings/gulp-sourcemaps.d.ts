@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type File from 'vinyl';
-import 'gulp-sourcemaps';
 
 declare module 'gulp-sourcemaps' {
 	interface WriteOptions {

@@ -21,11 +21,11 @@ declare global {
 	/**
 	 * @deprecated You MUST use `IProductService` whenever possible.
 	 */
-	var _VSCODE_PRODUCT_JSON: Record<string, any>;
+	var _VSCODE_PRODUCT_JSON: Record<string, unknown>;
 	/**
 	 * @deprecated You MUST use `IProductService` whenever possible.
 	 */
-	var _VSCODE_PACKAGE_JSON: Record<string, any>;
+	var _VSCODE_PACKAGE_JSON: Record<string, unknown>;
 
 	/**
 	 * Used to disable CSS import map loading during development. Needed
@@ -44,4 +44,4 @@ declare global {
 }
 
 // fake export to make global work
-export { }
+export { };
