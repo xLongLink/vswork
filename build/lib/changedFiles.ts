@@ -83,15 +83,13 @@ const hygieneFullCheckPaths = [
 	'build/gulpfile.hygiene.ts',
 	'build/filters.ts',
 	'build/lib/formatter.ts',
+	'tsfmt.json',
 	'build/stylelint.ts',
 	'build/lib/stylelint/',
 	// The TypeScript version that checks formatting.
 	'pnpm-lock.yaml',
 	'build/lib/changedFiles.ts',
 ];
-
-/** Formatting settings apply to every file in the folder that contains them. */
-const formattingSettingsFile = /(^|\/)tsfmt\.json$/;
 
 function matchesAny(file: string, paths: readonly string[]): boolean {
 	return paths.some(p => p.endsWith('/') ? file.startsWith(p) : file === p);
@@ -180,7 +178,7 @@ export function getLintScope(changes: readonly IChangedFile[], listFiles: (folde
  * themselves change.
  */
 export function getHygieneScope(changes: readonly IChangedFile[]): CheckScope {
-	const fullCheckChange = changes.find(change => formattingSettingsFile.test(change.path) || matchesAny(change.path, hygieneFullCheckPaths));
+	const fullCheckChange = changes.find(change => matchesAny(change.path, hygieneFullCheckPaths));
 	if (fullCheckChange) {
 		return { kind: 'full', reason: `${fullCheckChange.path} changed` };
 	}
