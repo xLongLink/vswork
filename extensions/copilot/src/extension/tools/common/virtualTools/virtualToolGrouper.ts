@@ -180,7 +180,9 @@ export class VirtualToolGrouper implements IToolCategorization {
 	}
 
 	private _addPredictedToolsGroup(root: VirtualTool, predictedTools: LanguageModelToolInformation[]): void {
-		const newGroup = new VirtualTool(EMBEDDINGS_GROUP_NAME, 'Tools with high predicted relevancy for this query', Infinity, {
+		const idx = root.contents.findIndex(t => t instanceof VirtualTool && t.metadata.wasEmbeddingsMatched);
+		const names = new Set(root.contents.filter((_, i) => i !== idx).map(t => t.name));
+		const newGroup = new VirtualTool(uniqueGroupName(EMBEDDINGS_GROUP_NAME, names), 'Tools with high predicted relevancy for this query', Infinity, {
 			wasEmbeddingsMatched: true,
 			wasExpandedByDefault: true,
 			canBeCollapsed: false,
@@ -191,7 +193,6 @@ export class VirtualToolGrouper implements IToolCategorization {
 			newGroup.contents.push(tool);
 		}
 
-		const idx = root.contents.findIndex(t => t.name === EMBEDDINGS_GROUP_NAME);
 		if (idx >= 0) {
 			root.contents[idx] = newGroup;
 		} else {
@@ -231,28 +232,23 @@ export class VirtualToolGrouper implements IToolCategorization {
 	}
 
 	public static deduplicateGroups(grouped: readonly (VirtualTool | LanguageModelToolInformation)[]) {
+		// Real tools must retain their registered names regardless of input order.
+		const reserved = new Set(grouped.filter(item => !(item instanceof VirtualTool)).map(item => item.name));
+		reserved.add(EMBEDDINGS_GROUP_NAME);
 		const seen = new Set<string>();
 		const result: (VirtualTool | LanguageModelToolInformation)[] = [];
 
 		for (const item of grouped) {
-			let name = item.name;
-			let counter = 1;
-
-			// Find a unique name by adding numeric suffix if needed
-			while (seen.has(name)) {
-				counter++;
-				name = `${item.name}_${counter}`;
+			if (!(item instanceof VirtualTool)) {
+				if (!seen.has(item.name)) {
+					seen.add(item.name);
+					result.push(item);
+				}
+				continue;
 			}
-
-			// Create new virtual tool with unique name if needed
-			if (item instanceof VirtualTool && name !== item.name) {
-				const renamedTool = item.cloneWithNewName(name);
-				seen.add(name);
-				result.push(renamedTool);
-			} else {
-				seen.add(name);
-				result.push(item);
-			}
+			const name = uniqueGroupName(item.name, reserved);
+			reserved.add(name);
+			result.push(name === item.name ? item : item.cloneWithNewName(name));
 		}
 
 		return result;
@@ -474,6 +470,9 @@ export class VirtualToolGrouper implements IToolCategorization {
 			}
 		}
 
+		if (!missing.length) {
+			return { groups: output, missed: 0 };
+		}
 		const endpoint = await this._endpointProvider.getChatEndpoint(CATEGORIZATION_ENDPOINT);
 		const described = await describeBulkToolGroups(endpoint, missing.map(m => m.tools), token);
 		let missed = 0;
@@ -491,4 +490,12 @@ export class VirtualToolGrouper implements IToolCategorization {
 
 		return { groups: output, missed };
 	}
+}
+
+function uniqueGroupName(base: string, reserved: Set<string>): string {
+	let name = base;
+	for (let suffix = 2; reserved.has(name); suffix++) {
+		name = `${base}_${suffix}`;
+	}
+	return name;
 }
