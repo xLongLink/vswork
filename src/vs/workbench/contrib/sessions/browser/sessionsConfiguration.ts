@@ -4,8 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../nls.js';
-import { Extensions as ConfigurationExtensions, AgentHostConfigurationSyncScope, ConfigurationScope, IConfigurationNode, IConfigurationPropertySchema, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { NeedsYouDecisionsConfigKey, InboxPrioritiesDecisionsConfigKey } from '../../../../platform/agentHost/common/agentDecisions.js';
+import { Extensions as ConfigurationExtensions, ConfigurationScope, IConfigurationNode, IConfigurationPropertySchema, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { PolicyCategory } from '../../../../base/common/policy.js';
 import { IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
@@ -72,7 +71,6 @@ export const sessionsListConfigurationProperties = {
 		// host, which is the one the sessions list asks, also in a remote editor window.
 		scope: ConfigurationScope.APPLICATION,
 		experiment: { mode: 'auto' },
-		agentHost: { key: NeedsYouDecisionsConfigKey, scope: AgentHostConfigurationSyncScope.Ambient },
 		policy: {
 			name: 'ChatSessionsDecisionModels',
 			category: PolicyCategory.InteractiveSession,
@@ -92,7 +90,6 @@ export const sessionsListConfigurationProperties = {
 		default: false,
 		scope: ConfigurationScope.APPLICATION,
 		experiment: { mode: 'auto' },
-		agentHost: { key: InboxPrioritiesDecisionsConfigKey, scope: AgentHostConfigurationSyncScope.Ambient },
 		policyReference: { name: 'ChatSessionsDecisionModels' },
 	},
 	[SESSIONS_LIST_INBOX_PRIORITIES_HINT_SETTING]: {

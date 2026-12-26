@@ -185,7 +185,6 @@ const configurationEntrySchema: IJSONSchema = {
 // build up a delta across two ext points and only apply it once
 let _configDelta: IConfigurationDelta | undefined;
 
-
 // BEGIN VSCode extension point `configurationDefaults`
 const defaultConfigurationExtPoint = ExtensionsRegistry.registerExtensionPoint<IStringDictionary<IStringDictionary<unknown>>>({
 	extensionPoint: 'configurationDefaults',
@@ -240,7 +239,6 @@ defaultConfigurationExtPoint.setHandler((extensions, { added, removed }) => {
 	}
 });
 // END VSCode extension point `configurationDefaults`
-
 
 // BEGIN VSCode extension point `configuration`
 const configurationExtPoint = ExtensionsRegistry.registerExtensionPoint<IConfigurationNode>({
@@ -338,10 +336,6 @@ configurationExtPoint.setHandler((extensions, { added, removed }) => {
 				if (propertyConfiguration.agentsWindow && !isProposedApiEnabled(extension.description, 'agentsWindowConfiguration')) {
 					extension.collector.error(nls.localize('config.property.agentsWindow.proposed', "Extension '{0}' CANNOT use 'agentsWindow' property on configuration '{1}' without enabling the 'agentsWindowConfiguration' API proposal.", extension.description.identifier.value, key));
 					delete propertyConfiguration.agentsWindow;
-				}
-				if (propertyConfiguration.agentHost) {
-					extension.collector.error(nls.localize('config.property.agentHost.unsupported', "Extension '{0}' CANNOT use the 'agentHost' property on configuration '{1}'.", extension.description.identifier.value, key));
-					delete propertyConfiguration.agentHost;
 				}
 				if (propertyConfiguration.layoutOverridable) {
 					extension.collector.error(nls.localize('config.property.layoutOverridable.unsupported', "Extension '{0}' CANNOT use the 'layoutOverridable' property on configuration '{1}'.", extension.description.identifier.value, key));
@@ -511,7 +505,6 @@ jsonRegistry.onDidChangeSchema(uri => {
 		jsonRegistry.notifySchemaChanged(workspaceConfigSchemaId);
 	}
 });
-
 
 class SettingsTableRenderer extends Disposable implements IExtensionFeatureTableRenderer {
 

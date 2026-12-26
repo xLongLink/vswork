@@ -34,7 +34,6 @@ import { IUnattendedRestartService } from '../../../services/lifecycle/common/un
 import { ACTION_ID_NEW_CHAT, CHAT_OPEN_ACTION_ID, IChatViewOpenOptions } from '../browser/actions/chatActions.js';
 import '../browser/aiCustomization/copilotCanvases.contribution.js';
 import '../browser/chatManagement/modelRouters.contribution.js';
-import './codexCustomizationSettings.contribution.js';
 import './agentSessions/agentsMode.contribution.js';
 import './actions/chatAppWindowScreenshotActions.js';
 import { IAgentSessionsService } from '../browser/agentSessions/agentSessionsService.js';

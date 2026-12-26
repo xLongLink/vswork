@@ -3,13 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 // #######################################################################
 // ###                                                                 ###
 // ### !!! PLEASE ADD COMMON IMPORTS INTO WORKBENCH.COMMON.MAIN.TS !!! ###
 // ###                                                                 ###
 // #######################################################################
-
 
 //#region --- workbench common
 
@@ -17,20 +15,17 @@ import './workbench.common.main.js';
 
 //#endregion
 
-
 //#region --- workbench parts
 
 import './browser/parts/dialogs/dialog.web.contribution.js';
 
 //#endregion
 
-
 //#region --- workbench (web main)
 
 import './browser/web.main.js';
 
 //#endregion
-
 
 //#region --- workbench services
 
@@ -98,7 +93,6 @@ import { ITitleService } from './services/title/browser/titleService.js';
 import { BrowserTitleService } from './browser/parts/titlebar/titlebarPart.js';
 import { ITimerService, TimerService } from './services/timer/browser/timerService.js';
 import { IDiagnosticsService, NullDiagnosticsService } from '../platform/diagnostics/common/diagnostics.js';
-import { ICloudSandboxPortRelayService, NullCloudSandboxPortRelayService } from '../platform/agentHost/common/cloudSandboxPortRelay.js';
 import { ILanguagePackService } from '../platform/languagePacks/common/languagePacks.js';
 import { WebLanguagePacksService } from '../platform/languagePacks/browser/languagePacks.js';
 import { IWebContentExtractorService, NullWebContentExtractorService, ISharedWebContentExtractorService, NullSharedWebContentExtractorService } from '../platform/webContentExtractor/common/webContentExtractor.js';
@@ -125,7 +119,6 @@ registerSingleton(IExtensionTipsService, ExtensionTipsService, InstantiationType
 registerSingleton(ITimerService, TimerService, InstantiationType.Delayed);
 registerSingleton(ICustomEndpointTelemetryService, NullEndpointTelemetryService, InstantiationType.Delayed);
 registerSingleton(IDiagnosticsService, NullDiagnosticsService, InstantiationType.Delayed);
-registerSingleton(ICloudSandboxPortRelayService, NullCloudSandboxPortRelayService, InstantiationType.Delayed);
 registerSingleton(ILanguagePackService, WebLanguagePacksService, InstantiationType.Delayed);
 registerSingleton(IWebContentExtractorService, NullWebContentExtractorService, InstantiationType.Delayed);
 registerSingleton(ISharedWebContentExtractorService, NullSharedWebContentExtractorService, InstantiationType.Delayed);
@@ -134,7 +127,6 @@ registerSingleton(IAgentHostService, NullAgentHostService, InstantiationType.Del
 registerSingleton(IRemoteAgentHostService, NullRemoteAgentHostService, InstantiationType.Delayed);
 
 //#endregion
-
 
 //#region --- workbench contributions
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { Schemas } from '../../../../../base/common/network.js';
 import { RunOnceScheduler } from '../../../../../base/common/async.js';
 import { Event } from '../../../../../base/common/event.js';
 import { arrayEquals } from '../../../../../base/common/equals.js';
@@ -10,7 +11,6 @@ import { Iterable } from '../../../../../base/common/iterator.js';
 import { parse as parseJSONC } from '../../../../../base/common/json.js';
 import { untildify } from '../../../../../base/common/labels.js';
 import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { Schemas } from '../../../../../base/common/network.js';
 import { equals } from '../../../../../base/common/objects.js';
 import { OperatingSystem } from '../../../../../base/common/platform.js';
 import { autorun, derived, derivedOpts, IObservable, IReader, ISettableObservable, ITransaction, observableFromEvent, ObservablePromise, observableSignal, observableValue, transaction } from '../../../../../base/common/observable.js';
@@ -25,9 +25,7 @@ import { FileOperationResult, IFileService, toFileOperationResult } from '../../
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
-import { COPILOT_CLI_AGENT_PROVIDER_ID, type IAgentPluginInstallation } from '../../../../../platform/agentHost/common/agent.js';
-import { IAgentHostService } from '../../../../../platform/agentHost/common/agentService.js';
-import { ActionType } from '../../../../../platform/agentHost/common/state/sessionActions.js';
+import { type IAgentPluginInstallation } from '../../../../../platform/agentHost/common/agent.js';
 import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { localize } from '../../../../../nls.js';
@@ -729,7 +727,7 @@ export class ConfiguredAgentPluginDiscovery extends AbstractAgentPluginDiscovery
 	protected override async _discoverPluginSources(): Promise<readonly IPluginSource[]> {
 		const sources: IPluginSource[] = [];
 		const userHome = await this._pathService.userHome();
-		const copilotCliRoot = joinPath(userHome, COPILOT_CLI_INSTALLED_PLUGINS_DIR);
+		const copilotCliRoot = joinPath(userHome, '.copilot/installed-plugins');
 
 		// User-configured filesystem paths in `chat.pluginLocations` — removable
 		// by re-writing the user setting. Filesystem-only; an entry that happens
@@ -797,7 +795,11 @@ export class ConfiguredAgentPluginDiscovery extends AbstractAgentPluginDiscovery
 	}
 
 	private _toTargetResource(uri: URI, userHome: URI): URI {
-		return toTargetResource(uri, userHome);
+		if (userHome.scheme === Schemas.file) {
+			return uri;
+		}
+		const path = uri.authority ? `//${uri.authority}${uri.path}` : uri.path;
+		return userHome.with({ path: path.startsWith('/') ? path : `/${path}` });
 	}
 
 	/**
@@ -904,136 +906,6 @@ export class MarketplaceAgentPluginDiscovery extends AbstractAgentPluginDiscover
 			});
 		}
 
-		return sources;
-	}
-}
-
-// ---------------------------------------------------------------------------
-// Copilot CLI plugin discovery
-// ---------------------------------------------------------------------------
-
-const COPILOT_CLI_INSTALLED_PLUGINS_DIR = '.copilot/installed-plugins';
-
-function toTargetResource(uri: URI, userHome: URI): URI {
-	if (userHome.scheme === Schemas.file) {
-		return uri;
-	}
-	const path = uri.authority ? `//${uri.authority}${uri.path}` : uri.path;
-	return userHome.with({ path: path.startsWith('/') ? path : `/${path}` });
-}
-
-/**
- * Discovers installed plugins from the Copilot runtime's authoritative inventory.
- */
-export class CopilotCliAgentPluginDiscovery extends AbstractAgentPluginDiscovery {
-	protected readonly _discoveryKind = 'harness';
-	private readonly _runtimePlugins = observableValue<readonly IAgentPluginInstallation[]>(this, []);
-	private _runtimeInventoryVersion = 0;
-	private _runtimeInventoryRetryCount = 0;
-	private readonly _runtimeInventoryRetryScheduler = this._register(new RunOnceScheduler(() => this._refreshPlugins(), 1000));
-
-	constructor(
-		@IFileService fileService: IFileService,
-		@IPathService pathService: IPathService,
-		@ILogService logService: ILogService,
-		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
-		@IAgentHostService private readonly _agentHostService: IAgentHostService,
-	) {
-		super(fileService, pathService, logService, workspaceContextService);
-	}
-
-	public override start(enablementModel: IEnablementModel): void {
-		this._enablementModel = enablementModel;
-		const scheduler = this._register(new RunOnceScheduler(() => this._refreshPlugins(), 200));
-		this._register(this._agentHostService.onAgentHostStart(() => scheduler.schedule()));
-		this._register(this._agentHostService.onDidAction(event => {
-			if (event.action.type === ActionType.SessionCustomizationsChanged) {
-				scheduler.schedule();
-			}
-		}));
-		scheduler.schedule(0);
-	}
-
-	protected override async _discoverPluginSources(): Promise<readonly IPluginSource[]> {
-		const version = ++this._runtimeInventoryVersion;
-		const isCurrent = () => version === this._runtimeInventoryVersion && !this._store.isDisposed;
-		const sources: IPluginSource[] = [];
-		let inventory: readonly IAgentPluginInstallation[];
-		try {
-			if (!this._agentHostService.listPluginInstallations) {
-				throw new Error(localize('pluginRuntimeInventoryUnavailable', "Runtime plugin inventory is unavailable."));
-			}
-			inventory = await this._agentHostService.listPluginInstallations(COPILOT_CLI_AGENT_PROVIDER_ID);
-		} catch (error) {
-			if (isCurrent()) {
-				this._logService.warn('[CopilotCliAgentPluginDiscovery] Failed to read runtime plugin inventory', error);
-				this._runtimePlugins.set([], undefined);
-				if (this._runtimeInventoryRetryCount < 3) {
-					const delay = 1000 * 2 ** this._runtimeInventoryRetryCount++;
-					this._logService.debug(`[CopilotCliAgentPluginDiscovery] Retrying runtime plugin inventory in ${delay}ms (attempt ${this._runtimeInventoryRetryCount}/3).`);
-					this._runtimeInventoryRetryScheduler.schedule(delay);
-				} else {
-					this._logService.warn('[CopilotCliAgentPluginDiscovery] Runtime plugin inventory retry limit reached.');
-				}
-			}
-			return sources;
-		}
-		if (!isCurrent()) {
-			return sources;
-		}
-		this._runtimeInventoryRetryScheduler.cancel();
-		this._runtimeInventoryRetryCount = 0;
-		this._runtimePlugins.set(inventory, undefined);
-		for (const runtime of [...inventory].sort((a, b) => (a.resource?.toString() ?? '').localeCompare(b.resource?.toString() ?? ''))) {
-			if (!runtime.resource) {
-				this._logService.warn(`[CopilotCliAgentPluginDiscovery] Installed content is unavailable for plugin '${runtime.name}'.`);
-				continue;
-			}
-			if (runtime.enabled === undefined) {
-				this._logService.warn(`[CopilotCliAgentPluginDiscovery] Runtime enablement is unavailable for plugin '${runtime.name}'.`);
-				continue;
-			}
-			try {
-				const stat = await this._fileService.resolve(runtime.resource, { resolveMetadata: true });
-				if (!stat.isDirectory) {
-					continue;
-				}
-				const canUninstall = !!runtime.marketplace || !!runtime.directSourceId;
-				sources.push({
-					uri: stat.resource,
-					fromMarketplace: undefined,
-					copilotCliInstallation: {
-						name: runtime.name,
-						marketplace: runtime.marketplace,
-						directSourceId: runtime.directSourceId,
-					},
-					runtimeEnablement: derived(reader => this._runtimePlugins.read(reader).find(plugin => plugin.name === runtime.name
-						&& plugin.marketplace === runtime.marketplace && plugin.directSourceId === runtime.directSourceId) ?? runtime),
-					watchPluginContents: false,
-					contentRevision: JSON.stringify([runtime.name, runtime.marketplace, runtime.directSourceId, runtime.version, stat.etag, stat.ctime, runtime.contentRevision]),
-					setEnabled: canUninstall ? async enabled => {
-						if (!this._agentHostService.setPluginEnabled) {
-							throw new Error(localize('pluginRuntimeEnablementUnavailable', "Runtime plugin enablement is unavailable."));
-						}
-						const target = runtime.directSourceId ?? `${runtime.name}@${runtime.marketplace}`;
-						await this._agentHostService.setPluginEnabled(COPILOT_CLI_AGENT_PROVIDER_ID, target, enabled, 'global');
-						await this._refreshPlugins();
-					} : undefined,
-					remove: this._agentHostService.uninstallPlugin && canUninstall ? async () => {
-						await this._agentHostService.uninstallPlugin!(COPILOT_CLI_AGENT_PROVIDER_ID, {
-							name: runtime.name,
-							marketplace: runtime.marketplace,
-							...(runtime.directSourceId ? { directSourceId: runtime.directSourceId } : {}),
-						});
-						this._enablementModel.remove(stat.resource.toString());
-						return true;
-					} : undefined,
-				});
-			} catch (error) {
-				this._logService.warn(`[CopilotCliAgentPluginDiscovery] Failed to read plugin '${runtime.resource.toString()}'`, error);
-				continue;
-			}
-		}
 		return sources;
 	}
 }

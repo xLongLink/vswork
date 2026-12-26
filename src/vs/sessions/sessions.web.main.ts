@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 // #######################################################################
 // ###                                                                 ###
 // ### !!! PLEASE ADD COMMON IMPORTS INTO SESSIONS.COMMON.MAIN.TS !!!  ###
@@ -16,7 +15,6 @@ import './sessions.common.main.js';
 
 //#endregion
 
-
 //#region --- workbench parts
 
 // Agents window uses a phone-aware dialog handler (bottom sheets on phone)
@@ -24,7 +22,6 @@ import './sessions.common.main.js';
 import './browser/parts/dialogs/mobileDialog.web.contribution.js';
 
 //#endregion
-
 
 //#region --- sessions (web main) — sessions-specific web bootstrap
 
@@ -35,7 +32,6 @@ import './browser/web.main.js';
 import './contrib/layout/browser/sessions.layout.contribution.js';
 
 //#endregion
-
 
 //#region --- workbench services (browser equivalents of the electron services)
 
@@ -109,14 +105,9 @@ import { IMcpGalleryManifestService } from '../platform/mcp/common/mcpGalleryMan
 import { WorkbenchMcpGalleryManifestService } from '../workbench/services/mcp/browser/mcpGalleryManifestService.js';
 import { UserDataSyncResourceProviderService } from '../platform/userDataSync/common/userDataSyncResourceProvider.js';
 import { IRemoteAgentHostService, NullRemoteAgentHostService } from '../platform/agentHost/common/remoteAgentHostService.js';
-import { ISSHRemoteAgentHostService } from '../platform/agentHost/common/sshRemoteAgentHost.js';
-import { NullSSHRemoteAgentHostService } from '../platform/agentHost/browser/nullSshRemoteAgentHostService.js';
-import { IWSLRemoteAgentHostService } from '../platform/agentHost/common/wslRemoteAgentHost.js';
-import { NullWSLRemoteAgentHostService } from '../platform/agentHost/browser/nullWslRemoteAgentHostService.js';
 import { IAgentHostService } from '../platform/agentHost/common/agentService.js';
 import { NullAgentHostService } from '../platform/agentHost/browser/nullAgentHostService.js';
 import '../platform/agentHost/browser/agentHostEnablementService.js';
-import { ICloudSandboxPortRelayService, NullCloudSandboxPortRelayService } from '../platform/agentHost/common/cloudSandboxPortRelay.js';
 
 registerSingleton(IWorkbenchExtensionManagementService, ExtensionManagementService, InstantiationType.Delayed);
 registerSingleton(IAccessibilityService, AccessibilityService, InstantiationType.Delayed);
@@ -137,13 +128,9 @@ registerSingleton(IWebContentExtractorService, NullWebContentExtractorService, I
 registerSingleton(ISharedWebContentExtractorService, NullSharedWebContentExtractorService, InstantiationType.Delayed);
 registerSingleton(IMcpGalleryManifestService, WorkbenchMcpGalleryManifestService, InstantiationType.Delayed);
 registerSingleton(IRemoteAgentHostService, NullRemoteAgentHostService, InstantiationType.Delayed);
-registerSingleton(ISSHRemoteAgentHostService, NullSSHRemoteAgentHostService, InstantiationType.Delayed);
-registerSingleton(IWSLRemoteAgentHostService, NullWSLRemoteAgentHostService, InstantiationType.Delayed);
 registerSingleton(IAgentHostService, NullAgentHostService, InstantiationType.Delayed);
-registerSingleton(ICloudSandboxPortRelayService, NullCloudSandboxPortRelayService, InstantiationType.Delayed);
 
 //#endregion
-
 
 //#region --- workbench contributions (browser versions)
 

@@ -79,7 +79,6 @@ import { WorkbenchList } from '../../../../../../platform/list/browser/listServi
 import { canLog, ILogService, LogLevel } from '../../../../../../platform/log/common/log.js';
 import { ObservableMemento, observableMemento } from '../../../../../../platform/observable/common/observableMemento.js';
 import { inheritAutoTierConfiguration } from '../../../../../../platform/agentHost/common/autoModeTiers.js';
-import { SessionConfigKey } from '../../../../../../platform/agentHost/common/sessionConfigKeys.js';
 import { IManagedSettingsService } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
 import { bindContextKey, observableConfigValue } from '../../../../../../platform/observable/common/platformObservableUtils.js';
 import { IVoiceModeOnboardingService } from '../../../../agentsVoice/browser/voiceModeOnboarding.js';
@@ -151,11 +150,6 @@ import { IChatWidget, IChatWidgetService, IChatWidgetViewModelChangeEvent, ISess
 import { ChatEditingShowChangesAction, ViewPreviousEditsAction } from '../../chatEditing/chatEditingActions.js';
 import { resizeImage } from '../../chatImageUtils.js';
 import { ChatSessionPickerActionItem, IChatSessionPickerDelegate } from '../../chatSessions/chatSessionPickerActionItem.js';
-import { AgentHostChatInputPicker, AgentHostChatInputPickerActionViewItem } from '../../agentSessions/agentHost/agentHostChatInputPicker.js';
-import { getAgentHostPickerProperty, OpenAgentHostAutoApprovePickerAction, OpenAgentHostCodexApprovalsPickerAction, OpenAgentHostModePickerAction, OpenAgentHostPermissionModePickerAction, OpenAgentHostFolderPickerAction } from '../../agentSessions/agentHost/agentHostChatInputPicker.contribution.js';
-import { AgentHostCheckoutBranchPicker } from '../../agentSessions/agentHost/agentHostCheckoutBranchPicker.js';
-import { AgentHostFolderPickerActionItem } from '../../agentSessions/agentHost/agentHostFolderPickerActionItem.js';
-import { createNewWorktreeCheckboxViewItem, ToggleAgentHostNewWorktreeAction } from '../../agentSessions/agentHost/agentHostNewWorktreeToggle.js';
 import { IChatPhoneInputPresenter, MobileChatInputCombinedPickerActionItem } from './chatPhoneInputPresenter.js';
 import { IChatContextService } from '../../contextContrib/chatContextService.js';
 import { IDisposableReference } from '../chatContentParts/chatCollections.js';
@@ -902,8 +896,6 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 	private readonly _workingBorderAnimationRestart = this._register(new MutableDisposable());
 	private _secondaryPickerResponsiveLayout: ChatInputPickerResponsiveLayout | undefined;
 
-
-
 	get inputEditor() {
 		return this._inputEditor;
 	}
@@ -965,7 +957,6 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 	private readonly localSandboxToggleChecked = derived(this, reader => this.localSandboxToggleAvailable.read(reader) && isAgentSandboxEnabledValue(this.localSandboxSetting.read(reader)));
 	private _localSandboxSupported = false;
 	private readonly permissionWidgetDisposeListener = this._register(new MutableDisposable<IDisposable>());
-	private readonly agentHostPickers = new Map<string, AgentHostChatInputPicker>();
 	private readonly overflowPickerWidget = this._register(new MutableDisposable<IDisposable>());
 	private sessionTargetWidget: SessionTypePickerActionItem | undefined;
 	/**
@@ -1689,7 +1680,6 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 		return !this.options.hostModelSelection && this._modelSelectionController.hasPendingProgrammaticSelection();
 	}
 
-
 	public switchToNextModel(): void {
 		if (this.options.hostModelSelection) {
 			this.options.hostModelSelection.switchToNextModel();
@@ -1727,12 +1717,6 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 			return;
 		}
 		this.modelWidget?.show();
-	}
-
-	/** The Agent Host mode or permissions picker in the input toolbar, if it is rendered. */
-	public getAgentHostPicker(property: SessionConfigKey.Mode | SessionConfigKey.AutoApprove): Pick<AgentHostChatInputPicker, 'triggerElement' | 'menuElement' | 'combinesPermissions' | 'showSection' | 'hideMenu'> | undefined {
-		const picker = this.agentHostPickers.get(property);
-		return picker?.triggerElement?.isConnected ? picker : undefined;
 	}
 
 	public get isAgentPickerInAttachContextMenu(): boolean {
@@ -4649,32 +4633,7 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 			[OpenDelegationPickerAction.ID, CHAT_INPUT_COMPACT_PICKER_WIDTH],
 			[OpenPermissionPickerAction.ID, CHAT_INPUT_COMPACT_PICKER_WIDTH],
 			[ChatSessionPrimaryPickerAction.ID, CHAT_INPUT_COMPACT_PICKER_WIDTH],
-			[OpenAgentHostModePickerAction.ID, CHAT_INPUT_COMPACT_PICKER_WIDTH],
-			['sessions.agentHost.runningSessionModePicker', CHAT_INPUT_COMPACT_PICKER_WIDTH],
-			['sessions.agentHost.runningSessionConfigPicker', CHAT_INPUT_COMPACT_PICKER_WIDTH],
-			['sessions.agentHost.runningSessionPermissionModePicker', CHAT_INPUT_COMPACT_PICKER_WIDTH],
-			['sessions.agentHost.runningSessionCodexApprovalsPicker', CHAT_INPUT_COMPACT_PICKER_WIDTH],
-			[OpenAgentHostAutoApprovePickerAction.ID, CHAT_INPUT_COMPACT_PICKER_WIDTH],
-			[OpenAgentHostPermissionModePickerAction.ID, CHAT_INPUT_COMPACT_PICKER_WIDTH],
-			[OpenAgentHostCodexApprovalsPickerAction.ID, CHAT_INPUT_COMPACT_PICKER_WIDTH],
-			[OpenAgentHostFolderPickerAction.ID, CHAT_INPUT_COMPACT_PICKER_WIDTH],
-			['sessions.tunnelHost.toggleSharing', 16],
 		]);
-		const checkoutBranchContainer = dom.$('.chat-secondary-generic-chips');
-		const checkoutBranchPicker = this.options.renderSecondaryToolbar !== false
-			? this._register(this.instantiationService.createInstance(AgentHostCheckoutBranchPicker, widget))
-			: undefined;
-		checkoutBranchPicker?.render(checkoutBranchContainer);
-		const getSecondaryToolbarAvailableWidth = (): number => {
-			const laneWidth = responsivePickerContainer.getBoundingClientRect().width;
-			if (checkoutBranchContainer.parentElement !== responsivePickerContainer || checkoutBranchContainer.getClientRects().length === 0) {
-				return laneWidth;
-			}
-			const gap = Number.parseFloat(dom.getWindow(responsivePickerContainer).getComputedStyle(responsivePickerContainer).columnGap) || 0;
-			return Math.max(0, laneWidth - checkoutBranchContainer.getBoundingClientRect().width - gap);
-		};
-		const agentHostPermissions = this._register(new MutableDisposable<AgentHostChatInputPicker>());
-		let folderPicker: AgentHostFolderPickerActionItem | undefined;
 		if (this.options.renderSecondaryToolbar !== false) {
 			this.secondaryToolbar = this._register(this.instantiationService.createInstance(MenuWorkbenchToolBar, responsivePickerContainer, MenuId.ChatInputSecondary, {
 				telemetrySource: this.options.menus.telemetrySource,
@@ -4686,16 +4645,14 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 					kind: 'all',
 					minItems: 1,
 					actionMinWidth: 48,
-					// A folder chip that always shows its name needs its width, which it does not give up as compact pickers do
-					getActionMinWidth: action => (action.id === OpenAgentHostFolderPickerAction.ID ? folderPicker?.getMinimumWidth() : undefined)
-						?? secondaryPickerMinWidths.get(action.id) ?? (secondaryPickerCompactStates.get(action.id)?.get() ? 22 : undefined),
+
+					getActionMinWidth: action => secondaryPickerMinWidths.get(action.id) ?? (secondaryPickerCompactStates.get(action.id)?.get() ? 22 : undefined),
 					observedElement: responsivePickerContainer,
-					getAvailableWidth: getSecondaryToolbarAvailableWidth,
+					getAvailableWidth: () => responsivePickerContainer.getBoundingClientRect().width,
 					allowOverflow: () => this._secondaryPickerResponsiveLayout?.areAllItemsCompact() === true,
 					getOverflowAction: (action, getAnchor) => getOverflowAction(action, MenuId.ChatInputSecondary, secondaryOverflowPickerHandlers, getAnchor, responsivePickerContainer, this.options.secondaryToolbarOverflowActionHandler),
 				},
 				actionViewItemProvider: (action, options) => {
-					const agentHostPickerProperty = getAgentHostPickerProperty(action.id);
 					const customSecondaryItem = this.options.secondaryToolbarActionViewItemProvider?.(action, options);
 					if (customSecondaryItem) {
 						getCompactState(secondaryPickerCompactStates, action.id);
@@ -4775,39 +4732,6 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 							this.permissionWidgetDisposeListener.clear();
 						});
 						return widget;
-					} else if (agentHostPickerProperty && action instanceof MenuItemAction) {
-						if (this.options.isSessionsWindow) {
-							return new HiddenActionViewItem(action);
-						}
-						getCompactState(secondaryPickerCompactStates, action.id);
-						const createPicker = () => this.instantiationService.createInstance(AgentHostChatInputPicker, widget, agentHostPickerProperty);
-						const retainPicker = action.id === OpenAgentHostAutoApprovePickerAction.ID;
-						const picker = retainPicker ? agentHostPermissions.value ?? (agentHostPermissions.value = createPicker()) : createPicker();
-						secondaryOverflowPickerHandlers.set(action.id, anchor => {
-							if (retainPicker) {
-								picker.show(anchor);
-							} else {
-								const overflowPicker = createPicker();
-								this.overflowPickerWidget.value = overflowPicker;
-								overflowPicker.show(anchor);
-							}
-						});
-						this.agentHostPickers.set(agentHostPickerProperty, picker);
-						return new AgentHostChatInputPickerActionViewItem(action, picker, () => {
-							if (this.agentHostPickers.get(agentHostPickerProperty) === picker) {
-								this.agentHostPickers.delete(agentHostPickerProperty);
-							}
-						}, retainPicker);
-					} else if (action.id === ToggleAgentHostNewWorktreeAction.ID) {
-						return createNewWorktreeCheckboxViewItem(action, options, this.instantiationService);
-					} else if (action.id === OpenAgentHostFolderPickerAction.ID && action instanceof MenuItemAction) {
-						if (this.options.isSessionsWindow) {
-							return new HiddenActionViewItem(action);
-						}
-						const createPicker = () => this.instantiationService.createInstance(AgentHostFolderPickerActionItem, action, widget, getSecondaryPickerOptions(action.id));
-						secondaryOverflowPickerHandlers.set(action.id, anchor => showOverflowPicker(createPicker, anchor));
-						folderPicker = createPicker();
-						return folderPicker;
 					} else if (action.id === ChatSessionPrimaryPickerAction.ID && action instanceof MenuItemAction) {
 						const createPicker = () => {
 							const widgets = this.createChatSessionPickerWidgets(action, getSecondaryPickerOptions(action.id));
@@ -4822,13 +4746,9 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 			this.secondaryToolbar.getElement().classList.add('chat-secondary-input-toolbar');
 			this.secondaryToolbar.context = createChatInputToolbarContext(widget);
 			this._register(Event.runAndSubscribe(this.secondaryToolbar.onDidChangeMenuItems, () => {
-				if (!this.secondaryToolbar.hasPrimaryAction(OpenAgentHostAutoApprovePickerAction.ID)) {
-					agentHostPermissions.clear();
-				}
-				this.sandboxToggleSource.set(agentHostPermissions.value?.sandboxToggleChecked ?? (this.secondaryToolbar.hasPrimaryAction(OpenPermissionPickerAction.ID) ? this.localSandboxToggleChecked : undefined), undefined);
+				this.sandboxToggleSource.set(this.secondaryToolbar.hasPrimaryAction(OpenPermissionPickerAction.ID) ? this.localSandboxToggleChecked : undefined, undefined);
 			}));
 		}
-		dom.append(responsivePickerContainer, checkoutBranchContainer);
 		if (this.options.renderSecondaryToolbar !== false) {
 			this._register(this.secondaryToolbar.onDidChangeMenuItems(() => {
 				this.updateChatSessionPickerContainer();
@@ -4856,15 +4776,7 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 
 		if (this.options.renderSecondaryToolbar !== false) {
 			this._secondaryPickerResponsiveLayout = this._register(new ChatInputPickerResponsiveLayout('ChatInputPart.secondaryPicker', responsivePickerContainer, {
-				getItems: () => [
-					...getToolbarPickerResponsiveItems(this.secondaryToolbar, secondaryPickerCompactStates),
-					...(checkoutBranchPicker?.getCompactableElements() ?? [])
-						.map(element => ({
-							element,
-							isCompact: () => element.classList.contains('compact-picker'),
-							setCompact: (compact: boolean) => element.classList.toggle('compact-picker', compact),
-						})),
-				],
+				getItems: () => getToolbarPickerResponsiveItems(this.secondaryToolbar, secondaryPickerCompactStates),
 				hasOverflow: () => this.secondaryToolbar.hasOverflow(),
 				relayout: () => this.secondaryToolbar.relayout(),
 			}));
@@ -5068,7 +4980,6 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 				}
 			}
 		}
-
 
 		for (const [index, attachment] of attachments) {
 			const shouldFocusClearButton = index === Math.min(this._indexOfLastAttachedContextDeletedWithKeyboard, attachments.length - 1) && this._indexOfLastAttachedContextDeletedWithKeyboard > -1;
@@ -6357,7 +6268,6 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 		this.updateInputEditorScrollbarOptions();
 	}
 }
-
 
 function getLastPosition(model: ITextModel): IPosition {
 	return { lineNumber: model.getLineCount(), column: model.getLineLength(model.getLineCount()) + 1 };

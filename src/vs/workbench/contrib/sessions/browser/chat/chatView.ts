@@ -68,7 +68,6 @@ import { NewChatWidget } from './newChatWidget.js';
 import { NewChatInSessionWidget } from './newChatInSessionWidget.js';
 import { SessionInputBanners } from '../sessionInputBanners/sessionInputBanners.js';
 import { SESSION_CHAT_INPUT_TOOLBAR_HEIGHT, SessionChatInputToolbar } from './sessionChatInputToolbar.js';
-import { AgentHostSessionWorkingSet } from '../../../chat/browser/agentSessions/agentHost/agentHostSessionInputPills.js';
 import { ResponseSelectionSideChatController } from '../../../chat/browser/responseSelectionSideChatController.js';
 import { logResponseSelectionWidgetAction } from '../../common/sessionsTelemetry.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
@@ -328,7 +327,6 @@ export class NewChatView extends AbstractChatView {
 			this._widget.prefillInput(text);
 		}
 	}
-
 
 	override async sendQuery(text: string): Promise<boolean> {
 		if (this._widget instanceof NewChatWidget) {
@@ -742,10 +740,7 @@ export class ChatView extends AbstractChatView {
 		}));
 
 		// Floating status pills above the input.
-		// Beside an input that shows the session's changes as its working set, the Changes pill hides while it shows them
-		const workingSet = options.input?.workingSet ? this._register(scopedInstantiationService.createInstance(AgentHostSessionWorkingSet, this._widget, { workingSetOnly: true })) : undefined;
-		this._chatPills = this._register(instantiationService.createInstance(SessionChatInputToolbar, false, () => this._widget.focusInput(), options.session,
-			workingSet && { hidden: workingSet.changesPillHidden, contextMenuActions: workingSet.getChangesPillContextMenuActions }));
+		this._chatPills = this._register(instantiationService.createInstance(SessionChatInputToolbar, false, () => this._widget.focusInput(), options.session, undefined));
 		this._register(this._widget.registerBackgroundActivityPillSections(this._chatPills.backgroundActivityPillSections));
 		this._register(this._widget.inputEditor.onKeyDown(event => {
 			if (isFocusChatPillsKeyDown(event) && this._chatPills.focusFirst()) {

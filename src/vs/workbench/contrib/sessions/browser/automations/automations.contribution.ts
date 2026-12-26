@@ -5,15 +5,15 @@
 
 import { observableFromPromise } from '../../../../../base/common/observable.js';
 import { localize } from '../../../../../nls.js';
-import { AGENT_HOST_AUTOMATIONS_ENABLED_CONFIG_KEY, AGENT_HOST_GITHUB_ENVIRONMENT_AUTOMATIONS_ENABLED_CONFIG_KEY, automationBackgroundConfigurationProperties } from '../../../../../platform/agentHost/common/automationConfig.js';
-import { AgentHostConfigurationSyncScope, ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import { automationBackgroundConfigurationProperties } from '../../../../../platform/agentHost/common/automationConfig.js';
+import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
 import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { Extensions as WorkbenchExtensions, IWorkbenchContributionsRegistry } from '../../../../common/contributions.js';
 import { IAutomationRunner } from '../../../chat/common/automations/automationRunner.js';
 import { IAutomationService } from '../../../chat/common/automations/automationService.js';
-import { CHAT_AUTOMATIONS_ENABLED_SETTING, CHAT_CLOUD_AUTOMATIONS_CORE_HISTORY_SETTING, CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING, CHAT_GITHUB_ENVIRONMENT_AUTOMATIONS_ENABLED_SETTING } from '../../../chat/common/automations/automationsEnabled.js';
+import { CHAT_AUTOMATIONS_ENABLED_SETTING, CHAT_CLOUD_AUTOMATIONS_CORE_HISTORY_SETTING, CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING } from '../../../chat/common/automations/automationsEnabled.js';
 import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '../../common/sessionConfig.js';
 import { AutomationRunner } from './automationRunner.js';
 import { ProviderAutomationService } from './providerAutomationService.js';
@@ -37,15 +37,6 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			tags: ['experimental'],
 			experiment: { mode: 'auto' },
 		},
-		[CHAT_GITHUB_ENVIRONMENT_AUTOMATIONS_ENABLED_SETTING]: {
-			type: 'boolean',
-			default: false,
-			scope: ConfigurationScope.MACHINE,
-			description: localize('chat.automations.githubEnvironments.enabled', "Enables managing automations on computers shared through GitHub Environments when the host advertises compatible Automation support. On a computer that shares its Agent Host, this setting also controls whether clients connected through GitHub Environments may manage automations there. Requires Automations to be enabled. This setting does not grant execution credentials or stop schedules already running on the host when disabled."),
-			tags: ['experimental'],
-			experiment: { mode: 'auto' },
-			agentHost: { key: AGENT_HOST_GITHUB_ENVIRONMENT_AUTOMATIONS_ENABLED_CONFIG_KEY, scope: AgentHostConfigurationSyncScope.Local },
-		},
 		[CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING]: {
 			type: 'boolean',
 			default: true,
@@ -60,7 +51,6 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			scope: ConfigurationScope.MACHINE,
 			description: localize('chat.automations.enabled', "Enables scheduling agent sessions to run on a cadence. When disabled, automation tools and the Agents window's Automations entry points are hidden, and scheduled local automations are not dispatched."),
 			experiment: { mode: 'auto' },
-			agentHost: { key: AGENT_HOST_AUTOMATIONS_ENABLED_CONFIG_KEY },
 		},
 	},
 }, {

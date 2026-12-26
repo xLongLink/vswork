@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 // Mobile's service allow-list; full entries preserve their own registration order.
 
 //#region --- editor/workbench core
@@ -24,7 +23,6 @@ getColorRegistry().updateDefaultColor(TERMINAL_BACKGROUND_COLOR, agentsPanelBack
 
 //#endregion
 
-
 //#region --- API Extension Points
 
 import '../workbench/services/actions/common/menusExtensionPoint.js';
@@ -32,7 +30,6 @@ import '../workbench/api/common/configurationExtensionPoint.js';
 import '../workbench/api/browser/viewsExtensionPoint.js';
 
 //#endregion
-
 
 //#region --- workbench parts
 
@@ -43,7 +40,6 @@ import '../workbench/browser/parts/banner/bannerPart.js';
 import '../workbench/browser/parts/statusbar/statusbarPart.js';
 
 //#endregion
-
 
 //#region --- workbench services
 
@@ -133,7 +129,6 @@ import '../workbench/services/chat/common/chatEntitlementService.js';
 import '../workbench/services/log/common/defaultLogLevels.js';
 import '../workbench/services/agentHost/common/agentHostResourceService.js';
 import '../platform/agentHost/browser/agentHostConnectionsService.js';
-import '../platform/agentHost/browser/remoteAgentHostLocationPreferenceService.js';
 import '../platform/agentHost/browser/agentHostEnablementService.js';
 
 import { InstantiationType, registerSingleton } from '../platform/instantiation/common/extensions.js';
@@ -190,7 +185,6 @@ registerSingleton(IAgentHostMcpOAuthMetadataService, AgentHostMcpOAuthMetadataSe
 
 //#endregion
 
-
 //#region --- shared services registered by contribution areas
 
 // Testing (service)
@@ -202,14 +196,12 @@ registerSingleton(ITestService, NullTestService, InstantiationType.Delayed);
 registerSingleton(ITestProfileService, NullTestProfileService, InstantiationType.Delayed);
 registerSingleton(ITestResultService, NullTestResultService, InstantiationType.Delayed);
 
-
 // Debug (service)
 import { NullDebugService, NullDebugVisualizerService } from '../workbench/contrib/debug/common/nullDebugService.js';
 import { IDebugService } from '../workbench/contrib/debug/common/debug.js';
 import { IDebugVisualizerService } from '../workbench/contrib/debug/common/debugVisualizers.js';
 registerSingleton(IDebugService, NullDebugService, InstantiationType.Delayed);
 registerSingleton(IDebugVisualizerService, NullDebugVisualizerService, InstantiationType.Delayed);
-
 
 // Extensions Management
 import { IExtensionsWorkbenchService } from '../workbench/contrib/extensions/common/extensions.js';

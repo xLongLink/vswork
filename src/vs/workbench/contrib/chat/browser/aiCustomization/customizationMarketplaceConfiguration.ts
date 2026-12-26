@@ -5,7 +5,6 @@
 
 import { PolicyCategory } from '../../../../../base/common/policy.js';
 import { localize } from '../../../../../nls.js';
-import { AgentHostMcpConnectorsEnabledConfigKey } from '../../../../../platform/agentHost/common/agentHostSchema.js';
 import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { ConfigurationScope, IConfigurationPropertySchema } from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { ICustomizationMarketplaceService } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
@@ -40,7 +39,6 @@ export const customizationMarketplaceConfigurationProperties = {
 		default: true,
 		scope: ConfigurationScope.APPLICATION,
 		experiment: { mode: 'auto' },
-		agentHost: { key: AgentHostMcpConnectorsEnabledConfigKey },
 		policy: {
 			name: 'ChatCopilotConnectors',
 			category: PolicyCategory.InteractiveSession,

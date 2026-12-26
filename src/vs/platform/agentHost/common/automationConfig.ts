@@ -21,7 +21,6 @@ export const automationBackgroundConfigurationProperties = {
 		tags: ['experimental'],
 		description: localize('chat.automations.runInBackground', "Keeps supported Agent Host servers running while scheduled automation work remains, even without a connected client. Disabling restores normal idle shutdown without stopping connected automations or manual runs."),
 		experiment: { mode: 'auto' },
-		agentHost: { key: AGENT_HOST_AUTOMATIONS_RUN_IN_BACKGROUND_CONFIG_KEY },
 	},
 } satisfies Record<string, IConfigurationPropertySchema>;
 

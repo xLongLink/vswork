@@ -10,7 +10,7 @@ import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
 import { allSettings, IConfigurationDefaults, IConfigurationNode, IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope, keyFromOverrideIdentifiers } from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { ConfigurationService } from '../../../../../platform/configuration/common/configurationService.js';
-import { getGlobalConfigurationValue } from '../../../../../platform/agentHost/common/agentHostConfigurationSync.js';
+import { getGlobalConfigurationValue } from '../../../../../platform/configuration/common/globalConfigurationValue.js';
 import { ConfigurationDefaultOverridesContribution, WorkspaceService } from '../../browser/configurationService.js';
 import { ConfigurationEditingErrorCode } from '../../common/configurationEditing.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
@@ -310,7 +310,7 @@ suite('ConfigurationDefaultOverridesContribution', () => {
 	test('applies and refetches hidden experiments through configuration change events', async () => {
 		const key = 'test.hiddenAutoExperiment';
 		const hiddenConfiguration: IConfigurationNode = {
-			properties: { [key]: { type: 'boolean', default: false, included: false, experiment: { mode: 'auto' }, agentHost: { key: 'testHiddenExperiment' } } },
+			properties: { [key]: { type: 'boolean', default: false, included: false, experiment: { mode: 'auto' } } },
 		};
 		configurationRegistry.registerConfiguration(hiddenConfiguration);
 		const logService = new NullLogService();
@@ -328,10 +328,10 @@ suite('ConfigurationDefaultOverridesContribution', () => {
 			}),
 		} as unknown as IWorkbenchAssignmentService;
 		const defaults = [configurationService.inspect<boolean>(key).defaultValue];
-		const mirrored: (boolean | undefined)[] = [];
+		const globalValues: (boolean | undefined)[] = [];
 		store.add(configurationService.onDidChangeConfiguration(e => {
 			if (e.source === ConfigurationTarget.DEFAULT && e.affectsConfiguration(key)) {
-				mirrored.push(getGlobalConfigurationValue<boolean>(configurationService, key));
+				globalValues.push(getGlobalConfigurationValue<boolean>(configurationService, key));
 			}
 		}));
 		const contribution = store.add(new ConfigurationDefaultOverridesContribution(
@@ -369,12 +369,12 @@ suite('ConfigurationDefaultOverridesContribution', () => {
 		await waitForDefault(false);
 		assert.deepStrictEqual({
 			defaults,
-			mirrored,
+			globalValues,
 			userOverride,
 			visible: !!configurationRegistry.getConfigurationProperties()[key] || !!allSettings.properties[key],
 		}, {
 			defaults: [false, true, false, true, false],
-			mirrored: [true, false, true, false],
+			globalValues: [true, false, true, false],
 			userOverride: false,
 			visible: false,
 		});
@@ -1674,7 +1674,6 @@ suite('WorkspaceContextService - Workspace', () => {
 
 		assert.strictEqual(actual, WorkbenchState.WORKSPACE);
 	});
-
 
 	test('workspace is complete', () => testObject.getCompleteWorkspace());
 
@@ -4152,7 +4151,6 @@ suite('WorkspaceConfigurationService-Multiroot', () => {
 		const actual = testObject.inspect('launch').workspaceValue;
 		assert.deepStrictEqual(actual, expectedLaunchConfiguration);
 	}));
-
 
 	test('get tasks configuration', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
 		const expectedTasksConfiguration = {

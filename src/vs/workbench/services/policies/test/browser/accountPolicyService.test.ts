@@ -76,8 +76,6 @@ class DefaultAccountProvider implements IDefaultAccountProvider {
 	}
 
 	async signOut(): Promise<void> { }
-	async rememberMicrosoftAccount(): Promise<void> { }
-	async forgetMicrosoftAccount(): Promise<void> { }
 }
 
 suite('AccountPolicyService', () => {
@@ -215,7 +213,6 @@ suite('AccountPolicyService', () => {
 		}
 	};
 
-
 	suiteSetup(() => Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration(policyConfigurationNode));
 	suiteTeardown(() => Registry.as<IConfigurationRegistry>(Extensions.Configuration).deregisterConfigurations([policyConfigurationNode]));
 
@@ -258,7 +255,6 @@ suite('AccountPolicyService', () => {
 			assert.strictEqual(D, undefined);
 		}
 	}
-
 
 	test('should initialize with default account', async () => {
 		await assertDefaultBehavior(undefined);

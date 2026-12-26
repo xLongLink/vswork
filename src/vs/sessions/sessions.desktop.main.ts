@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 // #######################################################################
 // ###                                                                 ###
 // ### !!! PLEASE ADD COMMON IMPORTS INTO WORKBENCH.COMMON.MAIN.TS !!! ###
@@ -15,7 +14,6 @@
 import './sessions.common.main.js';
 
 //#endregion
-
 
 //#region --- workbench (sessions desktop main)
 
@@ -32,13 +30,11 @@ import '../workbench/contrib/sessions/electron-browser/sessionDiskSpace.contribu
 
 //#endregion
 
-
 //#region --- workbench parts
 
 import '../workbench/electron-browser/parts/dialogs/dialog.contribution.js';
 
 //#endregion
-
 
 //#region --- workbench services
 
@@ -110,12 +106,9 @@ import '../workbench/services/localTranscription/electron-browser/localTranscrip
 
 import { ILocalGitService } from '../platform/git/common/localGitService.js';
 import { InstantiationType, registerSingleton } from '../platform/instantiation/common/extensions.js';
-import { ISSHHostKeyTrustService } from '../platform/agentHost/common/sshHostKeyTrust.js';
 import { IAgentHostService } from '../platform/agentHost/common/agentService.js';
 import { NullAgentHostService } from '../platform/agentHost/browser/nullAgentHostService.js';
 import { IRemoteAgentHostService, NullRemoteAgentHostService } from '../platform/agentHost/common/remoteAgentHostService.js';
-import { ICloudSandboxPortRelayService, NullCloudSandboxPortRelayService } from '../platform/agentHost/common/cloudSandboxPortRelay.js';
-import { SSHHostKeyTrustService } from '../platform/agentHost/browser/sshHostKeyTrustService.js';
 import { registerSharedProcessRemoteService } from '../platform/ipc/electron-browser/services.js';
 import { IPluginGitService } from '../workbench/contrib/chat/common/plugins/pluginGitService.js';
 import { NativePluginGitCommandService } from '../workbench/contrib/chat/electron-browser/pluginGitCommandService.js';
@@ -124,18 +117,14 @@ import { SyncDescriptor } from '../platform/instantiation/common/descriptors.js'
 
 registerSingleton(IAgentHostService, NullAgentHostService, InstantiationType.Delayed);
 registerSingleton(IRemoteAgentHostService, NullRemoteAgentHostService, InstantiationType.Delayed);
-registerSingleton(ICloudSandboxPortRelayService, NullCloudSandboxPortRelayService, InstantiationType.Delayed);
 registerSingleton(IUserDataInitializationService, new SyncDescriptor(UserDataInitializationService, [[]], true));
 
 // Override the browser PluginGitCommandService with the native one that always
 // runs git locally via the shared process.
 registerSingleton(IPluginGitService, NativePluginGitCommandService, InstantiationType.Delayed);
-registerSingleton(ISSHHostKeyTrustService, SSHHostKeyTrustService, InstantiationType.Delayed);
 registerSharedProcessRemoteService(ILocalGitService, 'localGit');
 
-
 //#endregion
-
 
 //#region --- workbench contributions
 
@@ -165,7 +154,6 @@ import '../workbench/contrib/extensions/electron-browser/devtoolsExtensionHost.c
 
 // Extensions Management (runtime extensions editor, profiling, remote extensions, etc.)
 import '../workbench/contrib/extensions/electron-browser/extensions.contribution.js';
-
 
 // Issues
 import '../workbench/contrib/issue/electron-browser/issue.contribution.js';
@@ -252,7 +240,6 @@ import '../workbench/contrib/keybindingsExport/electron-browser/keybindingsExpor
 import '../workbench/contrib/chat/electron-browser/actions/chatAppWindowScreenshotActions.js';
 
 //#endregion
-
 
 //#region --- sessions contributions
 

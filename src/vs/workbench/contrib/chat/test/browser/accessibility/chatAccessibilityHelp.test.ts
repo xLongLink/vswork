@@ -92,28 +92,16 @@ suite('Chat Accessibility Help', () => {
 		]);
 	});
 
-	test('keeps keyboard alternatives for attachments, worktrees, and the pet', () => {
+	test('keeps keyboard alternatives for attachments and the pet', () => {
 		const help = getAccessibilityHelpText('agentView', new MockKeybindingService(), true, false, false, true, false, undefined, false, false, undefined, false, false, true, true);
 		assert.deepStrictEqual({
 			attachmentMove: help.split('\n').find(line => line.startsWith('To move an inline pill with the keyboard')),
-			worktree: help.includes('Use Tab to reach it and Space to check or uncheck it'),
 			pet: help.includes('Use Tab to focus it, Left and Right Arrow to move it'),
 			visualPhysics: /Pointer collisions|gravity pulls|confetti|opaque hex/.test(help),
 		}, {
 			attachmentMove: 'To move an inline pill with the keyboard, select it with Shift and an arrow key, cut<keybinding:editor.action.clipboardCutAction>, move the cursor, and paste<keybinding:editor.action.clipboardPasteAction>.',
-			worktree: true, pet: true, visualPhysics: false,
+			pet: true, visualPhysics: false,
 		});
-	});
-
-	test('keeps remote connection navigation only on persistent chat surfaces', () => {
-		assert.deepStrictEqual((['panelChat', 'agentView', 'editsView', 'quickChat', 'inlineChat'] as const).map(type => {
-			const help = getAccessibilityHelpText(type, new MockKeybindingService(), true);
-			return {
-				open: help.includes('arrow keys in the title bar, Enter or Space to open it'),
-				rename: help.includes('press Tab to reach the name link in the footer'),
-				policy: help.includes('Press Tab to reach View Setting'),
-			};
-		}), [true, true, true, false, false].map(available => ({ open: available, rename: available, policy: available })));
 	});
 
 	test('documents paste choices only on the supported workbench chat surfaces', () => {
@@ -178,15 +166,6 @@ suite('Chat Accessibility Help', () => {
 			getAccessibilityHelpText('panelChat', new MockKeybindingService(), true, true),
 			getAccessibilityHelpText('quickChat', new MockKeybindingService(), true, true),
 		].map(help => help.includes('choose Folder... to add folders')), [false, !isWeb, !isWeb, false]);
-	});
-
-	test('explains source labels for same-named Agent Host agents', () => {
-		assert.deepStrictEqual([
-			getAccessibilityHelpText('panelChat', new MockKeybindingService(), true),
-			getAccessibilityHelpText('agentView', new MockKeybindingService(), true, true),
-			getAccessibilityHelpText('inlineChat', new MockKeybindingService(), true),
-			getAccessibilityHelpText('quickChat', new MockKeybindingService(), true),
-		].map(help => help.includes('each entry includes its source') && help.includes('file name or location')), [true, true, false, false]);
 	});
 
 	test('documents opening session links from the input without sending', () => {
@@ -287,16 +266,6 @@ suite('Chat Accessibility Help', () => {
 			}, { hidden: false, shown: type !== 'inlineChat' && type !== 'quickChat' });
 		});
 	}
-
-	test('documents the sandbox policy command and report link', () => {
-		const help = getAccessibilityHelpText('agentView', new MockKeybindingService(), true);
-		assert.ok(help.includes('use /sandbox policy to view the effective sandbox policy. In the response, use Tab to focus Open Sandbox Policy and Enter to open the formatted report.'));
-	});
-
-	test('documents keyboard access to sandbox diagnostic actions', () => {
-		const help = getAccessibilityHelpText('agentView', new MockKeybindingService(), true);
-		assert.ok(help.includes('use Tab to reach Troubleshooting Guide or, when permitted, Disable Sandboxing. Press Enter or Space to activate the button.'));
-	});
 
 	test('documents the canvas menu and pill only for editor window session pills', () => {
 		const keybindings = new MockKeybindingService();

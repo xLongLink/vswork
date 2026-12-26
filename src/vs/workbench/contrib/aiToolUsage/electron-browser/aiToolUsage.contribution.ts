@@ -4,10 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IAiToolUsageService } from '../common/aiToolUsage.js';
-import { AgentHostSessionCollector, LaunchEnvironmentCollector } from './aiToolUsageCollectors.js';
+import { LaunchEnvironmentCollector } from './aiToolUsageCollectors.js';
 
 class AiToolUsageDesktopCollectorsContribution extends Disposable implements IWorkbenchContribution {
 
@@ -15,11 +14,9 @@ class AiToolUsageDesktopCollectorsContribution extends Disposable implements IWo
 
 	constructor(
 		@IAiToolUsageService aiToolUsageService: IAiToolUsageService,
-		@IInstantiationService instantiationService: IInstantiationService,
 	) {
 		super();
 		this._register(aiToolUsageService.registerSnapshotCollector(new LaunchEnvironmentCollector()));
-		this._register(aiToolUsageService.registerSnapshotCollector(instantiationService.createInstance(AgentHostSessionCollector)));
 	}
 }
 

@@ -58,18 +58,12 @@ export const imageGenerationConfigurationProperties = {
 		default: CopilotImageGenerationModels[0],
 		scope: ConfigurationScope.APPLICATION,
 		experiment: { mode: 'auto' },
-		agentHost: {
-			key: CopilotCliConfigKey.ImageGeneration,
-			// Hosts keep receiving an on/off flag because the runtime serves one image model and takes no model option.
-			transform: isImageGenerationModelSelected,
-		},
 	},
 	[CopilotImageGenerationWatermarkSettingId]: {
 		type: 'boolean',
 		markdownDescription: copilotCliConfigSchema.definition[CopilotCliConfigKey.ImageGenerationWatermark].protocol.description,
 		default: false,
 		scope: ConfigurationScope.APPLICATION,
-		agentHost: { key: CopilotCliConfigKey.ImageGenerationWatermark },
 	},
 	// Stays registered as an application setting so its migration can read and remove it from the default profile while another profile is active.
 	[CopilotImageGenerationEnabledSettingId]: {

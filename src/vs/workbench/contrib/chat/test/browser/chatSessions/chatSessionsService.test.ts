@@ -12,10 +12,6 @@ import { IDisposable, toDisposable } from '../../../../../../base/common/lifecyc
 import { autorun, constObservable, observableValue } from '../../../../../../base/common/observable.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
-import { Schemas } from '../../../../../../base/common/network.js';
-import { LanguageFeaturesService } from '../../../../../../editor/common/services/languageFeaturesService.js';
-import { USUAL_WORD_SEPARATORS } from '../../../../../../editor/common/core/wordHelper.js';
-import { createTextModel } from '../../../../../../editor/test/common/testTextModel.js';
 import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
 import { ContextKeyExpr, IContextKey, RawContextKey } from '../../../../../../platform/contextkey/common/contextkey.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -31,7 +27,6 @@ import { workbenchInstantiationService } from '../../../../../test/browser/workb
 import { AGENT_HOST_ENABLED_CONTEXT_KEY } from '../../../../../../platform/agentHost/common/agentHostEnablementService.js';
 import { AgentHostCodexAgentEnabledSettingId, CodexPreferAgentHostEditorSettingId, GITHUB_COPILOT_PROTECTED_RESOURCE, GITHUB_REPO_PROTECTED_RESOURCE, protectedResourcesRequireGitHubCopilotSignIn } from '../../../../../../platform/agentHost/common/agentService.js';
 import { ProtectedResourceMetadata } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
-import { IAgentHostConnectionsService } from '../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { IsSessionsWindowContext } from '../../../../../common/contextkeys.js';
 import { ICloudSandboxApiService } from '../../../../../../platform/agentHost/common/cloudSandboxAgentHost.js';
 import { IChatService } from '../../../common/chatService/chatService.js';
@@ -44,9 +39,6 @@ import { IChatArtifacts, IChatArtifactsService } from '../../../common/tools/cha
 import { IChatTodoListService } from '../../../common/tools/chatTodoListService.js';
 import { CloudSandboxSessionHandler } from '../../../browser/remoteAgentHost/cloudSandboxSessionHandler.js';
 import { ReadOnlyChatSession } from '../../../browser/remoteAgentHost/cloudSandboxReadOnlySessionHandler.js';
-import { AgentHostInputCompletions } from '../../../browser/widget/input/editor/agentHostInputCompletions.js';
-import { IAgentHostUntitledProvisionalSessionService } from '../../../browser/agentSessions/agentHost/agentHostUntitledProvisionalSessionService.js';
-import { MockChatWidgetService } from '../widget/mockChatWidget.js';
 import { LegacyCopilotSandboxMigration } from '../../../browser/chatSessions/legacyCopilotSandboxMigration.js';
 import { TestDialogService } from '../../../../../../platform/dialogs/test/common/testDialogService.js';
 import { COPILOT_SANDBOX_ENABLED_KEY, NullManagedSettingsService } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
@@ -264,53 +256,6 @@ suite.skip('ChatSessionsService', () => {
 			const input = '   Check [](file:///test.js)   ';
 			const result = callExtractFileNameFromLink(input);
 			assert.strictEqual(result, '   Check test.js   ');
-		});
-	});
-});
-
-suite('ChatSessionsService - input completion triggers', () => {
-	const store = ensureNoDisposablesAreLeakedInTestSuite();
-
-	test('refreshes task-scheme completion registration without replacing content and ignores stale trigger loads', async () => {
-		const instantiationService = store.add(workbenchInstantiationService(undefined, store));
-		const service = store.add(instantiationService.createInstance(ChatSessionsService));
-		const changed = store.add(new Emitter<void>());
-		const languageFeatures = new LanguageFeaturesService();
-		const model = store.add(createTextModel('@', null, undefined, URI.from({ scheme: Schemas.vscodeChatInput, path: '/task' })));
-		let characters: readonly string[] = [];
-		let pending: Promise<readonly string[]> | undefined;
-		const registration = store.add(service.registerChatSessionContentProvider('cloud-sandbox-task', {
-			provideChatSessionContent: async () => { throw new Error('Completion registration must not open a conversation.'); },
-			provideChatInputCompletionTriggerCharacters: () => pending ?? Promise.resolve(characters),
-			onDidChangeChatInputCompletionTriggerCharacters: changed.event,
-		}));
-		store.add(new AgentHostInputCompletions(languageFeatures, new MockChatWidgetService(), service, new TestConfigurationService(),
-			upcastPartial<IAgentHostConnectionsService>({ resolveSessionResource: () => undefined }),
-			upcastPartial<IAgentHostUntitledProvisionalSessionService>({ get: () => undefined })));
-		const triggers = () => languageFeatures.completionProvider.ordered(model).map(provider => provider.triggerCharacters);
-		await timeout(0);
-		const initial = triggers();
-		characters = ['@'];
-		changed.fire();
-		await timeout(0);
-		const acquired = triggers();
-		const obsolete = new DeferredPromise<readonly string[]>();
-		pending = obsolete.p;
-		changed.fire();
-		pending = undefined;
-		characters = ['#', '/'];
-		changed.fire();
-		await timeout(0);
-		await obsolete.complete(['$']);
-		await timeout(0);
-		const replaced = triggers();
-		registration.dispose();
-		changed.fire();
-		await timeout(0);
-		// Besides the characters the host announces, the provider triggers on the characters that end a word.
-		const registered = (...announced: string[]) => [...new Set([...announced, ...USUAL_WORD_SEPARATORS])];
-		assert.deepStrictEqual({ initial, acquired, replaced, removed: triggers() }, {
-			initial: [], acquired: [registered('@')], replaced: [registered('#', '/')], removed: [],
 		});
 	});
 });

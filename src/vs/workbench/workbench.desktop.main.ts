@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 // #######################################################################
 // ###                                                                 ###
 // ### !!! PLEASE ADD COMMON IMPORTS INTO WORKBENCH.COMMON.MAIN.TS !!! ###
@@ -16,7 +15,6 @@ import './workbench.common.main.js';
 
 //#endregion
 
-
 //#region --- workbench (desktop main)
 
 import './electron-browser/desktop.main.js';
@@ -24,13 +22,11 @@ import './electron-browser/desktop.contribution.js';
 
 //#endregion
 
-
 //#region --- workbench parts
 
 import './electron-browser/parts/dialogs/dialog.contribution.js';
 
 //#endregion
-
 
 //#region --- workbench services
 
@@ -101,7 +97,6 @@ import '../platform/agentHost/browser/agentHostEnablementService.js';
 import { IAgentHostService } from '../platform/agentHost/common/agentService.js';
 import { NullAgentHostService } from '../platform/agentHost/browser/nullAgentHostService.js';
 import { IRemoteAgentHostService, NullRemoteAgentHostService } from '../platform/agentHost/common/remoteAgentHostService.js';
-import { ICloudSandboxPortRelayService, NullCloudSandboxPortRelayService } from '../platform/agentHost/common/cloudSandboxPortRelay.js';
 import './services/browserView/electron-browser/playwrightWorkbenchService.js';
 import './services/process/electron-browser/processService.js';
 import './services/power/electron-browser/powerService.js';
@@ -112,12 +107,9 @@ import { SyncDescriptor } from '../platform/instantiation/common/descriptors.js'
 
 registerSingleton(IAgentHostService, NullAgentHostService, InstantiationType.Delayed);
 registerSingleton(IRemoteAgentHostService, NullRemoteAgentHostService, InstantiationType.Delayed);
-registerSingleton(ICloudSandboxPortRelayService, NullCloudSandboxPortRelayService, InstantiationType.Delayed);
 registerSingleton(IUserDataInitializationService, new SyncDescriptor(UserDataInitializationService, [[]], true));
 
-
 //#endregion
-
 
 //#region --- workbench contributions
 
@@ -236,6 +228,5 @@ import './contrib/keybindingsExport/electron-browser/keybindingsExport.contribut
 import './contrib/keybindings/electron-browser/systemWideKeybindings.contribution.js';
 
 //#endregion
-
 
 export { main } from './electron-browser/desktop.main.js';

@@ -16,7 +16,6 @@ import './common/agentsSizes.js';
 
 //#endregion
 
-
 //#region --- workbench actions
 
 import './browser/actions/textInputActions.js';
@@ -33,7 +32,6 @@ import './browser/actions/widgetNavigationCommands.js';
 
 //#endregion
 
-
 //#region --- API Extension Points
 
 import './services/actions/common/menusExtensionPoint.js';
@@ -41,7 +39,6 @@ import './api/common/configurationExtensionPoint.js';
 import './api/browser/viewsExtensionPoint.js';
 
 //#endregion
-
 
 //#region --- workbench parts
 
@@ -54,7 +51,6 @@ import './browser/parts/statusbar/statusbarPart.js';
 import './browser/parts/titlebar/menubar.contribution.js';
 
 //#endregion
-
 
 //#region --- workbench services
 
@@ -143,7 +139,6 @@ import './services/inlineCompletions/common/inlineCompletionsUnification.js';
 import './services/chat/common/chatEntitlementService.js';
 import './services/agentHost/common/agentHostResourceService.js';
 import '../platform/agentHost/browser/agentHostConnectionsService.js';
-import '../platform/agentHost/browser/remoteAgentHostLocationPreferenceService.js';
 import './services/log/common/defaultLogLevels.js';
 
 import { InstantiationType, registerSingleton } from '../platform/instantiation/common/extensions.js';
@@ -197,7 +192,6 @@ registerSingleton(IAllowedMcpServersService, AllowedMcpServersService, Instantia
 registerSingleton(IAgentHostMcpOAuthMetadataService, AgentHostMcpOAuthMetadataService, InstantiationType.Delayed);
 
 //#endregion
-
 
 //#region --- workbench contributions
 
@@ -426,7 +420,6 @@ import './contrib/welcomeOnboarding/browser/welcomeOnboarding.contribution.js';
 import './contrib/onboarding/browser/onboarding.contribution.js';
 import './contrib/chat/browser/onboarding/modelPickerTryout.contribution.js';
 import './contrib/chat/browser/onboarding/agentsWindowTryouts.contribution.js';
-import './contrib/chat/browser/onboarding/chatInputSpotlightTour.js';
 import './contrib/chat/browser/onboarding/agentPickerSpotlight.contribution.js';
 import './contrib/codeEditor/browser/diffEditorTryout.contribution.js';
 

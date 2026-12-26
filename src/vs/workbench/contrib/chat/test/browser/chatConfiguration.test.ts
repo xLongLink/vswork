@@ -9,7 +9,7 @@ import { Event } from '../../../../../base/common/event.js';
 import { mock } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/index.js';
-import { AgentHostConfigurationSyncScope, ConfigurationScope, Extensions as ConfigurationExtensions, getConfigurationExperimentName, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import { ConfigurationScope, Extensions as ConfigurationExtensions, getConfigurationExperimentName, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { ConfigurationMigration, ConfigurationMigrationWorkbenchContribution, Extensions as WorkbenchConfigurationExtensions, IConfigurationMigrationRegistry } from '../../../../common/configuration.js';
 import { ChatAgentLocation, ChatConfiguration, ChatViewSessionsOpenChatIn } from '../../common/constants.js';
@@ -17,12 +17,10 @@ import { CustomizationMarketplaceConfiguration } from '../../../../../platform/c
 import { ConfigurationTarget, IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
 import { chatProgressConfigurationProperties, legacyChatThinkingConfigurationProperties } from '../../browser/chatProgressConfiguration.js';
 import { customizationMarketplaceConfigurationProperties, isAgentFinderPublicFeedAvailable, isCustomizationMarketplaceValueFromDefault } from '../../browser/aiCustomization/customizationMarketplaceConfiguration.js';
-import { AgentHostCopilotPolicyHelperFailureModeSettingId, AgentHostCopilotPolicyHelperSettingId, CopilotCliConfigKey, CopilotImageGenerationEnabledSettingId, CopilotImageGenerationModelSettingId } from '../../../../../platform/agentHost/common/copilotCliConfig.js';
-import { AgentHostConfigurationSyncTarget, resolveAgentHostConfigurationSyncPatch } from '../../../../../platform/agentHost/common/agentHostConfigurationSync.js';
-import { AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING, AgentHostCopilotM365EnabledSettingId } from '../../../../../platform/chat/common/chatSettings.js';
+import { CopilotImageGenerationEnabledSettingId, CopilotImageGenerationModelSettingId } from '../../../../../platform/agentHost/common/copilotCliConfig.js';
+import { AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING } from '../../../../../platform/chat/common/chatSettings.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import '../../browser/agentSessionsConfiguration.js';
-import { copilotPolicyHelperConfigurationProperties } from '../../browser/copilotPolicyHelperConfiguration.js';
 import { IPluginMarketplaceService } from '../../common/plugins/pluginMarketplaceService.js';
 import { IWorkspaceContextService, WorkbenchState } from '../../../../../platform/workspace/common/workspace.js';
 import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
@@ -41,7 +39,6 @@ const registeredAgentSessionsSettings = [
 ].map(key => configurationProperties[key] !== undefined);
 const agentsPickerSetting = configurationProperties[ChatConfiguration.AgentsPickerInAttachContextMenu];
 const agentsWindowTitleBarIconsSetting = configurationProperties[AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING];
-const copilotM365Setting = configurationProperties[AgentHostCopilotM365EnabledSettingId];
 const migrations = Registry.as<IConfigurationMigrationRegistry & { readonly migrations: readonly ConfigurationMigration[] }>(WorkbenchConfigurationExtensions.ConfigurationMigration).migrations;
 const legacyAutoArchiveMigration = migrations.find(migration => migration.key === 'chat.agentSessions.autoArchiveMergedSessionsAfterDays');
 const legacyAutoDeleteArchivedMigration = migrations.find(migration => migration.key === 'chat.agentSessions.autoDeleteArchivedMergedSessionsAfterDays');
@@ -120,121 +117,6 @@ suite('Chat configuration', () => {
 		]);
 	});
 
-	test('defines a hidden machine-local policy helper with serializable removal', () => {
-		const setting = copilotPolicyHelperConfigurationProperties[AgentHostCopilotPolicyHelperSettingId];
-		assert.deepStrictEqual({
-			type: setting.type,
-			default: setting.default,
-			scope: setting.scope,
-			ignoreSync: setting.ignoreSync,
-			tags: setting.tags,
-			doNotSuggest: setting.doNotSuggest,
-			included: setting.included,
-			additionalProperties: setting.additionalProperties,
-			required: setting.required,
-			timeout: setting.properties?.timeoutMs,
-			key: setting.agentHost?.key,
-			hostScope: setting.agentHost?.scope,
-			transformed: [null, undefined, { path: '' }, { path: '   ' }, { path: 42 }, { path: 'helper', args: [42] },
-				{ path: 'helper' }, { path: 'helper', args: ['--mode'], timeoutMs: 30_000 }, { path: 'helper', timeoutMs: 30_001 }]
-				.map(value => JSON.parse(JSON.stringify(setting.agentHost?.transform?.(value)))),
-		}, {
-			type: ['object', 'null'],
-			default: null,
-			scope: ConfigurationScope.APPLICATION,
-			ignoreSync: true,
-			tags: ['experimental', 'advanced'],
-			doNotSuggest: true,
-			included: undefined,
-			additionalProperties: false,
-			required: ['path'],
-			timeout: {
-				type: 'integer',
-				minimum: 1,
-				maximum: 30_000,
-				description: 'Timeout for one helper run in milliseconds. If omitted, the runtime uses 5000 milliseconds.',
-			},
-			key: CopilotCliConfigKey.PolicyHelper,
-			hostScope: AgentHostConfigurationSyncScope.Local,
-			transformed: [
-				{ path: '' }, { path: '' }, { path: '' }, { path: '' }, { path: '' }, { path: '' },
-				{ path: 'helper', args: [] }, { path: 'helper', args: ['--mode'], timeoutMs: 30_000 }, { path: '' },
-			],
-		});
-	});
-
-	test('transports a hidden local policy helper failure mode and serializes its removal', () => {
-		const setting = copilotPolicyHelperConfigurationProperties[AgentHostCopilotPolicyHelperFailureModeSettingId];
-		assert.deepStrictEqual({
-			type: setting.type,
-			enum: setting.enum,
-			default: setting.default,
-			scope: setting.scope,
-			ignoreSync: setting.ignoreSync,
-			tags: setting.tags,
-			doNotSuggest: setting.doNotSuggest,
-			key: setting.agentHost?.key,
-			hostScope: setting.agentHost?.scope,
-			transformed: ['failClosed', 'ignore', null, undefined, 'invalid', '']
-				.map(value => JSON.parse(JSON.stringify(setting.agentHost?.transform?.(value)))),
-		}, {
-			type: ['string', 'null'],
-			enum: [null, 'ignore', 'failClosed'],
-			default: null,
-			scope: ConfigurationScope.APPLICATION,
-			ignoreSync: true,
-			tags: ['experimental', 'advanced'],
-			doNotSuggest: true,
-			key: CopilotCliConfigKey.PolicyHelperFailureMode,
-			hostScope: AgentHostConfigurationSyncScope.Local,
-			transformed: ['failClosed', 'ignore', '', '', '', ''],
-		});
-	});
-
-	test('mirrors policy helper settings only to the local host with serializable resets', async () => {
-		const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
-		const configuration = {
-			id: 'test.policyHelper',
-			properties: Object.fromEntries(Object.entries(copilotPolicyHelperConfigurationProperties).filter(([key]) => !configurationProperties[key])),
-		};
-		registry.registerConfiguration(configuration);
-		try {
-			const targets = [
-				AgentHostConfigurationSyncTarget.Local,
-				AgentHostConfigurationSyncTarget.RemoteExtensionHost,
-				AgentHostConfigurationSyncTarget.Remote,
-			];
-			const service = new TestConfigurationService({
-				[AgentHostCopilotPolicyHelperSettingId]: { path: 'helper', timeoutMs: 30_000 },
-				[AgentHostCopilotPolicyHelperFailureModeSettingId]: 'failClosed',
-			});
-			const snapshot = () => targets.map(target => {
-				const patch = JSON.parse(JSON.stringify(resolveAgentHostConfigurationSyncPatch(service, target)));
-				return {
-					helper: patch[CopilotCliConfigKey.PolicyHelper],
-					mode: patch[CopilotCliConfigKey.PolicyHelperFailureMode],
-				};
-			});
-			const configured = snapshot();
-			await service.setUserConfiguration(AgentHostCopilotPolicyHelperSettingId, null);
-			await service.setUserConfiguration(AgentHostCopilotPolicyHelperFailureModeSettingId, null);
-			assert.deepStrictEqual({ configured, removed: snapshot() }, {
-				configured: [
-					{ helper: { path: 'helper', args: [], timeoutMs: 30_000 }, mode: 'failClosed' },
-					{ helper: undefined, mode: undefined },
-					{ helper: undefined, mode: undefined },
-				],
-				removed: [
-					{ helper: { path: '' }, mode: '' },
-					{ helper: undefined, mode: undefined },
-					{ helper: undefined, mode: undefined },
-				],
-			});
-		} finally {
-			registry.deregisterConfigurations([configuration]);
-		}
-	});
-
 	test('defaults to sticky progress instead of the input progress border', () => {
 		const setting = chatProgressConfigurationProperties[ChatConfiguration.ProgressBorder];
 		assert.deepStrictEqual({ key: ChatConfiguration.ProgressBorder, type: setting.type, default: setting.default }, {
@@ -246,49 +128,6 @@ suite('Chat configuration', () => {
 
 	test('registers Agents Window settings in the shared workbench contribution', () => {
 		assert.deepStrictEqual(registeredAgentSessionsSettings, [true, true]);
-	});
-
-	test('registers one default-off, restart-required Copilot M365 rollout setting', () => {
-		assert.deepStrictEqual({
-			keys: Object.keys(configurationProperties).filter(key => key.startsWith('chat.agentHost.copilot.m365.')),
-			type: copilotM365Setting.type,
-			default: copilotM365Setting.default,
-			scope: copilotM365Setting.scope,
-			tags: copilotM365Setting.tags?.filter(tag => tag !== 'onExP'),
-			experiment: copilotM365Setting.experiment,
-			treatment: getConfigurationExperimentName(AgentHostCopilotM365EnabledSettingId, copilotM365Setting.experiment!),
-			restartRequired: copilotM365Setting.markdownDescription?.includes('requires restarting VS Code'),
-			agentHost: copilotM365Setting.agentHost,
-			policy: copilotM365Setting.policy,
-		}, {
-			keys: ['chat.agentHost.copilot.m365.enabled'],
-			type: 'boolean',
-			default: false,
-			scope: ConfigurationScope.APPLICATION,
-			tags: ['experimental', 'advanced'],
-			experiment: { mode: 'startup' },
-			treatment: 'config.chat.agentHost.copilot.m365.enabled',
-			restartRequired: true,
-			agentHost: { key: CopilotCliConfigKey.M365Enabled },
-			policy: undefined,
-		});
-	});
-
-	test('mirrors the configured Copilot M365 flag to Agent Host root configuration', () => {
-		const targets = [
-			AgentHostConfigurationSyncTarget.Local,
-			AgentHostConfigurationSyncTarget.RemoteExtensionHost,
-			AgentHostConfigurationSyncTarget.Remote,
-		];
-		assert.deepStrictEqual([undefined, true, false, 'invalid'].map(value => {
-			const configurationService = new TestConfigurationService({ [AgentHostCopilotM365EnabledSettingId]: value });
-			return targets.map(target => resolveAgentHostConfigurationSyncPatch(configurationService, target)[CopilotCliConfigKey.M365Enabled]);
-		}), [
-			[false, false, false],
-			[true, true, true],
-			[false, false, false],
-			[false, false, false],
-		]);
 	});
 
 	test('registers the existing Agent picker setting for both editor and Agents windows', () => {
@@ -687,30 +526,6 @@ suite('Chat configuration', () => {
 		assert.deepStrictEqual(await legacyAutoDeleteArchivedMigration?.migrateFn(15, () => 30), [
 			['chat.agentSessions.autoDeleteArchivedMergedSessionsAfterDays', { value: undefined }],
 		]);
-	});
-
-	test('migrates the legacy title generation settings to one strategy without overwriting it', async () => {
-		const deferredSetting = 'chat.agentHost.experimental.deferredTitleGeneration';
-		const activeAgentSetting = 'chat.agentHost.experimental.activeAgentTitleGeneration';
-		const strategySetting = 'chat.agentHost.experimental.titleGeneration';
-		const deferredMigration = migrations.find(migration => migration.key === deferredSetting);
-		const activeAgentMigration = migrations.find(migration => migration.key === activeAgentSetting);
-
-		assert.deepStrictEqual({
-			application: [deferredMigration?.includeApplication, activeAgentMigration?.includeApplication],
-			deferredOn: await deferredMigration?.migrateFn(true, () => undefined),
-			deferredOff: await deferredMigration?.migrateFn(false, () => undefined),
-			activeAgentOff: await activeAgentMigration?.migrateFn(false, () => undefined),
-			activeAgentOffWithDeferredOn: await activeAgentMigration?.migrateFn(false, setting => setting === deferredSetting ? true : undefined),
-			activeAgentOnWithStrategySet: await activeAgentMigration?.migrateFn(true, setting => setting === strategySetting ? 'agentReview' : undefined),
-		}, {
-			application: [true, true],
-			deferredOn: [[deferredSetting, { value: undefined }], [strategySetting, { value: 'agentReview' }]],
-			deferredOff: [[deferredSetting, { value: undefined }]],
-			activeAgentOff: [[activeAgentSetting, { value: undefined }], [strategySetting, { value: 'utility' }]],
-			activeAgentOffWithDeferredOn: [[activeAgentSetting, { value: undefined }], [strategySetting, { value: 'agentReview' }]],
-			activeAgentOnWithStrategySet: [[activeAgentSetting, { value: undefined }]],
-		});
 	});
 
 	test('migrates the legacy image generation setting to a model without overwriting it', async () => {

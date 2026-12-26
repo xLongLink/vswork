@@ -17,7 +17,7 @@ import { readUnsupportedProtocolVersionErrorMeta, type IVscodeUpgradeResult } fr
 import { TUNNEL_ADDRESS_PREFIX } from './tunnelAgentHost.js';
 import { DEFAULT_RECONNECT_POLICY, type IRemoteAgentHostReconnectPolicy } from './reconnectPolicy.js';
 import { normalizeRemoteAgentHostAddress } from './agentHostUri.js';
-import { getGlobalConfigurationValue } from './agentHostConfigurationSync.js';
+import { getGlobalConfigurationValue } from '../../configuration/common/globalConfigurationValue.js';
 import type { SSHAgentHostLifecycle } from './sshRemoteAgentHost.js';
 import type { AgentHostServerType } from './agentHostEndpointRegistry.js';
 import type { IDevContainerRepository } from './devContainerSamples.js';
