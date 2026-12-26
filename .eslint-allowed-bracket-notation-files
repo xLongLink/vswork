@@ -10,13 +10,10 @@
 
 # Agent Host platform (89 files)
 src/vs/platform/agentHost/browser/webPubSubRelayTransport.ts
-src/vs/platform/agentHost/common/automationMigration.ts
-src/vs/platform/agentHost/common/copilotHome.ts
 src/vs/platform/agentHost/common/meta/agentChangesetFileMeta.ts
 src/vs/platform/agentHost/common/meta/agentChatSurfaceMeta.ts
 src/vs/platform/agentHost/common/meta/agentCompletionAttachmentMeta.ts
 src/vs/platform/agentHost/common/meta/agentCustomizationMeta.ts
-src/vs/platform/agentHost/common/meta/agentErrorMeta.ts
 src/vs/platform/agentHost/common/meta/agentFeedbackAnnotations.ts
 src/vs/platform/agentHost/common/meta/agentMessageDelegationMeta.ts
 src/vs/platform/agentHost/common/meta/agentPermissionRequestMeta.ts
@@ -94,7 +91,6 @@ src/vs/platform/agentHost/test/node/e2e/suites/sessionPersistenceSuite.ts
 src/vs/platform/agentHost/test/node/mapSessionEvents.perf.test.ts
 src/vs/platform/agentHost/test/node/mockAgent.ts
 src/vs/platform/agentHost/test/node/serverIntegrationTestHelpers.ts
-src/vs/platform/agentHost/test/node/shared/agentHostOctoKitService.test.ts
 src/vs/platform/agentHost/test/node/shared/copilotApiService.test.ts
 src/vs/platform/agentHost/test/node/sshHostKeyVerification.test.ts
 src/vs/platform/agentHost/test/node/sshRemoteAgentHostService.test.ts
@@ -112,11 +108,6 @@ extensions/copilot/src/extension/byok/vscode-node/customEndpointProvider.ts
 extensions/copilot/src/extension/byok/vscode-node/test/customEndpointProvider.spec.ts
 extensions/copilot/src/extension/chat/test/vscode-node/chatHookService.spec.ts
 extensions/copilot/src/extension/chat/vscode-node/chatHookService.ts
-extensions/copilot/src/extension/chatSessions/copilotcli/common/copilotCLIPrompt.ts
-extensions/copilot/src/extension/chatSessions/copilotcli/node/copilotCli.ts
-extensions/copilot/src/extension/chatSessions/copilotcli/node/copilotcliSessionService.ts
-extensions/copilot/src/extension/chatSessions/copilotcli/node/test/copilotCliBridgeSpanProcessor.spec.ts
-extensions/copilot/src/extension/chatSessions/copilotcli/vscode-node/test/chatSessionMetadataStoreImpl.spec.ts
 extensions/copilot/src/extension/chatSessions/vscode-node/copilotCLITerminalLinkProvider.ts
 extensions/copilot/src/extension/chronicle/vscode-node/sessionStoreTracker.ts
 extensions/copilot/src/extension/completions-core/vscode-node/extension/src/lib/panelShared/common.ts
@@ -177,10 +168,7 @@ extensions/copilot/test/base/cachingChatMLFetcher.ts
 extensions/copilot/test/base/simulationOptions.ts
 extensions/copilot/test/cacheSalt.ts
 extensions/copilot/test/codeMapper/codeMapper.stest.ts
-extensions/copilot/test/inline/multiFileEdit.stest.ts
-extensions/copilot/test/intent/inlineChatIntent.stest.ts
 extensions/copilot/test/intent/intentTest.ts
-extensions/copilot/test/intent/panelChatIntent.stest.ts
 extensions/copilot/test/pipeline/parseInput.ts
 extensions/copilot/test/pipeline/scoredEditsOutput.ts
 extensions/copilot/test/pipeline/test/pipeline.spec.ts
@@ -232,7 +220,6 @@ src/vs/workbench/services/agentHost/test/common/agentHostResourceService.test.ts
 src/vs/workbench/services/chat/common/chatEntitlementService.ts
 
 # Agents Window (11 files)
-src/vs/sessions/contrib/automations/browser/automationService.ts
 src/vs/workbench/services/github/browser/githubApiClient.ts
 src/vs/workbench/contrib/sessions/common/github/utils.ts
 src/vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostAutomationStore.ts
@@ -240,7 +227,6 @@ src/vs/sessions/contrib/providers/agentHost/test/browser/agentHostAutomationStor
 src/vs/workbench/contrib/sessions/providers/agentHost/test/browser/agentHostSettingsFileSystemProvider.test.ts
 src/vs/workbench/contrib/sessions/providers/agentHost/test/browser/agentSessionSettingsFileSystemProvider.test.ts
 src/vs/workbench/contrib/sessions/providers/copilotChatSessions/test/browser/permissionPicker.test.ts
-src/vs/sessions/contrib/providers/remoteAgentHost/browser/cloudSandboxApiService.ts
 src/vs/sessions/electron-browser/sessions.ts
 src/vs/sessions/test/browser/chatGroupsView.test.ts
 
@@ -260,7 +246,6 @@ build/azure-pipelines/oss/scan-licenses.ts
 build/azure-pipelines/upload-cdn.ts
 build/azure-pipelines/upload-nlsmetadata.ts
 build/azure-pipelines/upload-sourcemaps.ts
-build/azure-pipelines/win32/codesign.ts
 build/darwin/create-dmg.ts
 build/darwin/create-universal-app.ts
 build/darwin/sign-server.ts
@@ -292,7 +277,6 @@ scripts/code-server.js
 scripts/code-sessions-web.js
 scripts/code-web.js
 scripts/sync-agent-host-protocol.ts
-scripts/test-agent-host-e2e.ts
 
 # Application bootstrap, server, and environment (41 files)
 src/bootstrap-cli.ts
