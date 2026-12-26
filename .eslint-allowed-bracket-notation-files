@@ -1,4 +1,0 @@
-# Existing accesses to private or protected members. Do not add new entries.
-# Prefer public APIs when refactoring these tests.
-
-src/vs/workbench/services/accounts/test/browser/defaultAccount.test.ts

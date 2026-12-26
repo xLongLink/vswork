@@ -31,7 +31,6 @@ export type CheckScope =
  */
 const lintFullCheckPaths = [
 	// Read by oxlint.config.ts.
-	'.eslint-allowed-bracket-notation-files',
 	'.eslint-plugin-local/',
 	// The plugin and parser versions. local/code-amd-node-module also reads package.json.
 	'package.json',

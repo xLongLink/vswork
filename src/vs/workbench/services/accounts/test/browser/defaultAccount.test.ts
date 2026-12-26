@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
+import * as sinon from 'sinon';
 import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
 import { bufferToStream, VSBuffer } from '../../../../../base/common/buffer.js';
 import { CancellationError } from '../../../../../base/common/errors.js';
@@ -36,7 +37,7 @@ import { AuthenticationSession, AuthenticationSessionsChangeEvent, IAuthenticati
 import { IWorkbenchEnvironmentService } from '../../../environment/common/environmentService.js';
 import { IExtensionService } from '../../../extensions/common/extensions.js';
 import { IHostService } from '../../../host/browser/host.js';
-import { DefaultAccountProvider, DefaultAccountService } from '../../browser/defaultAccount.js';
+import { AccountPolicyClient, DefaultAccountProvider, DefaultAccountService, matchingProviderSessions } from '../../browser/defaultAccount.js';
 import { IManagedSettingsResponse } from '../../browser/managedSettings.js';
 import { TestProductService } from '../../../../test/common/workbenchTestServices.js';
 import { AccountPolicyGateState, AccountPolicyService } from '../../../policies/common/accountPolicyService.js';
@@ -58,11 +59,11 @@ suite('DefaultAccountProvider', () => {
 			forceRemoteSettingsRefresh: true,
 			permissions: { disableBypassPermissionsMode: 'disable' },
 		}));
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(true);
 
-		const first = await provider['getManagedSettings'](sessions, cachedPolicy);
-		const second = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const first = await client.getManagedSettings(sessions, cachedPolicy);
+		const second = await client.getManagedSettings(sessions, cachedPolicy);
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
@@ -83,11 +84,11 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => jsonResponse({
 			permissions: { disableBypassPermissionsMode: 'disable' },
 		}));
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(false);
 
-		const first = await provider['getManagedSettings'](sessions, cachedPolicy);
-		const second = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const first = await client.getManagedSettings(sessions, cachedPolicy);
+		const second = await client.getManagedSettings(sessions, cachedPolicy);
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
@@ -104,13 +105,13 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => jsonResponse({
 			permissions: { disableBypassPermissionsMode: 'disable' },
 		}));
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(false);
 
 		// Without forceRefresh the fresh cache is served with no network round-trip.
-		const cached = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const cached = await client.getManagedSettings(sessions, cachedPolicy);
 		// The forceRefresh command bypasses the fresh cache and fetches.
-		const forced = await provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true, retryManagedSettings: true });
+		const forced = await client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true, retryManagedSettings: true });
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
@@ -133,54 +134,20 @@ suite('DefaultAccountProvider', () => {
 			organization_login_list: [],
 			analytics_tracking_id: 'tracking-id',
 		};
+		let initial = true;
 		const requestService = new TestRequestService(async options => options.callSite === 'defaultAccount.entitlements'
-			? jsonResponse(freshEntitlements)
-			: Promise.reject(new Error(`Unexpected request: ${options.url}`)));
-		const provider = await createProvider(requestService);
-		const fetchedAt = Date.now() - 1000;
-		const managedSettingsScope = {
-			accountId,
-			authenticationProviderId: 'github',
-			endpointOrigin: 'https://api.github.com',
-		};
-		const cachedPolicy = {
-			...createCachedPolicy(true),
-			managedSettingsScope,
-		};
-		const policyData = {
-			...cachedPolicy,
-			entitlementsFetchedAt: fetchedAt,
-			managedSettingsFetchedAt: fetchedAt,
-		};
-		provider['setDefaultAccount']({
-			defaultAccount: {
-				authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false },
-				accountName: sessions[0].account.label,
-				sessionId: sessions[0].id,
-				enterprise: false,
-				entitlementsData: { ...freshEntitlements, copilot_plan: 'individual' },
-			},
-			accountId,
-			policyData,
-			copilotTokenInfo: null,
-		});
-		provider['setManagedSettingsFreshness']({
-			state: ManagedSettingsFreshnessState.Satisfied,
-			source: 'server',
-			scope: managedSettingsScope,
-			lastAttemptAt: fetchedAt,
-			satisfiedAt: fetchedAt,
-		});
-
-		const refreshedEntitlements = await provider['getDefaultAccountFromAuthenticatedSessions'](
-			{ id: 'github', name: 'GitHub', enterprise: false },
-			sessions,
-			{ refreshEntitlements: true }
-		);
+			? jsonResponse(initial ? { ...freshEntitlements, copilot_plan: 'individual' } : freshEntitlements)
+			: jsonResponse({ forceRemoteSettingsRefresh: true }));
+		const provider = await createProvider(requestService, {}, {}, undefined, { getSessions: async () => sessions });
+		assert.strictEqual(provider.defaultAccount?.entitlementsData?.copilot_plan, 'individual');
+		const managedSettingsScope = { accountId, authenticationProviderId: 'github', endpointOrigin: 'https://api.github.com' };
+		initial = false;
+		requestService.requests.length = 0;
+		const refreshedEntitlements = await provider.refresh({ refreshEntitlements: true });
 
 		assert.deepStrictEqual({
 			callSites: requestService.requests.map(request => request.callSite),
-			refreshedCopilotPlan: refreshedEntitlements?.defaultAccount.entitlementsData?.copilot_plan,
+			refreshedCopilotPlan: refreshedEntitlements?.entitlementsData?.copilot_plan,
 			freshness: describeFreshness(provider.managedSettingsFreshness),
 		}, {
 			callSites: ['defaultAccount.entitlements'],
@@ -197,12 +164,12 @@ suite('DefaultAccountProvider', () => {
 
 	test('settings without a refresh requirement refetch only after the cache becomes stale', async () => {
 		const requestService = new TestRequestService(async () => jsonResponse({}));
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(false);
 
-		await provider['getManagedSettings'](sessions, cachedPolicy);
-		await provider['getManagedSettings'](sessions, cachedPolicy);
-		await provider['getManagedSettings'](sessions, {
+		await client.getManagedSettings(sessions, cachedPolicy);
+		await client.getManagedSettings(sessions, cachedPolicy);
+		await client.getManagedSettings(sessions, {
 			...cachedPolicy,
 			managedSettingsFetchedAt: Date.now() - 60 * 60 * 1000,
 		});
@@ -211,18 +178,21 @@ suite('DefaultAccountProvider', () => {
 	});
 
 	test('outstanding compatibility error revalidates instead of serving a fresh cache', async () => {
-		const requestService = new TestRequestService(async () => jsonResponse({}));
-		const provider = await createProvider(requestService);
-		provider['setManagedSettingsCompatibilityError']({ errorCode: 'client_update_required' });
+		let outdated = true;
+		const requestService = new TestRequestService(async () => outdated ? jsonResponse({ error_code: 'client_update_required' }, 466) : jsonResponse({}));
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(false);
+		await client.getManagedSettings(sessions, undefined);
+		assert.ok(client.managedSettingsCompatibilityError);
+		outdated = false;
 
-		const result = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const result = await client.getManagedSettings(sessions, cachedPolicy);
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
 			compatibilityError: result.compatibilityError,
 		}, {
-			requestCount: 1,
+			requestCount: 2,
 			compatibilityError: null,
 		});
 	});
@@ -231,7 +201,7 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => jsonResponse({
 			permissions: { disableBypassPermissionsMode: 'disable' },
 		}));
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = {
 			...createCachedPolicy(false),
 			managedSettingsScope: {
@@ -243,7 +213,7 @@ suite('DefaultAccountProvider', () => {
 
 		// The cache was captured for a different provider/endpoint than the current github/api.github.com
 		// scope, so it must be revalidated rather than served for the rest of the cache lifetime.
-		const result = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const result = await client.getManagedSettings(sessions, cachedPolicy);
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
@@ -258,7 +228,7 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = {
 			...createCachedPolicy(false),
 			managedSettingsScope: {
@@ -268,7 +238,7 @@ suite('DefaultAccountProvider', () => {
 			},
 		};
 
-		const result = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const result = await client.getManagedSettings(sessions, cachedPolicy);
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
@@ -291,7 +261,7 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
+		const client = createPolicyClient(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
 		const cachedPolicy = {
 			...createCachedPolicy(false),
 			managedSettingsScope: {
@@ -301,8 +271,8 @@ suite('DefaultAccountProvider', () => {
 			},
 		};
 
-		const failed = await provider['getManagedSettings'](sessions, cachedPolicy);
-		const blocked = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const failed = await client.getManagedSettings(sessions, cachedPolicy);
+		const blocked = await client.getManagedSettings(sessions, cachedPolicy);
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
@@ -341,17 +311,17 @@ suite('DefaultAccountProvider', () => {
 
 	test('fresh 404 clears a cached server requirement', async () => {
 		const requestService = new TestRequestService(async () => jsonResponse({}, 404));
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(true);
 
-		const result = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const result = await client.getManagedSettings(sessions, cachedPolicy);
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
-			status: provider.managedSettingsFetchStatus,
+			status: client.managedSettingsFetchStatus,
 			data: result.data,
-			compatibilityError: provider.managedSettingsCompatibilityError,
-			freshness: provider.managedSettingsFreshness,
+			compatibilityError: client.managedSettingsCompatibilityError,
+			freshness: client.managedSettingsFreshness,
 		}, {
 			requestCount: 1,
 			status: 404,
@@ -363,16 +333,16 @@ suite('DefaultAccountProvider', () => {
 
 	test('managed settings 404 does not retry with another authentication session', async () => {
 		const requestService = new TestRequestService(async () => jsonResponse({}, 404));
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 
-		const result = await provider['getManagedSettings']([
+		const result = await client.getManagedSettings([
 			sessions[0],
 			{ ...sessions[0], id: 'second-session' },
 		], undefined);
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
-			status: provider.managedSettingsFetchStatus,
+			status: client.managedSettingsFetchStatus,
 			data: result.data,
 		}, {
 			requestCount: 1,
@@ -383,11 +353,11 @@ suite('DefaultAccountProvider', () => {
 
 	test('fresh 404 satisfies a native refresh requirement', async () => {
 		const requestService = new TestRequestService(async () => jsonResponse({}, 404));
-		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
+		const client = createPolicyClient(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
 
-		await provider['getManagedSettings'](sessions, undefined);
+		await client.getManagedSettings(sessions, undefined);
 
-		assert.deepStrictEqual(describeFreshness(provider.managedSettingsFreshness), {
+		assert.deepStrictEqual(describeFreshness(client.managedSettingsFreshness), {
 			state: ManagedSettingsFreshnessState.Satisfied,
 			source: 'nativeMdm',
 			scope: {
@@ -407,15 +377,15 @@ suite('DefaultAccountProvider', () => {
 			client_version: '1.132.0',
 			minimum_client_version: '1.133.0',
 		}, 466));
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(false);
 
-		const result = await provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true });
+		const result = await client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true });
 
 		assert.deepStrictEqual({
-			status: provider.managedSettingsFetchStatus,
+			status: client.managedSettingsFetchStatus,
 			data: result.data,
-			compatibilityError: provider.managedSettingsCompatibilityError,
+			compatibilityError: client.managedSettingsCompatibilityError,
 		}, {
 			status: 466,
 			data: { managedSettings: undefined },
@@ -429,13 +399,13 @@ suite('DefaultAccountProvider', () => {
 
 	test('malformed 466 still blocks without compatibility metadata', async () => {
 		const requestService = new TestRequestService(async () => jsonResponse({ error_code: 'unexpected' }, 466));
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 
-		const result = await provider['getManagedSettings'](sessions, createCachedPolicy(false), { forceRefresh: true });
+		const result = await client.getManagedSettings(sessions, createCachedPolicy(false), { forceRefresh: true });
 
 		assert.deepStrictEqual({
 			data: result.data,
-			compatibilityError: provider.managedSettingsCompatibilityError,
+			compatibilityError: client.managedSettingsCompatibilityError,
 		}, {
 			data: { managedSettings: undefined },
 			compatibilityError: { errorCode: 'client_update_required' },
@@ -447,13 +417,13 @@ suite('DefaultAccountProvider', () => {
 			error_code: 'client_update_required',
 			client_id: 'vscode',
 		}, 466));
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(true);
 
-		const result = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const result = await client.getManagedSettings(sessions, cachedPolicy);
 
 		assert.deepStrictEqual({
-			freshness: describeFreshness(provider.managedSettingsFreshness),
+			freshness: describeFreshness(client.managedSettingsFreshness),
 			data: result.data,
 		}, {
 			freshness: {
@@ -471,14 +441,14 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(false);
 
-		const result = await provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true });
+		const result = await client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true });
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
-			status: provider.managedSettingsFetchStatus,
+			status: client.managedSettingsFetchStatus,
 			data: result.data,
 		}, {
 			requestCount: 1,
@@ -491,15 +461,15 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(true);
 
-		const result = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const result = await client.getManagedSettings(sessions, cachedPolicy);
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
-			status: provider.managedSettingsFetchStatus,
-			freshness: describeFreshness(provider.managedSettingsFreshness),
+			status: client.managedSettingsFetchStatus,
+			freshness: describeFreshness(client.managedSettingsFreshness),
 			data: result.data,
 			fetchedAt: result.fetchedAt,
 		}, {
@@ -521,20 +491,20 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(true);
 
-		const first = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const first = await client.getManagedSettings(sessions, cachedPolicy);
 		const retryPolicy = {
 			...cachedPolicy,
 			policyData: first.data ?? {},
 			managedSettingsFetchedAt: first.fetchedAt,
 		};
-		await provider['getManagedSettings'](sessions, retryPolicy, { forceRefresh: true, retryManagedSettings: true });
+		await client.getManagedSettings(sessions, retryPolicy, { forceRefresh: true, retryManagedSettings: true });
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
-			freshness: describeFreshness(provider.managedSettingsFreshness),
+			freshness: describeFreshness(client.managedSettingsFreshness),
 		}, {
 			requestCount: 2,
 			freshness: {
@@ -551,16 +521,16 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(true);
 
-		await provider['getManagedSettings'](sessions, cachedPolicy);
-		await provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true });
-		await provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true, retryManagedSettings: true });
+		await client.getManagedSettings(sessions, cachedPolicy);
+		await client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true });
+		await client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true, retryManagedSettings: true });
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
-			freshness: describeFreshness(provider.managedSettingsFreshness),
+			freshness: describeFreshness(client.managedSettingsFreshness),
 		}, {
 			requestCount: 2,
 			freshness: {
@@ -577,11 +547,11 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(false);
 
-		await provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true });
-		await provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true });
+		await client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true });
+		await client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true });
 
 		assert.strictEqual(requestService.requestCount, 2);
 	});
@@ -739,16 +709,16 @@ suite('DefaultAccountProvider', () => {
 
 		for (const failure of failures) {
 			const requestService = new TestRequestService(async () => failure.response());
-			const provider = await createProvider(requestService);
+			const client = createPolicyClient(requestService);
 			const cachedPolicy = createCachedPolicy(false);
-			const result = await provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true });
+			const result = await client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true });
 			outcomes.push({
 				name: failure.name,
-				status: provider.managedSettingsFetchStatus,
+				status: client.managedSettingsFetchStatus,
 				data: result.data,
 				keptCachedTimestamp: result.fetchedAt === cachedPolicy.managedSettingsFetchedAt,
-				freshness: provider.managedSettingsFreshness,
-				compatibilityError: provider.managedSettingsCompatibilityError,
+				freshness: client.managedSettingsFreshness,
+				compatibilityError: client.managedSettingsCompatibilityError,
 			});
 		}
 
@@ -784,16 +754,10 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
-
-		await provider['getManagedSettings'](sessions, undefined);
-		provider['initialized'] = false;
-		provider['onManagedSettingsSourceChanged']();
-		await provider['getDefaultAccountFromAuthenticatedSessions'](
-			{ id: 'github', name: 'GitHub', enterprise: false },
-			sessions,
-			{ forceRefresh: true }
-		);
+		const changed = disposables.add(new Emitter<ManagedSettingsData>());
+		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true }, {}, undefined, { getSessions: async () => sessions }, undefined, undefined, changed.event);
+		changed.fire({ [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
+		await provider.refresh({ forceRefresh: true });
 
 		assert.deepStrictEqual({
 			managedSettingsRequestCount: requestService.requests.filter(request => request.url?.includes('/copilot_internal/managed_settings')).length,
@@ -814,10 +778,10 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
+		const client = createPolicyClient(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
 
-		await provider['getManagedSettings'](sessions, undefined);
-		await provider['getManagedSettings']([
+		await client.getManagedSettings(sessions, undefined);
+		await client.getManagedSettings([
 			{ ...sessions[0], account: { id: 'second-account', label: 'hubot' } },
 		], undefined);
 
@@ -828,9 +792,9 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
+		const client = createPolicyClient(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
 
-		await provider['getManagedSettings']([
+		await client.getManagedSettings([
 			sessions[0],
 			{ ...sessions[0], id: 'second-session' },
 		], undefined);
@@ -844,9 +808,9 @@ suite('DefaultAccountProvider', () => {
 			requestCount++;
 			return requestCount === 1 ? jsonResponse({}, 401) : jsonResponse({});
 		});
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 
-		await provider['getManagedSettings']([
+		await client.getManagedSettings([
 			sessions[0],
 			{ ...sessions[0], id: 'second-session' },
 		], undefined);
@@ -878,32 +842,24 @@ suite('DefaultAccountProvider', () => {
 			...sessions[0],
 			scopes: ['read:user', 'user:email', 'repo', 'workflow'],
 		};
-		const provider = await createProvider(
-			new TestRequestService(async () => jsonResponse({})),
-			{},
-			{},
-			'',
-			{ getSessions: async () => [broadSession] }
-		);
-
-		const matching = await provider['findMatchingProviderSession']('github', [
+		const matching = matchingProviderSessions([broadSession], [
 			['read:user', 'user:email', 'repo', 'workflow'],
 			['user:email'],
 			['read:user'],
 		]);
 
-		assert.deepStrictEqual(matching?.map(session => session.id), ['session']);
+		assert.deepStrictEqual(matching.map(session => session.id), ['session']);
 	});
 
 	test('first server response can establish and satisfy a refresh requirement', async () => {
 		const requestService = new TestRequestService(async () => jsonResponse({
 			forceRemoteSettingsRefresh: true,
 		}));
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 
-		await provider['getManagedSettings'](sessions, undefined);
+		await client.getManagedSettings(sessions, undefined);
 
-		assert.deepStrictEqual(describeFreshness(provider.managedSettingsFreshness), {
+		assert.deepStrictEqual(describeFreshness(client.managedSettingsFreshness), {
 			state: ManagedSettingsFreshnessState.Satisfied,
 			source: 'server',
 			scope: {
@@ -919,11 +875,11 @@ suite('DefaultAccountProvider', () => {
 	test('forced refresh remains pending until the live request completes', async () => {
 		let resolveRequest!: (response: IRequestContext) => void;
 		const response = new Promise<IRequestContext>(resolve => resolveRequest = resolve);
-		const provider = await createProvider(new TestRequestService(() => response));
+		const client = createPolicyClient(new TestRequestService(() => response));
 
-		const refresh = provider['getManagedSettings'](sessions, createCachedPolicy(true));
+		const refresh = client.getManagedSettings(sessions, createCachedPolicy(true));
 		await timeout(0);
-		assert.deepStrictEqual(describeFreshness(provider.managedSettingsFreshness), {
+		assert.deepStrictEqual(describeFreshness(client.managedSettingsFreshness), {
 			state: ManagedSettingsFreshnessState.Pending,
 			source: 'server',
 			hasLastAttempt: true,
@@ -932,7 +888,7 @@ suite('DefaultAccountProvider', () => {
 
 		resolveRequest(jsonResponse({ forceRemoteSettingsRefresh: true }));
 		await refresh;
-		assert.strictEqual(provider.managedSettingsFreshness.state, ManagedSettingsFreshnessState.Satisfied);
+		assert.strictEqual(client.managedSettingsFreshness.state, ManagedSettingsFreshnessState.Satisfied);
 	});
 
 	for (const forceRefresh of [false, true]) {
@@ -963,12 +919,7 @@ suite('DefaultAccountProvider', () => {
 			disposables.add(gateService.onDidChangeGateInfo(info => gateStates.push(info.state)));
 
 			if (!forceRefresh) {
-				const policyData = provider['_policyData'];
-				assert.ok(policyData);
-				provider['setPolicyData']({
-					...policyData,
-					managedSettingsFetchedAt: Date.now() - 60 * 60 * 1000,
-				});
+				advanceTime(60 * 60 * 1000);
 			}
 			const acceptedFreshness = provider.managedSettingsFreshness;
 			delaySettings = true;
@@ -1010,7 +961,7 @@ suite('DefaultAccountProvider', () => {
 		let started = new DeferredPromise<void>();
 		let response = new DeferredPromise<IRequestContext>();
 		let delaySettings = false;
-		const provider = await createProvider(new TestRequestService(async () => {
+		const client = createPolicyClient(new TestRequestService(async () => {
 			if (delaySettings) {
 				started.complete();
 				return response.p;
@@ -1018,21 +969,21 @@ suite('DefaultAccountProvider', () => {
 			return jsonResponse({ forceRemoteSettingsRefresh: true });
 		}));
 		const cachedPolicy = createCachedPolicy(true);
-		await provider['getManagedSettings'](sessions, cachedPolicy);
+		await client.getManagedSettings(sessions, cachedPolicy);
 		delaySettings = true;
 
-		const refresh = provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true });
+		const refresh = client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true });
 		await started.p;
-		const duringRefresh = provider.managedSettingsFreshness.state;
+		const duringRefresh = client.managedSettingsFreshness.state;
 		response.error(new Error('managed settings request timed out'));
 		const failed = await refresh;
-		const afterFailure = provider.managedSettingsFreshness;
+		const afterFailure = client.managedSettingsFreshness;
 
 		started = new DeferredPromise<void>();
 		response = new DeferredPromise<IRequestContext>();
-		const retry = provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true, retryManagedSettings: true });
+		const retry = client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true, retryManagedSettings: true });
 		await started.p;
-		const duringRetry = provider.managedSettingsFreshness.state;
+		const duringRetry = client.managedSettingsFreshness.state;
 		response.complete(jsonResponse({ forceRemoteSettingsRefresh: true }));
 		await retry;
 
@@ -1041,7 +992,7 @@ suite('DefaultAccountProvider', () => {
 			afterFailure: describeFreshness(afterFailure),
 			retainedPolicy: failed.data,
 			duringRetry,
-			afterRetry: provider.managedSettingsFreshness.state,
+			afterRetry: client.managedSettingsFreshness.state,
 		}, {
 			duringRefresh: ManagedSettingsFreshnessState.Satisfied,
 			afterFailure: {
@@ -1061,29 +1012,29 @@ suite('DefaultAccountProvider', () => {
 		const started = new DeferredPromise<void>();
 		const response = new DeferredPromise<IRequestContext>();
 		let delaySettings = false;
-		const provider = await createProvider(new TestRequestService(async () => {
+		const client = createPolicyClient(new TestRequestService(async () => {
 			if (delaySettings) {
 				started.complete();
 				return response.p;
 			}
 			return jsonResponse({});
 		}), { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
-		await provider['getManagedSettings'](sessions, undefined);
+		await client.getManagedSettings(sessions, undefined);
 		delaySettings = true;
 
-		const refresh = provider['getManagedSettings']([
+		const refresh = client.getManagedSettings([
 			{ ...sessions[0], account: { id: 'second-account', label: 'hubot' } },
 		], undefined);
 		await started.p;
-		const duringRefresh = provider.managedSettingsFreshness.state;
+		const duringRefresh = client.managedSettingsFreshness.state;
 		response.complete(jsonResponse({}));
 		await refresh;
 
 		assert.deepStrictEqual({
 			duringRefresh,
-			afterRefresh: provider.managedSettingsFreshness.state,
-			account: provider.managedSettingsFreshness.state === ManagedSettingsFreshnessState.Satisfied
-				? provider.managedSettingsFreshness.scope.accountId : undefined,
+			afterRefresh: client.managedSettingsFreshness.state,
+			account: client.managedSettingsFreshness.state === ManagedSettingsFreshnessState.Satisfied
+				? client.managedSettingsFreshness.scope.accountId : undefined,
 		}, {
 			duringRefresh: ManagedSettingsFreshnessState.Pending,
 			afterRefresh: ManagedSettingsFreshnessState.Satisfied,
@@ -1100,11 +1051,11 @@ suite('DefaultAccountProvider', () => {
 			}
 			return jsonResponse({});
 		});
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(true);
 
-		const failed = await provider['getManagedSettings'](sessions, cachedPolicy);
-		await provider['getManagedSettings'](sessions, {
+		const failed = await client.getManagedSettings(sessions, cachedPolicy);
+		await client.getManagedSettings(sessions, {
 			...cachedPolicy,
 			policyData: failed.data ?? {},
 			managedSettingsFetchedAt: failed.fetchedAt,
@@ -1112,7 +1063,7 @@ suite('DefaultAccountProvider', () => {
 
 		assert.deepStrictEqual({
 			requestCount,
-			freshness: provider.managedSettingsFreshness,
+			freshness: client.managedSettingsFreshness,
 		}, {
 			requestCount: 2,
 			freshness: { state: ManagedSettingsFreshnessState.NotRequired },
@@ -1129,17 +1080,13 @@ suite('DefaultAccountProvider', () => {
 			}
 			throw new Error(`Unexpected request: ${options.url}`);
 		});
-		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
-		const account = await provider['getDefaultAccountFromAuthenticatedSessions'](
-			{ id: 'github', name: 'GitHub', enterprise: false },
-			sessions,
-			{ forceRefresh: true }
-		);
-		assert.ok(account);
-		provider['setDefaultAccount'](account);
+		let signedIn = true;
+		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true }, {}, undefined, { getSessions: async () => signedIn ? sessions : [] });
+		assert.ok(provider.defaultAccount);
 		assert.strictEqual(provider.managedSettingsFreshness.state, ManagedSettingsFreshnessState.Satisfied);
 
-		provider['setDefaultAccount'](null);
+		signedIn = false;
+		await provider.refresh();
 
 		assert.deepStrictEqual(provider.managedSettingsFreshness, {
 			state: ManagedSettingsFreshnessState.Blocked,
@@ -1235,13 +1182,13 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: false });
+		const client = createPolicyClient(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: false });
 		const cachedPolicy = createCachedPolicy(true);
 
-		const result = await provider['getManagedSettings'](sessions, cachedPolicy);
+		const result = await client.getManagedSettings(sessions, cachedPolicy);
 
 		assert.deepStrictEqual({
-			freshness: provider.managedSettingsFreshness,
+			freshness: client.managedSettingsFreshness,
 			data: result.data,
 		}, {
 			freshness: { state: ManagedSettingsFreshnessState.NotRequired },
@@ -1251,11 +1198,11 @@ suite('DefaultAccountProvider', () => {
 
 	test('file-delivered refresh requirement fails closed', async () => {
 		const requestService = new TestRequestService(async () => jsonResponse({}, 503));
-		const provider = await createProvider(requestService, {}, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
+		const client = createPolicyClient(requestService, {}, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
 
-		await provider['getManagedSettings'](sessions, undefined);
+		await client.getManagedSettings(sessions, undefined);
 
-		assert.deepStrictEqual(describeFreshness(provider.managedSettingsFreshness), {
+		assert.deepStrictEqual(describeFreshness(client.managedSettingsFreshness), {
 			state: ManagedSettingsFreshnessState.Blocked,
 			source: 'file',
 			failure: ManagedSettingsFreshnessFailure.HttpError,
@@ -1267,7 +1214,7 @@ suite('DefaultAccountProvider', () => {
 
 	test('stale server scope cannot override a file-delivered refresh requirement', async () => {
 		const requestService = new TestRequestService(async () => jsonResponse({}, 503));
-		const provider = await createProvider(requestService, {}, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
+		const client = createPolicyClient(requestService, {}, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
 		const cachedPolicy = {
 			...createCachedPolicy(false),
 			managedSettingsScope: {
@@ -1277,9 +1224,9 @@ suite('DefaultAccountProvider', () => {
 			},
 		};
 
-		await provider['getManagedSettings'](sessions, cachedPolicy);
+		await client.getManagedSettings(sessions, cachedPolicy);
 
-		assert.deepStrictEqual(describeFreshness(provider.managedSettingsFreshness), {
+		assert.deepStrictEqual(describeFreshness(client.managedSettingsFreshness), {
 			state: ManagedSettingsFreshnessState.Blocked,
 			source: 'file',
 			failure: ManagedSettingsFreshnessFailure.HttpError,
@@ -1291,16 +1238,16 @@ suite('DefaultAccountProvider', () => {
 
 	test('rate-limited forced refresh blocks automatic retries', async () => {
 		const requestService = new TestRequestService(async () => jsonResponse({}, 429, { 'retry-after': '60' }));
-		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
+		const client = createPolicyClient(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
 
-		await provider['getManagedSettings'](sessions, undefined);
-		await provider['getManagedSettings'](sessions, undefined, { forceRefresh: true });
-		provider['_rateLimitBackoffUntil'] = 0;
-		await provider['getManagedSettings'](sessions, undefined, { forceRefresh: true, retryManagedSettings: true });
+		await client.getManagedSettings(sessions, undefined);
+		await client.getManagedSettings(sessions, undefined, { forceRefresh: true });
+		advanceTime(61_000);
+		await client.getManagedSettings(sessions, undefined, { forceRefresh: true, retryManagedSettings: true });
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
-			freshness: describeFreshness(provider.managedSettingsFreshness),
+			freshness: describeFreshness(client.managedSettingsFreshness),
 		}, {
 			requestCount: 2,
 			freshness: {
@@ -1314,20 +1261,22 @@ suite('DefaultAccountProvider', () => {
 	});
 
 	test('shared backoff does not permanently latch managed settings without an attempted request', async () => {
-		const requestService = new TestRequestService(async () => jsonResponse({}));
-		const provider = await createProvider(requestService);
+		let throttled = true;
+		const requestService = new TestRequestService(async () => throttled ? jsonResponse({}, 429, { 'retry-after': '60' }) : jsonResponse({}));
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(true);
-
-		provider['_rateLimitBackoffUntil'] = Date.now() + 60_000;
-		await provider['getManagedSettings'](sessions, cachedPolicy);
-		provider['_rateLimitBackoffUntil'] = 0;
-		await provider['getManagedSettings'](sessions, cachedPolicy);
+		await client.getManagedSettings(sessions, undefined);
+		throttled = false;
+		await client.getManagedSettings(sessions, cachedPolicy);
+		assert.strictEqual(requestService.requestCount, 1);
+		advanceTime(61_000);
+		await client.getManagedSettings(sessions, cachedPolicy);
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
-			freshness: provider.managedSettingsFreshness,
+			freshness: client.managedSettingsFreshness,
 		}, {
-			requestCount: 1,
+			requestCount: 2,
 			freshness: { state: ManagedSettingsFreshnessState.NotRequired },
 		});
 	});
@@ -1337,11 +1286,11 @@ suite('DefaultAccountProvider', () => {
 			res: { statusCode: 200, headers: {} },
 			stream: bufferToStream(VSBuffer.fromString('{')),
 		}));
-		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
+		const client = createPolicyClient(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
 
-		await provider['getManagedSettings'](sessions, undefined);
+		await client.getManagedSettings(sessions, undefined);
 
-		assert.deepStrictEqual(describeFreshness(provider.managedSettingsFreshness), {
+		assert.deepStrictEqual(describeFreshness(client.managedSettingsFreshness), {
 			state: ManagedSettingsFreshnessState.Blocked,
 			source: 'nativeMdm',
 			failure: ManagedSettingsFreshnessFailure.Malformed,
@@ -1351,11 +1300,11 @@ suite('DefaultAccountProvider', () => {
 	});
 
 	test('forced refresh without an endpoint fails closed', async () => {
-		const provider = await createProvider(new TestRequestService(async () => jsonResponse({})), { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true }, {}, '');
+		const client = createPolicyClient(new TestRequestService(async () => jsonResponse({})), { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true }, {}, '');
 
-		await provider['getManagedSettings'](sessions, undefined);
+		await client.getManagedSettings(sessions, undefined);
 
-		assert.deepStrictEqual(describeFreshness(provider.managedSettingsFreshness), {
+		assert.deepStrictEqual(describeFreshness(client.managedSettingsFreshness), {
 			state: ManagedSettingsFreshnessState.Blocked,
 			source: 'nativeMdm',
 			failure: ManagedSettingsFreshnessFailure.NoUrl,
@@ -1364,7 +1313,7 @@ suite('DefaultAccountProvider', () => {
 	});
 
 	test('scoped cached server requirement fails closed when the endpoint is missing', async () => {
-		const provider = await createProvider(new TestRequestService(async () => jsonResponse({})), {}, {}, '');
+		const client = createPolicyClient(new TestRequestService(async () => jsonResponse({})), {}, {}, '');
 		const cachedPolicy = {
 			...createCachedPolicy(true),
 			managedSettingsScope: {
@@ -1374,9 +1323,9 @@ suite('DefaultAccountProvider', () => {
 			},
 		};
 
-		await provider['getManagedSettings'](sessions, cachedPolicy);
+		await client.getManagedSettings(sessions, cachedPolicy);
 
-		assert.deepStrictEqual(describeFreshness(provider.managedSettingsFreshness), {
+		assert.deepStrictEqual(describeFreshness(client.managedSettingsFreshness), {
 			state: ManagedSettingsFreshnessState.Blocked,
 			source: 'server',
 			failure: ManagedSettingsFreshnessFailure.NoUrl,
@@ -1388,15 +1337,16 @@ suite('DefaultAccountProvider', () => {
 		const requestService = new TestRequestService(async () => {
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
+		const client = createPolicyClient(requestService, { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true });
 
-		await provider['getManagedSettings'](sessions, undefined);
-		provider['setManagedSettingsFreshness']({ state: ManagedSettingsFreshnessState.NotRequired });
-		await provider['getManagedSettings'](sessions, undefined, { forceRefresh: true });
+		await client.getManagedSettings(sessions, undefined);
+		client.updateManagedSettingsFreshnessRequirement({}, undefined, {});
+		assert.strictEqual(client.managedSettingsFreshness.state, ManagedSettingsFreshnessState.NotRequired);
+		await client.getManagedSettings(sessions, undefined, { forceRefresh: true });
 
 		assert.deepStrictEqual({
 			requestCount: requestService.requestCount,
-			freshness: describeFreshness(provider.managedSettingsFreshness),
+			freshness: describeFreshness(client.managedSettingsFreshness),
 		}, {
 			requestCount: 1,
 			freshness: {
@@ -1432,9 +1382,9 @@ suite('DefaultAccountProvider', () => {
 		const outcomes = [];
 
 		for (const failure of failures) {
-			const provider = await createProvider(new TestRequestService(async () => failure.response()));
-			const whileFresh = await provider['getManagedSettings'](sessions, freshlyCached, { forceRefresh: true });
-			const onceStale = await provider['getManagedSettings'](
+			const client = createPolicyClient(new TestRequestService(async () => failure.response()));
+			const whileFresh = await client.getManagedSettings(sessions, freshlyCached, { forceRefresh: true });
+			const onceStale = await client.getManagedSettings(
 				sessions,
 				{ ...freshlyCached, managedSettingsFetchedAt: staleFetchedAt },
 				{ forceRefresh: true }
@@ -1463,16 +1413,16 @@ suite('DefaultAccountProvider', () => {
 			}
 			throw new Error('managed settings unavailable');
 		});
-		const provider = await createProvider(requestService);
+		const client = createPolicyClient(requestService);
 		const cachedPolicy = createCachedPolicy(false);
 
-		await provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true });
-		const result = await provider['getManagedSettings'](sessions, cachedPolicy, { forceRefresh: true });
+		await client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true });
+		const result = await client.getManagedSettings(sessions, cachedPolicy, { forceRefresh: true });
 
 		assert.deepStrictEqual({
-			status: provider.managedSettingsFetchStatus,
+			status: client.managedSettingsFetchStatus,
 			data: result.data,
-			compatibilityError: provider.managedSettingsCompatibilityError,
+			compatibilityError: client.managedSettingsCompatibilityError,
 		}, {
 			status: 'no-response',
 			data: { managedSettings: undefined },
@@ -1490,16 +1440,13 @@ suite('DefaultAccountProvider', () => {
 			}
 			throw new Error(`Unexpected request: ${options.url}`);
 		});
-		const provider = await createProvider(requestService);
-		provider['setManagedSettingsCompatibilityError']({ errorCode: 'client_update_required' });
-
-		const account = await provider['getDefaultAccountFromAuthenticatedSessions'](
-			{ id: 'github', name: 'GitHub', enterprise: false },
-			sessions,
-			{ forceRefresh: true }
-		);
-		assert.ok(account);
-		provider['setDefaultAccount'](account);
+		const storage = disposables.add(new InMemoryStorageService());
+		storage.store('defaultAccount.cachedPolicyData', JSON.stringify({ accountPolicyData: {
+			...createCachedPolicy(false), managedSettingsCompatibilityError: { errorCode: 'client_update_required' },
+		} }), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		const provider = await createProvider(requestService, {}, {}, undefined, { getSessions: async () => sessions }, undefined, storage);
+		await provider.refresh({ forceRefresh: true });
+		assert.ok(provider.defaultAccount);
 
 		assert.deepStrictEqual({
 			compatibilityError: provider.managedSettingsCompatibilityError,
@@ -1927,14 +1874,16 @@ suite('DefaultAccountProvider', () => {
 		const refreshWithRegistryResponse = async (registryResponse: () => IRequestContext) => {
 			let useRegistryResponse = false;
 			const requestService = new TestRequestService(async request => useRegistryResponse && request.callSite === 'defaultAccount.mcpRegistryProvider' ? registryResponse() : enterpriseResponse(request));
-			const provider = await createProvider(requestService, {}, {}, undefined, { getSessions: async () => [enterpriseSession('b')] }, enterpriseConfiguration());
-			const fetchedAt = provider['_policyData']?.mcpRegistryDataFetchedAt;
+			const storage: IStorageService = disposables.add(new InMemoryStorageService());
+			const provider = await createProvider(requestService, {}, {}, undefined, { getSessions: async () => [enterpriseSession('b')] }, enterpriseConfiguration(), storage);
+			const registryTimestamp = () => storage.getObject<{ accountPolicyData: { mcpRegistryDataFetchedAt?: number } }>('defaultAccount.cachedPolicyData', StorageScope.APPLICATION)?.accountPolicyData.mcpRegistryDataFetchedAt;
+			const fetchedAt = registryTimestamp();
 			useRegistryResponse = true;
 			await provider.refresh({ forceRefresh: true });
 			return {
 				url: provider.policyData?.mcpRegistryUrl,
 				access: provider.policyData?.mcpAccess,
-				keptFetchedAt: fetchedAt !== undefined && provider['_policyData']?.mcpRegistryDataFetchedAt === fetchedAt,
+				keptFetchedAt: fetchedAt !== undefined && registryTimestamp() === fetchedAt,
 			};
 		};
 		const failures: { name: string; response: () => IRequestContext }[] = [
@@ -1977,17 +1926,13 @@ suite('DefaultAccountProvider', () => {
 				}
 				throw new Error(`Unexpected request: ${options.url}`);
 			});
-			const provider = await createProvider(requestService, nativeManagedSettings);
-			const account = await provider['getDefaultAccountFromAuthenticatedSessions'](
-				{ id: 'github', name: 'GitHub', enterprise: false },
-				sessions,
-				{ forceRefresh: true }
-			);
-			assert.ok(account);
-			provider['setDefaultAccount'](account);
+			let signedIn = true;
+			const provider = await createProvider(requestService, nativeManagedSettings, {}, undefined, { getSessions: async () => signedIn ? sessions : [] });
+			assert.ok(provider.defaultAccount);
 			const hadPolicyData = provider.policyData !== null;
 
-			provider['setDefaultAccount'](null);
+			signedIn = false;
+			await provider.refresh();
 
 			return {
 				hadPolicyData,
@@ -2054,14 +1999,22 @@ suite('DefaultAccountProvider', () => {
 		});
 	}
 
-	async function createProvider(
+	function advanceTime(ms: number): void {
+		const now = Date.now();
+		const clock = sinon.stub(Date, 'now').returns(now + ms);
+		disposables.add({ dispose: () => clock.restore() });
+	}
+
+	function createAccountServices(
 		requestService: TestRequestService,
 		nativeManagedSettings: ManagedSettingsData = {},
 		fileManagedSettings: ManagedSettingsData = {},
 		managedSettingsUrl = 'https://api.github.com/copilot_internal/managed_settings',
 		authenticationServiceOverrides: Partial<IAuthenticationService> = {},
 		configurationService = new TestConfigurationService(),
-	): Promise<DefaultAccountProvider> {
+		storage: IStorageService = disposables.add(new InMemoryStorageService()),
+		onDidChangeManagedSettings: Event<ManagedSettingsData> = Event.None,
+	) {
 		const instantiationService = disposables.add(new TestInstantiationService());
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		instantiationService.stub(IConfigurationService, configurationService);
@@ -2094,7 +2047,7 @@ suite('DefaultAccountProvider', () => {
 			copilotVersions: { runtime: '0.0.344', sdk: '0.1.0' },
 		});
 		instantiationService.stub(IContextKeyService, new MockContextKeyService());
-		instantiationService.stub(IStorageService, disposables.add(new InMemoryStorageService()));
+		instantiationService.stub(IStorageService, storage);
 		instantiationService.stub(IHostService, {
 			hasFocus: true,
 			onDidChangeFocus: Event.None,
@@ -2102,7 +2055,7 @@ suite('DefaultAccountProvider', () => {
 		instantiationService.stub(INativeManagedSettingsService, {
 			_serviceBrand: undefined,
 			managedSettings: nativeManagedSettings,
-			onDidChangeManagedSettings: Event.None,
+			onDidChangeManagedSettings,
 			initialize: async () => nativeManagedSettings,
 			updatePolicyDefinitions: async () => nativeManagedSettings,
 		});
@@ -2115,7 +2068,7 @@ suite('DefaultAccountProvider', () => {
 			initialize: async () => fileManagedSettings,
 		});
 
-		const provider = disposables.add(instantiationService.createInstance(DefaultAccountProvider, {
+		const config = {
 			preferredExtensions: [],
 			authenticationProvider: {
 				default: { id: 'github', name: 'GitHub' },
@@ -2127,7 +2080,18 @@ suite('DefaultAccountProvider', () => {
 			entitlementUrl: 'https://api.github.com/copilot_internal/user',
 			mcpRegistryDataUrl: '',
 			managedSettingsUrl,
-		}));
+		};
+		return { instantiationService, config };
+	}
+
+	function createPolicyClient(...args: Parameters<typeof createAccountServices>): AccountPolicyClient {
+		const { instantiationService, config } = createAccountServices(...args);
+		return disposables.add(instantiationService.createInstance(AccountPolicyClient, config));
+	}
+
+	async function createProvider(...args: Parameters<typeof createAccountServices>): Promise<DefaultAccountProvider> {
+		const { instantiationService, config } = createAccountServices(...args);
+		const provider = disposables.add(instantiationService.createInstance(DefaultAccountProvider, config));
 		await provider.refresh();
 		return provider;
 	}
