@@ -1,0 +1,65 @@
+name: VSWork release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev
+      - run: |
+          npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
+          export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
+          pnpm install --frozen-lockfile
+          pnpm run gulp vscode-min
+          mkdir dist
+      - if: runner.os == 'Linux'
+        run: bash scripts/vswork-deb.sh
+      - if: runner.os == 'Windows'
+        run: |
+          pnpm run gulp vscode-win32-x64-user-setup
+          cp .build/win32-x64/user-setup/*.exe dist/VSWork-win-x64.exe
+      - if: runner.os == 'macOS'
+        run: |
+          mkdir dmg
+          mv ../VSCode-darwin-arm64/VSWork.app dmg/
+          codesign --force --deep --sign - dmg/VSWork.app
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname VSWork -srcfolder dmg dist/VSWork-mac-arm64.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ runner.os }}
+          path: dist/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "VSWork $GITHUB_REF_NAME" --notes "Launch with work. Windows and macOS packages are not publisher-signed."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

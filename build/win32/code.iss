@@ -8,8 +8,8 @@
 AppId={#AppId}
 AppName={#NameLong}
 AppVerName={#NameVersion}
-AppPublisher=Microsoft Corporation
-AppPublisherURL=https://code.visualstudio.com/
+AppPublisher=VSWork
+AppPublisherURL=https://github.com/Sau1707/vswork
 AppSupportURL=https://code.visualstudio.com/
 AppUpdatesURL=https://code.visualstudio.com/
 DefaultGroupName={#NameLong}

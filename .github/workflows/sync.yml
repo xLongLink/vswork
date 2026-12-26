@@ -1,0 +1,34 @@
+name: Sync stable Code OSS
+on:
+  schedule:
+    - cron: '31 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          set -euo pipefail
+          old=$(cat UPSTREAM_VERSION)
+          [[ "$old" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          releases=$(gh api 'repos/microsoft/vscode/releases?per_page=100' --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' | grep -Ex '[0-9]+\.[0-9]+\.[0-9]+' | sort -Vu)
+          grep -Fxq "$old" <<< "$releases"
+          new=$(awk -v old="$old" 'nextRelease {print; exit} $0 == old {nextRelease=1}' <<< "$releases")
+          [[ -n "$new" ]] || exit 0
+          branch="sync/$new"
+          [[ -z $(gh pr list --head "$branch" --json number --jq '.[].number') ]] || exit 0
+          git fetch --no-tags --depth=1 https://github.com/microsoft/vscode.git "refs/tags/$old:refs/tags/$old" "refs/tags/$new:refs/tags/$new"
+          git switch -c "$branch"
+          git diff --binary "$old" "$new" -- . ':!.github/workflows' | git apply --3way
+          echo "$new" > UPSTREAM_VERSION
+          git add UPSTREAM_VERSION
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Sync Code OSS $new"
+          git push origin "$branch"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --title "Sync Code OSS $new" --body "https://github.com/microsoft/vscode/releases/tag/$new"
