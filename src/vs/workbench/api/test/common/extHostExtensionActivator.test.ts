@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { promiseWithResolvers, timeout } from '../../../../base/common/async.js';
+import { timeout } from '../../../../base/common/async.js';
 import { Mutable } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
@@ -265,7 +265,7 @@ suite('ExtensionsActivator', () => {
 		public readonly promise: Promise<ActivatedExtension>;
 
 		constructor() {
-			({ promise: this.promise, resolve: this._resolve, reject: this._reject } = promiseWithResolvers<ActivatedExtension>());
+			({ promise: this.promise, resolve: this._resolve, reject: this._reject } = Promise.withResolvers<ActivatedExtension>());
 		}
 
 		public resolve(): void {
