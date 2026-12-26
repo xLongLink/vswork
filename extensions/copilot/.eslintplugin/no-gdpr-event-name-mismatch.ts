@@ -8,10 +8,10 @@ import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plu
 export default new class NoGDPREventNameMismatch implements CreateRule {
 
 	readonly meta: RuleMeta = {
-		type: "problem",
-		fixable: "code",
+		type: 'problem',
+		fixable: 'code',
 		docs: {
-			description: "Finds common cases where the gdpr comment does not match the telemetry event name in code.",
+			description: 'Finds common cases where the gdpr comment does not match the telemetry event name in code.',
 		},
 	};
 	create(context: Context): Visitor {
@@ -40,11 +40,11 @@ export default new class NoGDPREventNameMismatch implements CreateRule {
 			}
 
 			const dataStart = comment.value.indexOf('\n');
-			const data = comment.value.substring(dataStart)
+			const data = comment.value.substring(dataStart);
 
-			let gdprData: { [key: string]: object }
+			let gdprData: { [key: string]: object };
 			try {
-				const jsonRaw = `{ ${data} }`
+				const jsonRaw = `{ ${data} }`;
 				gdprData = JSON.parse(jsonRaw);
 			} catch (e) {
 				return;
@@ -71,7 +71,7 @@ export default new class NoGDPREventNameMismatch implements CreateRule {
 					return;
 				}
 
-				const callName = firstArg.value
+				const callName = firstArg.value;
 				if (callName !== gdprCommentEventName) {
 					context.report({
 						node,

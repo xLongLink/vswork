@@ -13,7 +13,7 @@ const layers = new Set([
 	'vscode-node',
 	'worker',
 	'vscode-worker',
-])
+]);
 
 export default new class NoUnlayeredFiles implements CreateRule {
 

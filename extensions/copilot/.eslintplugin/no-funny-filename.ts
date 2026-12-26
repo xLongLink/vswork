@@ -24,7 +24,7 @@ export default new class NoTestOnly implements CreateRule {
 		}
 
 		if (!realFilename) {
-			throw new Error(`Filename not found ${filename}`)
+			throw new Error(`Filename not found ${filename}`);
 		}
 
 		// const filename = path.basename(context.filename);
