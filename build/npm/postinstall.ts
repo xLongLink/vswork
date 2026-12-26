@@ -234,7 +234,9 @@ async function main() {
 			nativeTasks.push(install(env));
 		} else if (dir === 'remote') {
 			// remote/.pnpmfile.mjs sets the native module build variables of remote/package.json.
-			nativeTasks.push(install(getRemoteEnv()));
+			if (process.env['VSCODE_SKIP_REMOTE_INSTALL'] !== '1') {
+				nativeTasks.push(install(getRemoteEnv()));
+			}
 		} else if (dir === '.build/distro/npm/remote') {
 			// Distro roots have no `nativeBuild` field or pnpmfile: build for the remote server like remote/.
 			nativeTasks.push(install(applyEnv(getRemoteEnv(), getNativeBuildEnv(path.join(root, 'remote')))));
