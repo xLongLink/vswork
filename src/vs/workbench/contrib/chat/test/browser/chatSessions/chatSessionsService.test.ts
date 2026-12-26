@@ -11,7 +11,7 @@ import { Emitter, Event } from '../../../../../../base/common/event.js';
 import { IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
 import { autorun, constObservable, observableValue } from '../../../../../../base/common/observable.js';
 import { URI } from '../../../../../../base/common/uri.js';
-import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
+import { upcastPartial } from '../../../../../../base/test/common/mock.js';
 import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
 import { ContextKeyExpr, IContextKey, RawContextKey } from '../../../../../../platform/contextkey/common/contextkey.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -28,7 +28,6 @@ import { AGENT_HOST_ENABLED_CONTEXT_KEY } from '../../../../../../platform/agent
 import { AgentHostCodexAgentEnabledSettingId, CodexPreferAgentHostEditorSettingId, GITHUB_COPILOT_PROTECTED_RESOURCE, GITHUB_REPO_PROTECTED_RESOURCE, protectedResourcesRequireGitHubCopilotSignIn } from '../../../../../../platform/agentHost/common/agentService.js';
 import { ProtectedResourceMetadata } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
 import { IsSessionsWindowContext } from '../../../../../common/contextkeys.js';
-import { ICloudSandboxApiService } from '../../../../../../platform/agentHost/common/cloudSandboxAgentHost.js';
 import { IChatService } from '../../../common/chatService/chatService.js';
 import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
 import { IChatViewHostService } from '../../../browser/chatViewHost.js';
@@ -37,8 +36,6 @@ import { IChatEditingSession } from '../../../common/editing/chatEditingService.
 import { IChatModel, IInputModel, ISerializableChatModelInputState } from '../../../common/model/chatModel.js';
 import { IChatArtifacts, IChatArtifactsService } from '../../../common/tools/chatArtifactsService.js';
 import { IChatTodoListService } from '../../../common/tools/chatTodoListService.js';
-import { CloudSandboxSessionHandler } from '../../../browser/remoteAgentHost/cloudSandboxSessionHandler.js';
-import { ReadOnlyChatSession } from '../../../browser/remoteAgentHost/cloudSandboxReadOnlySessionHandler.js';
 import { LegacyCopilotSandboxMigration } from '../../../browser/chatSessions/legacyCopilotSandboxMigration.js';
 import { TestDialogService } from '../../../../../../platform/dialogs/test/common/testDialogService.js';
 import { COPILOT_SANDBOX_ENABLED_KEY, NullManagedSettingsService } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
@@ -2065,59 +2062,6 @@ suite('ChatSessionsService - lightweight history reads', () => {
 			first: history,
 			second: history,
 			counters: { provided: 2, disposed: 2 },
-		});
-	});
-
-	test('a concurrent sandbox history preview cannot dispose the conversation being retained for an editor', async () => {
-		const type = 'history-sandbox';
-		const resource = URI.from({ scheme: type, path: '/session-1' });
-		const historyReady = new DeferredPromise<void>();
-		const bothReaders = new DeferredPromise<void>();
-		let historyReads = 0;
-		let provided = 0;
-		instantiationService.stub(IChatService, new class extends mock<IChatService>() {
-			override readonly onDidSubmitRequest = Event.None;
-			override setSessionTitle(): void { }
-		}());
-		instantiationService.stub(ICloudSandboxApiService, new class extends mock<ICloudSandboxApiService>() {
-			override async getSessionHistory() { historyReads++; await historyReady.p; return undefined; }
-			override invalidateSessionHistory(): void { }
-		}());
-		const handler = store.add(instantiationService.createInstance(CloudSandboxSessionHandler, {
-			taskId: 'task', agentId: 'test', connectionAuthority: 'test',
-		}));
-		store.add(service.registerChatSessionContribution({ type, name: type, displayName: type, description: '' }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: (resource, token) => {
-				if (++provided === 2) {
-					void bothReaders.complete();
-				}
-				return handler.provideChatSessionContent(resource, token);
-			},
-		}));
-		const preview = service.getChatSessionHistory(resource, CancellationToken.None);
-		const opening = service.getOrCreateChatSession(resource, CancellationToken.None);
-		await bothReaders.p;
-		await historyReady.complete();
-		const [history, session] = await Promise.all([preview, opening]);
-		let disposed = false;
-		store.add(session.onWillDispose(() => disposed = true));
-		const live = store.add(new ReadOnlyChatSession(resource, [
-			{ type: 'request', id: 'live', prompt: 'Live history', participant: 'test' },
-		], 'Live title', constObservable(false)));
-		let liveDisposed = false;
-		store.add(live.onWillDispose(() => liveDisposed = true));
-		handler.setLiveProvider({ provideChatSessionContent: async () => live });
-		await timeout(0);
-		const promoted = {
-			history: session.history, readOnly: session.isReadOnly?.get(), disposed, liveDisposed,
-			retained: session === await service.getOrCreateChatSession(resource, CancellationToken.None),
-		};
-		session.dispose();
-		assert.deepStrictEqual({ history, historyReads, provided, promoted, disposed, liveDisposed }, {
-			history: [], historyReads: 1, provided: 2,
-			promoted: { history: live.history, readOnly: false, disposed: false, liveDisposed: false, retained: true },
-			disposed: true, liveDisposed: true,
 		});
 	});
 

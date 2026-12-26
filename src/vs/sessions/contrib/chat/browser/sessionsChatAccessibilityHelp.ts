@@ -7,7 +7,6 @@ import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js
 import { getActiveElement, isHTMLElement } from '../../../../base/browser/dom.js';
 import { isMacintosh, isWeb } from '../../../../base/common/platform.js';
 import { AccessibleViewProviderId, AccessibleViewType, AccessibleContentProvider } from '../../../../platform/accessibility/browser/accessibleView.js';
-import { getModePickerAccessibilityHelp } from '../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostModePickerPresentation.js';
 import { getBackgroundShellsPillAccessibilityHelp } from '../../../../workbench/contrib/chat/browser/sessionBackgroundShellsControl.js';
 import { getAppWindowScreenshotAccessibilityHelp, getChatInputSessionLinkAccessibilityHelp, getChatResponseStatsAccessibilityHelp, getChatThinkingAccessibilityHelp, getChatViewModeAccessibilityHelp, getModelPickerConfigurationAccessibilityHelp, getSessionFoldersAccessibilityHelp, getSideChatsInSidePaneAccessibilityHelp } from '../../../../workbench/contrib/chat/browser/actions/chatAccessibilityHelp.js';
 import { isResponseSelectionSupported } from '../../../../workbench/contrib/chat/browser/chat.js';
@@ -122,7 +121,6 @@ export class SessionsChatAccessibilityHelp implements IAccessibleViewImplementat
 				content.push(localize('sessionsChat.responseSelectionMenu', "When you select assistant response text, an action menu appears. Press Tab to focus the menu, use the Up Arrow and Down Arrow keys to move between actions, and press Enter to activate one. Press Escape to dismiss the menu. Ask in a Side Chat opens a question input anchored to the selected text. Quote appends the selection as a blockquote in the chat input when the conversation is interactive. Copy copies the selected text."));
 			}
 		}
-		content.push(getModePickerAccessibilityHelp());
 		content.push(localize('sessionsChat.agentPicker.openFile', "In the Agent picker, use Up and Down Arrow to focus a custom agent, then Tab to reach its Edit or View action. Press Enter or Space to open the agent file without changing the selected agent. Shift+Tab returns to the agent list."));
 		if (!accessor.get(IChatEntitlementService).sentiment.hidden && configurationService.getValue<boolean>('chat.disableAIFeatures') !== true) {
 			content.push(localize('sessionsChat.chatWindow', "Use Open Chat in New Window, or New Window in a chat's Open in context submenu, to open a separate chat window. Its Layout menu arranges chat and editors{0}. Move to Main Window returns the chat to the main window.", '<keybinding:workbench.action.chatWindow.toggleArrangement>'));

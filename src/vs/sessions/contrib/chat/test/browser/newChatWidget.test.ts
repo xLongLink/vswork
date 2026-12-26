@@ -6125,12 +6125,11 @@ suite('NewChatWidget', () => {
 
 	test('shows a tip only when the new-session composer is the sole foreground chat widget', () => {
 		assert.deepStrictEqual([
-			shouldShowNewSessionChatTip(true, undefined),
-			shouldShowNewSessionChatTip(true, 0),
-			shouldShowNewSessionChatTip(true, 1),
-			shouldShowNewSessionChatTip(true, 2),
-			shouldShowNewSessionChatTip(false, 1),
-		], [false, false, true, false, false]);
+			shouldShowNewSessionChatTip(undefined),
+			shouldShowNewSessionChatTip(0),
+			shouldShowNewSessionChatTip(1),
+			shouldShowNewSessionChatTip(2),
+		], [false, false, true, false]);
 	});
 
 	test('returns focus to the input when the tip makes way for another banner while focused', () => {
@@ -6831,7 +6830,6 @@ suite('NewChatWidget', () => {
 
 			assert.deepStrictEqual({ main: options(false), hosted: options(true) }, { main: { voiceTarget: true }, hosted: { voiceTarget: false } });
 		});
-
 
 		function host(slot: INewSessionDraftSlot, opened: ISession[] = [], tracked: { send: INewSessionBackgroundSend; cancelled: boolean }[] = []): INewSessionDraftHost {
 			return {

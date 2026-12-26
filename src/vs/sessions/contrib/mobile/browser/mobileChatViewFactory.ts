@@ -13,6 +13,5 @@ export class MobileChatViewFactory extends ChatViewFactory {
 		newSessionPresentation: mobileNewSessionPresentation,
 		newSessionInput: { getAccessibilityHelp: getMobileFileAttachmentAccessibilityHelp },
 		inputEditorOptions: { fontSize: 16, lineHeight: 24 },
-		showEmptyStateIcon: false,
 	};
 }

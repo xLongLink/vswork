@@ -163,73 +163,11 @@ export interface IAgentHostDebugLogsChunk {
 	readonly eof: boolean;
 }
 
-/** Configuration key controlling automatic OS system proxy discovery for agent-host Copilot sessions. */
-export const AgentHostSystemProxyEnabledSettingId = 'chat.agentHost.systemProxy.enabled';
-
-/** Configuration key controlling the GitHub MCP server in agent-host sessions. */
-export const AgentHostGitHubMcpServerEnabledSettingId = 'chat.agentHost.githubMcpServer.enabled';
-
-/** Configuration key offering GitHub's Computer Use plugin to agent-host Copilot sessions. */
-export const AgentHostComputerUseEnabledSettingId = 'chat.agentHost.computerUse.enabled';
-
-/** Configuration key offering GitHub's Browser Use plugin to local agent-host Copilot sessions. */
-export const AgentHostBrowserUseEnabledSettingId = 'chat.agentHost.browserUse.enabled';
-
-/** Configuration key offering to continue agent sessions on the web and in GitHub Mobile, currently cloud sessions. */
-export const AgentHostOpenOnWebAndMobileSettingId = 'chat.agentHost.openOnWebAndMobile.enabled';
-
-/** Configuration key selecting the automatic session and chat title generation strategy. */
-export const AgentHostTitleGenerationSettingId = 'chat.agentHost.experimental.titleGeneration';
-
-/** Legacy boolean settings migrated to {@link AgentHostTitleGenerationSettingId}. */
-export const AgentHostActiveAgentTitleGenerationSettingId = 'chat.agentHost.experimental.activeAgentTitleGeneration';
-export const AgentHostDeferredTitleGenerationSettingId = 'chat.agentHost.experimental.deferredTitleGeneration';
-
-/** Configuration key enabling cached MCP tool routing and relevance-based authentication prompts. */
-export const AgentHostMcpToolRoutingEnabledSettingId = 'chat.agentHost.experimental.mcpToolRouting';
-
-/** Configuration key enabling rich-link guidance for Markdown plan documents. */
-export const AgentHostMarkdownPlanRichLinksEnabledSettingId = 'chat.agentHost.experimental.markdownPlanRichLinks';
-
-/** Configuration key enabling the initial workspace file-name snapshot in Copilot agent-host chats. */
-export const AgentHostWorkspaceSnapshotEnabledSettingId = 'chat.experimental.workspaceSnapshot';
-
-/** Configuration key enabling skills served by MCP servers in Copilot agent-host sessions. */
-export const AgentHostMcpSkillsEnabledSettingId = 'chat.agentHost.mcpSkills.enabled';
-
-/** Configuration key controlling Agent Host agent-orchestration safety limits. */
-export const AgentHostAgentOrchestrationLimitsSettingId = 'chat.agentHost.agentOrchestrationLimits';
-
-/** Configuration key controlling whether agents can choose a model's reasoning effort and context size when they create a session, and how they find the models. */
-export const AgentHostSessionModelOptionsSettingId = 'chat.agentHost.sessionModelOptions';
-
-/** Configuration key controlling user-confirmed custom-agent handoffs. */
-export const AgentHostHandoffsEnabledSettingId = 'chat.agentHost.handoffs.enabled';
-
-/** Configuration key gating the artifact tools and their agent instruction. */
-export const ArtifactToolsSettingId = 'chat.artifactTools.enabled';
-
 /** Configuration key gating Canvas extensions and presentation in agent-host sessions. */
 export const CanvasesEnabledSettingId = 'chat.canvases.enabled';
 
-/** Configuration key controlling automatic pull request association for the checked-out branch. */
-export const AgentHostAutoAttachPullRequestsSettingId = 'chat.agentHost.experimental.autoAttachPullRequests';
-
-/** Configuration key controlling whether the host captures git checkpoints when a session starts and at the start and end of each turn. */
-export const AgentHostGitTurnCheckpointsSettingId = 'chat.agentHost.git.turnCheckpoints';
-
-/** Configuration key controlling whether providers prepare a turn alongside the turn-start checkpoint. */
-export const AgentHostOverlapProviderPreparationSettingId = 'chat.agentHost.experimental.overlapProviderPreparation';
-
 /** Configuration key controlling whether new Copilot drafts start their runtime and MCP servers before the first message. */
 export const AgentHostPrewarmSessionsSettingId = 'chat.agentHost.experimental.prewarmSessions';
-
-/** Configuration key controlling after which shutdowns the chats the local Agent Host was running continue once it starts again. */
-export const AgentHostResumeSessionsAfterRestartSettingId = 'chat.agentHost.resumeSessionsAfterRestart';
-
-// The Copilot-CLI-specific setting IDs (`customTerminalTool`, `opus48Prompt`,
-// `modelCapabilityOverrides`) live with their root-config keys in
-// `copilotCliConfig.ts`.
 
 /**
  * Configuration key controlling whether the Claude provider is registered in
@@ -249,22 +187,6 @@ export const AgentHostClaudeAgentEnabledSettingId = 'chat.agentHost.claudeAgent.
  * a provider that is already running.
  */
 export const AgentHostCodexAgentEnabledSettingId = 'chat.agentHost.codexAgent.enabled';
-
-/**
- * Configuration key controlling whether extension-provided BYOK ("bring your
- * own key") models are published and included in new agent-host sessions.
- * Changes are synchronized to the running agent host.
- */
-export const AgentHostByokModelsEnabledSettingId = 'chat.agentHost.byokModels.enabled';
-
-/**
- * Configuration key controlling whether the window registers BYOK provider
- * groups that the Copilot agent can call directly with agent hosts as model
- * sources, so their agents call the endpoints with the provider group's API key
- * instead of sending each request back through the window. Read in the window,
- * which decides which models are registered and delivers their keys.
- */
-export const AgentHostByokDirectEndpointsSettingId = 'chat.agentHost.byokModels.directEndpoints.enabled';
 
 /**
  * Optional override that points at an **SDK root directory** containing a
@@ -400,18 +322,6 @@ export function getPolicyUnavailableLocalAgentHostProviders(configurationService
  * config; if neither is present, the provider is not registered.
  */
 export const AgentHostCodexAgentSdkRootSettingId = 'chat.agentHost.codexAgent.sdkRoot';
-
-/**
- * Optional override for `$CODEX_HOME`. When set, the codex app-server child
- * process inherits this value, controlling where rollouts and config live.
- */
-export const AgentHostCodexAgentCodexHomeSettingId = 'chat.agentHost.codexAgent.codexHome';
-
-/**
- * Additional command-line arguments passed to `codex app-server`. Mainly for
- * debugging (e.g. `--log-level=debug`).
- */
-export const AgentHostCodexAgentBinaryArgsSettingId = 'chat.agentHost.codexAgent.binaryArgs';
 
 /**
  * Environment variable form of {@link AgentHostCodexAgentSdkRootSettingId}.
@@ -1090,12 +1000,6 @@ export interface IAgentHostManagementService {
 	reconcileDetachedWorktrees(scope: string, activeHandles: readonly string[]): Promise<void>;
 	/** Local-only bridge for refreshing live Copilot sessions after Connector membership or authorization changes. */
 	refreshCopilotConnectorSessions(forceConnectorName?: string): Promise<void>;
-	/**
-	 * Whether shutting down now leaves no working chat interrupted, as the host continues all of them once it has
-	 * started again. `turnIds` are the turns the client started and still considers running; each must have reached the
-	 * host. `restart` tells whether the shutdown is followed by a start right away, e.g. to install an update.
-	 */
-	willResumeWorkingChatsAfterShutdown(turnIds: readonly string[], restart: boolean): Promise<boolean>;
 	listAgentExtensions(session?: URI, chat?: URI): Promise<IAgentExtensionInventory>;
 	setAgentExtensionEnabled(extensionId: string, enabled: boolean, session?: URI, chat?: URI): Promise<void>;
 	/** Returns `undefined` while the provider registry is unsettled; the provider must publish a canvas change after it settles. */
@@ -1241,8 +1145,6 @@ export interface IAgentService {
 	reconcileDetachedWorktrees?(scope: string, activeHandles: readonly string[]): Promise<void>;
 	refreshCopilotConnectorSessions?(forceConnectorName?: string): Promise<void>;
 	setSessionMcpServerEnabled?(session: URI, id: string, enabled: boolean): Promise<void>;
-	/** See {@link IAgentHostManagementService.willResumeWorkingChatsAfterShutdown}. */
-	willResumeWorkingChatsAfterShutdown?(turnIds: readonly string[], restart: boolean): Promise<boolean>;
 	listPluginInstallations?(provider: AgentProvider, session?: URI, chat?: URI): Promise<readonly IAgentPluginInstallation[]>;
 	uninstallPlugin?(provider: AgentProvider, request: IAgentPluginUninstallRequest, session?: URI, chat?: URI): Promise<void>;
 	setPluginEnabled?(provider: AgentProvider, plugin: string, enabled: boolean | null, scope: 'global' | 'repository', session?: URI, chat?: URI): Promise<void>;
@@ -1956,14 +1858,6 @@ export interface IAgentHostService extends IAgentConnection {
 
 	/** Refresh live local Copilot sessions after Connector membership or authorization changes. */
 	refreshCopilotConnectorSessions?(forceConnectorName?: string): Promise<void>;
-	/**
-	 * Whether shutting down now leaves no working chat of the local Agent Host interrupted, as it continues all of them
-	 * once it has started again. `turnIds` are the turns this client started and still considers running; each must
-	 * have reached the host. `restart` tells whether the shutdown is followed by a start right away, e.g. to install an
-	 * update. Available only through the local management connection.
-	 */
-	willResumeWorkingChatsAfterShutdown?(turnIds: readonly string[], restart: boolean): Promise<boolean>;
-
 	/** Lists persisted plugins through the owning Agent Host provider. */
 	listPluginInstallations?(provider: AgentProvider, session?: URI, chat?: URI): Promise<readonly IAgentPluginInstallation[]>;
 	uninstallPlugin?(provider: AgentProvider, request: IAgentPluginUninstallRequest, session?: URI, chat?: URI): Promise<void>;

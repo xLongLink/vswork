@@ -763,60 +763,6 @@ export const AgentHostOverlapProviderPreparationConfigKey = 'overlapProviderPrep
  */
 export const AgentHostPrewarmSessionsConfigKey = 'prewarmSessions';
 
-/**
- * Root config key forwarded from the renderer's
- * `chat.agentHost.resumeSessionsAfterRestart` setting. Controls after which
- * graceful shutdowns the host remembers the chats that were working and resumes
- * their interrupted turns once it has started again.
- */
-export const AgentHostResumeSessionsAfterRestartConfigKey = 'resumeSessionsAfterRestart';
-
-export const enum AgentHostResumeSessionsMode {
-	/** After VS Code restarts itself, to install an update or relaunch, but not after it quits. */
-	AfterRestart = 'afterRestart',
-	/** After any graceful shutdown, including quitting VS Code. */
-	AfterShutdown = 'afterShutdown',
-	Off = 'off',
-}
-
-export const agentHostResumeSessionsConfiguration = {
-	type: 'string' as const,
-	enum: [AgentHostResumeSessionsMode.AfterRestart, AgentHostResumeSessionsMode.AfterShutdown, AgentHostResumeSessionsMode.Off],
-	enumDescriptions: [
-		localize('agentHost.config.resumeSessions.afterRestart', "Continue working sessions after VS Code restarts itself, for example to install an update, but not after it quits."),
-		localize('agentHost.config.resumeSessions.afterShutdown', "Continue working sessions whenever VS Code starts again after it shut down, including after it quits."),
-		localize('agentHost.config.resumeSessions.off', "Never continue working sessions automatically."),
-	],
-	default: AgentHostResumeSessionsMode.AfterRestart,
-};
-
-/**
- * Whether working sessions continue after a graceful shutdown in `mode`, which is the setting's raw value.
- *
- * @param restart Whether the shutdown is followed by a start right away, e.g. to install an update.
- */
-export function resumesSessionsAfterShutdown(mode: unknown, restart: boolean): boolean {
-	return mode === AgentHostResumeSessionsMode.AfterShutdown || (mode === AgentHostResumeSessionsMode.AfterRestart && restart);
-}
-export const AgentHostKeepAwakeConfigKey = 'keepAwakeWhileWorking';
-
-export const enum AgentHostKeepAwakeMode {
-	Never = 'never',
-	Always = 'always',
-	WhenPluggedIn = 'whenPluggedIn',
-}
-
-export const agentHostKeepAwakeConfiguration = {
-	type: 'string' as const,
-	enum: [AgentHostKeepAwakeMode.Never, AgentHostKeepAwakeMode.Always, AgentHostKeepAwakeMode.WhenPluggedIn],
-	enumDescriptions: [
-		localize('agentHost.config.keepAwake.never', "Allow idle sleep while a chat is working."),
-		localize('agentHost.config.keepAwake.always', "Prevent idle sleep while a chat is working, even on battery power."),
-		localize('agentHost.config.keepAwake.whenPluggedIn', "Prevent idle sleep only while the host is plugged in. On Linux desktop, the power source is unavailable, so this option allows idle sleep."),
-	],
-	default: AgentHostKeepAwakeMode.WhenPluggedIn,
-};
-
 export const AgentHostShowExternalSessionsConfigKey = 'showExternalSessions';
 
 export { ChatExternalSessionsMode as AgentHostExternalSessionsMode };
@@ -1311,16 +1257,6 @@ export const platformRootSchema = createSchema({
 		title: localize('agentHost.config.prewarmSessions.title', "Prewarm Sessions"),
 		description: localize('agentHost.config.prewarmSessions.description', "Whether new Copilot chats start their runtime and MCP servers before the first message."),
 		default: true,
-	}),
-	[AgentHostResumeSessionsAfterRestartConfigKey]: schemaProperty<AgentHostResumeSessionsMode>({
-		...agentHostResumeSessionsConfiguration,
-		title: localize('agentHost.config.resumeSessionsAfterRestart.title', "Resume Sessions After Restart"),
-		description: localize('agentHost.config.resumeSessionsAfterRestart.description', "Controls after which shutdowns chats that were working continue automatically once the Agent Host has started again."),
-	}),
-	[AgentHostKeepAwakeConfigKey]: schemaProperty<AgentHostKeepAwakeMode>({
-		...agentHostKeepAwakeConfiguration,
-		title: localize('agentHost.config.keepAwake.title', "Keep Awake While Working"),
-		description: localize('agentHost.config.keepAwake.description', "Controls when this Agent Host prevents idle sleep while a chat is working. The display can turn off and explicit sleep is not inhibited."),
 	}),
 	[AgentHostShowExternalSessionsConfigKey]: schemaProperty<ChatExternalSessionsMode>({
 		type: 'string',

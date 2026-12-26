@@ -171,7 +171,7 @@ export function bindNewSessionFolderPickerOffersNewWorktree(contextKeyService: I
 	});
 }
 export const NewSessionCreationProviderIdContext = new RawContextKey<string>('newSessionCreationProviderId', '', localize('newSessionCreationProviderId', "The provider selected for new session creation before a draft exists"));
-export const SessionWorkspacePickerVisibleContext = new RawContextKey<boolean>('sessionWorkspacePickerVisible', false, localize('sessionWorkspacePickerVisible', "Whether the new-session view's workspace picker is rendered (as opposed to being replaced by the no-agent-host empty state)"));
+export const SessionWorkspacePickerVisibleContext = new RawContextKey<boolean>('sessionWorkspacePickerVisible', false, localize('sessionWorkspacePickerVisible', "Whether the new-session view's workspace picker is rendered"));
 export const SessionEnvironmentPickerVisibleContext = new RawContextKey<boolean>('sessionEnvironmentPickerVisible', false, localize('sessionEnvironmentPickerVisible', "Whether the new-session view's environment picker is visible"));
 export const SessionBranchPickerVisibleContext = new RawContextKey<boolean>('sessionBranchPickerVisible', false, localize('sessionBranchPickerVisible', "Whether the new-session view's branch picker is visible"));
 export const SessionWorktreePickerVisibleContext = new RawContextKey<boolean>('sessionWorktreePickerVisible', false, localize('sessionWorktreePickerVisible', "Whether the new-session view's worktree picker is visible"));

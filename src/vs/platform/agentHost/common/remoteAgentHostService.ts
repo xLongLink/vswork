@@ -14,11 +14,9 @@ import type { UnsupportedProtocolVersionErrorData } from './state/protocol/error
 import { AHP_UNSUPPORTED_PROTOCOL_VERSION, ProtocolError } from './state/sessionProtocol.js';
 import { AgentHostTransportFailureReason } from './state/sessionTransport.js';
 import { readUnsupportedProtocolVersionErrorMeta, type IVscodeUpgradeResult } from './state/protocolUpgrade.js';
-import { TUNNEL_ADDRESS_PREFIX } from './tunnelAgentHost.js';
 import { DEFAULT_RECONNECT_POLICY, type IRemoteAgentHostReconnectPolicy } from './reconnectPolicy.js';
 import { normalizeRemoteAgentHostAddress } from './agentHostUri.js';
 import { getGlobalConfigurationValue } from '../../configuration/common/globalConfigurationValue.js';
-import type { SSHAgentHostLifecycle } from './sshRemoteAgentHost.js';
 import type { AgentHostServerType } from './agentHostEndpointRegistry.js';
 import type { IDevContainerRepository } from './devContainerSamples.js';
 import type { IDevContainerVolumeFolder } from './devContainerEnvironments.js';
@@ -207,7 +205,7 @@ export interface IRemoteAgentHostSSHConnection {
 	/** Whether the most recently selected SSH connection was primary. */
 	readonly primary?: boolean;
 	/** Ownership of the remote agent host selected for the most recent SSH connection. */
-	readonly lifecycle?: SSHAgentHostLifecycle;
+	readonly lifecycle?: 'managed' | 'external';
 }
 
 export interface IRemoteAgentHostTunnelConnection {
@@ -419,7 +417,7 @@ export interface IRawRemoteAgentHostEntry {
 	readonly sshServerType?: AgentHostServerType;
 	readonly sshInstanceId?: string;
 	readonly sshPrimary?: boolean;
-	readonly sshLifecycle?: SSHAgentHostLifecycle;
+	readonly sshLifecycle?: 'managed' | 'external';
 }
 
 /** Storage key for SSH remote agent host entries. */
@@ -743,7 +741,7 @@ const WSL_ENTRY_TYPE_CONFIG: IRemoteAgentHostEntryTypeConfig<IRemoteAgentHostWSL
 	autoConnectGated: true,
 };
 const TUNNEL_ENTRY_TYPE_CONFIG: IRemoteAgentHostEntryTypeConfig<IRemoteAgentHostTunnelConnection> = {
-	...runtimeEntryTypeConfig<IRemoteAgentHostTunnelConnection>(RemoteAgentHostEntryType.Tunnel, false, connection => `${TUNNEL_ADDRESS_PREFIX}${connection.tunnelId}`),
+	...runtimeEntryTypeConfig<IRemoteAgentHostTunnelConnection>(RemoteAgentHostEntryType.Tunnel, false, connection => `tunnel:${connection.tunnelId}`),
 	dialedFromEntries: true,
 	autoConnectGated: true,
 };

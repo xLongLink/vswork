@@ -63,7 +63,6 @@ export interface IChatViewOptions {
 	readonly newSessionInput?: INewSessionInputPresentation;
 	readonly newSessionPresentation?: INewSessionPresentation;
 	readonly inputEditorOptions?: Pick<IEditorOptions, 'fontSize' | 'lineHeight'>;
-	readonly showEmptyStateIcon?: boolean;
 	readonly background?: IChatViewBackground;
 	/** Visibility of the owning session slot, preserved across composer/preparation/transcript handoffs. */
 	readonly hostVisible?: IObservable<boolean>;
