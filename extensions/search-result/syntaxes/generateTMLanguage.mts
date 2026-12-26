@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @ts-check
+import { writeFileSync } from 'node:fs';
 
-const mappings = [
+const mappings: [extension: string, scope: string, pattern?: string][] = [
 	['bat', 'source.batchfile'],
 	['c', 'source.c'],
 	['clj', 'source.clojure'],
@@ -101,9 +101,8 @@ const scopes = {
 	}
 };
 
-const repository = {};
-mappings.forEach(([ext, scope, regexp]) =>
-	repository[ext] = {
+const repository = Object.fromEntries(mappings.map(([ext, scope, regexp]) => [
+	ext, {
 		name: scopes.resultBlock.meta,
 		begin: `^(?!\\s)(.*?)([^\\\\\\/\\n]*${regexp || `\\.${ext}`})(:)$`,
 		end: '^(?!\\s)',
@@ -147,7 +146,8 @@ mappings.forEach(([ext, scope, regexp]) =>
 				patterns: [{ include: scope }]
 			}
 		]
-	});
+	}
+]));
 
 const header = [
 	{
@@ -235,7 +235,7 @@ const plainText = [
 ];
 
 const tmLanguage = {
-	'information_for_contributors': 'This file is generated from ./generateTMLanguage.js.',
+	'information_for_contributors': 'This file is generated from ./generateTMLanguage.mts.',
 	name: 'Search Results',
 	scopeName: scopes.root,
 	patterns: [
@@ -246,6 +246,6 @@ const tmLanguage = {
 	repository
 };
 
-require('fs').writeFileSync(
-	require('path').join(__dirname, './searchResult.tmLanguage.json'),
+writeFileSync(
+	new URL('./searchResult.tmLanguage.json', import.meta.url),
 	JSON.stringify(tmLanguage, null, 2));

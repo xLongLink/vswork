@@ -15,7 +15,7 @@
     "onLanguage:search-result"
   ],
   "scripts": {
-    "generate-grammar": "node ./syntaxes/generateTMLanguage.js",
+    "generate-grammar": "node ./syntaxes/generateTMLanguage.mts",
     "vscode:prepublish": "node ../../node_modules/gulp/bin/gulp.js --gulpfile ../../build/gulpfile.extensions.mjs compile-extension:search-result ./tsconfig.json",
     "compile-web": "npm-run-all2 -lp bundle-web typecheck-web",
     "bundle-web": "node ./esbuild.browser.mts",
