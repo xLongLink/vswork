@@ -24,6 +24,7 @@ import { customizationId, CustomizationType, MessageKind, ROOT_STATE_URI, type C
 import { fetchSessionWithChat, getActionEnvelope, isActionNotification, type IServerHandle, startRealServer, stopServer, TestProtocolClient, defaultChatChannel } from '../serverIntegrationTestHelpers.js';
 import { CODEX_SDK_ROOT } from '../e2e/providers/codexTestConfiguration.js';
 import { driveTurnToCompletion } from '../e2e/harness/agentHostE2ETestHarness.js';
+import { ownCodexProtectedDirectories } from '../e2e/harness/testDirectories.js';
 
 const AGENT_MARKER = 'CODEX_CUSTOM_AGENT_INSTRUCTION_MARKER';
 const WORKSPACE_AGENT_MARKER = 'CODEX_WORKSPACE_AGENT_INSTRUCTION_MARKER';
@@ -185,6 +186,7 @@ suite('Agent Host Provider Integration — Codex Customizations', function () {
 		const workspaceDir = await mkdtemp(join(tmpdir(), 'codex-customizations-workspace-'));
 		const pluginDir = await mkdtemp(join(tmpdir(), 'codex-customizations-plugin-'));
 		tempDirs.push(workspaceDir, pluginDir);
+		ownCodexProtectedDirectories(workspaceDir, 'codex', process.platform === 'linux');
 
 		const agentFile = join(pluginDir, 'agents', 'reviewer.agent.md');
 		const skillFile = join(pluginDir, 'skills', 'customization-skill', 'SKILL.md');
