@@ -715,9 +715,8 @@ export class Model implements IRepositoryResolver, IBranchProtectionProviderRegi
 
 			// Handle git repositories that are in parent folders
 			const parentRepositoryConfig = config.get<'always' | 'never' | 'prompt'>('openRepositoryInParentFolders', 'prompt');
-			if (parentRepositoryConfig !== 'always' && this.globalState.get<boolean>(`parentRepository:${repositoryRoot}`) !== true) {
-				const isRepositoryOutsideWorkspace = await this.isRepositoryOutsideWorkspace(repositoryRoot);
-				if (!openIfParent && isRepositoryOutsideWorkspace) {
+			if (!openIfParent && parentRepositoryConfig !== 'always' && this.globalState.get<boolean>(`parentRepository:${repositoryRoot}`) !== true) {
+				if (await this.isRepositoryOutsideWorkspace(repositoryRoot)) {
 					this.logger.trace(`[Model][openRepository] Repository in parent folder: ${repositoryRoot}`);
 
 					if (!this._parentRepositoriesManager.hasRepository(repositoryRoot)) {
@@ -1265,22 +1264,18 @@ export class Model implements IRepositoryResolver, IBranchProtectionProviderRegi
 			return true;
 		}
 
-		// The repository path may be a worktree (usually stored outside the workspace) so we have
-		// to check the repository path against all the worktree paths of the repositories that have
-		// already been opened.
-		const worktreePaths = this.repositories.map(r => r.worktrees.map(w => w.path)).flat();
-		if (worktreePaths.some(p => pathEquals(p, repositoryPath))) {
+		const containsRepository = (folder: string | undefined) => !!folder && (pathEquals(folder, repositoryPath) || isDescendant(folder, repositoryPath));
+		if (workspaceFolders.some(folder => containsRepository(folder.uri.fsPath))) {
 			return false;
 		}
 
-		// The repository path may be a canonical path or it may contain a symbolic link so we have
-		// to match it against the workspace folders and the canonical paths of the workspace folders
-		const workspaceFolderPaths = new Set<string | undefined>([
-			...workspaceFolders.map(folder => folder.uri.fsPath),
-			...await Promise.all(workspaceFolders.map(folder => this.getWorkspaceFolderRealPath(folder)))
-		]);
+		if (this.repositories.some(r => r.worktrees.some(w => pathEquals(w.path, repositoryPath)))) {
+			return false;
+		}
 
-		return !Array.from(workspaceFolderPaths).some(folder => folder && (pathEquals(folder, repositoryPath) || isDescendant(folder, repositoryPath)));
+		// A workspace folder may be a symlink to the repository or one of its ancestors.
+		const realPaths = await Promise.all(workspaceFolders.map(folder => this.getWorkspaceFolderRealPath(folder)));
+		return !realPaths.some(containsRepository);
 	}
 
 	private async getWorkspaceFolderRealPath(workspaceFolder: WorkspaceFolder): Promise<string | undefined> {
