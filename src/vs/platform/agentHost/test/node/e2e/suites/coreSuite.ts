@@ -84,6 +84,13 @@ export function defineCoreTests(context: IAgentHostE2ETestContext): void {
 		return typeof value === 'object' && value !== null;
 	}
 
+	function createInputWorkspace(name: string): string {
+		const workspace = createTestDirectory(join(tmpdir(), `ahp-${name}-`));
+		tempDirs.push(workspace);
+		ownCodexProtectedDirectories(workspace, config.provider, context.isLinux);
+		return workspace;
+	}
+
 	async function createSessionWithWorkingDirectories(prefix: string, workingDirectories: readonly URI[]): Promise<string> {
 		const clientWorkspace = workingDirectories[0]?.fsPath ?? createTestDirectory(join(tmpdir(), 'ahp-client-workspace-'));
 		if (workingDirectories.length === 0) {
@@ -298,8 +305,7 @@ export function defineCoreTests(context: IAgentHostE2ETestContext): void {
 	(interactiveInputPrompt ? test : test.skip)('provider input request is answered through AHP', async function () {
 		this.timeout(180_000);
 		assert.ok(interactiveInputPrompt);
-		const workspace = createTestDirectory(join(tmpdir(), 'ahp-input-request-'));
-		tempDirs.push(workspace);
+		const workspace = createInputWorkspace('input-request');
 		const sessionUri = await createRealSession(context.client, config, `input-request-${config.provider}`, createdSessions, URI.file(workspace));
 		const clientSeq = await prepareInputSession(sessionUri);
 
@@ -329,9 +335,7 @@ export function defineCoreTests(context: IAgentHostE2ETestContext): void {
 		(interactiveInputPrompt && (!synchronizedOnly || context.runKnownIssueTests) ? test : test.skip)(title, async function () {
 			this.timeout(180_000);
 			assert.ok(interactiveInputPrompt);
-			const workspace = createTestDirectory(join(tmpdir(), 'ahp-input-drafts-'));
-			tempDirs.push(workspace);
-			ownCodexProtectedDirectories(workspace, config.provider, context.isLinux);
+			const workspace = createInputWorkspace('input-drafts');
 			const session = await createRealSession(context.client, config, `input-drafts-${response}-${synchronizedOnly}-${config.provider}`, createdSessions, URI.file(workspace));
 			const chat = defaultChatChannel(session);
 			let clientSeq = await prepareInputSession(session);
@@ -469,8 +473,7 @@ export function defineCoreTests(context: IAgentHostE2ETestContext): void {
 	(cancelledInputPrompt ? test : test.skip)('provider input request cancellation returns to the turn', async function () {
 		this.timeout(180_000);
 		assert.ok(cancelledInputPrompt);
-		const workspace = createTestDirectory(join(tmpdir(), 'ahp-input-cancel-'));
-		tempDirs.push(workspace);
+		const workspace = createInputWorkspace('input-cancel');
 		const sessionUri = await createRealSession(context.client, config, `input-cancel-${config.provider}`, createdSessions, URI.file(workspace));
 		const clientSeq = await prepareInputSession(sessionUri);
 
@@ -494,8 +497,7 @@ export function defineCoreTests(context: IAgentHostE2ETestContext): void {
 	(interactiveInputPrompt && config.supportsPausedTurnCancellationE2E ? test : test.skip)('cancelling a turn paused for input allows a replacement turn', async function () {
 		this.timeout(180_000);
 		assert.ok(interactiveInputPrompt);
-		const workspace = createTestDirectory(join(tmpdir(), 'ahp-cancel-input-turn-'));
-		tempDirs.push(workspace);
+		const workspace = createInputWorkspace('cancel-input-turn');
 		const sessionUri = await createRealSession(context.client, config, `cancel-input-turn-${config.provider}`, createdSessions, URI.file(workspace));
 		const clientSeq = await prepareInputSession(sessionUri);
 		const chatUri = defaultChatChannel(sessionUri);
@@ -563,8 +565,7 @@ export function defineCoreTests(context: IAgentHostE2ETestContext): void {
 	(textInputPrompt ? test : test.skip)('provider freeform input is answered through AHP', async function () {
 		this.timeout(180_000);
 		assert.ok(textInputPrompt);
-		const workspace = createTestDirectory(join(tmpdir(), 'ahp-input-text-'));
-		tempDirs.push(workspace);
+		const workspace = createInputWorkspace('input-text');
 		const sessionUri = await createRealSession(context.client, config, `input-text-${config.provider}`, createdSessions, URI.file(workspace));
 		const clientSeq = await prepareInputSession(sessionUri);
 
@@ -582,8 +583,7 @@ export function defineCoreTests(context: IAgentHostE2ETestContext): void {
 	(multiSelectInputPrompt ? test : test.skip)('provider multi-select input is answered through AHP', async function () {
 		this.timeout(180_000);
 		assert.ok(multiSelectInputPrompt);
-		const workspace = createTestDirectory(join(tmpdir(), 'ahp-input-multi-select-'));
-		tempDirs.push(workspace);
+		const workspace = createInputWorkspace('input-multi-select');
 		const sessionUri = await createRealSession(context.client, config, `input-multi-select-${config.provider}`, createdSessions, URI.file(workspace));
 
 		const result = await driveTurnToCompletion(context.client, sessionUri, 'turn-input-multi-select', multiSelectInputPrompt, 1);
