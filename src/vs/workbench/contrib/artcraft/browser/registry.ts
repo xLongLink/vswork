@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MIT */
+
 export const apps = {
 	wordcraft: { name: 'WordCraft', document: 'Word document', formats: ['docx', 'doc', 'odt', 'rtf'] },
 	gridcraft: {

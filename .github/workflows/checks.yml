@@ -187,8 +187,7 @@ jobs:
           token: ${{ github.token }}
       - name: Lint changed files
         if: matrix.suite == 'quality' && env.BASE_SHA != ''
-        run: |
-          git diff --name-only --diff-filter=ACMR -z "$BASE_SHA" HEAD -- '*.ts' '*.js' '*.mjs' '*.cjs' | xargs -0 -r node build/oxlint.ts --
+        run: node build/oxlint.ts --changed-since "$BASE_SHA"
       - name: Check build tools and lint rules
         if: matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.build == 'true')
         env:

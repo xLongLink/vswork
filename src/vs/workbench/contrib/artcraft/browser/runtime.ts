@@ -1,3 +1,7 @@
+/* SPDX-License-Identifier: MIT */
+
+import { getWindow } from '../../../../base/browser/dom.js';
+import { mainWindow } from '../../../../base/browser/window.js';
 import { FileAccess } from '../../../../base/common/network.js';
 import { apps, type AppId } from './registry.js';
 
@@ -47,21 +51,24 @@ function documentApi(module: DocumentModule, canvas: HTMLCanvasElement): Api {
 	let dirty = false;
 	function sync() {
 		const next = module.document_dirty();
-		if (next === dirty) return;
+		if (next === dirty) {
+			return;
+		}
 		dirty = next;
 		canvas.dispatchEvent(new CustomEvent('openwork:dirty', { detail: { dirty } }));
 	}
-	const timer = setInterval(sync, 100);
+	const targetWindow = getWindow(canvas);
+	const timer = targetWindow.setInterval(sync, 100);
 	canvas.addEventListener(
 		'openwork:dispose',
 		() => {
-			clearInterval(timer);
+			targetWindow.clearInterval(timer);
 			const restartable = module.document_restart && module.document_ready();
 			module.document_close();
 			// Keep one parsed node library briefly, never a live MaterialCraft session.
 			if (restartable && !idleMaterial) {
 				idleMaterial = module;
-				materialExpiry = window.setTimeout(() => (idleMaterial = undefined), 30000);
+				materialExpiry = mainWindow.setTimeout(() => (idleMaterial = undefined), 30000);
 			}
 		},
 		{ once: true }
@@ -70,7 +77,9 @@ function documentApi(module: DocumentModule, canvas: HTMLCanvasElement): Api {
 		open: module.document_open,
 		media: module.document_media,
 		async execute(command, { path }) {
-			if (command !== 'file.save' || !path) throw new Error('Invalid save request');
+			if (command !== 'file.save' || !path) {
+				throw new Error('Invalid save request');
+			}
 			const bytes = module.document_save(path);
 			sync();
 			return bytes;
@@ -90,18 +99,21 @@ function holdCanvas(canvas: HTMLCanvasElement, width: number, height: number) {
 
 function restoreCanvas(canvas: HTMLCanvasElement) {
 	canvas.inert = false;
-	for (const key of ['position', 'visibility', 'width', 'height']) canvas.style.removeProperty(key);
+	for (const key of ['position', 'visibility', 'width', 'height']) {
+		canvas.style.removeProperty(key);
+	}
 }
 
 export function setVisible({ app, canvas }: Runtime, host: HTMLElement, show: boolean) {
 	// Resizing to zero and back forces two synchronous paints in eframe.
-	if (!['wordcraft', 'gridcraft', 'deckcraft', 'pdfcraft', 'vectorcraft', 'photocraft', 'designcraft'].includes(app))
+	if (!['wordcraft', 'gridcraft', 'deckcraft', 'pdfcraft', 'vectorcraft', 'photocraft', 'designcraft'].includes(app)) {
 		return;
+	}
 	if (show && canvas.inert) {
 		restoreCanvas(canvas);
 		host.append(canvas);
 	} else if (!show && !canvas.inert && canvas.width && canvas.height) {
-		const scale = window.devicePixelRatio;
+		const scale = getWindow(canvas).devicePixelRatio;
 		canvas.inert = true;
 		holdCanvas(canvas, canvas.width / scale, canvas.height / scale);
 	}
@@ -112,25 +124,27 @@ async function start(app: AppId, host: HTMLElement) {
 	const [bindings, binary] = await Promise.all([import(asset(`${app}/${app}.js`)), compile(app)]);
 	const reuse = app === 'materialcraft' ? idleMaterial : undefined;
 	if (reuse) {
-		clearTimeout(materialExpiry);
+		mainWindow.clearTimeout(materialExpiry);
 		idleMaterial = undefined;
 	}
 	const module: Module = reuse ?? bindings.default();
-	const canvas = document.createElement('canvas');
+	const canvas = mainWindow.document.createElement('canvas');
 	canvas.dataset.host = 'page';
 	canvas.dataset.control = '';
 	canvas.id = app + '_canvas';
 	canvas.tabIndex = 0;
 	canvas.setAttribute('aria-label', label);
 	const ready = Promise.withResolvers<void>();
-	if (!module.document_ready) canvas.addEventListener(app + ':ready', () => ready.resolve(), { once: true });
+	if (!module.document_ready) {
+		canvas.addEventListener(app + ':ready', () => ready.resolve(), { once: true });
+	}
 	canvas.addEventListener(app + ':failed', (event) => ready.reject(new Error((event as CustomEvent).detail.error)), {
 		once: true
 	});
-	const page = window as Window & Partial<Record<AppId, Api>>;
+	const page: Window & Partial<Record<AppId, Api>> = mainWindow;
 	// Some editors fit the document to the canvas during their first frame.
 	holdCanvas(canvas, host.clientWidth, host.clientHeight);
-	const timer = setTimeout(() => ready.reject(new Error(label + ' startup timed out')), 30000);
+	const timer = page.setTimeout(() => ready.reject(new Error(label + ' startup timed out')), 30000);
 	let frame = 0;
 	let background: number | undefined;
 	let stopped = false;
@@ -138,43 +152,59 @@ async function start(app: AppId, host: HTMLElement) {
 		const init = async () => {
 			if (reuse?.document_restart) {
 				await reuse.document_restart(canvas);
-				if (stopped) return reuse.document_close();
+				if (stopped) {
+					return reuse.document_close();
+				}
 				return ready.resolve();
 			}
 			await module.default({ module_or_path: binary });
 			if (module.document_ready) {
 				await module.start?.(app === 'lightcraft' ? new Uint8Array() : canvas.id);
-				if (stopped) return module.document_close();
+				if (stopped) {
+					return module.document_close();
+				}
 				// Deliver the document before eframe's ResizeObserver paints an empty canvas.
 				const check = () => {
 					try {
-						if (module.document_ready()) ready.resolve();
-						else frame = requestAnimationFrame(check);
+						if (module.document_ready()) {
+							ready.resolve();
+						} else {
+							frame = page.requestAnimationFrame(check);
+						}
 					} catch (error) {
 						ready.reject(error);
 					}
 				};
 				check();
-				background = window.setInterval(() => {
-					if (!document.hidden) return;
-					cancelAnimationFrame(frame);
+				background = page.setInterval(() => {
+					if (!page.document.hidden) {
+						return;
+					}
+					page.cancelAnimationFrame(frame);
 					check();
 				}, 250);
 			}
 		};
 		await Promise.all([init(), ready.promise]);
-		if (module.document_ready) return { app, canvas, api: documentApi(module, canvas) };
-		if (!page[app]) throw new Error(label + ' did not initialize');
+		if (module.document_ready) {
+			return { app, canvas, api: documentApi(module, canvas) };
+		}
+		if (!page[app]) {
+			throw new Error(label + ' did not initialize');
+		}
 		return { app, canvas, api: page[app] };
 	} catch (error) {
 		stopped = true;
-		if (module.document_ready) module.document_close();
-		else canvas.dispatchEvent(new Event('openwork:dispose'));
+		if (module.document_ready) {
+			module.document_close();
+		} else {
+			canvas.dispatchEvent(new Event('openwork:dispose'));
+		}
 		throw error;
 	} finally {
-		clearTimeout(timer);
-		cancelAnimationFrame(frame);
-		clearInterval(background);
+		page.clearTimeout(timer);
+		page.cancelAnimationFrame(frame);
+		page.clearInterval(background);
 		delete page[app];
 		canvas.removeAttribute('id');
 		restoreCanvas(canvas);
@@ -198,6 +228,8 @@ export async function acquire(app: AppId, host: HTMLElement) {
 
 export function release(runtime: Runtime) {
 	runtime.canvas.remove();
-	if (runtime.canvas.inert) restoreCanvas(runtime.canvas);
+	if (runtime.canvas.inert) {
+		restoreCanvas(runtime.canvas);
+	}
 	runtime.canvas.dispatchEvent(new Event('openwork:dispose'));
 }

@@ -7,13 +7,13 @@ import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plu
 
 export default new class NoInstanceofUri implements CreateRule {
 	readonly meta: RuleMeta = {
-		type: "problem",
-		fixable: "code",
+		type: 'problem',
+		fixable: 'code',
 		docs: {
-			description: "Disallow using 'instanceof URI', use 'URI.isURI' instead",
+			description: 'Disallow using \'instanceof URI\', use \'URI.isURI\' instead',
 		},
 		messages: {
-			noInstanceofURI: "Use 'URI.isUri()' instead of 'instanceof URI'. 'instanceof' is an issue because there are multiple URI classes in this codebase."
+			noInstanceofURI: 'Use \'URI.isUri()\' instead of \'instanceof URI\'. \'instanceof\' is an issue because there are multiple URI classes in this codebase.'
 		}
 	};
 

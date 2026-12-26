@@ -20,12 +20,12 @@ export default new class NoBadGDPRComment implements CreateRule {
 					}
 
 					const dataStart = comment.value.indexOf('\n');
-					const data = comment.value.substring(dataStart)
+					const data = comment.value.substring(dataStart);
 
-					let gdprData: { [key: string]: object } | undefined
+					let gdprData: { [key: string]: object } | undefined;
 
 					try {
-						const jsonRaw = `{ ${data} }`
+						const jsonRaw = `{ ${data} }`;
 						gdprData = JSON.parse(jsonRaw);
 					} catch (e) {
 						context.report({

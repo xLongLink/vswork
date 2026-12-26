@@ -36,6 +36,7 @@ class HostKeyMockSSHClient {
 	/** The verdict `hostVerifier` produced, once it settles. */
 	verdict: boolean | undefined;
 	verdictCount = 0;
+	readonly verifierFinished = Promise.withResolvers<void>();
 	/** The `readyTimeout` ssh2 was configured with for this attempt. */
 	readyTimeout: number | undefined;
 	/**
@@ -83,6 +84,7 @@ class HostKeyMockSSHClient {
 		hostVerifier(HOST_KEY, permitted => {
 			this.verdictCount++;
 			this.verdict = permitted;
+			this.verifierFinished.resolve();
 			if (this.deferVerification) {
 				return;
 			}
@@ -151,11 +153,6 @@ class HostKeyTestService extends SSHRemoteAgentHostMainService {
 			throw this.knownHostsError;
 		}
 		return { entries: parseKnownHosts(this.knownHostsContents), strictHostKeyChecking: undefined, hostKeyAlias: this.hostKeyAlias };
-	}
-
-	/** Expose the pending-request map so tests can assert nothing is leaked. */
-	get pendingHostKeyRequestCount(): number {
-		return this['_pendingHostKeyRequests'].size;
 	}
 
 	/** Every deadline armed during the connect, in order. */
@@ -301,13 +298,13 @@ suite('SSHRemoteAgentHostMainService - host key verification', () => {
 				verdict: service.client.verdict,
 				verdictCount: service.client.verdictCount,
 				rejected: error === service.resolveFailure,
-				pendingRequests: service.pendingHostKeyRequestCount,
+				deadline: service.currentDeadlineMs,
 			}, {
 				requests: 0,
 				verdict: undefined,
 				verdictCount: 0,
 				rejected: true,
-				pendingRequests: 0,
+				deadline: undefined,
 			});
 		});
 	}
@@ -471,18 +468,18 @@ suite('SSHRemoteAgentHostMainService - host key verification', () => {
 
 		// Now release the read: verification resumes on a dead connection.
 		openGate();
-		await new Promise(resolve => setTimeout(resolve, 10));
+		await service.client.verifierFinished.promise;
 		store.dispose();
 
 		assert.deepStrictEqual(
 			{
 				result,
-				// No orphaned prompt, and no leaked map entry.
 				requestCount: requests.length,
-				pending: service.pendingHostKeyRequestCount,
+				deadline: service.currentDeadlineMs,
+				verdictCount: service.client.verdictCount,
 				verdict: service.client.verdict,
 			},
-			{ result: 'rejected: Connection lost', requestCount: 0, pending: 0, verdict: false });
+			{ result: 'rejected: Connection lost', requestCount: 0, deadline: undefined, verdictCount: 1, verdict: false });
 	});
 
 	test('fails closed when gathering evidence throws', async () => {

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MIT */
+
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { bufferToStream, streamToBuffer, VSBuffer } from '../../../../base/common/buffer.js';
 import { Emitter } from '../../../../base/common/event.js';
@@ -130,8 +132,7 @@ class CraftInput extends EditorInput {
 					if (await this.files.exists(uri)) { api.media(clip, (await this.files.readFile(uri)).value.buffer); }
 				}
 			}
-			if (api.open) { api.open(name, bytes); }
-			else { canvas.dispatchEvent(new CustomEvent(this.app + ':open', { detail: { name, bytes: bytes.buffer } })); }
+			if (api.open) { api.open(name, bytes); } else { canvas.dispatchEvent(new CustomEvent(this.app + ':open', { detail: { name, bytes: bytes.buffer } })); }
 		} catch (error) {
 			release(runtime);
 			throw error;

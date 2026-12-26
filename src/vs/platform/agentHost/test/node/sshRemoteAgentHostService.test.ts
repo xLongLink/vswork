@@ -9,6 +9,7 @@ import { promises as fsp } from 'fs';
 import { createRequire } from 'module';
 import * as net from 'net';
 import * as os from 'os';
+import sinon from 'sinon';
 import { promisify } from 'util';
 import { DeferredPromise } from '../../../../base/common/async.js';
 import { getErrorCode, isCancellationError, transformErrorForSerialization, transformErrorFromSerialization } from '../../../../base/common/errors.js';
@@ -24,6 +25,7 @@ import { TelemetryConfiguration } from '../../../telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../../telemetry/common/telemetryUtils.js';
 import { AGENT_HOST_ENDPOINT_REGISTRY_SCHEMA_VERSION, type AgentHostEndpointAddress, type IAgentHostEndpointMetadata } from '../../common/agentHostEndpointRegistry.js';
 import { decodeSSHConnectFailureCode, getSSHConnectFailureCode, isSSHAuthenticationFailedError, SSHAuthMethod, SSHConnectFailureCode, type ISSHAgentHostConfig, type ISSHConnectProgress, type ISSHEndpointSelection, type ISSHEndpointSelectionRequest, type ISSHKeyboardInteractivePrompt, type ISSHKeyboardInteractiveRequest, type ISSHResolvedConfig } from '../../common/sshRemoteAgentHost.js';
+import { SSHProxyCommand } from '../../node/sshProxyCommand.js';
 import { SSHRemoteAgentHostMainService, makeAuthHandler, type SSHAuthAttempt, type SSHPasswordPromptHandler } from '../../node/sshRemoteAgentHostService.js';
 import { windowsOpenSshAgentPipe, type IClientForwardingHost } from '../../node/clientForwardingHost.js';
 import { parseSSHGOutput } from '../../common/sshConfigParsing.js';
@@ -533,10 +535,6 @@ class KeyboardInteractiveConnectTestService extends SSHRemoteAgentHostMainServic
 
 	connectSSHForTest(config: ISSHAgentHostConfig) {
 		return this._connectSSH(config, 'ssh:test-host');
-	}
-
-	get proxyCount(): number {
-		return this['_proxies'].size;
 	}
 }
 
@@ -1276,8 +1274,8 @@ suite('SSHRemoteAgentHostMainService - connect flow', () => {
 			privateKeyPath: '/home/user/.ssh/id_rsa',
 		}));
 
-		assert.strictEqual((result.config as Record<string, unknown>)['password'], undefined);
-		assert.strictEqual((result.config as Record<string, unknown>)['privateKeyPath'], undefined);
+		assert.ok(!Object.hasOwn(result.config, 'password'));
+		assert.ok(!Object.hasOwn(result.config, 'privateKeyPath'));
 		assert.strictEqual(result.config.host, '10.0.0.1');
 	});
 
@@ -1564,7 +1562,14 @@ suite('SSHRemoteAgentHostMainService - connect flow', () => {
 		});
 	});
 
+	function trackProxyDisposal() {
+		const dispose = sinon.spy(SSHProxyCommand.prototype, 'dispose');
+		disposables.add(toDisposable(() => dispose.restore()));
+		return dispose;
+	}
+
 	test('manual hosts resolve SSH configuration and release a failed proxy while authentication is pending', async () => {
+		const dispose = trackProxyDisposal();
 		const proxyService = disposables.add(new KeyboardInteractiveConnectTestService(new NullLogService(), { quality, dataFolderName } as IProductService, NullTelemetryService));
 		proxyService.proxyCommand = 'exit 42';
 		await assert.rejects(proxyService.connectSSHForTest(makeConfig({ host: 'sandbox.sbx' })), /SSH ProxyCommand exited/);
@@ -1574,18 +1579,19 @@ suite('SSHRemoteAgentHostMainService - connect flow', () => {
 			hasProxy: !!proxyService.client.connectConfig?.sock,
 			authMethods: proxyService.client.authMethods,
 			ended: proxyService.client.ended,
-			proxyCount: proxyService.proxyCount,
+			proxyDisposed: dispose.calledOnce,
 		}, {
 			resolvedHosts: ['sandbox.sbx'],
 			host: '10.0.0.1',
 			hasProxy: true,
 			authMethods: ['none', 'keyboard-interactive'],
 			ended: true,
-			proxyCount: 0,
+			proxyDisposed: true,
 		});
 	});
 
 	(isWindows ? test.skip : test)('reports why a ProxyCommand dropped the connection when the SSH client notices first', async () => {
+		const dispose = trackProxyDisposal();
 		const proxyService = disposables.add(new KeyboardInteractiveConnectTestService(new NullLogService(), { quality, dataFolderName } as IProductService, NullTelemetryService));
 		proxyService.proxyCommand = 'printf "proxy failed" >&2; exec >&-; sleep 0.1; exit 42';
 		proxyService.client.loseConnectionWhenProxyCloses = true;
@@ -1593,11 +1599,11 @@ suite('SSHRemoteAgentHostMainService - connect flow', () => {
 		assert.deepStrictEqual({
 			message: error?.message,
 			ended: proxyService.client.ended,
-			proxyCount: proxyService.proxyCount,
+			proxyDisposed: dispose.calledOnce,
 		}, {
 			message: 'Connection lost before handshake (SSH ProxyCommand exited (42): proxy failed)',
 			ended: false,
-			proxyCount: 0,
+			proxyDisposed: true,
 		});
 	});
 
@@ -1617,12 +1623,10 @@ suite('SSHRemoteAgentHostMainService - connect flow', () => {
 			host: unresolvedService.client.connectConfig?.host,
 			port: unresolvedService.client.connectConfig?.port,
 			hasProxy: !!unresolvedService.client.connectConfig?.sock,
-			proxyCount: unresolvedService.proxyCount,
 		}, {
 			host: 'sandbox.sbx',
 			port: 2222,
 			hasProxy: false,
-			proxyCount: 0,
 		});
 	});
 
@@ -2126,7 +2130,9 @@ suite('SSHRemoteAgentHostMainService - SSH config Includes', () => {
 	setup(async () => {
 		directory = await fsp.mkdtemp(join(os.tmpdir(), 'vscode-ssh-includes-'));
 		logService = new RecordingLogService();
-		service = disposables.add(new SSHRemoteAgentHostMainService(
+		service = disposables.add(new class extends SSHRemoteAgentHostMainService {
+			protected override get userSSHConfigPath() { return join(directory, 'config'); }
+		}(
 			logService,
 			{ _serviceBrand: undefined, quality, dataFolderName } as IProductService,
 			NullTelemetryService,
@@ -2137,13 +2143,18 @@ suite('SSHRemoteAgentHostMainService - SSH config Includes', () => {
 		await fsp.rm(directory, { recursive: true, force: true });
 	});
 
+	async function listHosts(config: string) {
+		await fsp.writeFile(join(directory, 'config'), config);
+		return service.listSSHConfigHosts();
+	}
+
 	test('discovers the same hosts through quoted and unquoted Include paths', async () => {
 		const file = join(directory, 'ssh_config');
 		await fsp.writeFile(file, 'Host pj-jump pj-target\n');
 		const values = ['ssh_config', '"ssh_config"', JSON.stringify(file)];
 		const hosts: string[][] = [];
 		for (const value of values) {
-			hosts.push(await service['_parseSSHConfigHosts'](`Include ${value}`, directory));
+			hosts.push(await listHosts(`Include ${value}`));
 		}
 		assert.deepStrictEqual(hosts, values.map(() => ['pj-jump', 'pj-target']));
 	});
@@ -2160,21 +2171,20 @@ suite('SSHRemoteAgentHostMainService - SSH config Includes', () => {
 		await fsp.writeFile(join(globDirectory, 'other.conf'), 'Host pj-other\n');
 		await fsp.writeFile(ignoredFile, 'Host must-not-appear\n');
 
-		assert.deepStrictEqual(await service['_parseSSHConfigHosts'](
+		assert.deepStrictEqual(await listHosts(
 			`Include "included files/jump config" ${JSON.stringify(join(globDirectory, '*.conf'))}\t# ${JSON.stringify(ignoredFile)}`,
-			directory,
 		), ['pj-jump', 'pj-target', 'pj-other']);
 	});
 
 	test('warns about malformed Includes and continues discovering other hosts', async () => {
 		const file = join(directory, 'ssh_config');
 		await fsp.writeFile(file, 'Host included\n');
-		const hosts = await service['_parseSSHConfigHosts']([
+		const hosts = await listHosts([
 			'Host direct',
 			'Include "unterminated',
 			`Include "" ${JSON.stringify(file)}`,
 			`Include ${JSON.stringify(file)}`,
-		].join('\n'), directory);
+		].join('\n'));
 
 		assert.deepStrictEqual({ hosts, warnings: logService.warnings.length }, {
 			hosts: ['direct', 'included'],

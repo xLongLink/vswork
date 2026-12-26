@@ -4,15 +4,13 @@
 **/extensions/copilot/coverage/**
 **/extensions/copilot/.esbuild/**
 **/extensions/copilot/.simulation/**
-**/extensions/copilot/.eslintplugin/**
-**/extensions/copilot/chat-lib/**
+**/extensions/copilot/chat-lib/src/**
 **/extensions/copilot/src/util/vs/**
 **/extensions/copilot/src/extension/typescriptContext/serverPlugin/lib/**
 **/extensions/copilot/src/extension/completions-core/**/testdata/*
 **/extensions/css-language-features/server/test/pathCompletionFixtures/**
 **/extensions/html-language-features/server/src/test/pathCompletionFixtures/**
 **/extensions/ipynb/notebook-out/**
-**/extensions/markdown-language-features/media/**
 **/extensions/markdown-language-features/markdown-editor-out/**
 **/extensions/markdown-language-features/notebook-out/**
 **/extensions/markdown-math/notebook-out/**

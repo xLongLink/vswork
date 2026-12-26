@@ -8,15 +8,15 @@ import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plu
 export default new class MissingTSXLinebreak implements CreateRule {
 
 	readonly meta: RuleMeta = {
-		type: "problem",
-		fixable: "code",
+		type: 'problem',
+		fixable: 'code',
 		hasSuggestions: true,
-	}
+	};
 
 	create(context: Context): Visitor {
 		return {
 			['JSXText']: (node: ESTree.JSXText) => {
-				let text = node.value;
+				const text = node.value;
 				if (typeof text !== 'string') {
 					return {};
 				}
@@ -61,7 +61,7 @@ export default new class MissingTSXLinebreak implements CreateRule {
 				for (const errorLoc of errorLocs) {
 					context.report({
 						loc: context.sourceCode.getLocFromIndex(errorLoc),
-						message: "Use `<br />` linebreak to enforce newline in TSX string literal. Whitespace is removed from TSX during transpilation.",
+						message: 'Use `<br />` linebreak to enforce newline in TSX string literal. Whitespace is removed from TSX during transpilation.',
 						fix: (fixer) => {
 							return fixer.insertTextAfterRange([errorLoc, errorLoc], '<br />');
 						}
