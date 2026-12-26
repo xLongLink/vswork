@@ -18,14 +18,14 @@ type KeyEvent = {
 	readonly repeat: boolean;
 	readonly isTrusted: boolean;
 	readonly keyEventToken: string;
-}
+};
 
 type WebViewDragEvent = {
 	readonly shiftKey: boolean;
-}
+};
 
 export type FromWebviewMessage = {
-	'onmessage': { message: any; transfer?: ArrayBuffer[] };
+	'onmessage': { message: unknown; transfer?: ArrayBuffer[] };
 	'did-click-link': { uri: string };
 	'did-scroll': { scrollYPercentage: number };
 	'did-focus': void;
@@ -58,14 +58,14 @@ interface UpdateContentEvent {
 		allowFullscreen?: boolean;
 		includeHorizontalScrollbarInContentHeight?: boolean;
 	};
-	state: any;
+	state: string | undefined;
 	cspSource: string;
 	confirmBeforeClose: string;
 }
 
 export type ToWebviewMessage = {
 	'focus': void;
-	'message': { message: any; transfer?: ArrayBuffer[] };
+	'message': { message: unknown; transfer?: ArrayBuffer[] };
 	'execCommand': string;
 	'did-load-resource':
 	| { id: number; status: 401 | 404; path: string }
