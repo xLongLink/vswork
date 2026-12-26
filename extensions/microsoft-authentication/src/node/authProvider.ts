@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import { AccountInfo, AuthenticationResult, AuthError, ClientAuthError, ClientAuthErrorCodes, PublicClientApplication, ServerError } from '@azure/msal-node';
 import { AuthenticationChallenge, AuthenticationConstraint, AuthenticationGetSessionOptions, AuthenticationProvider, AuthenticationProviderAuthenticationSessionsChangeEvent, AuthenticationProviderSessionOptions, AuthenticationSession, AuthenticationSessionAccountInformation, CancellationError, env, EventEmitter, ExtensionContext, ExtensionKind, l10n, LogOutputChannel, Uri, window } from 'vscode';
-import { Environment } from '@azure/ms-rest-azure-env';
+import { azureCloud, Environment } from '../common/environment';
 import { CachedPublicClientApplicationManager } from './publicClientCache';
 import { getNativeBrokerOptions } from './cachedPublicClientApplication';
 import { UriEventHandler } from '../UriEventHandler';
@@ -78,7 +78,7 @@ export class MsalAuthProvider implements AuthenticationProvider {
 		private readonly _logger: LogOutputChannel,
 		private readonly _uriHandler: UriEventHandler,
 		private readonly _publicClientManager: ICachedPublicClientApplicationManager,
-		private readonly _env: Environment = Environment.AzureCloud
+		private readonly _env: Environment = azureCloud
 	) {
 		this._disposables = _context.subscriptions;
 		const accountChangeEvent = this._eventBufferer.wrapEvent(
@@ -114,7 +114,7 @@ export class MsalAuthProvider implements AuthenticationProvider {
 		telemetryReporter: MicrosoftAuthenticationTelemetryReporter,
 		logger: LogOutputChannel,
 		uriHandler: UriEventHandler,
-		env: Environment = Environment.AzureCloud
+		env: Environment = azureCloud
 	): Promise<MsalAuthProvider> {
 		const publicClientManager = await CachedPublicClientApplicationManager.create(context.secrets, logger, telemetryReporter, env);
 		context.subscriptions.push(publicClientManager);
@@ -130,7 +130,7 @@ export class MsalAuthProvider implements AuthenticationProvider {
 	private async _migrateSessions() {
 		const betterSecretStorage = new BetterTokenStorage<IStoredSession>('microsoft.login.keylist', this._context);
 		const sessions = await betterSecretStorage.getAll(item => {
-			item.endpoint ||= Environment.AzureCloud.activeDirectoryEndpointUrl;
+			item.endpoint ||= azureCloud.activeDirectoryEndpointUrl;
 			return item.endpoint === this._env.activeDirectoryEndpointUrl;
 		});
 		this._context.globalState.update('msalMigration', true);
