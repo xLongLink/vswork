@@ -3,8 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @ts-check
-
 /**
  * Chat performance benchmark.
  *
@@ -21,16 +19,21 @@
  *   pnpm run perf:chat --resume .chat-simulation-data/2026-04-14/results.json --runs 3
  */
 
-const path = require('path');
-const fs = require('fs');
-const {
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import readline from 'node:readline/promises';
+import product from '../../product.json' with { type: 'json' };
+import server, { type MockLlmServerHandle } from './common/mock-llm-server.ts';
+import { registerPerfScenarios, getScenarioDescription } from './common/perf-scenarios.mts';
+import {
 	ROOT, DATA_DIR, METRIC_DEFS, loadConfig,
 	resolveBuild, isVersionString, buildEnv, buildArgs, prepareRunDir,
 	robustStats, welchTTest, summarize, markDuration, launchVSCode,
 	getNextExtHostInspectPort, connectToExtHostInspector, getRepoRoot,
-} = require('./common/utils.mts');
-const { getUserTurns, getScenarioIds } = require('./common/mock-llm-server.ts');
-const { registerPerfScenarios, getScenarioDescription } = require('./common/perf-scenarios.mts');
+} from './common/utils.mts';
+
+const { getUserTurns, getScenarioIds, startServer } = server;
 
 // -- Config (edit config.jsonc to change defaults) ---------------------------
 
@@ -38,9 +41,74 @@ const CONFIG = loadConfig('perfRegression');
 
 // -- CLI args ----------------------------------------------------------------
 
+declare global {
+	var driver: { typeInEditor(selector: string, text: string): Promise<void> } | undefined;
+}
+
+interface TraceEvent {
+	name: string;
+	cat: string;
+	ph: string;
+	ts: number;
+	dur: number;
+	id: number;
+}
+
+type Stats = Record<string, ReturnType<typeof robustStats>>;
+interface Scenario {
+	runs: number;
+	timing: Stats;
+	memory: Stats;
+	rendering: Stats;
+	extHost: Stats;
+	rawRuns: RunMetrics[];
+}
+function summarizeScenario(rawRuns: RunMetrics[]): Scenario {
+	const result: Scenario = { runs: rawRuns.length, timing: {}, memory: {}, rendering: {}, extHost: {}, rawRuns };
+	for (const [metric, group] of METRIC_DEFS) {
+		result[group][metric] = robustStats(rawRuns.map(run => run[metric]));
+	}
+	return result;
+}
+
+interface Report {
+	timestamp: string;
+	platform: string;
+	runsPerScenario: number;
+	buildMode?: string;
+	baselineBuildVersion?: string;
+	lastResumed?: string;
+	mismatchedBuildMode?: boolean;
+	scenarios: Record<string, Scenario>;
+	_resultsPath?: string;
+}
+
+interface Options {
+	runs: number;
+	verbose: boolean;
+	ci: boolean;
+	noCache: boolean;
+	force: boolean;
+	heapSnapshots: boolean;
+	gcObjectStats: boolean;
+	scenarios: string[];
+	build?: string;
+	baseline?: string;
+	baselineBuild?: string;
+	saveBaseline: boolean;
+	threshold: number;
+	metricThresholds: Record<string, number | string>;
+	resume?: string;
+	productionBuild: boolean;
+	settingsOverrides: Record<string, unknown>;
+	testSettingsOverrides: Record<string, unknown>;
+	baselineSettingsOverrides: Record<string, unknown>;
+	cleanupDiagnostics: boolean;
+}
+
 function parseArgs() {
 	const args = process.argv.slice(2);
-	const opts = {
+	const opts: Options = {
 		runs: CONFIG.runsPerScenario ?? 5,
 		verbose: false,
 		ci: false,
@@ -48,26 +116,17 @@ function parseArgs() {
 		force: false,
 		heapSnapshots: false,
 		gcObjectStats: false,
-		/** @type {string[]} */
 		scenarios: [],
-		/** @type {string | undefined} */
 		build: undefined,
-		/** @type {string | undefined} */
 		baseline: undefined,
-		/** @type {string | undefined} */
 		baselineBuild: CONFIG.baselineBuild ?? '1.115.0',
 		saveBaseline: false,
 		threshold: CONFIG.regressionThreshold ?? 0.2,
-		/** @type {Record<string, number | string>} */
 		metricThresholds: CONFIG.metricThresholds ?? {},
-		/** @type {string | undefined} */
 		resume: undefined,
 		productionBuild: false,
-		/** @type {Record<string, any>} */
 		settingsOverrides: {},
-		/** @type {Record<string, any>} */
 		testSettingsOverrides: {},
-		/** @type {Record<string, any>} */
 		baselineSettingsOverrides: {},
 		cleanupDiagnostics: false,
 	};
@@ -157,10 +216,9 @@ function parseArgs() {
 
 /**
  * Classify an electron path into a build mode.
- * @param {string} electronPath
- * @returns {'dev' | 'production' | 'release'}
+
  */
-function detectBuildMode(electronPath) {
+function detectBuildMode(electronPath: string): 'dev' | 'production' | 'release' {
 	if (electronPath.includes('.vscode-test')) {
 		return 'release';
 	}
@@ -172,10 +230,9 @@ function detectBuildMode(electronPath) {
 
 /**
  * Return a human-readable label for a build mode.
- * @param {'dev' | 'production' | 'release'} mode
- * @returns {string}
+
  */
-function buildModeLabel(mode) {
+function buildModeLabel(mode: 'dev' | 'production' | 'release'): string {
 	switch (mode) {
 		case 'dev': return 'development (unbundled)';
 		case 'production': return 'production (bundled, local)';
@@ -194,7 +251,7 @@ function buildModeLabel(mode) {
  * release builds, minus minification and mangling.
  */
 function buildProductionBuild() {
-	const product = require(path.join(ROOT, 'product.json'));
+
 	const platform = process.platform;
 	const arch = process.arch;
 	const destDir = path.join(ROOT, '..', `VSCode-${platform}-${arch}`);
@@ -202,7 +259,6 @@ function buildProductionBuild() {
 	console.log('[chat-simulation] Building local production package (gulp vscode)...');
 	console.log('[chat-simulation] This may take a few minutes on the first run.');
 
-	const { execSync } = require('child_process');
 	try {
 		execSync('pnpm run gulp vscode', {
 			cwd: ROOT,
@@ -214,7 +270,7 @@ function buildProductionBuild() {
 		console.warn('[chat-simulation] gulp vscode exited with errors (see above). Checking if executable was still produced...');
 	}
 
-	/** @type {string} */
+
 	let electronPath;
 	if (platform === 'darwin') {
 		electronPath = path.join(destDir, `${product.nameLong}.app`, 'Contents', 'MacOS', product.nameShort);
@@ -236,7 +292,7 @@ function buildProductionBuild() {
 	// set that flag so we bake them in.
 	const overridesPath = path.join(ROOT, 'product.overrides.json');
 	if (fs.existsSync(overridesPath)) {
-		/** @type {string} */
+
 		let appDir;
 		if (platform === 'darwin') {
 			appDir = path.join(destDir, `${product.nameLong}.app`, 'Contents', 'Resources', 'app');
@@ -257,18 +313,15 @@ function buildProductionBuild() {
 	return electronPath;
 }
 
-/**
- * @typedef {{ type: 'fraction', value: number } | { type: 'absolute', value: number }} MetricThreshold
- */
+type MetricThreshold = { type: 'fraction'; value: number } | { type: 'absolute'; value: number };
 
 /**
  * Parse a metric threshold value from config.
  * - A number is treated as a fraction (e.g. 0.2 = 20%).
  * - A string like "100ms" or "5" is treated as an absolute delta.
- * @param {number | string} raw
- * @returns {MetricThreshold}
+
  */
-function parseMetricThreshold(raw) {
+function parseMetricThreshold(raw: number | string): MetricThreshold {
 	if (typeof raw === 'number') {
 		return { type: 'fraction', value: raw };
 	}
@@ -283,11 +336,9 @@ function parseMetricThreshold(raw) {
 /**
  * Get the regression threshold for a specific metric.
  * Uses per-metric override from config if available, otherwise the global threshold.
- * @param {{ threshold: number, metricThresholds?: Record<string, number | string> }} opts
- * @param {string} metric
- * @returns {MetricThreshold}
+
  */
-function getMetricThreshold(opts, metric) {
+function getMetricThreshold(opts: Options, metric: string): MetricThreshold {
 	const raw = opts.metricThresholds?.[metric];
 	if (raw !== undefined) {
 		return parseMetricThreshold(raw);
@@ -297,12 +348,9 @@ function getMetricThreshold(opts, metric) {
 
 /**
  * Check whether a change exceeds the threshold.
- * @param {MetricThreshold} threshold
- * @param {number} change - fractional change (e.g. 0.5 = 50% increase)
- * @param {number} absoluteDelta - absolute difference (cur.median - bas.median)
- * @returns {boolean}
+
  */
-function exceedsThreshold(threshold, change, absoluteDelta) {
+function exceedsThreshold(threshold: MetricThreshold, change: number, absoluteDelta: number): boolean {
 	if (threshold.type === 'absolute') {
 		return absoluteDelta > threshold.value;
 	}
@@ -311,61 +359,55 @@ function exceedsThreshold(threshold, change, absoluteDelta) {
 
 // -- Metrics -----------------------------------------------------------------
 
-/**
- * @typedef {{
- *   timeToUIUpdated: number,
- *   timeToFirstToken: number,
- *   timeToComplete: number,
- *   timeToRenderComplete: number,
- *   instructionCollectionTime: number,
- *   agentInvokeTime: number,
- *   heapUsedBefore: number,
- *   heapUsedAfter: number,
- *   heapDelta: number,
- *   heapDeltaPostGC: number,
- *   majorGCs: number,
- *   minorGCs: number,
- *   gcDurationMs: number,
- *   layoutCount: number,
- *   layoutDurationMs: number,
- *   recalcStyleCount: number,
- *   forcedReflowCount: number,
- *   longTaskCount: number,
- *   longAnimationFrameCount: number,
- *   longAnimationFrameTotalMs: number,
- *   frameCount: number,
- *   compositeLayers: number,
- *   paintCount: number,
- *   hasInternalMarks: boolean,
- *   responseHasContent: boolean,
- *   internalFirstToken: number,
- *   profilePath: string,
- *   tracePath: string,
- *   snapshotPath: string,
- *   extHostHeapUsedBefore: number,
- *   extHostHeapUsedAfter: number,
- *   extHostHeapDelta: number,
- *   extHostHeapDeltaPostGC: number,
- *   extHostProfilePath: string,
- *   extHostSnapshotPath: string,
- * }} RunMetrics
- */
+interface RunMetrics {
+	timeToUIUpdated: number;
+	timeToFirstToken: number;
+	timeToComplete: number;
+	timeToRenderComplete: number;
+	instructionCollectionTime: number;
+	agentInvokeTime: number;
+	heapUsedBefore: number;
+	heapUsedAfter: number;
+	heapDelta: number;
+	heapDeltaPostGC: number;
+	majorGCs: number;
+	minorGCs: number;
+	gcDurationMs: number;
+	layoutCount: number;
+	layoutDurationMs: number;
+	recalcStyleCount: number;
+	forcedReflowCount: number;
+	longTaskCount: number;
+	longAnimationFrameCount: number;
+	longAnimationFrameTotalMs: number;
+	frameCount: number;
+	compositeLayers: number;
+	paintCount: number;
+	hasInternalMarks: boolean;
+	responseHasContent: boolean;
+	internalFirstToken: number;
+	profilePath: string;
+	tracePath: string;
+	snapshotPath: string;
+	extHostHeapUsedBefore: number;
+	extHostHeapUsedAfter: number;
+	extHostHeapDelta: number;
+	extHostHeapDeltaPostGC: number;
+	extHostProfilePath: string;
+	extHostSnapshotPath: string;
+}
 
 // -- Single run --------------------------------------------------------------
 
-/**
- * @param {string} electronPath
- * @param {string} scenario
- * @param {{ url: string, requestCount: () => number, waitForRequests: (n: number, ms: number) => Promise<void>, completionCount: () => number, waitForCompletion: (n: number, ms: number) => Promise<void> }} mockServer
- * @param {boolean} verbose
- * @param {string} runIndex
- * @param {string} runDir - timestamped run directory for diagnostics
- * @param {'baseline' | 'test'} role - whether this is a baseline or test run
- * @param {Record<string, any>} [settingsOverrides] - custom VS Code settings
- * @param {{ heapSnapshots?: boolean }} [runOpts] - additional run options
- * @returns {Promise<RunMetrics>}
- */
-async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, runDir, role, settingsOverrides, runOpts) {
+async function getHeapUsage(inspector: Awaited<ReturnType<typeof connectToExtHostInspector>>) {
+	const result = await inspector.send('Runtime.getHeapUsage');
+	if (!result || typeof result !== 'object' || !('usedSize' in result) || typeof result.usedSize !== 'number') {
+		throw new Error('Invalid inspector heap usage');
+	}
+	return { usedSize: result.usedSize };
+}
+
+async function runOnce(electronPath: string, scenario: string, mockServer: MockLlmServerHandle, verbose: boolean, runIndex: string, runDir: string, role: 'baseline' | 'test', settingsOverrides?: Record<string, unknown>, runOpts?: Pick<Options, 'heapSnapshots' | 'gcObjectStats'>): Promise<RunMetrics> {
 	const takeHeapSnapshots = runOpts?.heapSnapshots ?? false;
 	const { userDataDir, extDir, logsDir } = prepareRunDir(runIndex, mockServer, settingsOverrides);
 	const isDevBuild = !electronPath.includes('.vscode-test') && !electronPath.includes('VSCode-');
@@ -410,12 +452,9 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 	const window = vscode.page;
 
 	// Declared outside try so the finally block can clean up
-	/** @type {{ send: (method: string, params?: any) => Promise<any>, on: (event: string, listener: (params: any) => void) => void, close: () => void } | null} */
-	let extHostInspector = null;
-	/** @type {{ usedSize: number, totalSize: number } | null} */
-	let extHostHeapBefore = null;
-	/** @type {Omit<RunMetrics, 'majorGCs' | 'minorGCs' | 'gcDurationMs' | 'longTaskCount' | 'longAnimationFrameCount' | 'longAnimationFrameTotalMs' | 'timeToUIUpdated' | 'timeToFirstToken' | 'timeToComplete' | 'timeToRenderComplete' | 'layoutDurationMs' | 'instructionCollectionTime' | 'agentInvokeTime' | 'hasInternalMarks' | 'internalFirstToken'> | null} */
-	let partialMetrics = null;
+	let extHostInspector: Awaited<ReturnType<typeof connectToExtHostInspector>> | null = null;
+	let extHostHeapBefore: { usedSize: number } | null = null;
+	let partialMetrics: Omit<RunMetrics, 'majorGCs' | 'minorGCs' | 'gcDurationMs' | 'longTaskCount' | 'longAnimationFrameCount' | 'longAnimationFrameTotalMs' | 'timeToUIUpdated' | 'timeToFirstToken' | 'timeToComplete' | 'timeToRenderComplete' | 'layoutDurationMs' | 'instructionCollectionTime' | 'agentInvokeTime' | 'hasInternalMarks' | 'internalFirstToken'> | null = null;
 	// Timing vars hoisted for access in post-close trace parsing
 	let submitTime = 0;
 	let firstResponseTime = 0;
@@ -427,7 +466,7 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 
 		const cdp = await window.context().newCDPSession(window);
 		await cdp.send('Performance.enable');
-		const heapBefore = /** @type {any} */ (await cdp.send('Runtime.getHeapUsage'));
+		const heapBefore = await cdp.send('Runtime.getHeapUsage');
 
 		const metricsBefore = await cdp.send('Performance.getMetrics');
 
@@ -469,7 +508,7 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 			await extHostInspector.send('HeapProfiler.enable');
 			await extHostInspector.send('Profiler.enable');
 			await extHostInspector.send('Profiler.start');
-			extHostHeapBefore = await extHostInspector.send('Runtime.getHeapUsage');
+			extHostHeapBefore = await getHeapUsage(extHostInspector);
 			if (verbose && extHostHeapBefore) {
 				console.log(`  [ext-host] Heap before: ${Math.round(extHostHeapBefore.usedSize / 1024 / 1024)}MB`);
 			}
@@ -505,14 +544,12 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 		}, chatEditorSel);
 
 		const hasDriver = await window.evaluate(() =>
-			// @ts-ignore
 			!!globalThis.driver?.typeInEditor
 		).catch(() => false);
 
 		if (hasDriver) {
 			await window.evaluate(({ selector, text }) => {
-				// @ts-ignore
-				return globalThis.driver.typeInEditor(selector, text);
+				return globalThis.driver!.typeInEditor(selector, text);
 			}, { selector: actualInputSelector, text: chatMessage });
 		} else {
 			// Fallback: click the input element and use pressSequentially
@@ -575,8 +612,7 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 			// Type the follow-up message
 			if (hasDriver) {
 				await window.evaluate(({ selector, text }) => {
-					// @ts-ignore
-					return globalThis.driver.typeInEditor(selector, text);
+					return globalThis.driver!.typeInEditor(selector, text);
 				}, { selector: actualInputSelector, text: userTurn.message });
 			} else {
 				await window.click(actualInputSelector);
@@ -625,7 +661,7 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 		}
 
 		// Stop CPU profiler and save the profile
-		const { profile } = /** @type {any} */ (await cdp.send('Profiler.stop'));
+		const { profile } = await cdp.send('Profiler.stop');
 		const profilePath = path.join(runDiagDir, 'profile.cpuprofile');
 		fs.writeFileSync(profilePath, JSON.stringify(profile));
 		if (verbose) {
@@ -695,7 +731,7 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 			console.log(`  [debug] Render stabilized: ${renderCompleteTime - responseCompleteTime}ms after stream complete`);
 		}
 
-		const heapAfter = /** @type {any} */ (await cdp.send('Runtime.getHeapUsage'));
+		const heapAfter = await cdp.send('Runtime.getHeapUsage');
 		const metricsAfter = await cdp.send('Performance.getMetrics');
 
 		// -- Extension host metrics (non-snapshot) ---------------------------
@@ -711,6 +747,9 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 
 				// Stop CPU profiler and save
 				const extProfile = await extHostInspector.send('Profiler.stop');
+				if (!extProfile || typeof extProfile !== 'object' || !('profile' in extProfile)) {
+					throw new Error('Missing inspector profile');
+				}
 				extHostProfilePath = path.join(runDiagDir, 'exthost-profile.cpuprofile');
 				fs.writeFileSync(extHostProfilePath, JSON.stringify(extProfile.profile));
 				if (verbose) {
@@ -718,7 +757,7 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 				}
 
 				// Heap usage after interaction
-				const extHostHeapAfter = await extHostInspector.send('Runtime.getHeapUsage');
+				const extHostHeapAfter = await getHeapUsage(extHostInspector);
 				extHostHeapUsedAfter = Math.round(extHostHeapAfter.usedSize / 1024 / 1024);
 				extHostHeapDelta = extHostHeapUsedAfter - extHostHeapUsedBefore;
 
@@ -726,7 +765,7 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 				try {
 					await extHostInspector.send('Runtime.evaluate', { expression: 'gc()', awaitPromise: false, includeCommandLineAPI: true });
 					await new Promise(r => setTimeout(r, 200));
-					const extHostHeapPostGC = await extHostInspector.send('Runtime.getHeapUsage');
+					const extHostHeapPostGC = await getHeapUsage(extHostInspector);
 					extHostHeapDeltaPostGC = Math.round(extHostHeapPostGC.usedSize / 1024 / 1024) - extHostHeapUsedBefore;
 				} catch {
 					extHostHeapDeltaPostGC = -1;
@@ -751,8 +790,8 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 			snapshotPromises.push((async () => {
 				const p = path.join(runDiagDir, 'heap.heapsnapshot');
 				await cdp.send('HeapProfiler.enable');
-				const chunks = /** @type {string[]} */ ([]);
-				cdp.on('HeapProfiler.addHeapSnapshotChunk', (/** @type {any} */ params) => {
+				const chunks: string[] = [];
+				cdp.on('HeapProfiler.addHeapSnapshotChunk', (params) => {
 					chunks.push(params.chunk);
 				});
 				await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
@@ -764,9 +803,11 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 			if (extHostInspector && extHostHeapBefore) {
 				snapshotPromises.push((async () => {
 					const p = path.join(runDiagDir, 'exthost-heap.heapsnapshot');
-					const chunks = /** @type {string[]} */ ([]);
-					extHostInspector.on('HeapProfiler.addHeapSnapshotChunk', (/** @type {any} */ params) => {
-						chunks.push(params.chunk);
+					const chunks: string[] = [];
+					extHostInspector.on('HeapProfiler.addHeapSnapshotChunk', (params) => {
+						if (params && typeof params === 'object' && 'chunk' in params && typeof params.chunk === 'string') {
+							chunks.push(params.chunk);
+						}
 					});
 					await extHostInspector.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
 					fs.writeFileSync(p, chunks.join(''));
@@ -795,9 +836,8 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 
 		// Store partial metrics here so we can combine with trace data after close.
 
-		/** @param {any} r @param {string} name */
-		function getMetric(r, name) {
-			const e = r.metrics?.find((/** @type {any} */ m) => m.name === name);
+		function getMetric(r: typeof metricsBefore, name: string) {
+			const e = r.metrics?.find((m) => m.name === name);
 			return e ? e.value : 0;
 		}
 
@@ -812,7 +852,7 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 				try {
 					await cdp.send('Runtime.evaluate', { expression: 'gc()', awaitPromise: false, includeCommandLineAPI: true });
 					await new Promise(r => setTimeout(r, 200));
-					const heapPostGC = /** @type {any} */ (await cdp.send('Runtime.getHeapUsage'));
+					const heapPostGC = await cdp.send('Runtime.getHeapUsage');
 					return Math.round((heapPostGC.usedSize - heapBefore.usedSize) / 1024 / 1024);
 				} catch {
 					return -1; // gc() not available in this build
@@ -844,8 +884,7 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 	}
 
 	// Read the trace file written by VS Code on exit via --trace-startup-file
-	/** @type {Array<any>} */
-	let traceEvents = [];
+	let traceEvents: TraceEvent[] = [];
 	try {
 		const traceData = JSON.parse(fs.readFileSync(tracePath, 'utf-8'));
 		traceEvents = traceData.traceEvents || [];
@@ -860,7 +899,7 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 		.map(e => ({ name: e.name, startTime: e.ts / 1000 }));
 
 	if (verbose && chatMarks.length > 0) {
-		console.log(`  [trace] chatMarks (${chatMarks.length}): ${chatMarks.map((/** @type {any} */ m) => m.name.split('/').slice(-1)[0]).join(', ')}`);
+		console.log(`  [trace] chatMarks (${chatMarks.length}): ${chatMarks.map((m) => m.name.split('/').slice(-1)[0]).join(', ')}`);
 	}
 
 	// Parse timing — prefer internal code/chat/* marks (precise, in-process)
@@ -880,7 +919,7 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 	for (const event of traceEvents) {
 		const isGC = event.cat === 'v8.gc'
 			|| event.cat === 'devtools.timeline,v8'
-			|| (typeof event.cat === 'string' && event.cat.split(',').some((/** @type {string} */ c) => {
+			|| (typeof event.cat === 'string' && event.cat.split(',').some((c: string) => {
 				const t = c.trim();
 				return t === 'v8.gc' || t === 'disabled-by-default-v8.gc' || t === 'disabled-by-default-v8.gc_stats';
 			}));
@@ -913,14 +952,13 @@ async function runOnce(electronPath, scenario, mockServer, verbose, runIndex, ru
 	let longAnimationFrameCount = 0;
 	let longAnimationFrameTotalMs = 0;
 	{
-		/** @type {Map<number, number>} */
-		const frameStarts = new Map();
+		const frameStarts: Map<number, number> = new Map();
 		for (const event of traceEvents) {
 			if (event.cat === 'devtools.timeline' && event.name === 'AnimationFrame') {
 				if (event.ph === 's') {
 					frameStarts.set(event.id, event.ts);
 				} else if (event.ph === 'f' && frameStarts.has(event.id)) {
-					const durationMs = (event.ts - /** @type {number} */(frameStarts.get(event.id))) / 1000;
+					const durationMs = (event.ts - (frameStarts.get(event.id)!)) / 1000;
 					frameStarts.delete(event.id);
 					if (durationMs > 50) {
 						longAnimationFrameCount++;
@@ -954,10 +992,9 @@ const GITHUB_REPO = 'https://github.com/microsoft/vscode';
  * - Commit SHAs link to the commit page.
  * - Semver versions link to the release tag page.
  * - Everything else (e.g. "baseline", "dev (local)") is returned as inline code.
- * @param {string} label
- * @returns {string}
+
  */
-function formatBuildLink(label) {
+function formatBuildLink(label: string): string {
 	if (/^[0-9a-f]{7,40}$/.test(label)) {
 		const short = label.substring(0, 7);
 		return `[\`${short}\`](${GITHUB_REPO}/commit/${label})`;
@@ -971,12 +1008,10 @@ function formatBuildLink(label) {
 /**
  * Build a GitHub compare link between two build identifiers, if both are
  * commit-like or version-like references.  Returns empty string otherwise.
- * @param {string} base
- * @param {string} test
- * @returns {string}
+
  */
-function formatCompareLink(base, test) {
-	const isRef = (/** @type {string} */ v) => /^[0-9a-f]{7,40}$/.test(v) || /^\d+\.\d+\.\d+/.test(v);
+function formatCompareLink(base: string, test: string): string {
+	const isRef = (v: string) => /^[0-9a-f]{7,40}$/.test(v) || /^\d+\.\d+\.\d+/.test(v);
 	if (!isRef(base) || !isRef(test)) {
 		return '';
 	}
@@ -987,11 +1022,9 @@ function formatCompareLink(base, test) {
  * Generate a detailed Markdown summary table for CI.
  * Printed to stdout and written to ci-summary.md.
  *
- * @param {Record<string, any>} jsonReport
- * @param {Record<string, any> | null} baseline
- * @param {{ threshold: number, metricThresholds?: Record<string, number | string>, runs: number, baselineBuild?: string, build?: string }} opts
+
  */
-function generateCISummary(jsonReport, baseline, opts) {
+function generateCISummary(jsonReport: Report, baseline: Report | null, opts: Options) {
 	const baseLabel = opts.baselineBuild || 'baseline';
 	const testBuildMode = jsonReport.buildMode || 'dev';
 	const testLabel = testBuildMode === 'dev' ? 'dev (local)'
@@ -1018,23 +1051,21 @@ function generateCISummary(jsonReport, baseline, opts) {
 		['gcDurationMs', 'memory', 'ms'],
 		['extHostHeapDelta', 'extHost', 'MB'],
 		['extHostHeapDeltaPostGC', 'extHost', 'MB'],
-	];
+	] as const;
 	const regressionMetricNames = new Set(['timeToFirstToken', 'timeToComplete', 'layoutDurationMs', 'forcedReflowCount', 'longTaskCount']);
 
 	const lines = [];
 	const scenarios = Object.keys(jsonReport.scenarios);
 
 	// -- Collect verdicts per scenario/metric --------------------------------
-	/** @type {Map<string, { metric: string, verdict: string, change: number, pValue: string, basStr: string, curStr: string }[]>} */
-	const scenarioVerdicts = new Map();
+	const scenarioVerdicts: Map<string, { metric: string; verdict: string; change: number; pValue: string; basStr: string; curStr: string }[]> = new Map();
 	let totalRegressions = 0;
 	let totalImprovements = 0;
 
 	for (const scenario of scenarios) {
 		const current = jsonReport.scenarios[scenario];
 		const base = baseline?.scenarios?.[scenario];
-		/** @type {{ metric: string, verdict: string, change: number, pValue: string, basStr: string, curStr: string }[]} */
-		const verdicts = [];
+		const verdicts: { metric: string; verdict: string; change: number; pValue: string; basStr: string; curStr: string }[] = [];
 
 		if (base) {
 			for (const [metric, group, unit] of allMetrics) {
@@ -1045,8 +1076,8 @@ function generateCISummary(jsonReport, baseline, opts) {
 				const change = bas.median !== 0 ? (cur.median - bas.median) / bas.median : 0;
 				const isRegressionMetric = regressionMetricNames.has(metric);
 
-				const curRaw = (current.rawRuns || []).map((/** @type {any} */ r) => r[metric]).filter((/** @type {any} */ v) => v >= 0);
-				const basRaw = (base.rawRuns || []).map((/** @type {any} */ r) => r[metric]).filter((/** @type {any} */ v) => v >= 0);
+				const curRaw = (current.rawRuns || []).map((r) => r[metric]).filter((v) => v >= 0);
+				const basRaw = (base.rawRuns || []).map((r) => r[metric]).filter((v) => v >= 0);
 				const ttest = welchTTest(basRaw, curRaw);
 				const pStr = ttest ? `${ttest.pValue}` : 'n/a';
 
@@ -1133,7 +1164,7 @@ function generateCISummary(jsonReport, baseline, opts) {
 
 	for (const scenario of scenarios) {
 		const verdicts = scenarioVerdicts.get(scenario) || [];
-		const get = (/** @type {string} */ m) => verdicts.find(v => v.metric === m);
+		const get = (m: string) => verdicts.find(v => v.metric === m);
 
 		const ttft = get('timeToFirstToken');
 		const complete = get('timeToComplete');
@@ -1141,13 +1172,13 @@ function generateCISummary(jsonReport, baseline, opts) {
 		const styles = get('recalcStyleCount');
 		const loaf = get('longAnimationFrameCount');
 
-		const fmtCell = (/** @type {{ change: number, verdict: string } | undefined} */ v) => {
+		const fmtCell = (v: { change: number; verdict: string } | undefined) => {
 			if (!v) { return '\u2014'; }
 			const pct = `${v.change > 0 ? '+' : ''}${(v.change * 100).toFixed(0)}%`;
 			return pct;
 		};
 
-		const fmtVerdict = (/** @type {{ verdict: string, change: number }[]} */ vs) => {
+		const fmtVerdict = (vs: { verdict: string; change: number }[]) => {
 			const hasRegression = vs.some(v => v.verdict === 'REGRESSION');
 			const hasImproved = vs.some(v => v.verdict === 'improved');
 			if (hasRegression) { return '\u274C Regressed'; }
@@ -1155,8 +1186,8 @@ function generateCISummary(jsonReport, baseline, opts) {
 			return '\u2705 OK';
 		};
 
-		const keyVerdicts = [ttft, complete, layouts, styles, loaf].filter(Boolean);
-		const rowVerdict = fmtVerdict(/** @type {any[]} */(keyVerdicts));
+		const keyVerdicts = [ttft, complete, layouts, styles, loaf].filter(v => v !== undefined);
+		const rowVerdict = fmtVerdict(keyVerdicts);
 
 		lines.push(`| ${scenario} | ${getScenarioDescription(scenario)} | ${fmtCell(ttft)} | ${fmtCell(complete)} | ${fmtCell(layouts)} | ${fmtCell(styles)} | ${fmtCell(loaf)} | ${rowVerdict} |`);
 	}
@@ -1245,7 +1276,7 @@ function generateCISummary(jsonReport, baseline, opts) {
 		const runs = current.rawRuns || [];
 		for (let i = 0; i < runs.length; i++) {
 			const r = runs[i];
-			const round2 = (/** @type {number} */ v) => Math.round(v * 100) / 100;
+			const round2 = (v: number) => Math.round(v * 100) / 100;
 			lines.push(`| ${i + 1} | ${round2(r.timeToFirstToken)} | ${r.timeToComplete} | ${r.layoutCount} | ${r.recalcStyleCount} | ${r.longAnimationFrameCount ?? '-'} | ${r.longAnimationFrameTotalMs !== null && r.longAnimationFrameTotalMs !== undefined ? round2(r.longAnimationFrameTotalMs) : '-'} | ${r.frameCount ?? '-'} | ${r.heapDelta} | ${r.hasInternalMarks ? 'yes' : 'no'} |`);
 		}
 		lines.push('');
@@ -1261,7 +1292,7 @@ function generateCISummary(jsonReport, baseline, opts) {
 			const runs = base.rawRuns || [];
 			for (let i = 0; i < runs.length; i++) {
 				const r = runs[i];
-				const round2 = (/** @type {number} */ v) => Math.round(v * 100) / 100;
+				const round2 = (v: number) => Math.round(v * 100) / 100;
 				lines.push(`| ${i + 1} | ${round2(r.timeToFirstToken)} | ${r.timeToComplete} | ${r.layoutCount} | ${r.recalcStyleCount} | ${r.longAnimationFrameCount ?? '-'} | ${r.longAnimationFrameTotalMs !== null && r.longAnimationFrameTotalMs !== undefined ? round2(r.longAnimationFrameTotalMs) : '-'} | ${r.frameCount ?? '-'} | ${r.heapDelta} | ${r.hasInternalMarks ? 'yes' : 'no'} |`);
 			}
 			lines.push('');
@@ -1275,10 +1306,8 @@ function generateCISummary(jsonReport, baseline, opts) {
 
 // -- Cleanup on SIGINT/SIGTERM -----------------------------------------------
 
-/** @type {{ close: () => Promise<void> } | null} */
-let activeVSCode = null;
-/** @type {{ close: () => Promise<void> } | null} */
-let activeMockServer = null;
+let activeVSCode: { close: () => Promise<void> } | null = null;
+let activeMockServer: { close: () => Promise<void> } | null = null;
 
 function installSignalHandlers() {
 	const cleanup = async () => {
@@ -1296,9 +1325,9 @@ function installSignalHandlers() {
 /**
  * Remove large diagnostic files (heap snapshots, CPU profiles, traces) from
  * a run's metrics to free disk space.  Keeps the JSON results data intact.
- * @param {RunMetrics} metrics
+
  */
-function cleanupRunDiagnostics(metrics) {
+function cleanupRunDiagnostics(metrics: RunMetrics) {
 	const filesToDelete = [
 		metrics.profilePath,
 		metrics.tracePath,
@@ -1320,10 +1349,9 @@ function cleanupRunDiagnostics(metrics) {
 /**
  * Clean up diagnostics for all scenarios that did NOT regress.
  * Keeps diagnostics for regressed scenarios so they can be investigated.
- * @param {Record<string, RunMetrics[]>} allResults - test results by scenario
- * @param {Set<string>} regressedScenarios - scenarios that regressed
+
  */
-function cleanupNonRegressedDiagnostics(allResults, regressedScenarios) {
+function cleanupNonRegressedDiagnostics(allResults: Record<string, RunMetrics[]>, regressedScenarios: Set<string>) {
 	for (const [scenario, runs] of Object.entries(allResults)) {
 		if (regressedScenarios.has(scenario)) {
 			continue;
@@ -1342,7 +1370,6 @@ async function main() {
 
 	installSignalHandlers();
 
-	const { startServer } = require('./common/mock-llm-server.ts');
 	const mockServer = await startServer(0);
 	activeMockServer = mockServer;
 	console.log(`[chat-simulation] Mock LLM server: ${mockServer.url}`);
@@ -1353,13 +1380,13 @@ async function main() {
 			console.error(`[chat-simulation] Resume file not found: ${opts.resume}`);
 			process.exit(1);
 		}
-		const prevResults = JSON.parse(fs.readFileSync(opts.resume, 'utf-8'));
+		const prevResults: Report = JSON.parse(fs.readFileSync(opts.resume, 'utf-8'));
 		const prevDir = path.dirname(opts.resume);
 
 		// Find the associated baseline JSON in the same directory
-		const baselineFiles = fs.readdirSync(prevDir).filter((/** @type {string} */ f) => f.startsWith('baseline-') && f.endsWith('.json'));
+		const baselineFiles = fs.readdirSync(prevDir).filter((f: string) => f.startsWith('baseline-') && f.endsWith('.json'));
 		const baselineFile = baselineFiles.length > 0 ? path.join(prevDir, baselineFiles[0]) : null;
-		const prevBaseline = baselineFile ? JSON.parse(fs.readFileSync(baselineFile, 'utf-8')) : null;
+		const prevBaseline: Report | null = baselineFile ? JSON.parse(fs.readFileSync(baselineFile, 'utf-8')) : null;
 
 		// Determine which scenarios to resume (default: all from previous run)
 		const resumeScenarios = opts.scenarios.length > 0
@@ -1422,21 +1449,17 @@ async function main() {
 			}
 
 			// Recompute stats with merged data
-			const sd = /** @type {any} */ ({ runs: prevTestRuns.length, timing: {}, memory: {}, rendering: {}, extHost: {}, rawRuns: prevTestRuns });
-			for (const [metric, group] of METRIC_DEFS) { sd[group][metric] = robustStats(prevTestRuns.map((/** @type {any} */ r) => r[metric])); }
-			prevResults.scenarios[scenario] = sd;
+			prevResults.scenarios[scenario] = summarizeScenario(prevTestRuns);
 
 			if (prevBaseline?.scenarios?.[scenario]) {
-				const bsd = /** @type {any} */ ({ runs: prevBaseRuns.length, timing: {}, memory: {}, rendering: {}, extHost: {}, rawRuns: prevBaseRuns });
-				for (const [metric, group] of METRIC_DEFS) { bsd[group][metric] = robustStats(prevBaseRuns.map((/** @type {any} */ r) => r[metric])); }
-				prevBaseline.scenarios[scenario] = bsd;
+				prevBaseline.scenarios[scenario] = summarizeScenario(prevBaseRuns);
 			}
 			console.log(`[chat-simulation]   Merged: test n=${prevTestRuns.length}${prevBaseRuns.length > 0 ? `, baseline n=${prevBaseRuns.length}` : ''}`);
 			console.log('');
 		}
 
 		// Write updated files back
-		prevResults.runsPerScenario = Math.max(prevResults.runsPerScenario || 0, ...Object.values(prevResults.scenarios).map((/** @type {any} */ s) => s.runs));
+		prevResults.runsPerScenario = Math.max(prevResults.runsPerScenario || 0, ...Object.values(prevResults.scenarios).map((s) => s.runs));
 		prevResults.lastResumed = new Date().toISOString();
 		fs.writeFileSync(opts.resume, JSON.stringify(prevResults, null, 2));
 		console.log(`[chat-simulation] Updated results: ${opts.resume}`);
@@ -1487,7 +1510,7 @@ async function main() {
 	// For version strings this downloads; for local paths it resolves directly.
 	const isBaselineVersionString = opts.baselineBuild && isVersionString(opts.baselineBuild);
 	const isBaselineLocalPath = opts.baselineBuild && !isBaselineVersionString;
-	/** @type {string | undefined} */
+
 	let baselineElectronPath;
 	if (isBaselineLocalPath) {
 		baselineElectronPath = await resolveBuild(opts.baselineBuild);
@@ -1530,10 +1553,10 @@ async function main() {
 		if (cachedBaseline?.baselineBuildVersion === opts.baselineBuild) {
 			// Check if the cache covers all requested scenarios
 			const cachedScenarios = new Set(Object.keys(cachedBaseline.scenarios || {}));
-			const missingScenarios = opts.scenarios.filter((/** @type {string} */ s) => !cachedScenarios.has(s));
+			const missingScenarios = opts.scenarios.filter((s: string) => !cachedScenarios.has(s));
 
 			// Also check if cached scenarios have fewer runs than requested
-			const shortScenarios = opts.scenarios.filter((/** @type {string} */ s) => {
+			const shortScenarios = opts.scenarios.filter((s: string) => {
 				const cached = cachedBaseline.scenarios?.[s];
 				return cached && (cached.rawRuns?.length || 0) < opts.runs;
 			});
@@ -1548,15 +1571,14 @@ async function main() {
 					console.log(`[chat-simulation] Cached baseline missing scenarios: ${missingScenarios.join(', ')}`);
 				}
 				if (shortScenarios.length > 0) {
-					console.log(`[chat-simulation] Cached baseline needs more runs for: ${shortScenarios.map((/** @type {string} */ s) => `${s} (${cachedBaseline.scenarios[s].rawRuns?.length || 0}/${opts.runs})`).join(', ')}`);
+					console.log(`[chat-simulation] Cached baseline needs more runs for: ${shortScenarios.map((s: string) => `${s} (${cachedBaseline.scenarios[s].rawRuns?.length || 0}/${opts.runs})`).join(', ')}`);
 				}
 				console.log(`[chat-simulation] Running baseline for ${scenariosToRun.length} scenario(s)...`);
 				const baselineExePath = baselineElectronPath || await resolveBuild(opts.baselineBuild);
 				for (const scenario of scenariosToRun) {
 					const existingRuns = cachedBaseline.scenarios?.[scenario]?.rawRuns || [];
 					const runsNeeded = opts.runs - existingRuns.length;
-					/** @type {RunMetrics[]} */
-					const newResults = [];
+					const newResults: RunMetrics[] = [];
 					for (let i = 0; i < runsNeeded; i++) {
 						try {
 							const m = await runOnce(baselineExePath, scenario, mockServer, opts.verbose, `baseline-${scenario}-${existingRuns.length + i}`, runDir, 'baseline', baselineSettings, { heapSnapshots: opts.heapSnapshots, gcObjectStats: opts.gcObjectStats });
@@ -1568,9 +1590,7 @@ async function main() {
 					}
 					const allRuns = [...existingRuns, ...newResults];
 					if (allRuns.length > 0) {
-						const sd = /** @type {any} */ ({ runs: allRuns.length, timing: {}, memory: {}, rendering: {}, extHost: {}, rawRuns: allRuns });
-						for (const [metric, group] of METRIC_DEFS) { sd[group][metric] = robustStats(allRuns.map((/** @type {any} */ r) => r[metric])); }
-						cachedBaseline.scenarios[scenario] = sd;
+						cachedBaseline.scenarios[scenario] = summarizeScenario(allRuns);
 					}
 				}
 				cachedBaseline.runsPerScenario = opts.runs;
@@ -1583,11 +1603,9 @@ async function main() {
 		} else {
 			const baselineExePath = baselineElectronPath || await resolveBuild(opts.baselineBuild);
 			console.log(`[chat-simulation] Benchmarking baseline build (${baselineLabel})...`);
-			/** @type {Record<string, RunMetrics[]>} */
-			const baselineResults = {};
+			const baselineResults: Record<string, RunMetrics[]> = {};
 			for (const scenario of opts.scenarios) {
-				/** @type {RunMetrics[]} */
-				const results = [];
+				const results: RunMetrics[] = [];
 				for (let i = 0; i < opts.runs; i++) {
 					try {
 						const m = await runOnce(baselineExePath, scenario, mockServer, opts.verbose, `baseline-${scenario}-${i}`, runDir, 'baseline', baselineSettings, { heapSnapshots: opts.heapSnapshots, gcObjectStats: opts.gcObjectStats });
@@ -1599,17 +1617,15 @@ async function main() {
 				}
 				if (results.length > 0) { baselineResults[scenario] = results; }
 			}
-			const baselineReport = {
+			const baselineReport: Report = {
 				timestamp: new Date().toISOString(),
 				baselineBuildVersion: opts.baselineBuild,
 				platform: process.platform,
 				runsPerScenario: opts.runs,
-				scenarios: /** @type {Record<string, any>} */ ({}),
+				scenarios: {},
 			};
 			for (const [scenario, results] of Object.entries(baselineResults)) {
-				const sd = /** @type {any} */ ({ runs: results.length, timing: {}, memory: {}, rendering: {}, extHost: {}, rawRuns: results });
-				for (const [metric, group] of METRIC_DEFS) { sd[group][metric] = robustStats(results.map(r => /** @type {any} */(r)[metric])); }
-				baselineReport.scenarios[scenario] = sd;
+				baselineReport.scenarios[scenario] = summarizeScenario(results);
 			}
 			fs.writeFileSync(baselineJsonPath, JSON.stringify(baselineReport, null, 2));
 			// Cache at the top level for reuse across runs (version strings only)
@@ -1649,9 +1665,9 @@ async function main() {
 			console.log('[chat-simulation]     pnpm run perf:chat --production-build');
 		}
 		if (!opts.ci && !opts.force) {
-			const readline = require('readline');
+
 			const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-			const answer = await new Promise(resolve => rl.question('[chat-simulation] Continue anyway? [y/N] ', resolve));
+			const answer = await rl.question('[chat-simulation] Continue anyway? [y/N] ');
 			rl.close();
 			if (String(answer).toLowerCase() !== 'y') {
 				console.log('[chat-simulation] Aborted.');
@@ -1662,14 +1678,12 @@ async function main() {
 	}
 	console.log('');
 
-	/** @type {Record<string, RunMetrics[]>} */
-	const allResults = {};
+	const allResults: Record<string, RunMetrics[]> = {};
 	let anyFailed = false;
 
 	for (const scenario of opts.scenarios) {
 		console.log(`[chat-simulation] === Scenario: ${scenario} ===`);
-		/** @type {RunMetrics[]} */
-		const results = [];
+		const results: RunMetrics[] = [];
 		for (let i = 0; i < opts.runs; i++) {
 			console.log(`[chat-simulation]   Run ${i + 1}/${opts.runs}...`);
 			try {
@@ -1727,18 +1741,16 @@ async function main() {
 
 	// -- JSON output -----------------------------------------------------
 	const jsonPath = path.join(runDir, 'results.json');
-	const jsonReport = /** @type {{ timestamp: string, platform: NodeJS.Platform, runsPerScenario: number, buildMode: string, mismatchedBuildMode: boolean, scenarios: Record<string, any>, _resultsPath?: string }} */ ({
+	const jsonReport: Report = {
 		timestamp: new Date().toISOString(),
 		platform: process.platform,
 		runsPerScenario: opts.runs,
 		buildMode: testBuildMode,
 		mismatchedBuildMode: !!isMismatchedBuildMode,
-		scenarios: /** @type {Record<string, any>} */ ({}),
-	});
+		scenarios: {},
+	};
 	for (const [scenario, results] of Object.entries(allResults)) {
-		const sd = /** @type {any} */ ({ runs: results.length, timing: {}, memory: {}, rendering: {}, extHost: {}, rawRuns: results });
-		for (const [metric, group] of METRIC_DEFS) { sd[group][metric] = robustStats(results.map(r => /** @type {any} */(r)[metric])); }
-		jsonReport.scenarios[scenario] = sd;
+		jsonReport.scenarios[scenario] = summarizeScenario(results);
 	}
 	fs.writeFileSync(jsonPath, JSON.stringify(jsonReport, null, 2));
 	jsonReport._resultsPath = jsonPath;
@@ -1767,17 +1779,14 @@ async function main() {
 /**
  * Print baseline comparison and exit with code 1 if regressions found.
  * Returns the set of scenario IDs that regressed.
- * @param {Record<string, any>} jsonReport
- * @param {{ threshold: number, metricThresholds?: Record<string, number | string>, baseline?: string, ci?: boolean, resume?: string, build?: string, baselineBuild?: string, runs: number, cleanupDiagnostics?: boolean }} opts
- * @returns {Promise<Set<string>>}
+
  */
-async function printComparison(jsonReport, opts) {
+async function printComparison(jsonReport: Report, opts: Options): Promise<Set<string>> {
 	let regressionFound = false;
 	let inconclusiveFound = false;
-	/** @type {Set<string>} */
-	const regressedScenarios = new Set();
+	const regressedScenarios: Set<string> = new Set();
 	if (opts.baseline && fs.existsSync(opts.baseline)) {
-		const baseline = JSON.parse(fs.readFileSync(opts.baseline, 'utf-8'));
+		const baseline: Report = JSON.parse(fs.readFileSync(opts.baseline, 'utf-8'));
 		console.log('');
 		console.log(`[chat-simulation] =========== Baseline Comparison (threshold: ${(opts.threshold * 100).toFixed(0)}%) ===========`);
 		console.log(`[chat-simulation] Baseline: ${baseline.baselineBuildVersion || baseline.timestamp}`);
@@ -1795,7 +1804,7 @@ async function printComparison(jsonReport, opts) {
 			['layoutDurationMs', 'rendering', 'ms'],
 			['forcedReflowCount', 'rendering', ''],
 			['longTaskCount', 'rendering', ''],
-		];
+		] as const;
 		// Informational metrics — shown in comparison but don't trigger failure.
 		// layoutCount / recalcStyleCount are informational on purpose: they are
 		// inflated by CSS animations (compositor-driven, cheap) and don't reflect
@@ -1809,15 +1818,14 @@ async function printComparison(jsonReport, opts) {
 			['gcDurationMs', 'memory', 'ms'],
 			['extHostHeapDelta', 'extHost', 'MB'],
 			['extHostHeapDeltaPostGC', 'extHost', 'MB'],
-		];
+		] as const;
 
 		for (const scenario of Object.keys(jsonReport.scenarios)) {
 			const current = jsonReport.scenarios[scenario];
 			const base = baseline.scenarios?.[scenario];
 			if (!base) { console.log(`  ${scenario}: (no baseline)`); continue; }
 
-			/** @type {string[]} */
-			const diffs = [];
+			const diffs: string[] = [];
 			let scenarioRegression = false;
 
 			for (const [metric, group, unit] of regressionMetrics) {
@@ -1828,8 +1836,8 @@ async function printComparison(jsonReport, opts) {
 				const pct = `${change > 0 ? '+' : ''}${(change * 100).toFixed(1)}%`;
 
 				// Statistical significance via Welch's t-test on raw run values
-				const curRaw = (current.rawRuns || []).map((/** @type {any} */ r) => r[metric]).filter((/** @type {any} */ v) => v >= 0);
-				const basRaw = (base.rawRuns || []).map((/** @type {any} */ r) => r[metric]).filter((/** @type {any} */ v) => v >= 0);
+				const curRaw = (current.rawRuns || []).map((r) => r[metric]).filter((v) => v >= 0);
+				const basRaw = (base.rawRuns || []).map((r) => r[metric]).filter((v) => v >= 0);
 				const ttest = welchTTest(basRaw, curRaw);
 
 				const metricThreshold = getMetricThreshold(opts, metric);
@@ -1883,14 +1891,14 @@ async function printComparison(jsonReport, opts) {
 				const current = jsonReport.scenarios[scenario];
 				const base = baseline.scenarios?.[scenario];
 				if (!base) { continue; }
-				for (const [metric, group] of [['timeToFirstToken', 'timing'], ['timeToComplete', 'timing'], ['layoutCount', 'rendering'], ['recalcStyleCount', 'rendering']]) {
-					const curRaw = (current.rawRuns || []).map((/** @type {any} */ r) => r[metric]).filter((/** @type {any} */ v) => v >= 0);
-					const basRaw = (base.rawRuns || []).map((/** @type {any} */ r) => r[metric]).filter((/** @type {any} */ v) => v >= 0);
+				for (const metric of ['timeToFirstToken', 'timeToComplete', 'layoutCount', 'recalcStyleCount'] as const) {
+					const curRaw = (current.rawRuns || []).map((r) => r[metric]).filter((v) => v >= 0);
+					const basRaw = (base.rawRuns || []).map((r) => r[metric]).filter((v) => v >= 0);
 					if (curRaw.length < 2 || basRaw.length < 2) { continue; }
-					const meanA = basRaw.reduce((/** @type {number} */ s, /** @type {number} */ v) => s + v, 0) / basRaw.length;
-					const meanB = curRaw.reduce((/** @type {number} */ s, /** @type {number} */ v) => s + v, 0) / curRaw.length;
-					const varA = basRaw.reduce((/** @type {number} */ s, /** @type {number} */ v) => s + (v - meanA) ** 2, 0) / (basRaw.length - 1);
-					const varB = curRaw.reduce((/** @type {number} */ s, /** @type {number} */ v) => s + (v - meanB) ** 2, 0) / (curRaw.length - 1);
+					const meanA = basRaw.reduce((s: number, v: number) => s + v, 0) / basRaw.length;
+					const meanB = curRaw.reduce((s: number, v: number) => s + v, 0) / curRaw.length;
+					const varA = basRaw.reduce((s: number, v: number) => s + (v - meanA) ** 2, 0) / (basRaw.length - 1);
+					const varB = curRaw.reduce((s: number, v: number) => s + (v - meanB) ** 2, 0) / (curRaw.length - 1);
 					const pooledSD = Math.sqrt((varA + varB) / 2);
 					if (pooledSD === 0) { continue; }
 					const d = Math.abs(meanB - meanA) / pooledSD;
@@ -1911,15 +1919,13 @@ async function printComparison(jsonReport, opts) {
 
 	// -- CI summary ------------------------------------------------------
 	if (opts.ci) {
-		const ciBaseline = opts.baseline && fs.existsSync(opts.baseline)
+		const ciBaseline: Report | null = opts.baseline && fs.existsSync(opts.baseline)
 			? JSON.parse(fs.readFileSync(opts.baseline, 'utf-8'))
 			: null;
 		const summary = generateCISummary(jsonReport, ciBaseline, {
-			threshold: opts.threshold,
-			metricThresholds: opts.metricThresholds,
+			...opts,
 			runs: jsonReport.runsPerScenario || opts.runs,
 			baselineBuild: ciBaseline?.baselineBuildVersion || opts.baselineBuild,
-			build: opts.build,
 		});
 
 		// Write to file for GitHub Actions $GITHUB_STEP_SUMMARY

@@ -4,4 +4,4 @@ tsconfig*.json
 **/*.tsbuildinfo
 esbuild*.mts
 package-lock.json
-syntaxes/generateTMLanguage.js
+syntaxes/generateTMLanguage.mts
