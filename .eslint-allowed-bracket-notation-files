@@ -8,8 +8,6 @@ src/vs/platform/agentHost/test/node/codex/codexModelRefresh.test.ts
 src/vs/platform/agentHost/test/node/codex/codexPrewarmEviction.test.ts
 src/vs/platform/agentHost/test/node/copilotAgent.test.ts
 src/vs/platform/agentHost/test/node/copilotAgentSession.test.ts
-src/vs/platform/agentHost/test/node/sshHostKeyVerification.test.ts
-src/vs/platform/agentHost/test/node/sshRemoteAgentHostService.test.ts
 src/vs/sessions/test/browser/chatGroupsView.test.ts
 src/vs/workbench/contrib/chat/test/browser/agentSessions/agentHostChatInputPicker.test.ts
 src/vs/workbench/contrib/chat/test/browser/voiceClient/voiceSessionController.test.ts

@@ -1440,8 +1440,12 @@ export class SSHRemoteAgentHostMainService extends Disposable implements ISSHRem
 		}, resolved);
 	}
 
+	protected get userSSHConfigPath(): string {
+		return join(os.homedir(), '.ssh', 'config');
+	}
+
 	async listSSHConfigHosts(): Promise<string[]> {
-		const configPath = join(os.homedir(), '.ssh', 'config');
+		const configPath = this.userSSHConfigPath;
 		try {
 			const content = await fsp.readFile(configPath, 'utf-8');
 			return this._parseSSHConfigHosts(content, dirname(configPath));
@@ -1452,8 +1456,8 @@ export class SSHRemoteAgentHostMainService extends Disposable implements ISSHRem
 	}
 
 	async ensureUserSSHConfig(): Promise<URI> {
-		const sshDir = join(os.homedir(), '.ssh');
-		const configPath = join(sshDir, 'config');
+		const configPath = this.userSSHConfigPath;
+		const sshDir = dirname(configPath);
 		const isPosix = process.platform !== 'win32';
 		try {
 			await fsp.mkdir(sshDir, { recursive: true, mode: isPosix ? 0o700 : undefined });
@@ -1477,7 +1481,7 @@ export class SSHRemoteAgentHostMainService extends Disposable implements ISSHRem
 
 	async listSSHConfigFiles(): Promise<URI[]> {
 		const isWindows = process.platform === 'win32';
-		const userConfigPath = join(os.homedir(), '.ssh', 'config');
+		const userConfigPath = this.userSSHConfigPath;
 		const systemConfigPath = isWindows
 			? join(process.env['ProgramData'] ?? 'C:\\ProgramData', 'ssh', 'ssh_config')
 			: '/etc/ssh/ssh_config';
