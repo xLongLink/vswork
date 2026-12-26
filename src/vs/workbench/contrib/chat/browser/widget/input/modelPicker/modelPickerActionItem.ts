@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import type { URI } from '../../../../../../../base/common/uri.js';
 import { getActiveWindow } from '../../../../../../../base/browser/dom.js';
 import { IManagedHoverContent } from '../../../../../../../base/browser/ui/hover/hover.js';
 import { getBaseLayerHoverDelegate } from '../../../../../../../base/browser/ui/hover/hoverDelegate2.js';
@@ -64,14 +65,7 @@ export interface IModelPickerDelegate {
 	 */
 	getComparisonModels?(): ILanguageModelChatMetadataAndIdentifier[];
 	getPresentationOptions(): IModelPickerPresentationOptions;
-	/**
-	 * The id of the current chat session, used to correlate model-picker
-	 * changes with the session in telemetry. Matches the `chatSessionId`
-	 * reported by other chat telemetry events (e.g. the chat request event).
-	 * Returns `undefined` when no session is active.
-	 */
-	getChatSessionId?(): string | undefined;
-	getAgentSessionId?(): string | undefined;
+	getSessionResource?(): URI | undefined;
 	getProvider?(): string | undefined;
 	/**
 	 * The session type (harness) the picker selects models for. Used to scope
