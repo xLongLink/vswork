@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { cp } from '@vscode/fs-copyfile';
 import TelemetryReporter from '@vscode/extension-telemetry';
 import { uniqueNamesGenerator, adjectives, animals, colors, NumberDictionary } from '@joaomoreno/unique-names-generator';
 import * as fs from 'fs';
@@ -2166,6 +2165,7 @@ export class Repository implements Disposable {
 			}
 
 			const startTime = performance.now();
+			const cp = process.platform === 'darwin' ? (await import('@vscode/fs-copyfile')).cp : fsPromises.cp;
 			const limiter = new Limiter<boolean>(15);
 
 			// Copy files and folders
