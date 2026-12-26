@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, suite, test } from 'node:test';
-import { findMissingNativeOptionalDep } from '../../azure-pipelines/common/checkNativeOptionalDeps.ts';
+import { findMissingNativeOptionalDep } from '../checkNativeOptionalDeps.ts';
 
 suite('findMissingNativeOptionalDep', () => {
 

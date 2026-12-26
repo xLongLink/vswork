@@ -20,7 +20,7 @@
  *    5. Dedupe when the same pkg surfaces from both sources.
  *--------------------------------------------------------------------------------------------*/
 
-import { computeUnaccounted } from './merge-notices.js';
+import { computeUnaccounted } from './merge-notices.ts';
 
 interface NoticeEntry {
 	name: string;

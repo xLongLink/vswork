@@ -20,7 +20,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { collectInstalledPackages } from './scan-licenses.js';
+import { collectInstalledPackages } from './scan-licenses.ts';
 
 let passed = 0;
 let failed = 0;

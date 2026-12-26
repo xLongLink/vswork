@@ -11,7 +11,7 @@
  *  showing coverage gaps, extras, duplicates, and license breakdown.
  *
  *  Usage:
- *    npx tsx build/azure-pipelines/oss/audit-notices.ts --notice <path> --repo .
+ *    npx tsx build/tools/oss/audit-notices.ts --notice <path> --repo .
  *
  *  --notice   Path to ThirdPartyNotices.txt (or .new.txt)
  *  --repo     Path to the repo root (defaults to cwd)
@@ -19,9 +19,9 @@
 
 import fs from 'fs';
 import path from 'path';
-import { parseNoticeFile, type NoticeEntry } from './parse-notices.js';
-import { parseArgs } from './utils.js';
-import { readPnpmLockfileImporters } from './pnpm-lockfile.js';
+import { parseNoticeFile, type NoticeEntry } from './parse-notices.ts';
+import { parseArgs } from './utils.ts';
+import { readPnpmLockfileImporters } from './pnpm-lockfile.ts';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -476,7 +476,7 @@ function main(): void {
 	const args = parseArgs(process.argv.slice(2));
 
 	if (!args['notice']) {
-		console.error('Usage: npx tsx build/azure-pipelines/oss/audit-notices.ts --notice <path> [--repo <path>]');
+		console.error('Usage: npx tsx build/tools/oss/audit-notices.ts --notice <path> [--repo <path>]');
 		console.error('');
 		console.error('  --notice   Path to ThirdPartyNotices.txt');
 		console.error('  --repo     Path to the repo root (defaults to cwd)');

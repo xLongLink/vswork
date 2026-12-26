@@ -20,7 +20,7 @@
  *       package-lock.json URL (no token), rejecting non-GitHub/missing inputs.
  *--------------------------------------------------------------------------------------------*/
 
-import { readBuiltInExtensionNames, enumerateLockfileProdDeps, readBuiltInExtensionManifest, builtInExtensionLockfileUrl } from './scan-licenses.js';
+import { readBuiltInExtensionNames, enumerateLockfileProdDeps, readBuiltInExtensionManifest, builtInExtensionLockfileUrl } from './scan-licenses.ts';
 
 let passed = 0;
 let failed = 0;

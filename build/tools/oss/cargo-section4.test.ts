@@ -19,7 +19,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { isSpdxStub, parseCargoLock, getCrateRepository, crateLicenseRefs } from './scan-licenses.js';
+import { isSpdxStub, parseCargoLock, getCrateRepository, crateLicenseRefs } from './scan-licenses.ts';
 
 let passed = 0;
 let failed = 0;
@@ -100,8 +100,7 @@ check('real: whitespace only', isSpdxStub('   \n  ') === false);
 
 // -- 2. parseCargoLock --------------------------------------------------------
 console.log('parseCargoLock:');
-// Run from the oss dir (build/azure-pipelines/oss): repo root is three levels up.
-const repoRoot = path.resolve(process.cwd(), '..', '..', '..');
+const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
 const cliLockPath = path.join(repoRoot, 'cli', 'Cargo.lock');
 const win32LockPath = path.join(repoRoot, 'build', 'win32', 'Cargo.lock');
 const shimLockPath = path.join(repoRoot, 'copilot_shim', 'Cargo.lock');

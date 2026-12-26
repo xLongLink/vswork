@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { suite, test } from 'node:test';
-import { EsrpDownloadMonitor, getEsrpDownloadStallOptions, getEsrpDownloadTempFiles, MAX_ESRP_DOWNLOAD_STALL_RESUBMISSIONS, runWithEsrpDownloadResubmission, runWithEsrpDownloadStallGuard } from '../../azure-pipelines/common/sign.ts';
+import { EsrpDownloadMonitor, getEsrpDownloadStallOptions, getEsrpDownloadTempFiles, MAX_ESRP_DOWNLOAD_STALL_RESUBMISSIONS, runWithEsrpDownloadResubmission, runWithEsrpDownloadStallGuard } from '../../lib/signing/sign.ts';
 
 const MB = 1024 * 1024;
 const options = { windowMs: 60_000, minBytesPerSecond: 1 * MB };

@@ -16,7 +16,7 @@
  *       none reuses the cached text; parent fallback and empty last-resort.
  *--------------------------------------------------------------------------------------------*/
 
-import { ARCH_SUFFIX_RE, isArchPackageName, isShippedArch, npmLicenseId, familyText, parentTextIfCompatible } from './scan-licenses.js';
+import { ARCH_SUFFIX_RE, isArchPackageName, isShippedArch, npmLicenseId, familyText, parentTextIfCompatible } from './scan-licenses.ts';
 
 let passed = 0;
 let failed = 0;

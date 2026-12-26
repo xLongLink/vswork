@@ -16,7 +16,7 @@
  *    4. Names that aren't license files.
  *--------------------------------------------------------------------------------------------*/
 
-import { pickLicenseFileName } from './scan-licenses.js';
+import { pickLicenseFileName } from './scan-licenses.ts';
 
 let passed = 0;
 let failed = 0;

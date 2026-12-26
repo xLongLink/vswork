@@ -38,7 +38,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$ossDir     = Join-Path $RepoRoot 'build\azure-pipelines\oss'
+$ossDir     = Join-Path $RepoRoot 'build\tools\oss'
 $cglicenses = Join-Path $RepoRoot 'cglicenses.json'
 $extNotices = Join-Path $OutDir 'ext-notices.txt'
 $presence   = "$extNotices.presence.json"

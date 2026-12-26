@@ -218,8 +218,7 @@ function getPnpmProductionDependencies(folder: string): IProductionDependency[] 
 }
 
 /**
- * Returns the folders of the distro's npm dependencies that `build/azure-pipelines/distro/mixin-npm.ts`
- * copied into `folder`: each dependency of the distro folder's `package.json`, at
+ * Returns the folders of the distro's npm dependencies copied into `folder`: each dependency of the distro folder's `package.json`, at
  * `folder/node_modules/<name>`, where the product loads it from. Only the copies that exist are
  * returned. The distro folder's own `node_modules` is not needed: CI's node_modules caches don't
  * contain `.build`, so after a cache hit only the copies are there.

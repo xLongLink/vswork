@@ -26,7 +26,7 @@ if errorlevel 1 (
 
     echo Ensuring Ubuntu runs with WSL2
     REM Converting a distribution that already runs on WSL2 fails, so only convert it when needed.
-    pwsh -NoProfile -Command "Import-Module '%SCRIPT_DIR%..\..\..\build\azure-pipelines\common\wsl.psm1'; $result = Invoke-WslExe -ArgumentList '--list', '--verbose'; if ($result.ExitCode -eq 0 -and $result.Output -match '(?m)^[*]?\s*Ubuntu\s+\S+\s+2\s*$') { exit 0 } else { exit 1 }"
+    pwsh -NoProfile -Command "Import-Module '%SCRIPT_DIR%..\..\..\build\win32\wsl.psm1'; $result = Invoke-WslExe -ArgumentList '--list', '--verbose'; if ($result.ExitCode -eq 0 -and $result.Output -match '(?m)^[*]?\s*Ubuntu\s+\S+\s+2\s*$') { exit 0 } else { exit 1 }"
     if errorlevel 1 (
         call :run_wsl --set-version Ubuntu 2
         if errorlevel 1 (
@@ -57,10 +57,10 @@ REM ============================================================================
 :install_wsl
 
 REM The agents' Windows Server 2022 image only has the inbox WSL, without a WSL2 kernel. Install the release pinned in
-REM build/checksums/wsl.txt instead, see build/azure-pipelines/common/wsl.psm1.
+REM build/checksums/wsl.txt instead, see build/win32/wsl.psm1.
 if not defined WSL_INSTALLER_CACHE_DIR set "WSL_INSTALLER_CACHE_DIR=%TEMP%\wsl-installer"
 echo Installing the current WSL
-pwsh -NoProfile -ExecutionPolicy Bypass -Command "Import-Module '%SCRIPT_DIR%..\..\..\build\azure-pipelines\common\wsl.psm1'; Install-Wsl -CacheDirectory $env:WSL_INSTALLER_CACHE_DIR"
+pwsh -NoProfile -ExecutionPolicy Bypass -Command "Import-Module '%SCRIPT_DIR%..\..\..\build\win32\wsl.psm1'; Install-Wsl -CacheDirectory $env:WSL_INSTALLER_CACHE_DIR"
 if errorlevel 1 (
     echo ##vso[task.logissue type=warning]Installing the current WSL failed, so the WSL sanity tests may not run.
 )

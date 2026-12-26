@@ -231,11 +231,11 @@ src/vs/sessions/electron-browser/sessions.ts
 src/vs/sessions/test/browser/chatGroupsView.test.ts
 
 # Build, CI, and scripts (48 files)
-build/azure-pipelines/common/sign-win32.ts
-build/azure-pipelines/common/sign.ts
-build/azure-pipelines/oss/audit-notices.ts
-build/azure-pipelines/oss/merge-notices.ts
-build/azure-pipelines/oss/scan-licenses.ts
+build/lib/signing/sign-win32.ts
+build/lib/signing/sign.ts
+build/tools/oss/audit-notices.ts
+build/tools/oss/merge-notices.ts
+build/tools/oss/scan-licenses.ts
 build/darwin/create-dmg.ts
 build/darwin/create-universal-app.ts
 build/darwin/sign-server.ts
