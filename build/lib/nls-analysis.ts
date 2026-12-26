@@ -112,6 +112,10 @@ export function analyzeLocalizeCalls(
 	contents: string,
 	functionName: 'localize' | 'localize2'
 ): ILocalizeCall[] {
+	if (!contents.includes('/nls') || !contents.includes(functionName)) {
+		return [];
+	}
+
 	const filename = 'file.ts';
 	const options: ts.CompilerOptions = { noResolve: true };
 	const serviceHost = new SingleFileServiceHost(options, filename, contents);

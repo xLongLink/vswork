@@ -14,14 +14,14 @@ const fileHeader = `/*!--------------------------------------------------------
  * Copyright (C) Microsoft Corporation. All rights reserved.
  *--------------------------------------------------------*/`;
 
-export function getBundleOptions(minify: boolean, platform: 'neutral' | 'node'): esbuild.BuildOptions {
+export function getBundleOptions(minify: boolean, platform: 'neutral' | 'node', sourceMaps = true): esbuild.BuildOptions {
 	return {
 		bundle: true,
 		format: 'esm',
 		platform,
 		target: ['es2024'],
 		packages: 'external',
-		sourcemap: 'linked',
+		sourcemap: sourceMaps ? 'linked' : false,
 		sourcesContent: true,
 		minify,
 		treeShaking: true,
@@ -43,7 +43,7 @@ export function getBundleOptions(minify: boolean, platform: 'neutral' | 'node'):
 }
 
 /** Blink widens and rehashes the decoded startup script when it encounters a character above U+00FF. */
-export function assertOneByteStartupBundle(file: string, code: string, readSourceMap: () => string): void {
+export function assertOneByteStartupBundle(file: string, code: string, readSourceMap?: () => string): void {
 	const match = /[\u0100-\u{10FFFF}]/u.exec(code);
 	if (!match) {
 		return;
@@ -53,8 +53,8 @@ export function assertOneByteStartupBundle(file: string, code: string, readSourc
 	const line = lines.length;
 	const column = lines[line - 1].length;
 	const generated = `${path.relative(process.cwd(), file)}:${line}:${column + 1}`;
-	const original = new SourceMapConsumer(JSON.parse(readSourceMap())).originalPositionFor({ line, column });
-	const location = original.source
+	const original = readSourceMap && new SourceMapConsumer(JSON.parse(readSourceMap())).originalPositionFor({ line, column });
+	const location = original?.source
 		? `${path.relative(process.cwd(), path.resolve(path.dirname(file), original.source))}:${original.line}:${original.column + 1} (${generated})`
 		: generated;
 	const point = match[0].codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0');
