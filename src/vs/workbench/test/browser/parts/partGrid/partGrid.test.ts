@@ -628,7 +628,7 @@ suite('Part Grid', () => {
 	});
 
 	function usePointerClock() {
-		// Advance polling synchronously so native window focus events cannot interrupt synthetic pointer sequences.
+		// Advance timers synchronously so native window focus events cannot interrupt synthetic pointer sequences.
 		const clock = sinon.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		disposables.add(toDisposable(() => clock.restore()));
 		return clock;
@@ -1167,6 +1167,7 @@ suite('Part Grid', () => {
 	});
 
 	test('the cards that make way are laid out for real where they go, as large as where they were while they slide, and as before once Escape put them back', async () => {
+		const clock = usePointerClock();
 		const { grid, container, cellOf } = await createRowOfThree(true);
 		const target = grid.previewArrangement('c', { location: { edge: Direction.Down } })!.get('a')!;
 		const laidOut = (id: string) => { const card = cellOf(id).querySelector<HTMLElement>('.part-grid-card')!; return [card.offsetWidth, card.offsetHeight]; };
@@ -1175,10 +1176,10 @@ suite('Part Grid', () => {
 		// c to the bottom edge of the window: a goes wider and lower
 		dragCard(container, 'c', [[450, 596]], { hold: true });
 		const sliding = laidOut('a');
-		await timeout(PART_GRID_REFLOW_DURATION + 60);
+		clock.tick(PART_GRID_REFLOW_DURATION + 60);
 		const slid = laidOut('a');
 		pressEscape();
-		await timeout(PART_GRID_REFLOW_DURATION + 80);
+		clock.tick(PART_GRID_REFLOW_DURATION + 80);
 		pointer(mainWindow.document.body, 'pointerup', 450, 596);
 
 		assert.deepStrictEqual({ sliding, slid, afterEscape: laidOut('a'), shape: grid.describe() }, {
