@@ -39,7 +39,6 @@ import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextke
 import { TaskDefinitionRegistry } from '../common/taskDefinitionRegistry.js';
 import { TerminalMenuBarGroup } from '../../terminal/browser/terminalMenus.js';
 import { isString } from '../../../../base/common/types.js';
-import { promiseWithResolvers } from '../../../../base/common/async.js';
 
 import { TerminalContextKeys } from '../../terminal/common/terminalContextKey.js';
 import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
@@ -87,7 +86,7 @@ export class TaskStatusBarContributions extends Disposable implements IWorkbench
 						this._activeTasksCount++;
 						if (this._activeTasksCount === 1) {
 							if (!promise) {
-								({ promise, resolve } = promiseWithResolvers<void>());
+								({ promise, resolve } = Promise.withResolvers<void>());
 							}
 						}
 						break;
