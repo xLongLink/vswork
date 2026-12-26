@@ -115,8 +115,8 @@ suite('Telemetry unit tests', function () {
 
 		// Note: keys use dots before sanitizeKeys() is called
 		assert.strictEqual(telemetryData.properties['copilot.trackingId'], 'test-tracking-id');
-		assert.strictEqual(telemetryData.properties['organizations_list'], 'org1,org2');
-		assert.strictEqual(telemetryData.properties['enterprise_list'], '12345,67890');
+		assert.strictEqual(telemetryData.properties.organizations_list, 'org1,org2');
+		assert.strictEqual(telemetryData.properties.enterprise_list, '12345,67890');
 	});
 
 	test('TelemetryData omits enterprise_list when undefined', async function () {
@@ -137,8 +137,8 @@ suite('Telemetry unit tests', function () {
 
 		// Note: keys use dots before sanitizeKeys() is called
 		assert.strictEqual(telemetryData.properties['copilot.trackingId'], 'test-tracking-id');
-		assert.strictEqual(telemetryData.properties['organizations_list'], 'org1,org2');
-		assert.strictEqual(telemetryData.properties['enterprise_list'], undefined);
+		assert.strictEqual(telemetryData.properties.organizations_list, 'org1,org2');
+		assert.strictEqual(telemetryData.properties.enterprise_list, undefined);
 	});
 
 	test('createTrackingIdGetter returns undefined when no token is available', function () {

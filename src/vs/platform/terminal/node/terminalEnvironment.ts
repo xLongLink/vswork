@@ -89,7 +89,7 @@ export async function getShellIntegrationInjection(
 	};
 
 	if (options.shellIntegration.nonce) {
-		envMixin['VSCODE_NONCE'] = options.shellIntegration.nonce;
+		envMixin.VSCODE_NONCE = options.shellIntegration.nonce;
 	}
 	// Temporarily pass list of hardcoded env vars for shell env api
 	const scopedDownShellEnvs = ['PATH', 'VIRTUAL_ENV', 'HOME', 'SHELL', 'PWD'];
@@ -97,17 +97,17 @@ export async function getShellIntegrationInjection(
 		if (isWindows) {
 			const enableWindowsEnvReporting = options.windowsUseConptyDll || windowsBuildNumber >= 22631 && shell !== 'bash.exe';
 			if (enableWindowsEnvReporting) {
-				envMixin['VSCODE_SHELL_ENV_REPORTING'] = scopedDownShellEnvs.join(',');
+				envMixin.VSCODE_SHELL_ENV_REPORTING = scopedDownShellEnvs.join(',');
 			}
 		} else {
-			envMixin['VSCODE_SHELL_ENV_REPORTING'] = scopedDownShellEnvs.join(',');
+			envMixin.VSCODE_SHELL_ENV_REPORTING = scopedDownShellEnvs.join(',');
 		}
 	}
 
 	// Windows
 	if (isWindows) {
 		if (shell === 'pwsh.exe' || shell === 'powershell.exe') {
-			envMixin['VSCODE_A11Y_MODE'] = options.isScreenReaderOptimized ? '1' : '0';
+			envMixin.VSCODE_A11Y_MODE = options.isScreenReaderOptimized ? '1' : '0';
 
 			if (!originalArgs || arePwshImpliedArgs(originalArgs)) {
 				newArgs = shellIntegrationArgs.get(ShellIntegrationExecutable.WindowsPwsh);
@@ -119,13 +119,13 @@ export async function getShellIntegrationInjection(
 			}
 			newArgs = [...newArgs];
 			newArgs[newArgs.length - 1] = format(newArgs[newArgs.length - 1], shellIntegrationScriptRoot, '');
-			envMixin['VSCODE_STABLE'] = productService.quality === 'stable' ? '1' : '0';
+			envMixin.VSCODE_STABLE = productService.quality === 'stable' ? '1' : '0';
 			return { type, newArgs, envMixin };
 		} else if (shell === 'bash.exe') {
 			if (!originalArgs || originalArgs.length === 0) {
 				newArgs = shellIntegrationArgs.get(ShellIntegrationExecutable.Bash);
 			} else if (areZshBashFishLoginArgs(originalArgs)) {
-				envMixin['VSCODE_SHELL_LOGIN'] = '1';
+				envMixin.VSCODE_SHELL_LOGIN = '1';
 				addEnvMixinPathPrefix(options, envMixin, shell);
 				newArgs = shellIntegrationArgs.get(ShellIntegrationExecutable.Bash);
 			}
@@ -134,7 +134,7 @@ export async function getShellIntegrationInjection(
 			}
 			newArgs = [...newArgs]; // Shallow clone the array to avoid setting the default array
 			newArgs[newArgs.length - 1] = format(newArgs[newArgs.length - 1], shellIntegrationScriptRoot);
-			envMixin['VSCODE_STABLE'] = productService.quality === 'stable' ? '1' : '0';
+			envMixin.VSCODE_STABLE = productService.quality === 'stable' ? '1' : '0';
 			return { type, newArgs, envMixin };
 		}
 		logService.warn(`Shell integration cannot be enabled for executable "${shellLaunchConfig.executable}" and args`, shellLaunchConfig.args);
@@ -147,7 +147,7 @@ export async function getShellIntegrationInjection(
 			if (!originalArgs || originalArgs.length === 0) {
 				newArgs = shellIntegrationArgs.get(ShellIntegrationExecutable.Bash);
 			} else if (areZshBashFishLoginArgs(originalArgs)) {
-				envMixin['VSCODE_SHELL_LOGIN'] = '1';
+				envMixin.VSCODE_SHELL_LOGIN = '1';
 				addEnvMixinPathPrefix(options, envMixin, shell);
 				newArgs = shellIntegrationArgs.get(ShellIntegrationExecutable.Bash);
 			}
@@ -156,7 +156,7 @@ export async function getShellIntegrationInjection(
 			}
 			newArgs = [...newArgs]; // Shallow clone the array to avoid setting the default array
 			newArgs[newArgs.length - 1] = format(newArgs[newArgs.length - 1], shellIntegrationScriptRoot);
-			envMixin['VSCODE_STABLE'] = productService.quality === 'stable' ? '1' : '0';
+			envMixin.VSCODE_STABLE = productService.quality === 'stable' ? '1' : '0';
 			return { type, newArgs, envMixin };
 		}
 		case 'fish': {
@@ -190,7 +190,7 @@ export async function getShellIntegrationInjection(
 			}
 			newArgs = [...newArgs]; // Shallow clone the array to avoid setting the default array
 			newArgs[newArgs.length - 1] = format(newArgs[newArgs.length - 1], shellIntegrationScriptRoot, '');
-			envMixin['VSCODE_STABLE'] = productService.quality === 'stable' ? '1' : '0';
+			envMixin.VSCODE_STABLE = productService.quality === 'stable' ? '1' : '0';
 			return { type, newArgs, envMixin };
 		}
 		case 'zsh': {
@@ -249,9 +249,9 @@ export async function getShellIntegrationInjection(
 					}
 				}
 			}
-			envMixin['ZDOTDIR'] = zdotdir;
+			envMixin.ZDOTDIR = zdotdir;
 			const userZdotdir = env?.ZDOTDIR ?? os.homedir() ?? `~`;
-			envMixin['USER_ZDOTDIR'] = userZdotdir;
+			envMixin.USER_ZDOTDIR = userZdotdir;
 			const filesToCopy: IShellIntegrationConfigInjection['filesToCopy'] = [];
 			filesToCopy.push({
 				source: path.join(shellIntegrationScriptRoot, 'shellIntegration-rc.zsh'),
@@ -307,7 +307,7 @@ function addEnvMixinPathPrefix(options: ITerminalProcessOptions, envMixin: IProc
 
 		// Add to the environment mixin to be applied in the shell integration script
 		if (prependToPath.length > 0) {
-			envMixin['VSCODE_PATH_PREFIX'] = prependToPath.join('');
+			envMixin.VSCODE_PATH_PREFIX = prependToPath.join('');
 		}
 	}
 }

@@ -164,7 +164,7 @@ Registry.as<IConfigurationRegistry>(ConfigExt.Configuration).registerConfigurati
 class DisposableTracking {
 	static readonly Id = 'perf.disposableTracking';
 	constructor(@IEnvironmentService envService: IEnvironmentService) {
-		if (!envService.isBuilt && !envService.extensionTestsLocationURI && !env['VSCODE_DEV_DISABLE_DISPOSABLE_TRACKING']) {
+		if (!envService.isBuilt && !envService.extensionTestsLocationURI && !env.VSCODE_DEV_DISABLE_DISPOSABLE_TRACKING) {
 			setDisposableTracker(new GCBasedDisposableTracker());
 		}
 	}

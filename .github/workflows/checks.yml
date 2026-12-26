@@ -10,7 +10,6 @@ on:
       - '**/pnpm-lock.yaml'
       - '**/pnpm-workspace.yaml'
       - '**/.pnpmfile.mjs'
-      - '.nvmrc'
       - 'build/npm/**'
       - 'build/checksums/**'
       - 'build/next/**'
@@ -30,68 +29,75 @@ on:
 permissions:
   contents: read
 
+env:
+  # The merge commit can include a newer base than the pull_request event reports.
+  BASE_SHA: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+
 concurrency:
   group: checks-${{ github.event_name }}-${{ github.ref }}-${{ inputs.revision }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  tests:
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: ${{ fromJSON(github.event_name == 'push' && !inputs.revision && '["cache"]' || '["quality","node","electron","integration","extensions"]') }}
-    name: ${{ matrix.suite }}
+  prepare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 30
     env:
-      BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      SUITE: ${{ matrix.suite }}
-      AGENT_HOST_TEST_PROFILE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
+      CACHE_ONLY: ${{ github.event_name == 'push' && !inputs.revision }}
+    outputs:
+      lightweight: ${{ steps.scope.outputs.lightweight }}
+      build: ${{ steps.scope.outputs.build }}
+      client: ${{ steps.scope.outputs.client }}
+      artcraft: ${{ steps.scope.outputs.artcraft }}
+      node: ${{ steps.node.outputs.node-version }}
+      suites: ${{ steps.matrix.outputs.suites }}
+      selected: ${{ steps.select.outcome == 'success' }}
+      artifact: ${{ steps.install.outputs.artifact }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - id: node
+        uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: package.json
       - name: Classify changes
         id: scope
         if: env.BASE_SHA != ''
-        run: node build/ci/scope.ts "$BASE_SHA" "$SUITE"
+        run: node build/ci/scope.ts "$BASE_SHA"
       - name: Validate GitHub workflows
-        if: matrix.suite == 'quality' && (steps.scope.outputs.workflows == 'true' || env.BASE_SHA == '')
+        if: steps.scope.outputs.workflows == 'true' || env.BASE_SHA == ''
         run: |
           curl --retry 3 -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.9/actionlint_1.7.9_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
           echo "233b280d05e100837f4af1433c7b40a5dcb306e3aa68fb4f17f8a7f45a7df7b4  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -shellcheck=''
       - name: Cache Ripple
-        if: steps.scope.outputs.skip != 'true' && (matrix.suite == 'cache' || (env.BASE_SHA != '' && (matrix.suite == 'node' || matrix.suite == 'electron' || matrix.suite == 'integration')))
+        if: steps.scope.outputs.lightweight != 'true' && (env.CACHE_ONLY == 'true' || env.BASE_SHA != '')
         uses: actions/cache@v4
         with:
           path: build/ripple/target/release/ripple
           key: ripple-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build/ripple/Cargo.*', 'build/ripple/rust-toolchain.toml', 'build/ripple/src/**/*.rs') }}
       - name: Build Ripple
-        if: matrix.suite == 'cache'
+        if: env.CACHE_ONLY == 'true'
         run: test -x build/ripple/target/release/ripple || (cd build/ripple && cargo build --release --locked)
       - name: Plan affected tests (full suite on failure)
         id: ripple
-        if: steps.scope.outputs.skip != 'true' && env.BASE_SHA != '' && (matrix.suite == 'node' || matrix.suite == 'electron' || matrix.suite == 'integration')
+        if: steps.scope.outputs.lightweight != 'true' && env.BASE_SHA != ''
         continue-on-error: true
         run: |
           test -x build/ripple/target/release/ripple || (cd build/ripple && cargo build --release --locked)
           build/ripple/target/release/ripple plan --config build/ripple/vscode.jsonc --base "$BASE_SHA" --head HEAD --out-dir .build/test-plan > /dev/null
       - name: Select tests and mandatory regressions
+        id: select
         if: steps.ripple.outcome == 'success' && steps.ripple.outputs.select == 'true'
         run: |
           plan=.build/test-plan
           printf '%s\n' src/vs/base/test/common/arrays.test.ts src/vs/editor/test/common/core/range.test.ts >> "$plan/unit.txt"
           printf '%s\n' src/vs/platform/files/test/browser/fileService.test.ts src/vs/workbench/test/browser/parts/editor/editorInput.test.ts src/vs/workbench/services/workingCopy/test/browser/storedFileWorkingCopy.test.ts >> "$plan/unit.txt"
           sort -u -o "$plan/unit.txt" "$plan/unit.txt"
-          echo "UNIT_ARGS=--runList $plan/unit.txt" >> "$GITHUB_ENV"
-          if [[ "$SUITE" == integration ]] && jq -e '.integration.select' "$plan/plan.json"; then
+          if jq -e '.integration.select' "$plan/plan.json"; then
             if [[ "$GITHUB_EVENT_NAME" == pull_request && '${{ steps.scope.outputs.routine }}' == true && $(wc -l < "$plan/unit.txt") -le 100 ]] && grep -q '^src/vs/platform/agentHost/' "$plan/integration.txt"; then
               echo 'Running the Agent Host handshake here and full coverage nightly and before release'
               sed -i '/^src\/vs\/platform\/agentHost\//d' "$plan/integration.txt"
@@ -99,41 +105,103 @@ jobs:
             fi
             if jq -e '.integration.files | length > 0' "$plan/plan.json"; then
               test -s "$plan/integration.txt"
-              echo "INTEGRATION_ARGS=--runList $plan/integration.txt" >> "$GITHUB_ENV"
             else
-              echo 'SKIP_INTEGRATION=true' >> "$GITHUB_ENV"
+              touch "$plan/integration.txt"
             fi
           fi
-      - name: Prepare test environment
-        id: prepare
-        if: steps.scope.outputs.skip != 'true' && env.SKIP_INTEGRATION != 'true'
+      - uses: actions/upload-artifact@v4
+        if: steps.select.outcome == 'success'
+        with:
+          name: test-plan
+          path: .build/test-plan/*.txt
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+      - name: Select suites
+        id: matrix
+        if: steps.scope.outputs.lightweight != 'true'
+        run: |
+          suites=(quality node electron)
+          if [[ "$CACHE_ONLY" == true ]]; then
+            suites=(cache)
+          else
+            list=.build/test-plan/integration.txt
+            if [[ '${{ steps.select.outcome }}' != success || ! -f "$list" ]]; then
+              suites+=(integration agent-host-1 agent-host-2)
+            elif [[ -s "$list" ]]; then
+              suites+=(integration)
+              if grep -q '^src/vs/platform/agentHost/test/node/e2e/' "$list"; then
+                suites+=(agent-host-1 agent-host-2)
+              fi
+            fi
+            if [[ -z "$BASE_SHA" || '${{ steps.scope.outputs.extensions }}' == true ]]; then
+              suites+=(extensions)
+            fi
+          fi
+          echo "suites=$(jq -cn '$ARGS.positional' --args "${suites[@]}")" >> "$GITHUB_OUTPUT"
+      - name: Prepare shared dependencies
+        id: install
+        if: steps.scope.outputs.lightweight != 'true'
         uses: ./.github/actions/prepare-linux
         with:
-          seed: ${{ matrix.suite == 'cache' || (github.event_name == 'schedule' && matrix.suite == 'quality') }}
+          prepare: 'true'
+          token: ${{ github.token }}
+
+  tests:
+    needs: prepare
+    if: needs.prepare.outputs.lightweight != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.prepare.outputs.suites) }}
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SUITE: ${{ matrix.suite }}
+      AGENT_HOST_TEST_PROFILE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: ${{ matrix.suite == 'quality' && 2 || 1 }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ needs.prepare.outputs.node }}
+      - uses: actions/download-artifact@v4
+        if: needs.prepare.outputs.selected == 'true' && matrix.suite != 'quality' && matrix.suite != 'extensions'
+        with:
+          name: test-plan
+          path: .build/test-plan
+      - name: Prepare test environment
+        uses: ./.github/actions/prepare-linux
+        with:
+          artifact: ${{ needs.prepare.outputs.artifact }}
           token: ${{ github.token }}
       - name: Lint changed files
-        if: matrix.suite == 'quality' && steps.prepare.outcome == 'success' && env.BASE_SHA != ''
+        if: matrix.suite == 'quality' && env.BASE_SHA != ''
         run: |
           git diff --name-only --diff-filter=ACMR -z "$BASE_SHA" HEAD -- '*.ts' '*.js' '*.mjs' '*.cjs' | xargs -0 -r node build/oxlint.ts --
       - name: Check build tools and lint rules
-        if: matrix.suite == 'quality' && steps.prepare.outcome == 'success' && (env.BASE_SHA == '' || steps.scope.outputs.build == 'true')
+        if: matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.build == 'true')
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
           pnpm -C build run typecheck
           pnpm -C build test
       - name: Restore incremental compiler state
-        if: steps.prepare.outcome == 'success' && (matrix.suite == 'quality' || matrix.suite == 'cache')
+        if: matrix.suite == 'quality' || matrix.suite == 'cache'
         uses: actions/cache@v4
         with:
           path: .build/client.tsbuildinfo
           key: types-${{ hashFiles('package.json', 'src/tsconfig*.json') }}-${{ github.sha }}
           restore-keys: types-${{ hashFiles('package.json', 'src/tsconfig*.json') }}-
       - name: Type-check client
-        if: steps.prepare.outcome == 'success' && (matrix.suite == 'cache' || (matrix.suite == 'quality' && (env.BASE_SHA == '' || steps.scope.outputs.client == 'true')))
+        if: matrix.suite == 'cache' || (matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.client == 'true'))
         run: pnpm run typecheck-client --incremental --tsBuildInfoFile .build/client.tsbuildinfo
       - name: Restore compiled baseline
-        if: steps.prepare.outcome == 'success' && matrix.suite != 'quality' && (env.BASE_SHA != '' || matrix.suite == 'cache')
+        if: matrix.suite != 'quality' && (env.BASE_SHA != '' || matrix.suite == 'cache')
         uses: actions/cache@v4
         with:
           path: |
@@ -142,16 +210,16 @@ jobs:
             .build/client-files.json
           key: client-${{ hashFiles('build/next/*.ts', 'build/ci/client.ts', 'build/pnpm-lock.yaml', 'pnpm-lock.yaml', 'product.json', 'build/gulpfile.ts') }}
       - name: Transpile client
-        if: steps.prepare.outcome == 'success' && matrix.suite != 'quality'
+        if: matrix.suite != 'quality'
         run: node build/ci/client.ts
       - name: Cache ArtCraft archive
-        if: matrix.suite == 'cache' || (matrix.suite == 'electron' && (env.BASE_SHA == '' || steps.scope.outputs.artcraft == 'true'))
+        if: matrix.suite == 'cache' || (matrix.suite == 'electron' && (env.BASE_SHA == '' || needs.prepare.outputs.artcraft == 'true'))
         uses: actions/cache@v4
         with:
           path: .build/artcraft.tar.gz
           key: artcraft-${{ hashFiles('build/artcraft/install.sh') }}
       - name: Verify ArtCraft engines
-        if: matrix.suite == 'cache' || (matrix.suite == 'electron' && (env.BASE_SHA == '' || steps.scope.outputs.artcraft == 'true'))
+        if: matrix.suite == 'cache' || (matrix.suite == 'electron' && (env.BASE_SHA == '' || needs.prepare.outputs.artcraft == 'true'))
         run: |
           ARTCRAFT_ARCHIVE=.build/artcraft.tar.gz bash build/artcraft/install.sh .
           node --input-type=module <<'JS'
@@ -166,7 +234,7 @@ jobs:
           }
           JS
       - name: Prepare Electron
-        if: steps.prepare.outcome == 'success' && matrix.suite != 'quality' && matrix.suite != 'node'
+        if: matrix.suite != 'quality' && matrix.suite != 'node'
         uses: actions/cache@v4
         with:
           path: .build/electron
@@ -174,7 +242,7 @@ jobs:
       - if: matrix.suite == 'cache'
         run: pnpm run electron
       - name: Allow Electron user namespaces
-        if: steps.prepare.outcome == 'success' && matrix.suite != 'quality' && matrix.suite != 'node' && matrix.suite != 'cache'
+        if: matrix.suite != 'quality' && matrix.suite != 'node' && matrix.suite != 'cache'
         run: |
           if [[ $(sysctl -n kernel.apparmor_restrict_unprivileged_userns) == 1 ]]; then
             sudo apparmor_parser -r <<EOF
@@ -185,9 +253,10 @@ jobs:
           EOF
           fi
       - name: Run unit tests
-        if: steps.prepare.outcome == 'success' && (matrix.suite == 'node' || matrix.suite == 'electron')
+        if: matrix.suite == 'node' || matrix.suite == 'electron'
         env:
           TMPDIR: ${{ runner.temp }}
+          UNIT_ARGS: ${{ needs.prepare.outputs.selected == 'true' && '--runList .build/test-plan/unit.txt' || '' }}
         shell: bash
         run: |
           if [[ "$SUITE" == node ]]; then
@@ -196,15 +265,20 @@ jobs:
             xvfb-run -a ./scripts/test.sh --workers 4 $UNIT_ARGS
           fi | tee "$RUNNER_TEMP/unit.log"
           grep -Eq '([2-9]|[1-9][0-9]+) passing' "$RUNNER_TEMP/unit.log"
-      - name: Run core integration tests
-        if: matrix.suite == 'integration' && steps.prepare.outcome == 'success'
+      - name: Run integration tests
+        if: matrix.suite == 'integration' || startsWith(matrix.suite, 'agent-host-')
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
-          xvfb-run -a ./scripts/test-integration.sh --only-node-tests $INTEGRATION_ARGS
-          xvfb-run -a ./scripts/test-agent-host-e2e.sh --storage disk --jobs 2 $INTEGRATION_ARGS
+          args=()
+          if [[ -s .build/test-plan/integration.txt ]]; then args=(--runList .build/test-plan/integration.txt); fi
+          if [[ "$SUITE" == integration ]]; then
+            xvfb-run -a ./scripts/test-integration.sh --only-node-tests "${args[@]}"
+          else
+            xvfb-run -a ./scripts/test-agent-host-e2e.sh --storage disk --jobs 2 --shard "${SUITE##*-}/2" "${args[@]}"
+          fi
       - name: Run extension host suites
-        if: matrix.suite == 'extensions' && steps.prepare.outcome == 'success'
+        if: matrix.suite == 'extensions'
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
@@ -229,7 +303,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: package.json
       - run: |
           npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
@@ -245,10 +319,11 @@ jobs:
 
   checks:
     name: VSWork PR tests
-    needs: [tests, desktop]
+    needs: [prepare, tests, desktop]
     if: always() && (github.event_name != 'push' || inputs.revision != '')
     runs-on: ubuntu-24.04
     steps:
       - run: |
-          test '${{ needs.tests.result }}' = success
+          test '${{ needs.prepare.result }}' = success
+          test '${{ needs.tests.result }}' = '${{ needs.prepare.outputs.lightweight == 'true' && 'skipped' || 'success' }}'
           test '${{ needs.desktop.result }}' = '${{ github.event_name == 'pull_request' && 'skipped' || 'success' }}'

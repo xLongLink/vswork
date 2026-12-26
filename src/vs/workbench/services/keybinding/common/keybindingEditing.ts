@@ -198,16 +198,16 @@ export class KeybindingsEditingService extends Disposable implements IKeybinding
 	private asObject(key: string, command: string | null, when: string | undefined, negate: boolean, args?: unknown, systemWide?: boolean): IUserFriendlyKeybinding {
 		const object: any = { key };
 		if (command) {
-			object['command'] = negate ? `-${command}` : command;
+			object.command = negate ? `-${command}` : command;
 		}
 		if (when) {
-			object['when'] = when;
+			object.when = when;
 		}
 		if (args !== undefined && args !== null) {
-			object['args'] = args;
+			object.args = args;
 		}
 		if (systemWide) {
-			object['systemWide'] = true;
+			object.systemWide = true;
 		}
 		return object;
 	}

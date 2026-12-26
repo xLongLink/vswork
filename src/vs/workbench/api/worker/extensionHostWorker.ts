@@ -81,21 +81,21 @@ self.importScripts = () => { throw new Error(`'importScripts' has been blocked`)
 self.addEventListener = () => console.trace(`'addEventListener' has been blocked`);
 
 // eslint-disable-next-line local/code-no-any-casts
-(<any>self)['AMDLoader'] = undefined;
+(<any>self).AMDLoader = undefined;
 // eslint-disable-next-line local/code-no-any-casts
-(<any>self)['NLSLoaderPlugin'] = undefined;
+(<any>self).NLSLoaderPlugin = undefined;
 // eslint-disable-next-line local/code-no-any-casts
-(<any>self)['define'] = undefined;
+(<any>self).define = undefined;
 // eslint-disable-next-line local/code-no-any-casts
-(<any>self)['require'] = undefined;
+(<any>self).require = undefined;
 // eslint-disable-next-line local/code-no-any-casts
-(<any>self)['webkitRequestFileSystem'] = undefined;
+(<any>self).webkitRequestFileSystem = undefined;
 // eslint-disable-next-line local/code-no-any-casts
-(<any>self)['webkitRequestFileSystemSync'] = undefined;
+(<any>self).webkitRequestFileSystemSync = undefined;
 // eslint-disable-next-line local/code-no-any-casts
-(<any>self)['webkitResolveLocalFileSystemSyncURL'] = undefined;
+(<any>self).webkitResolveLocalFileSystemSyncURL = undefined;
 // eslint-disable-next-line local/code-no-any-casts
-(<any>self)['webkitResolveLocalFileSystemURL'] = undefined;
+(<any>self).webkitResolveLocalFileSystemURL = undefined;
 
 // eslint-disable-next-line local/code-no-any-casts
 if ((<any>self).Worker) {

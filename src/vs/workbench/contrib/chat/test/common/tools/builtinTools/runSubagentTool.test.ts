@@ -1577,7 +1577,7 @@ suite('RunSubagentTool', () => {
 			await tool.invoke(createInvocation(sessionUri), countTokens, noProgress, CancellationToken.None);
 
 			assert.strictEqual(capturedRequests.length, 1);
-			assert.strictEqual(capturedRequests[0].userSelectedTools?.['runSubagent'], false);
+			assert.strictEqual(capturedRequests[0].userSelectedTools?.runSubagent, false);
 		});
 
 		test('enables runSubagent tool at depth 0 when nesting is enabled', async () => {
@@ -1588,7 +1588,7 @@ suite('RunSubagentTool', () => {
 			await tool.invoke(createInvocation(sessionUri), countTokens, noProgress, CancellationToken.None);
 
 			assert.strictEqual(capturedRequests.length, 1);
-			assert.strictEqual(capturedRequests[0].userSelectedTools?.['runSubagent'], true);
+			assert.strictEqual(capturedRequests[0].userSelectedTools?.runSubagent, true);
 		});
 
 		test('disables runSubagent tool when depth reaches hard limit', async () => {
@@ -1616,7 +1616,7 @@ suite('RunSubagentTool', () => {
 
 			assert.ok(capturedRequests.length >= 2);
 			// At depth 0..(maxDepth-1), nesting is allowed. Once depth reaches maxDepth, the next call should disable nesting.
-			const enabledFlags = capturedRequests.map(r => r.userSelectedTools?.['runSubagent']);
+			const enabledFlags = capturedRequests.map(r => r.userSelectedTools?.runSubagent);
 			assert.strictEqual(enabledFlags[0], true);
 			assert.strictEqual(enabledFlags[1], true);
 			assert.strictEqual(enabledFlags[RUN_SUBAGENT_MAX_NESTING_DEPTH], false);
@@ -1634,8 +1634,8 @@ suite('RunSubagentTool', () => {
 
 			assert.strictEqual(capturedRequests.length, 2);
 			// Both should have runSubagent enabled since depth resets after each invoke
-			assert.strictEqual(capturedRequests[0].userSelectedTools?.['runSubagent'], true);
-			assert.strictEqual(capturedRequests[1].userSelectedTools?.['runSubagent'], true);
+			assert.strictEqual(capturedRequests[0].userSelectedTools?.runSubagent, true);
+			assert.strictEqual(capturedRequests[1].userSelectedTools?.runSubagent, true);
 		});
 
 		test('inherits the current agent instructions when agentName is omitted', async () => {

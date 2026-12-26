@@ -153,7 +153,7 @@ export async function makeGitHubAPIRequest(
 		...additionalHeaders,
 	};
 	if (token) {
-		headers['Authorization'] = `Bearer ${token}`;
+		headers.Authorization = `Bearer ${token}`;
 	}
 	if (version) {
 		headers['X-GitHub-Api-Version'] = version;
@@ -201,7 +201,7 @@ export async function makeGitHubGraphQLRequest(fetcherService: IFetcherService, 
 		'Content-Type': 'application/json',
 	};
 	if (token) {
-		headers['Authorization'] = `Bearer ${token}`;
+		headers.Authorization = `Bearer ${token}`;
 	}
 
 	const body = JSON.stringify({

@@ -33,7 +33,7 @@ suite('ConfigurationRegistry', () => {
 		configurationRegistry.registerDefaultConfigurations([{ overrides: { 'config': { a: 1, b: 2 } } }]);
 		configurationRegistry.registerDefaultConfigurations([{ overrides: { '[lang]': { a: 2, c: 3 } } }]);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, { a: 1, b: 2 });
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, { a: 1, b: 2 });
 		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['[lang]'].default, { a: 2, c: 3 });
 	});
 
@@ -75,7 +75,7 @@ suite('ConfigurationRegistry', () => {
 		configurationRegistry.registerDefaultConfigurations([{ overrides: { 'config': { a: 1, b: 2 } } }]);
 		configurationRegistry.registerDefaultConfigurations([{ overrides: { 'config': { a: 2, c: 3 } } }]);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, { a: 2, b: 2, c: 3 });
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, { a: 2, b: 2, c: 3 });
 	});
 
 	test('registering multiple settings with same policy', async () => {
@@ -104,8 +104,8 @@ suite('ConfigurationRegistry', () => {
 			}
 		});
 		const actual = configurationRegistry.getConfigurationProperties();
-		assert.ok(actual['policy1'] !== undefined);
-		assert.ok(actual['policy2'] === undefined);
+		assert.ok(actual.policy1 !== undefined);
+		assert.ok(actual.policy2 === undefined);
 	});
 
 	test('a policyReference attaches a subordinate setting to an owning policy', async () => {
@@ -198,15 +198,15 @@ suite('ConfigurationRegistry', () => {
 		configurationRegistry.registerDefaultConfigurations(overrides1);
 		configurationRegistry.registerDefaultConfigurations(overrides2);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, { a: 2, b: 2, c: 3 });
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, { a: 2, b: 2, c: 3 });
 
 		configurationRegistry.deregisterDefaultConfigurations(overrides2);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, { a: 1, b: 2 });
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, { a: 1, b: 2 });
 
 		configurationRegistry.deregisterDefaultConfigurations(overrides1);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, {});
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, {});
 	});
 
 	test('configuration defaults - deregister merged object default override without source', async () => {
@@ -226,15 +226,15 @@ suite('ConfigurationRegistry', () => {
 		configurationRegistry.registerDefaultConfigurations(overrides1);
 		configurationRegistry.registerDefaultConfigurations(overrides2);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, { a: 2, b: 2, c: 3 });
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, { a: 2, b: 2, c: 3 });
 
 		configurationRegistry.deregisterDefaultConfigurations(overrides2);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, { a: 1, b: 2 });
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, { a: 1, b: 2 });
 
 		configurationRegistry.deregisterDefaultConfigurations(overrides1);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, {});
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, {});
 	});
 
 	test('configuration defaults - deregister merged object default language overrides', async () => {
@@ -282,16 +282,16 @@ suite('ConfigurationRegistry', () => {
 		configurationRegistry.registerDefaultConfigurations(overrides1);
 		configurationRegistry.registerDefaultConfigurations(overrides2);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, { a: 2, b: 2, c: 3 });
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].defaultValueSource instanceof Map, true);
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, { a: 2, b: 2, c: 3 });
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.defaultValueSource instanceof Map, true);
 
 		configurationRegistry.deregisterDefaultConfigurations(overrides2);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, { a: 1, b: 2 });
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, { a: 1, b: 2 });
 
 		configurationRegistry.deregisterDefaultConfigurations(overrides1);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, {});
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, {});
 	});
 
 	test('configuration defaults - deregister with string source and extension source', async () => {
@@ -311,15 +311,15 @@ suite('ConfigurationRegistry', () => {
 		configurationRegistry.registerDefaultConfigurations(overrides1);
 		configurationRegistry.registerDefaultConfigurations(overrides2);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, { a: 2, b: 2, c: 3 });
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, { a: 2, b: 2, c: 3 });
 
 		configurationRegistry.deregisterDefaultConfigurations(overrides1);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, { a: 2, c: 3 });
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, { a: 2, c: 3 });
 
 		configurationRegistry.deregisterDefaultConfigurations(overrides2);
 
-		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties()['config'].default, {});
+		assert.deepStrictEqual(configurationRegistry.getConfigurationProperties().config.default, {});
 	});
 
 	test('restoring a recorded registry keeps the declared defaults and the hidden settings of its configurations', () => {

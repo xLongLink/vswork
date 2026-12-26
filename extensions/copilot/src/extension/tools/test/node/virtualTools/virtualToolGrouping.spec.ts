@@ -455,6 +455,7 @@ describe('Virtual Tools - Grouping', () => {
 			mockGrouper = createSimpleGrouper();
 			grouping = accessor.get(IInstantiationService).createInstance(TestToolGrouping, []);
 
+			const addGroups = vi.spyOn(mockGrouper, 'addGroups');
 			const spy = vi.spyOn(mockGrouper, 'recomputeEmbeddingRankings');
 			const tools = [makeTool('test1'), makeTool('test2')];
 			grouping.tools = tools;
@@ -466,7 +467,7 @@ describe('Virtual Tools - Grouping', () => {
 			// Cache invalidation should trigger recomputeEmbeddingRankings
 			grouping.didInvalidateCache();
 			await grouping.compute('query', CancellationToken.None);
-			expect(spy).toHaveBeenCalledWith('query', grouping['_root'], CancellationToken.None);
+			expect(spy).toHaveBeenCalledWith('query', addGroups.mock.calls[0][1], CancellationToken.None);
 		});
 	});
 

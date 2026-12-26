@@ -121,8 +121,8 @@ describe('Turn', () => {
 			};
 			turn1.setResponse(TurnStatus.Success, { type: 'model', message: 'Hi there!' }, undefined, { metadata: turn1Meta });
 			// Clear resultMetadata summaries to simulate mid-loop state
-			(turn1.responseChatResult!.metadata as Record<string, unknown>)['summaries'] = undefined;
-			(turn1.responseChatResult!.metadata as Record<string, unknown>)['summary'] = undefined;
+			(turn1.responseChatResult!.metadata as Record<string, unknown>).summaries = undefined;
+			(turn1.responseChatResult!.metadata as Record<string, unknown>).summary = undefined;
 
 			normalizeSummariesOnRounds([turn1]);
 			expect(turn1.rounds[0].summary).to.equal('pending summary text');

@@ -190,9 +190,9 @@ describe('TelemetrySender', () => {
 
 		function getSendingReason(event: { properties?: TelemetryEventProperties }): IEnhancedTelemetrySendingReason | undefined {
 			// Sending reason may be at top level (when alternativeAction is absent) or embedded in alternativeAction
-			const topLevel = event.properties?.['enhancedTelemetrySendingReason'];
+			const topLevel = event.properties?.enhancedTelemetrySendingReason;
 			if (topLevel) { return JSON.parse(String(topLevel)); }
-			const altAction = event.properties?.['alternativeAction'];
+			const altAction = event.properties?.alternativeAction;
 			if (altAction) {
 				const parsed = JSON.parse(String(altAction));
 				return parsed.enhancedTelemetrySendingReason;

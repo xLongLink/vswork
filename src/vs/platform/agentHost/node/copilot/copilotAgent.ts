@@ -226,15 +226,15 @@ function setCopilotIndexedSearchEnvironment(env: Record<string, string | undefin
 		deleteEnvironmentVariable(env, 'USE_BUILTIN_RIPGREP');
 	} else {
 		deleteEnvironmentVariable(env, 'USE_TGREP');
-		env['USE_TGREP'] = 'false';
+		env.USE_TGREP = 'false';
 	}
 }
 
 function addCopilotFeatureFlag(env: Record<string, string | undefined>, flag: string): void {
-	const enabledFlags = env['COPILOT_CLI_ENABLED_FEATURE_FLAGS'];
+	const enabledFlags = env.COPILOT_CLI_ENABLED_FEATURE_FLAGS;
 	const flags = new Set((enabledFlags ?? '').split(',').map(f => f.trim()).filter(Boolean));
 	flags.add(flag);
-	env['COPILOT_CLI_ENABLED_FEATURE_FLAGS'] = [...flags].join(',');
+	env.COPILOT_CLI_ENABLED_FEATURE_FLAGS = [...flags].join(',');
 }
 
 export type CopilotAutoTierMetadata = NonNullable<Awaited<ReturnType<CopilotClient['rpc']['models']['list']>>['auto']>;
@@ -3195,7 +3195,7 @@ export class CopilotAgent extends Disposable implements IAgent {
 		if (typeof settings !== 'object' || Array.isArray(settings)) {
 			throw new Error('Invalid managed settings document');
 		}
-		const remoteControl = settings['remoteControl'];
+		const remoteControl = settings.remoteControl;
 		if (remoteControl === undefined) {
 			return undefined;
 		}
@@ -6167,17 +6167,17 @@ export class CopilotAgent extends Disposable implements IAgent {
 				try {
 					const path = await writeUserDataCertificatesFile(await this._proxyResolver.loadCertificates(), this._environmentService.userDataPath, this._logService);
 					if (path) {
-						env['NODE_EXTRA_CA_CERTS'] = path;
+						env.NODE_EXTRA_CA_CERTS = path;
 					}
 				} catch {
 					this._logService.warn('[Copilot] Failed to configure client CA certificates; starting without them.');
 				}
 			}
-			env['COPILOT_HOME'] = this._copilotHomeService.home.fsPath;
+			env.COPILOT_HOME = this._copilotHomeService.home.fsPath;
 			// Family aliases are host-side (prompt and tool-profile routing) and
 			// deliberately never reach the runtime; an ambient value here would
 			// re-introduce a process-wide alias for every session behind its back.
-			delete env['COPILOT_MODEL_FAMILY'];
+			delete env.COPILOT_MODEL_FAMILY;
 			setCopilotBuiltinGitHubMcpEnvironment(env, startupConfig.githubMcpServer);
 			// On Linux the MXC bubblewrap sandbox backend does not forward a PTY into
 			// the container, so the CLI's default PTY-backed interactive shell can
@@ -6204,7 +6204,7 @@ export class CopilotAgent extends Disposable implements IAgent {
 			deleteEnvironmentVariable(env, 'COPILOT_CLI_POLICY_HELPER');
 			if (startupConfig.policyHelper) {
 				addCopilotFeatureFlag(env, 'POLICY_HELPER');
-				env['COPILOT_CLI_POLICY_HELPER'] = startupConfig.policyHelper;
+				env.COPILOT_CLI_POLICY_HELPER = startupConfig.policyHelper;
 			}
 			deleteEnvironmentVariable(env, 'COPILOT_CLI_POLICY_HELPER_FAILURE_MODE');
 			if (startupConfig.policyHelperFailureMode) {
@@ -6212,7 +6212,7 @@ export class CopilotAgent extends Disposable implements IAgent {
 			}
 
 			// Identify VS Code's agent host traffic in CAPI
-			env['GITHUB_COPILOT_INTEGRATION_ID'] = COPILOT_INTEGRATION_ID;
+			env.GITHUB_COPILOT_INTEGRATION_ID = COPILOT_INTEGRATION_ID;
 			this._logService.info(`[Copilot] Set CLI env: GITHUB_COPILOT_INTEGRATION_ID=${COPILOT_INTEGRATION_ID}`);
 
 			// Point the Copilot CLI at a configured GitHub Enterprise host for its
@@ -6221,7 +6221,7 @@ export class CopilotAgent extends Disposable implements IAgent {
 			// github.com so the CLI uses its default host.
 			const enterpriseHost = startupConfig.enterpriseHost ?? (scoped ? 'github.com' : undefined);
 			if (enterpriseHost) {
-				env['COPILOT_GH_HOST'] = enterpriseHost;
+				env.COPILOT_GH_HOST = enterpriseHost;
 				this._logService.info(`[Copilot] Set CLI env: COPILOT_GH_HOST=${enterpriseHost}`);
 			}
 
@@ -6229,9 +6229,9 @@ export class CopilotAgent extends Disposable implements IAgent {
 			// config opts in. `RUBBER_DUCK_AGENT` is the SDK's required interface for
 			// gating this experimental feature
 			if (startupConfig.rubberDuck) {
-				env['RUBBER_DUCK_AGENT'] = 'true';
+				env.RUBBER_DUCK_AGENT = 'true';
 			} else {
-				delete env['RUBBER_DUCK_AGENT'];
+				delete env.RUBBER_DUCK_AGENT;
 			}
 
 			// Let the SDK's TGREP feature flag select indexed search for eligible repositories, unless the user opted out.
@@ -6284,18 +6284,18 @@ export class CopilotAgent extends Disposable implements IAgent {
 			env[pathKey] = currentPath ? `${currentPath}${delimiter}${rgDir}` : rgDir;
 			addCopilotSandboxPath(env);
 			if (nativeTelemetry) {
-				env['OTEL_SERVICE_NAME'] = 'github-copilot';
-				env['OTEL_RESOURCE_ATTRIBUTES'] = Object.entries(nativeTelemetry.resourceAttributes).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join(',');
+				env.OTEL_SERVICE_NAME = 'github-copilot';
+				env.OTEL_RESOURCE_ATTRIBUTES = Object.entries(nativeTelemetry.resourceAttributes).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join(',');
 			}
 			if (nativeTelemetry?.traces) {
-				env['OTEL_EXPORTER_OTLP_TRACES_ENDPOINT'] = nativeTelemetry.traces.endpoint;
-				env['OTEL_EXPORTER_OTLP_TRACES_PROTOCOL'] = nativeTelemetry.traces.protocol;
+				env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT = nativeTelemetry.traces.endpoint;
+				env.OTEL_EXPORTER_OTLP_TRACES_PROTOCOL = nativeTelemetry.traces.protocol;
 			}
 			if (nativeTelemetry?.external) {
-				env['OTEL_EXPORTER_OTLP_METRICS_ENDPOINT'] = resolveCopilotOtlpMetricsEndpoint(nativeTelemetry.external.endpoint, nativeTelemetry.external.protocol);
-				env['OTEL_EXPORTER_OTLP_METRICS_PROTOCOL'] = nativeTelemetry.external.protocol;
+				env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT = resolveCopilotOtlpMetricsEndpoint(nativeTelemetry.external.endpoint, nativeTelemetry.external.protocol);
+				env.OTEL_EXPORTER_OTLP_METRICS_PROTOCOL = nativeTelemetry.external.protocol;
 			} else if (nativeTelemetry) {
-				env['OTEL_METRICS_EXPORTER'] = 'none';
+				env.OTEL_METRICS_EXPORTER = 'none';
 			}
 			if (telemetry?.filePath === '') {
 				deleteEnvironmentVariable(env, 'COPILOT_OTEL_FILE_EXPORTER_PATH');
@@ -6306,9 +6306,9 @@ export class CopilotAgent extends Disposable implements IAgent {
 			let telemetryCredentials: { readonly token: string | undefined } = this._githubCredentials;
 			if (scopedCredential) {
 				telemetryCredentials = CopilotGitHubSessionCredentials.fromCredential(scopedCredential);
-				env['GITHUB_COPILOT_GITHUB_TOKEN'] = scopedCredential.token;
+				env.GITHUB_COPILOT_GITHUB_TOKEN = scopedCredential.token;
 				if (startupConfig.enterpriseHost) {
-					env['GH_ENTERPRISE_TOKEN'] = scopedCredential.token;
+					env.GH_ENTERPRISE_TOKEN = scopedCredential.token;
 				}
 			} else if (scoped?.kind === 'storage') {
 				telemetryCredentials = { token: undefined };
@@ -6334,7 +6334,7 @@ export class CopilotAgent extends Disposable implements IAgent {
 				runtime: RuntimeConnection.forSpawnedStdio({
 					path: runtimePath,
 					env,
-					...(scoped ? { baseDirectory: env['COPILOT_HOME'] } : {}),
+					...(scoped ? { baseDirectory: env.COPILOT_HOME } : {}),
 				}),
 				clientInfo: {
 					applicationName: 'vscode-agent-host',
@@ -12185,7 +12185,7 @@ export class CopilotAgent extends Disposable implements IAgent {
 	 * Returns the effective Kerberos proxy SPN, treating an empty setting as absent.
 	 */
 	private _readKerberosSpn(env: Record<string, string | undefined>): string | undefined {
-		const spn = env['COPILOT_PROXY_KERBEROS_SPN'] || this._configurationService.getRootValue(agentHostProxyConfigSchema, AgentHostProxyConfigKey.ProxyKerberosServicePrincipal);
+		const spn = env.COPILOT_PROXY_KERBEROS_SPN || this._configurationService.getRootValue(agentHostProxyConfigSchema, AgentHostProxyConfigKey.ProxyKerberosServicePrincipal);
 		return spn || undefined;
 	}
 
@@ -12312,8 +12312,8 @@ export class CopilotAgent extends Disposable implements IAgent {
 			omitAmbientAuthentication,
 			{ enabled: executionSubagent, model: executionSubagentModel },
 		);
-		if (kerberosSpn && !env['COPILOT_PROXY_KERBEROS_SPN']) {
-			env['COPILOT_PROXY_KERBEROS_SPN'] = kerberosSpn;
+		if (kerberosSpn && !env.COPILOT_PROXY_KERBEROS_SPN) {
+			env.COPILOT_PROXY_KERBEROS_SPN = kerberosSpn;
 		}
 		return env;
 	}

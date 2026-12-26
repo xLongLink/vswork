@@ -184,7 +184,7 @@ settings:
 overrides:
   yauzl: ^3.3.1
 
-pnpmfileChecksum: sha256-vhnkxbkSyljpOgsYHrY12x0Uc3lC0ISlZv7SyUu7uqY=
+pnpmfileChecksum: sha256-Xfk5faQ82NEMONu5lYrnQa1c5/0D/lsc/GsbYUkb81c=
 
 importers:
 

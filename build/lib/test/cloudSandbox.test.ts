@@ -26,8 +26,8 @@ function fixture(t: TestContext): string {
 	fs.mkdirSync(parent, { recursive: true });
 	const directory = fs.mkdtempSync(path.join(parent, 'cloud-sandbox-test-'));
 	t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
-	fs.writeFileSync(path.join(directory, '.nvmrc'), '24.18.0\n');
 	fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify({
+		engines: { node: '^24.18.0' },
 		nativeBuild: { runtime: 'electron', target: '43.7.7', disturl: 'https://electronjs.org/headers', msBuildId: '15553055' },
 	}));
 	fs.mkdirSync(path.join(directory, 'host-bin'));
@@ -465,7 +465,7 @@ suite('Cloud Sandbox install setup', () => {
 			run: () => { throw new Error('Must not install packages for invalid setup inputs.'); },
 		};
 		assert.throws(() => prepareCloudSandbox(options), /unsupported architecture riscv64/);
-		fs.writeFileSync(path.join(root, '.nvmrc'), '24\n');
+		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ engines: { node: '^24' } }));
 		assert.throws(() => prepareCloudSandbox({ ...options, arch: 'x64' }), /complete Node.js version/);
 	});
 
@@ -623,7 +623,7 @@ suite('Cloud Sandbox install setup', () => {
 		});
 	});
 
-	test('the startup hook prepares cold pnpm install and pnpm install --frozen-lockfile before dependency scripts', t => {
+	test('sandbox setup prepares cold pnpm install and pnpm install --frozen-lockfile before dependency scripts', t => {
 		const root = fixture(t);
 		const npmDirectory = path.join(root, 'build/npm');
 		for (const file of ['build/npm/preinstall.ts', 'build/npm/postinstall.ts', 'build/npm/nodeGypHeaders.ts', 'build/npm/pnpm/nativeBuildEnv.ts', 'build/lib/pnpm.ts', 'build/npm/headers/v8-source-location.h', 'build/npm/headers/v8config.h']) {
@@ -647,6 +647,7 @@ suite('Cloud Sandbox install setup', () => {
 		`);
 		fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
 			name: 'sandbox-install-test', version: '1.0.0', type: 'module',
+			engines: { node: '^24.18.0' },
 			scripts: {
 				preinstall: 'node build/npm/preinstall.ts',
 				postinstall: 'node build/npm/postinstall.ts',
@@ -731,19 +732,14 @@ suite('Cloud Sandbox install setup', () => {
 		fs.unlinkSync(path.join(root, 'calls'));
 		fs.rmSync(path.join(root, 'node_modules'), { recursive: true, force: true });
 
-		const hook = JSON.parse(fs.readFileSync(path.join(repositoryRoot, '.github/hooks/cloud-sandbox.json'), 'utf8')) as {
-			hooks: { sessionStart: { bash: string }[] };
-		};
 		copyRepositoryFile(root, 'build/npm/cloudSandboxSetup.ts');
-		const hookCommand = hook.hooks.sessionStart[0].bash;
-		const hookOptions = {
+		const runSetup = () => spawnSync(process.execPath, ['build/npm/cloudSandboxSetup.ts', '--agent-pid', String(process.pid)], {
 			...options,
 			env: { ...env, HOME: root, GITHUB_ENVIRONMENT_ID: 'test-environment' },
-		};
-		// Simulate the Linux sandbox while keeping these offline fixtures runnable on macOS.
+		});
 		const installCommands = [['install'], ['install', '--frozen-lockfile']];
 		for (const [index, args] of installCommands.entries()) {
-			const startup = spawnSync('bash', ['-c', `uname() { printf 'Linux\\n'; }\n${hookCommand}`], hookOptions);
+			const startup = runSetup();
 			assert.equal(startup.status, 0, startup.stdout + startup.stderr);
 			const targetPids = fs.readFileSync(path.join(root, 'limit-targets'), 'utf8').trim().split('\n').map(Number);
 			assert.deepStrictEqual({ agent: targetPids[0], setupIsSeparateProcess: targetPids[1] !== process.pid }, {
@@ -759,39 +755,15 @@ suite('Cloud Sandbox install setup', () => {
 			fs.unlinkSync(path.join(root, 'calls'));
 			fs.rmSync(path.join(root, 'node_modules'), { recursive: true, force: true });
 		}
-		fs.unlinkSync(path.join(root, '.build/cloud-sandbox-setup'));
 		// node-gyp failures are retried with delays (see nodeGypHeaders.test.ts); a Node.js version check failure is not.
-		fs.writeFileSync(path.join(root, '.nvmrc'), '24.999.0\n');
-		const failedStartup = spawnSync('bash', ['-c', `uname() { printf 'Linux\\n'; }\n${hookCommand}`], hookOptions);
+		const manifest = path.join(root, 'package.json');
+		const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+		pkg.engines.node = '^24.999.0';
+		fs.writeFileSync(manifest, JSON.stringify(pkg));
+		const failedStartup = runSetup();
 		assert.notEqual(failedStartup.status, 0);
 		assert.match(failedStartup.stdout + failedStartup.stderr, /Please use Node\.js v24\.999\.0/);
 		assert.ok(!failedStartup.stdout.includes('prerequisites are ready'));
-	});
-
-	test('the session-start hook does not invoke Node for local sessions or non-Linux hosts', t => {
-		if (process.platform === 'win32') {
-			t.skip('The hook uses bash only.');
-			return;
-		}
-		const root = fixture(t);
-		const hook = JSON.parse(fs.readFileSync(path.join(repositoryRoot, '.github/hooks/cloud-sandbox.json'), 'utf8')) as {
-			hooks: { sessionStart: { bash: string }[] };
-		};
-		const results = [
-			{ environmentId: '', platform: 'Linux' },
-			{ environmentId: 'environment', platform: 'Darwin' },
-		].map(({ environmentId, platform }) => {
-			const result = spawnSync('bash', ['-c', `
-				uname() { printf '${platform}\\n'; }
-				node() { printf 'Unexpected setup invocation\\n' >&2; return 1; }
-				${hook.hooks.sessionStart[0].bash}
-			`], {
-				cwd: root, encoding: 'utf8',
-				env: { ...process.env, GITHUB_ENVIRONMENT_ID: environmentId },
-			});
-			return { status: result.status, stdout: result.stdout, stderr: result.stderr };
-		});
-		assert.deepStrictEqual(results, Array.from({ length: 2 }, () => ({ status: 0, stdout: '', stderr: '' })));
 	});
 
 	test('the dev launcher uses the existing shared-memory workaround for Linux Cloud Sandboxes', t => {

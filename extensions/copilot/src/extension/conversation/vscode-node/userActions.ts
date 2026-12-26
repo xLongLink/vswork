@@ -541,11 +541,11 @@ export class UserFeedbackService implements IUserFeedbackService {
 
 		switch (kind) {
 			case InteractiveEditorResponseFeedbackKind.Undone:
-				userActionProperties['action'] = 'undo';
+				userActionProperties.action = 'undo';
 				telemetryEventName = 'inlineConversation.undo';
 				break;
 			case InteractiveEditorResponseFeedbackKind.Accepted:
-				userActionProperties['action'] = 'accept';
+				userActionProperties.action = 'accept';
 				telemetryEventName = 'inlineConversation.accept';
 				break;
 			case InteractiveEditorResponseFeedbackKind.Bug:

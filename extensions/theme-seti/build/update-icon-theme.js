@@ -13,48 +13,48 @@ const minimatch = require('minimatch');
 // list of languagesId not shipped with VSCode. The information is used to associate an icon with a language association
 // Please try and keep this list in alphabetical order! Thank you.
 const nonBuiltInLanguages = { // { fileNames, extensions  }
-	"argdown": { extensions: ['ad', 'adown', 'argdown', 'argdn'] },
-	"bicep": { extensions: ['bicep'] },
-	"elixir": { extensions: ['ex'] },
-	"elm": { extensions: ['elm'] },
-	"erb": { extensions: ['erb', 'rhtml', 'html.erb'] },
-	"github-issues": { extensions: ['github-issues'] },
-	"gradle": { extensions: ['gradle'] },
-	"godot": { extensions: ['gd', 'godot', 'tres', 'tscn'] },
-	"haml": { extensions: ['haml'] },
-	"haskell": { extensions: ['hs'] },
-	"haxe": { extensions: ['hx'] },
-	"jinja": { extensions: ['jinja'] },
-	"kotlin": { extensions: ['kt'] },
-	"mustache": { extensions: ['mustache', 'mst', 'mu', 'stache'] },
-	"nunjucks": { extensions: ['nunjucks', 'nunjs', 'nunj', 'nj', 'njk', 'tmpl', 'tpl'] },
-	"ocaml": { extensions: ['ml', 'mli', 'mll', 'mly', 'eliom', 'eliomi'] },
-	"puppet": { extensions: ['puppet'] },
-	"r": { extensions: ['r', 'rhistory', 'rprofile', 'rt'] },
-	"rescript": { extensions: ['res', 'resi'] },
-	"sass": { extensions: ['sass'] },
-	"stylus": { extensions: ['styl'] },
-	"terraform": { extensions: ['tf', 'tfvars', 'hcl'] },
-	"todo": { fileNames: ['todo'] },
-	"vala": { extensions: ['vala'] },
-	"vue": { extensions: ['vue'] }
+	'argdown': { extensions: ['ad', 'adown', 'argdown', 'argdn'] },
+	'bicep': { extensions: ['bicep'] },
+	'elixir': { extensions: ['ex'] },
+	'elm': { extensions: ['elm'] },
+	'erb': { extensions: ['erb', 'rhtml', 'html.erb'] },
+	'github-issues': { extensions: ['github-issues'] },
+	'gradle': { extensions: ['gradle'] },
+	'godot': { extensions: ['gd', 'godot', 'tres', 'tscn'] },
+	'haml': { extensions: ['haml'] },
+	'haskell': { extensions: ['hs'] },
+	'haxe': { extensions: ['hx'] },
+	'jinja': { extensions: ['jinja'] },
+	'kotlin': { extensions: ['kt'] },
+	'mustache': { extensions: ['mustache', 'mst', 'mu', 'stache'] },
+	'nunjucks': { extensions: ['nunjucks', 'nunjs', 'nunj', 'nj', 'njk', 'tmpl', 'tpl'] },
+	'ocaml': { extensions: ['ml', 'mli', 'mll', 'mly', 'eliom', 'eliomi'] },
+	'puppet': { extensions: ['puppet'] },
+	'r': { extensions: ['r', 'rhistory', 'rprofile', 'rt'] },
+	'rescript': { extensions: ['res', 'resi'] },
+	'sass': { extensions: ['sass'] },
+	'stylus': { extensions: ['styl'] },
+	'terraform': { extensions: ['tf', 'tfvars', 'hcl'] },
+	'todo': { fileNames: ['todo'] },
+	'vala': { extensions: ['vala'] },
+	'vue': { extensions: ['vue'] }
 };
 
 // list of languagesId that inherit the icon from another language
 const inheritIconFromLanguage = {
-	"jsonc": 'json',
-	"jsonl": 'json',
-	"postcss": 'css',
-	"django-html": 'html',
-	"blade": 'php',
-	"prompt": 'markdown',
-	"instructions": 'markdown',
-	"chatagent": 'markdown',
-	"skill": 'markdown'
+	'jsonc': 'json',
+	'jsonl': 'json',
+	'postcss': 'css',
+	'django-html': 'html',
+	'blade': 'php',
+	'prompt': 'markdown',
+	'instructions': 'markdown',
+	'chatagent': 'markdown',
+	'skill': 'markdown'
 };
 
 const ignoreExtAssociation = {
-	"properties": true
+	'properties': true
 };
 
 const FROM_DISK = true; // set to true to take content from a repo checked out next to the vscode repo
@@ -166,10 +166,10 @@ function copyFile(fileName, dest) {
 			}
 		}
 		const rd = fs.createReadStream(fileName);
-		rd.on("error", handleError);
+		rd.on('error', handleError);
 		const wr = fs.createWriteStream(dest);
-		wr.on("error", handleError);
-		wr.on("close", function () {
+		wr.on('error', handleError);
+		wr.on('close', function () {
 			if (!cbCalled) {
 				c();
 				cbCalled = true;
@@ -312,20 +312,20 @@ exports.update = function () {
 				'Once accepted there, we are happy to receive an update request.',
 			],
 			fonts: [{
-				id: "seti",
-				src: [{ "path": "./seti.woff", "format": "woff" }],
-				weight: "normal",
-				style: "normal",
-				size: "150%"
+				id: 'seti',
+				src: [{ 'path': './seti.woff', 'format': 'woff' }],
+				weight: 'normal',
+				style: 'normal',
+				size: '150%'
 			}],
 			iconDefinitions: iconDefinitions,
-			//	folder: "_folder",
-			file: "_default",
+			//	folder: '_folder',
+			file: '_default',
 			fileExtensions: ext2Def,
 			fileNames: fileName2Def,
 			languageIds: lang2Def,
 			light: {
-				file: "_default_light",
+				file: '_default_light',
 				fileExtensions: getInvertSet(ext2Def),
 				languageIds: getInvertSet(lang2Def),
 				fileNames: getInvertSet(fileName2Def)
@@ -333,7 +333,7 @@ exports.update = function () {
 			version: 'https://github.com/jesseweed/seti-ui/commit/' + info.commitSha,
 		};
 
-		require('./vswork-icons')(res);
+		require('./vswork-icons.mts').addVSWorkIcons(res);
 		const path = './icons/vs-seti-icon-theme.json';
 		fs.writeFileSync(path, JSON.stringify(res, null, '\t'));
 		console.log('written ' + path);
@@ -378,7 +378,7 @@ exports.update = function () {
 			}
 			// replace extensions for languageId
 			const langMappings = getLanguageMappings();
-			for (let lang in langMappings) {
+			for (const lang in langMappings) {
 				const mappings = langMappings[lang];
 				const exts = mappings.extensions || [];
 				const fileNames = mappings.fileNames || [];
@@ -393,7 +393,7 @@ exports.update = function () {
 					preferredDef = fileName2Def[fileNames[i1]];
 				}
 				for (let i1 = 0; i1 < filenamePatterns.length && !preferredDef; i1++) {
-					let pattern = filenamePatterns[i1];
+					const pattern = filenamePatterns[i1];
 					for (const name in fileName2Def) {
 						if (minimatch(name, pattern)) {
 							preferredDef = fileName2Def[name];
@@ -417,7 +417,7 @@ exports.update = function () {
 							}
 						}
 						for (let i2 = 0; i2 < filenamePatterns.length; i2++) {
-							let pattern = filenamePatterns[i2];
+							const pattern = filenamePatterns[i2];
 							// remove the filenamePatterns association, unless it is different from the preferred
 							for (const name in fileName2Def) {
 								if (minimatch(name, pattern) && fileName2Def[name] === preferredDef) {

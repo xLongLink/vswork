@@ -12,7 +12,7 @@ import { ChatLocation } from '../../src/platform/chat/common/commonTypes';
 export function readBuiltinIntents(location: ChatLocation) {
 	const packageJson = JSON.parse(fs.readFileSync(path.resolve(path.join(__dirname, '..', 'package.json'))).toString(), undefined);
 	const participantMetadata: ChatParticipantMetadata[] = [];
-	for (const participant of packageJson['contributes']['chatParticipants']) {
+	for (const participant of packageJson.contributes.chatParticipants) {
 		const locationName = location === ChatLocation.Panel ? 'panel' : location === ChatLocation.Editor ? 'editor' : undefined;
 		if (!locationName || !participant.locations || !participant.locations.includes(locationName)) {
 			continue;

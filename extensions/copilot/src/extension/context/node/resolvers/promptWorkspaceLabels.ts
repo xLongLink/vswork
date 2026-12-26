@@ -221,24 +221,24 @@ class BasicPromptWorkspaceLabels implements IPromptWorkspaceLabelsStrategy {
 			if (dependencies['@angular/core']) {
 				tags.push('angular');
 			}
-			if (dependencies['react']) {
+			if (dependencies.react) {
 				tags.push('react');
 			}
-			if (dependencies['vue']) {
+			if (dependencies.vue) {
 				tags.push('vue');
 			}
 		}
 		if (devDependencies) {
-			if (devDependencies['typescript']) {
+			if (devDependencies.typescript) {
 				tags.push('typescript');
 			}
 		}
 		const engines = json.engines;
 		if (engines) {
-			if (engines['node']) {
+			if (engines.node) {
 				tags.push('node');
 			}
-			if (engines['vscode']) {
+			if (engines.vscode) {
 				tags.push('vscode extension');
 			}
 		}

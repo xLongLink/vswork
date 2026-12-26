@@ -40,30 +40,30 @@ suite('Workbench - TerminalEnvironment', () => {
 		test('should set expected variables', () => {
 			const env: { [key: string]: any } = {};
 			addTerminalEnvironmentKeys(env, '1.2.3', 'en', 'on');
-			strictEqual(env['TERM_PROGRAM'], 'vscode');
-			strictEqual(env['TERM_PROGRAM_VERSION'], '1.2.3');
-			strictEqual(env['COLORTERM'], 'truecolor');
-			strictEqual(env['LANG'], 'en_US.UTF-8');
+			strictEqual(env.TERM_PROGRAM, 'vscode');
+			strictEqual(env.TERM_PROGRAM_VERSION, '1.2.3');
+			strictEqual(env.COLORTERM, 'truecolor');
+			strictEqual(env.LANG, 'en_US.UTF-8');
 		});
 		test('should use language variant for LANG that is provided in locale', () => {
 			const env: { [key: string]: any } = {};
 			addTerminalEnvironmentKeys(env, '1.2.3', 'en-au', 'on');
-			strictEqual(env['LANG'], 'en_AU.UTF-8', 'LANG is equal to the requested locale with UTF-8');
+			strictEqual(env.LANG, 'en_AU.UTF-8', 'LANG is equal to the requested locale with UTF-8');
 		});
 		test('should fallback to en_US when no locale is provided', () => {
 			const env2: { [key: string]: any } = { FOO: 'bar' };
 			addTerminalEnvironmentKeys(env2, '1.2.3', undefined, 'on');
-			strictEqual(env2['LANG'], 'en_US.UTF-8', 'LANG is equal to en_US.UTF-8 as fallback.'); // More info on issue #14586
+			strictEqual(env2.LANG, 'en_US.UTF-8', 'LANG is equal to en_US.UTF-8 as fallback.'); // More info on issue #14586
 		});
 		test('should fallback to en_US when an invalid locale is provided', () => {
 			const env3 = { LANG: 'replace' };
 			addTerminalEnvironmentKeys(env3, '1.2.3', undefined, 'on');
-			strictEqual(env3['LANG'], 'en_US.UTF-8', 'LANG is set to the fallback LANG');
+			strictEqual(env3.LANG, 'en_US.UTF-8', 'LANG is set to the fallback LANG');
 		});
 		test('should override existing LANG', () => {
 			const env4 = { LANG: 'en_AU.UTF-8' };
 			addTerminalEnvironmentKeys(env4, '1.2.3', undefined, 'on');
-			strictEqual(env4['LANG'], 'en_US.UTF-8', 'LANG is equal to the parent environment\'s LANG');
+			strictEqual(env4.LANG, 'en_US.UTF-8', 'LANG is equal to the parent environment\'s LANG');
 		});
 	});
 

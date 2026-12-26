@@ -60,9 +60,9 @@ export class WorkspaceConfigurationModelParser extends ConfigurationModelParser 
 	}
 
 	protected override doParseRaw(raw: IStringDictionary<unknown>, configurationParseOptions?: ConfigurationParseOptions): IConfigurationModel {
-		this._folders = (raw['folders'] || []) as IStoredWorkspaceFolder[];
-		this._transient = isBoolean(raw['transient']) && raw['transient'];
-		this._settingsModelParser.parseRaw(raw['settings'] as IStringDictionary<unknown>, configurationParseOptions);
+		this._folders = (raw.folders || []) as IStoredWorkspaceFolder[];
+		this._transient = isBoolean(raw.transient) && raw.transient;
+		this._settingsModelParser.parseRaw(raw.settings as IStringDictionary<unknown>, configurationParseOptions);
 		this._launchModel = this.createConfigurationModelFrom(raw, 'launch');
 		this._tasksModel = this.createConfigurationModelFrom(raw, 'tasks');
 		return super.doParseRaw(raw, configurationParseOptions);

@@ -77,12 +77,12 @@ function getAgentPluginsPath(args: NativeParsedArgs, userHome: URI): string {
 		return resolve(cliAgentPluginsDir);
 	}
 
-	const vscodeAgentPlugins = env['VSCODE_AGENT_PLUGINS'];
+	const vscodeAgentPlugins = env.VSCODE_AGENT_PLUGINS;
 	if (vscodeAgentPlugins) {
 		return vscodeAgentPlugins;
 	}
 
-	const vscodePortable = env['VSCODE_PORTABLE'];
+	const vscodePortable = env.VSCODE_PORTABLE;
 	if (vscodePortable) {
 		return join(vscodePortable, 'agent-plugins');
 	}

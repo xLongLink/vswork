@@ -179,7 +179,7 @@ suite('ConfigurationEditing', () => {
 	});
 
 	test('errors cases - invalid global tasks configuration', async () => {
-		const resource = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS['tasks']);
+		const resource = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(resource, VSBuffer.fromString(',,,,,,,,,,,,,,'));
 		try {
 			await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'tasks.configurationEditing.service.testSetting', value: 'value' }, { donotNotifyError: true });
@@ -425,7 +425,7 @@ suite('ConfigurationEditing', () => {
 	});
 
 	test('write workspace standalone setting - empty file', async () => {
-		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS.tasks);
 		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, { key: 'tasks.service.testSetting', value: 'value' });
 
 		const contents = await fileService.readFile(target);
@@ -434,7 +434,7 @@ suite('ConfigurationEditing', () => {
 	});
 
 	test('write user standalone setting - empty file', async () => {
-		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
 		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'tasks.service.testSetting', value: 'value' });
 
 		const contents = await fileService.readFile(target);
@@ -443,7 +443,7 @@ suite('ConfigurationEditing', () => {
 	});
 
 	test('write workspace standalone setting - existing file', async () => {
-		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString('{ "my.super.setting": "my.super.value" }'));
 
 		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, { key: 'tasks.service.testSetting', value: 'value' });
@@ -455,7 +455,7 @@ suite('ConfigurationEditing', () => {
 	});
 
 	test('write user standalone setting - existing file', async () => {
-		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString('{ "my.super.setting": "my.super.value" }'));
 
 		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'tasks.service.testSetting', value: 'value' });
@@ -467,7 +467,7 @@ suite('ConfigurationEditing', () => {
 	});
 
 	test('write user standalone mcp setting - existing file', async () => {
-		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS['mcp']);
+		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.mcp);
 		await fileService.writeFile(target, VSBuffer.fromString('{ "my.super.setting": "my.super.value" }'));
 
 		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'mcp.service.testSetting', value: 'value' });
@@ -481,73 +481,73 @@ suite('ConfigurationEditing', () => {
 	test('write workspace standalone setting - empty file - full JSON', async () => {
 		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
 
-		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS.tasks);
 		const contents = await fileService.readFile(target);
 		const parsed = json.parse(contents.value.toString());
-		assert.strictEqual(parsed['version'], '1.0.0');
-		assert.strictEqual(parsed['tasks'][0]['taskName'], 'myTask');
+		assert.strictEqual(parsed.version, '1.0.0');
+		assert.strictEqual(parsed.tasks[0].taskName, 'myTask');
 	});
 
 	test('write user standalone setting - empty file - full JSON', async () => {
 		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
 
-		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
 		const contents = await fileService.readFile(target);
 		const parsed = json.parse(contents.value.toString());
-		assert.strictEqual(parsed['version'], '1.0.0');
-		assert.strictEqual(parsed['tasks'][0]['taskName'], 'myTask');
+		assert.strictEqual(parsed.version, '1.0.0');
+		assert.strictEqual(parsed.tasks[0].taskName, 'myTask');
 	});
 
 	test('write workspace standalone setting - existing file - full JSON', async () => {
-		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString('{ "my.super.setting": "my.super.value" }'));
 
 		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
 
 		const contents = await fileService.readFile(target);
 		const parsed = json.parse(contents.value.toString());
-		assert.strictEqual(parsed['version'], '1.0.0');
-		assert.strictEqual(parsed['tasks'][0]['taskName'], 'myTask');
+		assert.strictEqual(parsed.version, '1.0.0');
+		assert.strictEqual(parsed.tasks[0].taskName, 'myTask');
 	});
 
 	test('write user standalone setting - existing file - full JSON', async () => {
-		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString('{ "my.super.setting": "my.super.value" }'));
 
 		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
 
 		const contents = await fileService.readFile(target);
 		const parsed = json.parse(contents.value.toString());
-		assert.strictEqual(parsed['version'], '1.0.0');
-		assert.strictEqual(parsed['tasks'][0]['taskName'], 'myTask');
+		assert.strictEqual(parsed.version, '1.0.0');
+		assert.strictEqual(parsed.tasks[0].taskName, 'myTask');
 	});
 
 	test('write workspace standalone setting - existing file with JSON errors - full JSON', async () => {
-		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString('{ "my.super.setting": ')); // invalid JSON
 
 		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
 
 		const contents = await fileService.readFile(target);
 		const parsed = json.parse(contents.value.toString());
-		assert.strictEqual(parsed['version'], '1.0.0');
-		assert.strictEqual(parsed['tasks'][0]['taskName'], 'myTask');
+		assert.strictEqual(parsed.version, '1.0.0');
+		assert.strictEqual(parsed.tasks[0].taskName, 'myTask');
 	});
 
 	test('write user standalone setting - existing file with JSON errors - full JSON', async () => {
-		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString('{ "my.super.setting": ')); // invalid JSON
 
 		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
 
 		const contents = await fileService.readFile(target);
 		const parsed = json.parse(contents.value.toString());
-		assert.strictEqual(parsed['version'], '1.0.0');
-		assert.strictEqual(parsed['tasks'][0]['taskName'], 'myTask');
+		assert.strictEqual(parsed.version, '1.0.0');
+		assert.strictEqual(parsed.tasks[0].taskName, 'myTask');
 	});
 
 	test('write workspace standalone setting should replace complete file', async () => {
-		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString(`{
 			"version": "1.0.0",
 			"tasks": [
@@ -568,7 +568,7 @@ suite('ConfigurationEditing', () => {
 	});
 
 	test('write user standalone setting should replace complete file', async () => {
-		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS['tasks']);
+		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString(`{
 			"version": "1.0.0",
 			"tasks": [

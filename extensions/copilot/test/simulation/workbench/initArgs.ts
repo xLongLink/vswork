@@ -24,7 +24,7 @@ export function parseInitEventArgs(processArgv: string[]): InitArgs | undefined 
 
 	let grep: string | undefined;
 	if ('grep' in parsedArgs) {
-		grep = parsedArgs['grep'];
+		grep = parsedArgs.grep;
 	}
 
 	if (runOutputDirName !== undefined || grep !== undefined) {

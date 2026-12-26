@@ -46,11 +46,11 @@ export function createCopilotCliEnvironment(environment: NodeJS.ProcessEnv = pro
 			delete env[enabledFeatureFlagsKey];
 		}
 	}
-	env['ELECTRON_RUN_AS_NODE'] = '1';
-	delete env['NODE_OPTIONS'];
-	delete env['VSCODE_INSPECTOR_OPTIONS'];
-	delete env['VSCODE_ESM_ENTRYPOINT'];
-	delete env['VSCODE_HANDLES_UNCAUGHT_ERRORS'];
+	env.ELECTRON_RUN_AS_NODE = '1';
+	delete env.NODE_OPTIONS;
+	delete env.VSCODE_INSPECTOR_OPTIONS;
+	delete env.VSCODE_ESM_ENTRYPOINT;
+	delete env.VSCODE_HANDLES_UNCAUGHT_ERRORS;
 	for (const key of Object.keys(env)) {
 		if (key === 'ELECTRON_RUN_AS_NODE' || key === 'VSCODE_AGENT_HOST_CAPI_URL_OVERRIDE') {
 			continue;
@@ -59,21 +59,21 @@ export function createCopilotCliEnvironment(environment: NodeJS.ProcessEnv = pro
 			delete env[key];
 		}
 	}
-	env['COPILOT_CLI_RUN_AS_NODE'] = '1';
-	env['USE_BUILTIN_RIPGREP'] = 'false';
-	env['COPILOT_MCP_APPS'] = 'true';
+	env.COPILOT_CLI_RUN_AS_NODE = '1';
+	env.USE_BUILTIN_RIPGREP = 'false';
+	env.COPILOT_MCP_APPS = 'true';
 	env[AiAgentEnvVar] = AiAgentEnvValue;
-	env['AUTO_APPROVAL'] = 'true';
-	env['SKILL_CHAR_BUDGET'] = String(skillCharBudget);
-	env['ANTHROPIC_ADVISOR'] = String(claudeAdvisorEnabled);
+	env.AUTO_APPROVAL = 'true';
+	env.SKILL_CHAR_BUDGET = String(skillCharBudget);
+	env.ANTHROPIC_ADVISOR = String(claudeAdvisorEnabled);
 	if (searchSubagentModel) {
-		env['SEARCH_SUBAGENT_MODEL'] = searchSubagentModel;
+		env.SEARCH_SUBAGENT_MODEL = searchSubagentModel;
 	}
 	// Supply VS Code's defaults through ExP, so runtime assignments can override
 	// either setting. Do not inherit the direct model override, which bypasses ExP.
-	env['COPILOT_EXP_COPILOT_CLI_EXECUTION_SUBAGENT'] = String(executionSubagent.enabled);
+	env.COPILOT_EXP_COPILOT_CLI_EXECUTION_SUBAGENT = String(executionSubagent.enabled);
 	const executionSubagentModel = executionSubagent.model.trim();
-	env['COPILOT_EXP_COPILOT_CLI_EXECUTION_SUBAGENT_MODEL'] = executionSubagentModel || 'null';
+	env.COPILOT_EXP_COPILOT_CLI_EXECUTION_SUBAGENT_MODEL = executionSubagentModel || 'null';
 	for (const flag of RUNTIME_LOCAL_MODEL_FLAG_KEYS) {
 		env[flag] = 'false';
 	}
@@ -88,18 +88,18 @@ export function addCopilotSandboxPath(env: Record<string, string | undefined>, p
 		return;
 	}
 
-	const directories = env['PATH'] ? env['PATH'].split(':') : [];
+	const directories = env.PATH ? env.PATH.split(':') : [];
 	for (const directory of ['/usr/local/sbin', '/usr/local/bin', '/usr/sbin', '/usr/bin', '/sbin', '/bin']) {
 		if (!directories.includes(directory)) {
 			directories.push(directory);
 		}
 	}
-	env['PATH'] = directories.join(':');
+	env.PATH = directories.join(':');
 }
 
 /** The SDK's default WebSocket forwarder drops `Authorization`, so while the on-device handler is installed the runtime uses HTTP Responses for CAPI; otherwise nothing changes. */
 export function setLocalModelRequestHandlerEnvironment(env: Record<string, string | undefined>, requestHandlerInstalled: boolean): void {
 	if (requestHandlerInstalled) {
-		env['COPILOT_CLI_DISABLE_WEBSOCKET_RESPONSES'] = 'true';
+		env.COPILOT_CLI_DISABLE_WEBSOCKET_RESPONSES = 'true';
 	}
 }

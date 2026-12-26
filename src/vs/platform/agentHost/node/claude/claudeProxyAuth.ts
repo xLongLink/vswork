@@ -36,7 +36,7 @@ const INVALID: ProxyBearerAuth = Object.freeze({ valid: false, sessionId: undefi
  * - `Bearer <wrong-nonce>.<sessionId>`
  */
 export function parseProxyBearer(headers: http.IncomingHttpHeaders, expectedNonce: string): ProxyBearerAuth {
-	const authHeader = headers['authorization'];
+	const authHeader = headers.authorization;
 	if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
 		return INVALID;
 	}

@@ -155,7 +155,7 @@ export class OpenAICompatibleTestEndpoint extends ChatEndpoint {
 			}
 
 			if (this.modelConfig.auth.useBearerHeader) {
-				headers['Authorization'] = `Bearer ${apiKey}`;
+				headers.Authorization = `Bearer ${apiKey}`;
 			}
 
 			if (this.modelConfig.auth.useApiKeyHeader) {
@@ -249,7 +249,7 @@ export class OpenAICompatibleTestEndpoint extends ChatEndpoint {
 			if (body) {
 				if (!this.useResponsesApi) {
 					// we need to set this to unsure usage stats are logged
-					body['stream_options'] = { 'include_usage': true };
+					body.stream_options = { 'include_usage': true };
 				}
 				// OpenAI requires the model name to be set in the body
 				body.model = this.modelConfig.name;
@@ -266,7 +266,7 @@ export class OpenAICompatibleTestEndpoint extends ChatEndpoint {
 							return message;
 						}
 					});
-					body['messages'] = newMessages;
+					body.messages = newMessages;
 				}
 			}
 		}

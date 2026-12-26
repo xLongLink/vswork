@@ -55,9 +55,9 @@ suite('AIAdapter', () => {
 		assert.strictEqual(appInsightsMock.events.length, 1);
 		const [first] = appInsightsMock.events;
 		assert.strictEqual(first.name, `${prefix}/testEvent`);
-		assert.strictEqual(first.properties!['first'], '1st');
-		assert.strictEqual(first.measurements!['second'], 2);
-		assert.strictEqual(first.measurements!['third'], 1);
+		assert.strictEqual(first.properties!.first, '1st');
+		assert.strictEqual(first.measurements!.second, 2);
+		assert.strictEqual(first.measurements!.third, 1);
 	});
 
 	test('property limits', () => {
@@ -75,7 +75,7 @@ suite('AIAdapter', () => {
 
 		const data = Object.create(null);
 		data[reallyLongPropertyName] = '1234';
-		data['reallyLongPropertyValue'] = reallyLongPropertyValue;
+		data.reallyLongPropertyValue = reallyLongPropertyValue;
 		adapter.log('testEvent', data);
 
 		assert.strictEqual(appInsightsMock.events.length, 1);
@@ -92,12 +92,12 @@ suite('AIAdapter', () => {
 
 		assert.strictEqual(appInsightsMock.events.length, 1);
 		assert.strictEqual(appInsightsMock.events[0].name, `${prefix}/testEvent`);
-		assert.strictEqual(appInsightsMock.events[0].properties!['favoriteColor'], 'blue');
-		assert.strictEqual(appInsightsMock.events[0].measurements!['likeRed'], 0);
-		assert.strictEqual(appInsightsMock.events[0].measurements!['likeBlue'], 1);
-		assert.strictEqual(appInsightsMock.events[0].properties!['favoriteDate'], date.toISOString());
-		assert.strictEqual(appInsightsMock.events[0].properties!['favoriteCars'], JSON.stringify(['bmw', 'audi', 'ford']));
-		assert.strictEqual(appInsightsMock.events[0].measurements!['favoriteNumber'], 1);
+		assert.strictEqual(appInsightsMock.events[0].properties!.favoriteColor, 'blue');
+		assert.strictEqual(appInsightsMock.events[0].measurements!.likeRed, 0);
+		assert.strictEqual(appInsightsMock.events[0].measurements!.likeBlue, 1);
+		assert.strictEqual(appInsightsMock.events[0].properties!.favoriteDate, date.toISOString());
+		assert.strictEqual(appInsightsMock.events[0].properties!.favoriteCars, JSON.stringify(['bmw', 'audi', 'ford']));
+		assert.strictEqual(appInsightsMock.events[0].measurements!.favoriteNumber, 1);
 	});
 
 	test('Nested data', () => {

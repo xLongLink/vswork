@@ -370,7 +370,7 @@ export class ConfigurationManager implements IConfigurationManager {
 	}
 
 	private setCompoundSchemaValues(): void {
-		const compoundConfigurationsSchema = (<IJSONSchema>launchSchema.properties!['compounds'].items).properties!['configurations'];
+		const compoundConfigurationsSchema = (<IJSONSchema>launchSchema.properties!.compounds.items).properties!.configurations;
 		const launchNames = this.launches.map(l =>
 			l.getConfigurationNames(true)).reduce((first, second) => first.concat(second), []);
 		(<IJSONSchema>compoundConfigurationsSchema.items).oneOf![0].enum = launchNames;

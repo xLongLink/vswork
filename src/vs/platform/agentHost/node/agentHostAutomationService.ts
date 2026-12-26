@@ -1972,8 +1972,8 @@ function isStoredAutomationCatalog(value: unknown): value is IStoredAutomationCa
 		return false;
 	}
 	const catalog = value as Record<string, unknown>;
-	const automations = catalog['automations'];
-	const meta = catalog['_meta'];
+	const automations = catalog.automations;
+	const meta = catalog._meta;
 	return Array.isArray(automations)
 		&& automations.every(isAutomationEntry)
 		&& (meta === undefined || !!meta && typeof meta === 'object' && !Array.isArray(meta));
@@ -1994,7 +1994,7 @@ function migrateLegacyScheduledChat(stored: AutomationEntry): AutomationEntry {
 	}
 	const target = conversation && typeof conversation === 'object' ? conversation as Record<string, unknown> : undefined;
 	const scheduledChat: IAgentHostScheduledChat | undefined = purpose !== 'scheduledChat' ? undefined
-		: typeof target?.['session'] === 'string' && typeof target['chat'] === 'string' ? { conversation: { session: target['session'], chat: target['chat'] } } : {};
+		: typeof target?.session === 'string' && typeof target.chat === 'string' ? { conversation: { session: target.session, chat: target.chat } } : {};
 	const definitionMeta = scheduledChat ? withAgentHostScheduledChat(definition._meta, scheduledChat) : definition._meta;
 	return {
 		...automation,
@@ -2052,17 +2052,17 @@ function isStoredAutomations(value: unknown): value is IStoredAutomations {
 		return false;
 	}
 	const stored = value as Record<string, unknown>;
-	const runProviders = stored['runProviders'];
-	return (stored['version'] === undefined || stored['version'] === 1)
-		&& isStoredAutomationCatalog(stored['catalog'])
-		&& (stored['runs'] === undefined || Array.isArray(stored['runs']) && stored['runs'].every(isAutomationRunState))
+	const runProviders = stored.runProviders;
+	return (stored.version === undefined || stored.version === 1)
+		&& isStoredAutomationCatalog(stored.catalog)
+		&& (stored.runs === undefined || Array.isArray(stored.runs) && stored.runs.every(isAutomationRunState))
 		&& (runProviders === undefined || !!runProviders && typeof runProviders === 'object' && !Array.isArray(runProviders)
 			&& Object.values(runProviders).every(provider => typeof provider === 'string' && provider.length > 0))
-		&& (stored['sessionCreations'] === undefined || Array.isArray(stored['sessionCreations']) && stored['sessionCreations'].every(isStoredSessionCreation))
-		&& (stored['historyDeletions'] === undefined || Array.isArray(stored['historyDeletions']) && stored['historyDeletions'].every(isStoredHistoryDeletion))
-		&& (stored['historyDeletionReceipts'] === undefined || Array.isArray(stored['historyDeletionReceipts']) && stored['historyDeletionReceipts'].every(isStoredHistoryDeletionReceipt))
-		&& (stored['oneTimeCreationResources'] === undefined || Array.isArray(stored['oneTimeCreationResources']) && stored['oneTimeCreationResources'].every(resource => typeof resource === 'string'))
-		&& (stored['manualRunRequests'] === undefined || Array.isArray(stored['manualRunRequests']) && stored['manualRunRequests'].every(isStoredManualRunRequest));
+		&& (stored.sessionCreations === undefined || Array.isArray(stored.sessionCreations) && stored.sessionCreations.every(isStoredSessionCreation))
+		&& (stored.historyDeletions === undefined || Array.isArray(stored.historyDeletions) && stored.historyDeletions.every(isStoredHistoryDeletion))
+		&& (stored.historyDeletionReceipts === undefined || Array.isArray(stored.historyDeletionReceipts) && stored.historyDeletionReceipts.every(isStoredHistoryDeletionReceipt))
+		&& (stored.oneTimeCreationResources === undefined || Array.isArray(stored.oneTimeCreationResources) && stored.oneTimeCreationResources.every(resource => typeof resource === 'string'))
+		&& (stored.manualRunRequests === undefined || Array.isArray(stored.manualRunRequests) && stored.manualRunRequests.every(isStoredManualRunRequest));
 }
 
 function isStoredSessionCreation(value: unknown): value is IStoredSessionCreation {
@@ -2100,12 +2100,12 @@ function isAutomationEntry(value: unknown): value is AutomationEntry {
 		return false;
 	}
 	const record = value as Record<string, unknown>;
-	return typeof record['resource'] === 'string'
-		&& isAutomationDefinition(record['definition'])
-		&& Array.isArray(record['runs'])
-		&& Array.isArray(record['operations'])
-		&& typeof record['createdAt'] === 'string'
-		&& typeof record['modifiedAt'] === 'string';
+	return typeof record.resource === 'string'
+		&& isAutomationDefinition(record.definition)
+		&& Array.isArray(record.runs)
+		&& Array.isArray(record.operations)
+		&& typeof record.createdAt === 'string'
+		&& typeof record.modifiedAt === 'string';
 }
 
 function isAutomationDefinition(value: unknown): value is AutomationDefinition {
@@ -2113,7 +2113,7 @@ function isAutomationDefinition(value: unknown): value is AutomationDefinition {
 		return false;
 	}
 	const definition = value as Record<string, unknown>;
-	const disableConditions = definition['disableConditions'];
+	const disableConditions = definition.disableConditions;
 	if (disableConditions === undefined || isAutomationDisableConditions(disableConditions)) {
 		return true;
 	}
@@ -2133,13 +2133,13 @@ function isAutomationRunState(value: unknown): value is AutomationRunState {
 		return false;
 	}
 	const run = value as Record<string, unknown>;
-	return typeof run['resource'] === 'string'
-		&& typeof run['automation'] === 'string'
-		&& typeof run['origin'] === 'object' && run['origin'] !== null
-		&& typeof run['lifecycle'] === 'object' && run['lifecycle'] !== null
-		&& Array.isArray(run['sessions'])
-		&& run['sessions'].every(session => typeof session === 'string')
-		&& (run['primarySession'] === undefined || typeof run['primarySession'] === 'string');
+	return typeof run.resource === 'string'
+		&& typeof run.automation === 'string'
+		&& typeof run.origin === 'object' && run.origin !== null
+		&& typeof run.lifecycle === 'object' && run.lifecycle !== null
+		&& Array.isArray(run.sessions)
+		&& run.sessions.every(session => typeof session === 'string')
+		&& (run.primarySession === undefined || typeof run.primarySession === 'string');
 }
 
 function isStoredManualRunRequest(value: unknown): value is IStoredManualRunRequest {
@@ -2147,9 +2147,9 @@ function isStoredManualRunRequest(value: unknown): value is IStoredManualRunRequ
 		return false;
 	}
 	const request = value as Record<string, unknown>;
-	return typeof request['requestId'] === 'string'
-		&& typeof request['automation'] === 'string'
-		&& typeof request['run'] === 'string';
+	return typeof request.requestId === 'string'
+		&& typeof request.automation === 'string'
+		&& typeof request.run === 'string';
 }
 
 function toRunSummary(run: AutomationRunState): AutomationRunSummary {

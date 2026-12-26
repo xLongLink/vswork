@@ -897,7 +897,7 @@ suite('VoiceToolDispatchService - respondToSession', () => {
 		const parts = [first.part, staleCopy.part];
 		const service = serviceFor(parts);
 		const call = approvalCall(first.part, 'approve');
-		assert.strictEqual(derivePendingId(requestId, staleCopy.part), call.args['pending_id']);
+		assert.strictEqual(derivePendingId(requestId, staleCopy.part), call.args.pending_id);
 
 		const firstResult = await service.respondToSession(call);
 		const duplicateResult = await service.respondToSession(call);

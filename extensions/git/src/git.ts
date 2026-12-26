@@ -605,7 +605,7 @@ export class Git {
 
 		const raw = await fs.readFile(path.join(commonDotGitPath ?? dotGitPath, 'config'), 'utf8');
 		const coreSections = GitConfigParser.parse(raw).find(s => s.name === 'core');
-		const isBare = coreSections?.properties['bare'] === 'true';
+		const isBare = coreSections?.properties.bare === 'true';
 
 		return {
 			isBare,
@@ -937,11 +937,11 @@ export function parseGitmodules(raw: string): Submodule[] {
 	const result: Submodule[] = [];
 
 	for (const submoduleSection of GitConfigParser.parse(raw).filter(s => s.name === 'submodule')) {
-		if (submoduleSection.subSectionName && submoduleSection.properties['path'] && submoduleSection.properties['url']) {
+		if (submoduleSection.subSectionName && submoduleSection.properties.path && submoduleSection.properties.url) {
 			result.push({
 				name: submoduleSection.subSectionName,
-				path: submoduleSection.properties['path'],
-				url: submoduleSection.properties['url']
+				path: submoduleSection.properties.path,
+				url: submoduleSection.properties.url
 			});
 		}
 	}
@@ -956,8 +956,8 @@ export function parseGitRemotes(raw: string): MutableRemote[] {
 		if (remoteSection.subSectionName) {
 			remotes.push({
 				name: remoteSection.subSectionName,
-				fetchUrl: remoteSection.properties['url'],
-				pushUrl: remoteSection.properties['pushurl'] ?? remoteSection.properties['url'],
+				fetchUrl: remoteSection.properties.url,
+				pushUrl: remoteSection.properties.pushurl ?? remoteSection.properties.url,
 				isReadOnly: false
 			});
 		}
@@ -2587,7 +2587,7 @@ export class Repository {
 		}
 
 		if (options.silent) {
-			spawnOptions.env!['VSCODE_GIT_FETCH_SILENT'] = 'true';
+			spawnOptions.env!.VSCODE_GIT_FETCH_SILENT = 'true';
 		}
 
 		try {

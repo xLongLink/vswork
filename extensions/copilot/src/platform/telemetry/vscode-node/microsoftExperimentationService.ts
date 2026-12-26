@@ -289,7 +289,7 @@ export class MicrosoftExperimentationService extends BaseExperimentationService 
 	) {
 
 		const id = context.extension.id;
-		const version = context.extension.packageJSON['version'];
+		const version = context.extension.packageJSON.version;
 		const targetPopulation = getTargetPopulation(envService.isPreRelease());
 		const assignmentsFilterProvider = new CopilotAssignmentsFilterProvider(copilotTokenStore, logService);
 		const signedOutFetch = createSignedOutAssignmentsFetch(fetcherService, logService);

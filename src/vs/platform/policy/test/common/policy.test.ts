@@ -40,11 +40,11 @@ suite('AbstractPolicyService', () => {
 		const serialized = service.serialize();
 
 		// The callback must not survive serialization...
-		assert.strictEqual(typeof serialized['WithCallback'].definition.value, 'undefined');
+		assert.strictEqual(typeof serialized.WithCallback.definition.value, 'undefined');
 		// ...while the structured-clone-safe metadata is preserved.
-		assert.strictEqual(serialized['WithCallback'].definition.type, 'boolean');
-		assert.strictEqual(serialized['WithCallback'].definition.restrictedValue, false);
-		assert.strictEqual(serialized['PlainDefinition'].definition.type, 'string');
+		assert.strictEqual(serialized.WithCallback.definition.type, 'boolean');
+		assert.strictEqual(serialized.WithCallback.definition.restrictedValue, false);
+		assert.strictEqual(serialized.PlainDefinition.definition.type, 'string');
 
 		// The whole payload must be structured-clone-safe (this is how it is delivered to the
 		// renderer as part of the window configuration's policiesData).

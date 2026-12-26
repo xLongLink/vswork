@@ -146,10 +146,10 @@ export function resolveOTelConfig(input: OTelConfigInput): OTelConfig {
 	// Determine if enabled: policy > env > setting > policy endpoint > dbSpanExporter > default(false)
 	// When dbSpanExporter is on, OTel must be enabled for the SDK pipeline to work.
 	const enabledSignal = input.policyEnabled
-		?? envBool(env['COPILOT_OTEL_ENABLED'])
+		?? envBool(env.COPILOT_OTEL_ENABLED)
 		?? input.settingEnabled
 		?? policyEndpointEnables
-		?? (!!env['OTEL_EXPORTER_OTLP_ENDPOINT']);
+		?? (!!env.OTEL_EXPORTER_OTLP_ENDPOINT);
 	const enabled = input.policyEnabled === false ? false : enabledSignal || dbSpanExporter;
 
 	// OTel was explicitly enabled if policy/user/env turned it on, not just dbSpanExporter
@@ -163,11 +163,11 @@ export function resolveOTelConfig(input: OTelConfigInput): OTelConfig {
 	let enabledVia: OTelEnabledVia;
 	if (input.policyEnabled === true || (input.policyEnabled === undefined && input.policyOtlpEndpoint !== undefined)) {
 		enabledVia = 'policy';
-	} else if (envBool(env['COPILOT_OTEL_ENABLED']) === true) {
+	} else if (envBool(env.COPILOT_OTEL_ENABLED) === true) {
 		enabledVia = 'envVar';
 	} else if (input.settingEnabled === true) {
 		enabledVia = 'setting';
-	} else if (!!env['OTEL_EXPORTER_OTLP_ENDPOINT']) {
+	} else if (!!env.OTEL_EXPORTER_OTLP_ENDPOINT) {
 		enabledVia = 'otlpEndpointEnvVar';
 	} else {
 		enabledVia = 'dbSpanExporterOnly';
@@ -178,15 +178,15 @@ export function resolveOTelConfig(input: OTelConfigInput): OTelConfig {
 		? 'grpc'
 		: input.policyExporterType === 'otlp-http'
 			? 'http'
-			: (env['OTEL_EXPORTER_OTLP_PROTOCOL'] ?? env['COPILOT_OTEL_PROTOCOL']
+			: (env.OTEL_EXPORTER_OTLP_PROTOCOL ?? env.COPILOT_OTEL_PROTOCOL
 				?? (input.settingExporterType === 'otlp-grpc' ? 'grpc' : input.settingExporterType === 'otlp-http' ? 'http' : undefined));
 	const protocol: 'grpc' | 'http' = rawProtocol === 'grpc' ? 'grpc' : 'http';
 
 	// Wire protocol (json vs protobuf within http): policy > env > setting > default(http/json).
 	// grpc transport always reports 'grpc'.
 	const rawWireProtocol = input.policyProtocol
-		?? env['OTEL_EXPORTER_OTLP_PROTOCOL']
-		?? env['COPILOT_OTEL_PROTOCOL']
+		?? env.OTEL_EXPORTER_OTLP_PROTOCOL
+		?? env.COPILOT_OTEL_PROTOCOL
 		?? input.settingProtocol;
 	const otlpProtocol: OTelConfig['otlpProtocol'] = protocol === 'grpc'
 		? 'grpc'
@@ -196,8 +196,8 @@ export function resolveOTelConfig(input: OTelConfigInput): OTelConfig {
 
 	// Endpoint: policy > COPILOT_OTEL env > OTEL env > setting > default
 	const rawEndpoint = input.policyOtlpEndpoint
-		?? env['COPILOT_OTEL_ENDPOINT']
-		?? env['OTEL_EXPORTER_OTLP_ENDPOINT']
+		?? env.COPILOT_OTEL_ENDPOINT
+		?? env.OTEL_EXPORTER_OTLP_ENDPOINT
 		?? input.settingOtlpEndpoint
 		?? DEFAULT_OTLP_ENDPOINT;
 	const otlpEndpoint = parseOtlpEndpoint(rawEndpoint, protocol) ?? DEFAULT_OTLP_ENDPOINT;
@@ -207,7 +207,7 @@ export function resolveOTelConfig(input: OTelConfigInput): OTelConfig {
 		? input.policyOutfile || undefined
 		: policyMandatesOtlp
 			? undefined
-			: env['COPILOT_OTEL_FILE_EXPORTER_PATH'] ?? input.settingOutfile;
+			: env.COPILOT_OTEL_FILE_EXPORTER_PATH ?? input.settingOutfile;
 
 	// Exporter type
 	let exporterType: OTelExporterType;
@@ -225,40 +225,40 @@ export function resolveOTelConfig(input: OTelConfigInput): OTelConfig {
 
 	// Content capture: policy > env > setting > default(false)
 	const captureContent = input.policyCaptureContent
-		?? envBool(env['COPILOT_OTEL_CAPTURE_CONTENT'])
+		?? envBool(env.COPILOT_OTEL_CAPTURE_CONTENT)
 		?? input.settingCaptureContent
 		?? false;
 
 	const captureIdentity = input.policyCaptureIdentity
-		?? envBool(env['COPILOT_OTEL_CAPTURE_IDENTITY'])
+		?? envBool(env.COPILOT_OTEL_CAPTURE_IDENTITY)
 		?? input.settingCaptureIdentity
 		?? false;
 
 	// Max attribute size in characters: env > setting > default(0 = unlimited).
-	const maxAttributeSizeChars = parseMaxAttributeSizeChars(env['COPILOT_OTEL_MAX_ATTRIBUTE_SIZE_CHARS'])
+	const maxAttributeSizeChars = parseMaxAttributeSizeChars(env.COPILOT_OTEL_MAX_ATTRIBUTE_SIZE_CHARS)
 		?? input.settingMaxAttributeSizeChars
 		?? 0;
 
 	// Log level
 	const validLogLevels = new Set<OTelConfig['logLevel']>(['trace', 'debug', 'info', 'warn', 'error']);
-	const rawLogLevel = env['COPILOT_OTEL_LOG_LEVEL'];
+	const rawLogLevel = env.COPILOT_OTEL_LOG_LEVEL;
 	const logLevel: OTelConfig['logLevel'] = rawLogLevel && validLogLevels.has(rawLogLevel as OTelConfig['logLevel'])
 		? rawLogLevel as OTelConfig['logLevel']
 		: 'info';
 
 	// HTTP instrumentation
-	const httpInstrumentation = envBool(env['COPILOT_OTEL_HTTP_INSTRUMENTATION']) ?? false;
+	const httpInstrumentation = envBool(env.COPILOT_OTEL_HTTP_INSTRUMENTATION) ?? false;
 
 	// Service name: policy > env > setting > default. Empty values fall through.
 	const serviceName = (input.policyServiceName || undefined)
-		?? env['OTEL_SERVICE_NAME']
+		?? env.OTEL_SERVICE_NAME
 		?? (input.settingServiceName || undefined)
 		?? 'copilot-chat';
 
 	// Resource attributes: merged per-key with precedence policy > env > setting.
 	const resourceAttributes = {
 		...(input.settingResourceAttributes ?? {}),
-		...parseResourceAttributes(env['OTEL_RESOURCE_ATTRIBUTES']),
+		...parseResourceAttributes(env.OTEL_RESOURCE_ATTRIBUTES),
 		...(input.policyResourceAttributes ?? {}),
 	};
 
@@ -266,7 +266,7 @@ export function resolveOTelConfig(input: OTelConfigInput): OTelConfig {
 	// as resource attributes (`OTEL_EXPORTER_OTLP_HEADERS`).
 	const headers = {
 		...(input.settingHeaders ?? {}),
-		...parseResourceAttributes(env['OTEL_EXPORTER_OTLP_HEADERS']),
+		...parseResourceAttributes(env.OTEL_EXPORTER_OTLP_HEADERS),
 		...(input.policyHeaders ?? {}),
 	};
 

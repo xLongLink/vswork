@@ -137,7 +137,7 @@ suite('Debug - REPL', () => {
 		model.addSession(session);
 
 		// eslint-disable-next-line local/code-no-any-casts
-		session['raw'] = <any>rawSession;
+		session.raw = <any>rawSession;
 		const thread = new Thread(session, 'mockthread', 1);
 		// eslint-disable-next-line local/code-no-any-casts
 		const stackFrame = new StackFrame(thread, 1, <any>undefined, 'app.js', 'normal', { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 10 }, 1, true);

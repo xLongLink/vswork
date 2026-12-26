@@ -704,7 +704,7 @@ export class CapiReplayProxy {
 
 		const forwardHeaders = { ...req.headers };
 		forwardHeaders.host = upstream.host;
-		delete forwardHeaders['connection'];
+		delete forwardHeaders.connection;
 		delete forwardHeaders['content-length'];
 
 		const upstreamReq = transport.request(

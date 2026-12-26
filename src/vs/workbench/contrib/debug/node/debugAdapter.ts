@@ -277,7 +277,7 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
 
 			if (command === 'node') {
 				if (Array.isArray(args) && args.length > 0) {
-					const isElectron = !!process.env['ELECTRON_RUN_AS_NODE'] || !!process.versions['electron'];
+					const isElectron = !!process.env['ELECTRON_RUN_AS_NODE'] || !!process.versions.electron;
 					const forkOptions: cp.ForkOptions = {
 						env: env,
 						execArgv: isElectron ? ['-e', 'delete process.env.ELECTRON_RUN_AS_NODE;require(process.argv[1])'] : [],
@@ -415,7 +415,7 @@ export class ExecutableDebugAdapter extends StreamDebugAdapter {
 		// merge all contributions into one
 		for (const ed of extensionDescriptions) {
 			if (ed.contributes) {
-				const debuggers = <IDebuggerContribution[]>ed.contributes['debuggers'];
+				const debuggers = <IDebuggerContribution[]>ed.contributes.debuggers;
 				if (debuggers && debuggers.length > 0) {
 					debuggers.filter(dbg => typeof dbg.type === 'string' && strings.equalsIgnoreCase(dbg.type, debugType)).forEach(dbg => {
 						// extract relevant attributes and make them absolute where needed

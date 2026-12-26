@@ -282,7 +282,7 @@ export function renderMarkdown(markdown: IMarkdownString, options: MarkdownRende
 			// eslint-disable-next-line eslint-js/no-restricted-syntax
 			const placeholderElements = outElement.querySelectorAll<HTMLDivElement>(`div[data-code]`);
 			for (const placeholderElement of placeholderElements) {
-				const renderedElement = renderedElements.get(placeholderElement.dataset['code'] ?? '');
+				const renderedElement = renderedElements.get(placeholderElement.dataset.code ?? '');
 				if (renderedElement) {
 					DOM.reset(placeholderElement, renderedElement);
 				}
@@ -294,7 +294,7 @@ export function renderMarkdown(markdown: IMarkdownString, options: MarkdownRende
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		const placeholderElements = outElement.querySelectorAll<HTMLDivElement>(`div[data-code]`);
 		for (const placeholderElement of placeholderElements) {
-			const renderedElement = renderedElements.get(placeholderElement.dataset['code'] ?? '');
+			const renderedElement = renderedElements.get(placeholderElement.dataset.code ?? '');
 			if (renderedElement && (placeholderElement.childNodes.length !== 1 || placeholderElement.firstChild !== renderedElement)) {
 				DOM.reset(placeholderElement, renderedElement);
 			}
@@ -590,7 +590,7 @@ function activateLink(mdStr: IMarkdownString, options: MarkdownRenderOptions, ev
 	}
 
 	try {
-		let href = target.dataset['href'];
+		let href = target.dataset.href;
 		if (href) {
 			if (mdStr.baseUri) {
 				href = resolveWithBaseUri(URI.from(mdStr.baseUri), href);

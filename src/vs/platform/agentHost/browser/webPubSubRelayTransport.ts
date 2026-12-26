@@ -268,7 +268,7 @@ export class WebPubSubRelayTransport extends Disposable implements IClientTransp
 		if (this._closed) {
 			return;
 		}
-		if (frame['type'] === 'system' && frame['event'] === 'connected') {
+		if (frame.type === 'system' && frame.event === 'connected') {
 			for (const group of this._options.joinGroups) {
 				const ackId = ++this._ackId;
 				this._pendingJoinAcks.set(ackId, group);
@@ -280,8 +280,8 @@ export class WebPubSubRelayTransport extends Disposable implements IClientTransp
 			return;
 		}
 
-		if (frame['type'] === 'ack') {
-			const ackId = typeof frame['ackId'] === 'number' ? frame['ackId'] : undefined;
+		if (frame.type === 'ack') {
+			const ackId = typeof frame.ackId === 'number' ? frame.ackId : undefined;
 			if (ackId === undefined || !this._pendingJoinAcks.has(ackId)) {
 				this._handleInboundFrame(frame, onFail);
 				if (!this._closed && ackId !== undefined && ackId === this._initialCapabilitiesAckId && !this._pendingPublishAcks.has(ackId)) {
@@ -292,8 +292,8 @@ export class WebPubSubRelayTransport extends Disposable implements IClientTransp
 			}
 			const group = this._pendingJoinAcks.get(ackId);
 			this._pendingJoinAcks.delete(ackId);
-			if (frame['success'] === false) {
-				onFail(new Error(`WPS joinGroup failed for group '${group}': ${getConnectionDiagnosticError(frame['error']).message}`), 'relayJoinRejected');
+			if (frame.success === false) {
+				onFail(new Error(`WPS joinGroup failed for group '${group}': ${getConnectionDiagnosticError(frame.error).message}`), 'relayJoinRejected');
 				return;
 			}
 			if (this._pendingJoinAcks.size === 0) {
@@ -366,17 +366,17 @@ export class WebPubSubRelayTransport extends Disposable implements IClientTransp
 		if (this._closed) {
 			return;
 		}
-		if (frame?.['type'] === 'ack') {
-			const ackId = frame['ackId'];
+		if (frame?.type === 'ack') {
+			const ackId = frame.ackId;
 			if (typeof ackId !== 'number' || !this._pendingPublishAcks.delete(ackId)) {
 				return;
 			}
 			this._schedulePublishAckTimeout();
-			const error = frame['error'];
+			const error = frame.error;
 			const responseError = isObject(error) ? error as { readonly name?: unknown; readonly message?: unknown } : undefined;
 			const errorName = responseError?.name;
 			// Duplicate means the relay already accepted this publish, not that the host executed it.
-			if (frame['success'] === true || (frame['success'] === false && errorName === 'Duplicate')) {
+			if (frame.success === true || (frame.success === false && errorName === 'Duplicate')) {
 				if (!this._publishAcknowledged) {
 					this._publishAcknowledged = true;
 					this._logService.info(`${this._logContext()} first publish acknowledged; ackId=${ackId}`);
@@ -388,8 +388,8 @@ export class WebPubSubRelayTransport extends Disposable implements IClientTransp
 			onFail(failure, 'publishRejected');
 			return;
 		}
-		if (frame?.['type'] === 'message' && frame['sequenceId'] !== undefined) {
-			const sequenceId = frame['sequenceId'];
+		if (frame?.type === 'message' && frame.sequenceId !== undefined) {
+			const sequenceId = frame.sequenceId;
 			if (typeof sequenceId !== 'number' || !Number.isSafeInteger(sequenceId) || sequenceId <= 0) {
 				this._reportProtocolError('invalid sequence ID', new Error('Invalid WPS message sequenceId'));
 				return;
@@ -522,7 +522,7 @@ export class WebPubSubRelayTransport extends Disposable implements IClientTransp
 			throw new Error('WebPubSubRelayTransport is closed');
 		}
 		if (hasKey(message, { method: true, params: true }) && message.method === 'authenticate'
-			&& (!isObject(message.params) || typeof message.params['token'] !== 'string' || !message.params['token'].startsWith('copilot-sealed.v1.'))) {
+			&& (!isObject(message.params) || typeof message.params.token !== 'string' || !message.params.token.startsWith('copilot-sealed.v1.'))) {
 			throw new Error('Refusing to send plaintext authentication over Web PubSub');
 		}
 		if (hasKey(message, { method: true }) && message.method === AnswerShellAuthenticationExtensionMethod

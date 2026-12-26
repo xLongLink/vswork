@@ -32,7 +32,7 @@ export function getDesktopEnvironment(): DesktopEnvironment {
 		for (const value of values) {
 			switch (value) {
 				case 'Unity': {
-					const desktopSessionUnity = env['DESKTOP_SESSION'];
+					const desktopSessionUnity = env.DESKTOP_SESSION;
 					if (desktopSessionUnity && desktopSessionUnity.includes('gnome-fallback')) {
 						return DesktopEnvironment.GNOME;
 					}
@@ -63,7 +63,7 @@ export function getDesktopEnvironment(): DesktopEnvironment {
 		}
 	}
 
-	const desktopSession = env['DESKTOP_SESSION'];
+	const desktopSession = env.DESKTOP_SESSION;
 	if (desktopSession) {
 		switch (desktopSession) {
 			case 'deepin':

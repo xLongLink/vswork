@@ -364,15 +364,15 @@ suite('ConfigurationModelParser - Excluded Properties', () => {
 		const registry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
 
 		const excludedProperties = registry.getExcludedConfigurationProperties();
-		assert.ok(excludedProperties['excludedProperty'], 'Excluded property should be in excluded properties map');
-		assert.ok(excludedProperties['excludedNonRestrictedProperty'], 'Excluded non-restricted property should be in excluded properties map');
+		assert.ok(excludedProperties.excludedProperty, 'Excluded property should be in excluded properties map');
+		assert.ok(excludedProperties.excludedNonRestrictedProperty, 'Excluded non-restricted property should be in excluded properties map');
 
 		const regularProperties = registry.getConfigurationProperties();
-		assert.strictEqual(regularProperties['excludedProperty'], undefined, 'Excluded property should not be in regular properties map');
-		assert.strictEqual(regularProperties['excludedNonRestrictedProperty'], undefined, 'Excluded non-restricted property should not be in regular properties map');
+		assert.strictEqual(regularProperties.excludedProperty, undefined, 'Excluded property should not be in regular properties map');
+		assert.strictEqual(regularProperties.excludedNonRestrictedProperty, undefined, 'Excluded non-restricted property should not be in regular properties map');
 
-		assert.ok(regularProperties['regularProperty'], 'Regular property should be in regular properties map');
-		assert.ok(regularProperties['restrictedProperty'], 'Restricted property should be in regular properties map');
+		assert.ok(regularProperties.regularProperty, 'Regular property should be in regular properties map');
+		assert.ok(regularProperties.restrictedProperty, 'Restricted property should be in regular properties map');
 	});
 
 	test('should correctly use shouldInclude with excluded properties for scope and unregistered filtering', () => {
@@ -727,10 +727,10 @@ suite('ConfigurationModel', () => {
 		testObject.setValue('b.c', 1);
 
 		const expected: Record<string, unknown> = {};
-		expected['a'] = { 'b': 1 };
-		expected['f'] = 1;
-		expected['b'] = Object.create(null);
-		(expected['b'] as Record<string, unknown>)['c'] = 1;
+		expected.a = { 'b': 1 };
+		expected.f = 1;
+		expected.b = Object.create(null);
+		(expected.b as Record<string, unknown>).c = 1;
 		assert.deepStrictEqual(testObject.contents, expected);
 		assert.deepStrictEqual(testObject.keys, ['a.b', 'f', 'b.c']);
 	});
@@ -881,8 +881,8 @@ suite('ConfigurationModel', () => {
 			const result = base.merge(add);
 
 			assert.deepStrictEqual({
-				pollutedPrototype: (Object.prototype as Record<string, unknown>)['pollutedByMerge'],
-				pollutedObject: ({} as Record<string, unknown>)['pollutedByMerge'],
+				pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByMerge,
+				pollutedObject: ({} as Record<string, unknown>).pollutedByMerge,
 				prototype: Object.getPrototypeOf(result.getValue('a')),
 				b: result.getValue('a.b'),
 			}, {
@@ -892,7 +892,7 @@ suite('ConfigurationModel', () => {
 				b: 1,
 			});
 		} finally {
-			delete (Object.prototype as Record<string, unknown>)['pollutedByMerge'];
+			delete (Object.prototype as Record<string, unknown>).pollutedByMerge;
 		}
 	});
 
@@ -904,14 +904,14 @@ suite('ConfigurationModel', () => {
 			const result = base.merge(add);
 
 			assert.deepStrictEqual({
-				pollutedPrototype: (Object.prototype as Record<string, unknown>)['pollutedByOverrideMerge'],
+				pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByOverrideMerge,
 				b: result.override('c').getValue('a.b'),
 			}, {
 				pollutedPrototype: undefined,
 				b: 1,
 			});
 		} finally {
-			delete (Object.prototype as Record<string, unknown>)['pollutedByOverrideMerge'];
+			delete (Object.prototype as Record<string, unknown>).pollutedByOverrideMerge;
 		}
 	});
 
@@ -924,8 +924,8 @@ suite('ConfigurationModel', () => {
 			const result = base.merge(hostile).merge(other).merge(other);
 
 			assert.deepStrictEqual({
-				pollutedPrototype: (Object.prototype as Record<string, unknown>)['pollutedByChain'],
-				pollutedNestedPrototype: (Object.prototype as Record<string, unknown>)['pollutedByChainNested'],
+				pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByChain,
+				pollutedNestedPrototype: (Object.prototype as Record<string, unknown>).pollutedByChainNested,
 				b: result.getValue('a.b'),
 				c: result.getValue('c'),
 			}, {
@@ -935,8 +935,8 @@ suite('ConfigurationModel', () => {
 				c: 1,
 			});
 		} finally {
-			delete (Object.prototype as Record<string, unknown>)['pollutedByChain'];
-			delete (Object.prototype as Record<string, unknown>)['pollutedByChainNested'];
+			delete (Object.prototype as Record<string, unknown>).pollutedByChain;
+			delete (Object.prototype as Record<string, unknown>).pollutedByChainNested;
 		}
 	});
 
@@ -947,7 +947,7 @@ suite('ConfigurationModel', () => {
 
 		assert.deepStrictEqual({
 			prototype: Object.getPrototypeOf(override.contents),
-			inherited: (override.contents as Record<string, unknown>)['inherited'],
+			inherited: (override.contents as Record<string, unknown>).inherited,
 			a: override.getValue('a'),
 		}, {
 			prototype: Object.prototype,
