@@ -60,7 +60,7 @@
     ]
   },
   "scripts": {
-    "update-grammar": "node ./build/update-grammar.mjs"
+    "update-grammar": "node ../update-grammar.mts"
   },
   "repository": {
     "type": "git",

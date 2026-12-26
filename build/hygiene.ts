@@ -72,8 +72,6 @@ export function checkNoNewJavaScriptFiles(repoRoot: string): string | undefined 
 	if (unknown.length > 0) {
 		return [
 			'New JavaScript files are not allowed. Use TypeScript (.ts) instead.',
-			'If a file genuinely must be JavaScript, add it to .eslint-allowed-javascript-files',
-			'(this requires CODEOWNERS review). Offending files:',
 			...unknown.map(f => `  ${f}`),
 		].join('\n');
 	}

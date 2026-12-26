@@ -3053,9 +3053,6 @@ const overrides: OxlintOverride[] = [
 		}
 	},
 	// Forbid new JavaScript files - use TypeScript instead.
-	// The allowlist of pre-existing JS/CJS/MJS files lives in
-	// `.eslint-allowed-javascript-files`, which is gated by CODEOWNERS.
-	// Do NOT add new entries; convert your file to TypeScript instead.
 	{
 		files: [
 			'**/*.js',
