@@ -30,4 +30,4 @@ VSWork manages files, tabs, commands, and unsaved changes.
 
 - DON'T merge `microsoft/vscode` history into `main`.
 - DO implement VSWork workbench changes directly in the source tree.
-- DO use the [stable release workflow](.github/workflows/sync.yml) to advance [UPSTREAM_VERSION](UPSTREAM_VERSION) one release at a time.
+- DO use the [stable release workflow](.github/workflows/sync.yml) to advance the version in [package.json](package.json) one release at a time.
