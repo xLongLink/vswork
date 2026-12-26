@@ -15,12 +15,17 @@ on:
       recover_run:
         description: Reuse Linux and Windows artifacts from a tagged build after a macOS outage
         type: string
+      defer_mac:
+        description: Publish recovered artifacts while macOS runners are unavailable
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
   IMAGE: ghcr.io/xlonglink/vswork
 jobs:
   build:
+    if: ${{ !inputs.defer_mac }}
     strategy:
       fail-fast: false
       matrix:
@@ -122,7 +127,7 @@ jobs:
           docker push "$tag"
   publish:
     needs: [build, server]
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.server.result == 'success' || inputs.recover_run) && (github.event_name == 'push' || (inputs.publish_tag && !inputs.windows_only)) }}
+    if: ${{ !cancelled() && (needs.build.result == 'success' || (inputs.recover_run && inputs.defer_mac)) && (needs.server.result == 'success' || inputs.recover_run) && (github.event_name == 'push' || (inputs.publish_tag && !inputs.windows_only)) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -137,6 +142,7 @@ jobs:
           path: dist
           merge-multiple: true
       - uses: actions/download-artifact@v4
+        if: ${{ !inputs.defer_mac }}
         with:
           path: dist
           merge-multiple: true
@@ -144,7 +150,8 @@ jobs:
           GITHUB_REF_NAME="$RELEASE_TAG"
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          for file in VSWork-linux-amd64.deb VSWork-win-x64.exe VSWork-mac-arm64.dmg VSWork-server-linux-{amd64,arm64}.{deb,tar.gz}; do test -s "dist/$file"; done
+          for file in VSWork-linux-amd64.deb VSWork-win-x64.exe VSWork-server-linux-{amd64,arm64}.{deb,tar.gz}; do test -s "dist/$file"; done
+          if [[ "$DEFER_MAC" != true ]]; then test -s dist/VSWork-mac-arm64.dmg; fi
           docker buildx imagetools create -t "$IMAGE:${GITHUB_REF_NAME#v}" -t "$IMAGE:latest" "$IMAGE:$IMAGE_RUN-amd64" "$IMAGE:$IMAGE_RUN-arm64"
           (cd dist && sha256sum VSWork-* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "VSWork $GITHUB_REF_NAME" --notes "Desktop: work. Windows and macOS packages are not publisher-signed. Linux: work-server --host 127.0.0.1 --port 8080. Container: docker run --rm -p 127.0.0.1:8080:8080 $IMAGE:${GITHUB_REF_NAME#v}. Open the private URL printed at startup. Use SSH forwarding for remote access."
@@ -152,4 +159,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           IMAGE_RUN: ${{ inputs.recover_run || github.run_id }}
+          DEFER_MAC: ${{ inputs.defer_mac }}
           RELEASE_TAG: ${{ inputs.publish_tag || github.ref_name }}
