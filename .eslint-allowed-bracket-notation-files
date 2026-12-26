@@ -2,8 +2,6 @@
 # Prefer public APIs when refactoring these tests and the prompt visualizer.
 
 extensions/copilot/src/extension/inlineChat/node/rendererVisualization.ts
-extensions/copilot/src/extension/tools/test/node/virtualTools/virtualToolGrouper.spec.ts
-extensions/copilot/src/extension/tools/test/node/virtualTools/virtualToolGrouping.spec.ts
 extensions/github-authentication/src/test/github.test.ts
 src/vs/platform/agentHost/test/electron-browser/agentHostProtocolClient.test.ts
 src/vs/platform/agentHost/test/node/agentHostSessionTitleController.test.ts
@@ -12,7 +10,6 @@ src/vs/platform/agentHost/test/node/claudeAgent.test.ts
 src/vs/platform/agentHost/test/node/codex/codexCreateChat.test.ts
 src/vs/platform/agentHost/test/node/codex/codexModelRefresh.test.ts
 src/vs/platform/agentHost/test/node/codex/codexPrewarmEviction.test.ts
-src/vs/platform/agentHost/test/node/codex/codexProfileImage.test.ts
 src/vs/platform/agentHost/test/node/copilotAgent.test.ts
 src/vs/platform/agentHost/test/node/copilotAgentSession.test.ts
 src/vs/platform/agentHost/test/node/sshHostKeyVerification.test.ts
@@ -21,7 +18,6 @@ src/vs/sessions/test/browser/chatGroupsView.test.ts
 src/vs/workbench/contrib/chat/test/browser/agentSessions/agentHostChatInputPicker.test.ts
 src/vs/workbench/contrib/chat/test/browser/voiceClient/voiceSessionController.test.ts
 src/vs/workbench/contrib/chat/test/browser/widget/input/chatModelConfigurationStore.test.ts
-src/vs/workbench/contrib/performance/test/browser/perfviewEditor.test.ts
 src/vs/workbench/contrib/remoteTunnel/test/electron-browser/remoteTunnel.contribution.test.ts
 src/vs/workbench/contrib/sessions/providers/copilotChatSessions/test/browser/permissionPicker.test.ts
 src/vs/workbench/contrib/terminal/test/browser/terminalInstance.test.ts
