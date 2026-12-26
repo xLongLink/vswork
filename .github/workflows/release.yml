@@ -23,6 +23,8 @@ permissions:
   contents: read
 env:
   IMAGE: ghcr.io/xlonglink/vswork
+  DPKG_DEB_COMPRESSOR_TYPE: zstd
+  DPKG_DEB_COMPRESSOR_LEVEL: '10'
 jobs:
   build:
     if: ${{ !inputs.defer_mac }}
@@ -85,6 +87,7 @@ jobs:
         with:
           name: ${{ runner.os }}
           path: dist/*
+          compression-level: 0
           if-no-files-found: error
   server:
     if: ${{ !inputs.windows_only && !inputs.recover_run }}
@@ -126,6 +129,7 @@ jobs:
         with:
           name: server-${{ runner.arch }}
           path: dist/*
+          compression-level: 0
       - if: github.event_name == 'push' || (inputs.publish_tag && !inputs.windows_only)
         run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
