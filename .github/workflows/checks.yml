@@ -3,8 +3,6 @@ name: VSWork checks
 on:
   pull_request:
     branches: [main]
-  merge_group:
-    types: [checks_requested]
   push:
     branches: [main]
     paths:
@@ -32,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: ${{ github.event_name == 'merge_group' && '0' || '2' }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -51,7 +49,7 @@ jobs:
         if: matrix.suite != 'cache' && steps.planner.outcome == 'success'
         continue-on-error: true
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           build/ripple/target/release/ripple plan --config build/ripple/vscode.jsonc \
             --base "${BASE_SHA:-HEAD^}" --head HEAD --out-dir .build/test-plan > /dev/null
