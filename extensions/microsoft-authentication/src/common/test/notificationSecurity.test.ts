@@ -5,7 +5,6 @@
 
 import * as assert from 'assert';
 import * as sinon from 'sinon';
-import { Environment } from '@azure/ms-rest-azure-env';
 import { ExtensionContext, window, workspace } from 'vscode';
 import { initMicrosoftSovereignCloudAuthProvider } from '../../extension';
 import { UriEventHandler } from '../../UriEventHandler';
@@ -46,8 +45,7 @@ suite('Notification security', () => {
 			settings.environment = invalidName;
 			await initMicrosoftSovereignCloudAuthProvider(context, uriHandler);
 			settings.environment = 'custom';
-			settings.customEnvironment = { name: 'custom-test' };
-			sinon.stub(Environment, 'add').throws(new Error('Invalid \\[Open\\](command:test.noop)'));
+			settings.customEnvironment = { get name(): string { throw new Error('Invalid \\[Open\\](command:test.noop)'); } };
 			await initMicrosoftSovereignCloudAuthProvider(context, uriHandler);
 
 			assert.deepStrictEqual(messages.getCalls().map(call => call.args), [
