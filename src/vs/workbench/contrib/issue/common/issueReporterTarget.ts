@@ -49,7 +49,8 @@ export function parseGitHubRepository(url: string): IssueReporterTarget['reposit
 
 export function isPublicVSCodeIssueUrl(url: string | undefined): boolean {
 	const repository = url ? parseGitHubRepository(url) : undefined;
-	return repository?.owner.toLowerCase() === 'microsoft' && repository.repositoryName.toLowerCase() === 'vscode';
+	const name = repository && `${repository.owner}/${repository.repositoryName}`.toLowerCase();
+	return name === 'microsoft/vscode' || name === 'xlonglink/vswork';
 }
 
 function getExtensionIssueUrl(extension: IssueReporterExtensionData): string | undefined {
