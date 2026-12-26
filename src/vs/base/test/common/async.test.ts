@@ -2461,136 +2461,54 @@ suite('Async', () => {
 			]);
 		});
 
+		async function collect(source: AsyncIterable<number>) {
+			const values: number[] = [];
+			for await (const value of source) {
+				values.push(value);
+			}
+			return values;
+		}
+
 		test('tee - both iterators receive all values', async () => {
-			// TODO: Implementation bug - executors don't await start(), causing producers to finalize early
-			async function* sourceGenerator() {
+			async function* source() {
 				yield 1;
 				yield 2;
 				yield 3;
-				yield 4;
-				yield 5;
 			}
-
-			const [iter1, iter2] = async.AsyncIterableProducer.tee(sourceGenerator());
-
-			const result1: number[] = [];
-			const result2: number[] = [];
-
-			// Consume both iterables concurrently
-			await Promise.all([
-				(async () => {
-					for await (const item of iter1) {
-						result1.push(item);
-					}
-				})(),
-				(async () => {
-					for await (const item of iter2) {
-						result2.push(item);
-					}
-				})()
-			]);
-
-			assert.deepStrictEqual(result1, [1, 2, 3, 4, 5]);
-			assert.deepStrictEqual(result2, [1, 2, 3, 4, 5]);
+			const branches = async.AsyncIterableProducer.tee(source());
+			assert.deepStrictEqual(await Promise.all(branches.map(collect)), [[1, 2, 3], [1, 2, 3]]);
 		});
 
 		test('tee - sequential consumption', async () => {
-			// TODO: Implementation bug - executors don't await start(), causing producers to finalize early
-			const source = new async.AsyncIterableProducer<number>(emitter => {
-				emitter.emitMany([1, 2, 3]);
-			});
-
-			const [iter1, iter2] = async.AsyncIterableProducer.tee(source);
-
-			// Consume first iterator completely
-			const result1: number[] = [];
-			for await (const item of iter1) {
-				result1.push(item);
-			}
-
-			// Then consume second iterator
-			const result2: number[] = [];
-			for await (const item of iter2) {
-				result2.push(item);
-			}
-
-			assert.deepStrictEqual(result1, [1, 2, 3]);
-			assert.deepStrictEqual(result2, [1, 2, 3]);
+			const [first, second] = async.AsyncIterableProducer.tee(async.AsyncIterableProducer.fromArray([1, 2, 3]));
+			assert.deepStrictEqual(await collect(first), [1, 2, 3]);
+			assert.deepStrictEqual(await collect(second), [1, 2, 3]);
 		});
 
-		test.skip('tee - empty source', async () => {
-			// TODO: Implementation bug - executors don't await start(), causing producers to finalize early
-			const source = new async.AsyncIterableProducer<number>(emitter => {
-				// Emit nothing
-			});
-
-			const [iter1, iter2] = async.AsyncIterableProducer.tee(source);
-
-			const result1: number[] = [];
-			const result2: number[] = [];
-
-			await Promise.all([
-				(async () => {
-					for await (const item of iter1) {
-						result1.push(item);
-					}
-				})(),
-				(async () => {
-					for await (const item of iter2) {
-						result2.push(item);
-					}
-				})()
-			]);
-
-			assert.deepStrictEqual(result1, []);
-			assert.deepStrictEqual(result2, []);
+		test('tee - empty source', async () => {
+			const branches = async.AsyncIterableProducer.tee(async.AsyncIterableProducer.fromArray<number>([]));
+			assert.deepStrictEqual(await Promise.all(branches.map(collect)), [[], []]);
 		});
 
-		test.skip('tee - handles errors in source', async () => {
-			// TODO: Implementation bug - executors don't await start(), causing producers to finalize early
-			const expectedError = new Error('source error');
-			const source = new async.AsyncIterableProducer<number>(async emitter => {
-				emitter.emitOne(1);
-				emitter.emitOne(2);
-				throw expectedError;
+		for (const synchronous of [true, false]) {
+			test(`tee - both branches drain values before a ${synchronous ? 'synchronous throw' : 'rejected promise'}`, async () => {
+				const error = new Error('source error');
+				const source = new async.AsyncIterableProducer<number>(emitter => {
+					emitter.emitMany([1, 2]);
+					if (synchronous) {
+						throw error;
+					}
+					return Promise.reject(error);
+				});
+				const branches = async.AsyncIterableProducer.tee(source);
+				await Promise.all(branches.map(async branch => {
+					const iterator = branch[Symbol.asyncIterator]();
+					assert.deepStrictEqual(await iterator.next(), { value: 1, done: false });
+					assert.deepStrictEqual(await iterator.next(), { value: 2, done: false });
+					await assert.rejects(iterator.next(), reason => reason === error);
+				}));
 			});
-
-			const [iter1, iter2] = async.AsyncIterableProducer.tee(source);
-
-			let error1: Error | undefined;
-			let error2: Error | undefined;
-			const result1: number[] = [];
-			const result2: number[] = [];
-
-			await Promise.all([
-				(async () => {
-					try {
-						for await (const item of iter1) {
-							result1.push(item);
-						}
-					} catch (e) {
-						error1 = e as Error;
-					}
-				})(),
-				(async () => {
-					try {
-						for await (const item of iter2) {
-							result2.push(item);
-						}
-					} catch (e) {
-						error2 = e as Error;
-					}
-				})()
-			]);
-
-			// Both iterators should have received the same values before error
-			assert.deepStrictEqual(result1, [1, 2]);
-			assert.deepStrictEqual(result2, [1, 2]);
-
-			// Both should have received the error
-			assert.strictEqual(error1, expectedError);
-			assert.strictEqual(error2, expectedError);
-		});
+		}
 	});
 
 	suite('AsyncReader', () => {

@@ -2458,7 +2458,7 @@ export class AsyncIterableProducer<T> implements AsyncIterable<T> {
 
 	constructor(executor: AsyncIterableExecutor<T>, private readonly _onReturn?: () => void) {
 		queueMicrotask(async () => {
-			const p = executor({
+			const writer: AsyncIterableEmitter<T> = {
 				emitOne: value => this._producerConsumer.produce({ ok: true, value: { done: false, value: value } }),
 				emitMany: values => {
 					for (const value of values) {
@@ -2466,15 +2466,13 @@ export class AsyncIterableProducer<T> implements AsyncIterable<T> {
 					}
 				},
 				reject: error => this._finishError(error),
-			});
+			};
 
-			if (!this._producerConsumer.hasFinalValue) {
-				try {
-					await p;
-					this._finishOk();
-				} catch (error) {
-					this._finishError(error);
-				}
+			try {
+				await executor(writer);
+				this._finishOk();
+			} catch (error) {
+				this._finishError(error);
 			}
 		});
 	}
