@@ -72,7 +72,6 @@ suite('changedFiles', () => {
 			assert.deepStrictEqual([
 				modified('oxlint.config.ts'),
 				modified('extensions/git/.oxlintrc.json'),
-				modified('.eslint-allowed-bracket-notation-files'),
 				modified('.eslint-plugin-local/code-no-any-casts.ts'),
 				modified('package.json'),
 				deleted('pnpm-lock.yaml'),
@@ -81,7 +80,6 @@ suite('changedFiles', () => {
 			].map(changes => getLintScope(changes, noFiles)), [
 				{ kind: 'full', reason: 'oxlint.config.ts changed' },
 				{ kind: 'full', reason: 'extensions/git/.oxlintrc.json changed' },
-				{ kind: 'full', reason: '.eslint-allowed-bracket-notation-files changed' },
 				{ kind: 'full', reason: '.eslint-plugin-local/code-no-any-casts.ts changed' },
 				{ kind: 'full', reason: 'package.json changed' },
 				{ kind: 'full', reason: 'pnpm-lock.yaml changed' },

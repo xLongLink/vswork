@@ -325,6 +325,10 @@ type ManagedSettingsFetchTelemetryClassification = {
 	rateLimitBackoffActive: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'True when the request was short-circuited because a prior rate-limit Retry-After window was still active.' };
 };
 
+export function matchingProviderSessions(sessions: readonly AuthenticationSession[], acceptedScopes: readonly string[][]): AuthenticationSession[] {
+	return sessions.filter(session => acceptedScopes.some(scopes => scopes.every(scope => session.scopes.includes(scope))));
+}
+
 export class DefaultAccountProvider extends Disposable implements IDefaultAccountProvider {
 
 	private _defaultAccount: IDefaultAccountData | null = null;
@@ -336,18 +340,14 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 	private _copilotTokenInfo: ICopilotTokenInfo | null = null;
 	get copilotTokenInfo(): ICopilotTokenInfo | null { return this._copilotTokenInfo; }
 
-	private _managedSettingsFetchStatus: ManagedSettingsFetchStatus = null;
-	get managedSettingsFetchStatus(): ManagedSettingsFetchStatus { return this._managedSettingsFetchStatus; }
+	private readonly policyClient: AccountPolicyClient;
+	get managedSettingsFetchStatus(): ManagedSettingsFetchStatus { return this.policyClient.managedSettingsFetchStatus; }
 	get managedSettingsFetchedAt(): number | null { return this._policyData?.managedSettingsFetchedAt ?? null; }
-
-	private _managedSettingsRawResponse: unknown = null;
-	get managedSettingsRawResponse(): unknown { return this._managedSettingsRawResponse; }
-
-	private _managedSettingsCompatibilityError: IManagedSettingsCompatibilityError | null = null;
-	get managedSettingsCompatibilityError(): IManagedSettingsCompatibilityError | null { return this._managedSettingsCompatibilityError; }
-
-	private _managedSettingsFreshness: IManagedSettingsFreshness = MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED;
-	get managedSettingsFreshness(): IManagedSettingsFreshness { return this._managedSettingsFreshness; }
+	get managedSettingsRawResponse(): unknown { return this.policyClient.managedSettingsRawResponse; }
+	get managedSettingsCompatibilityError(): IManagedSettingsCompatibilityError | null { return this.policyClient.managedSettingsCompatibilityError; }
+	get managedSettingsFreshness(): IManagedSettingsFreshness { return this.policyClient.managedSettingsFreshness; }
+	get onDidChangeManagedSettingsCompatibilityError() { return this.policyClient.onDidChangeManagedSettingsCompatibilityError; }
+	get onDidChangeManagedSettingsFreshness() { return this.policyClient.onDidChangeManagedSettingsFreshness; }
 
 	private readonly _onDidChangeDefaultAccount = this._register(new Emitter<IDefaultAccount | null>());
 	readonly onDidChangeDefaultAccount = this._onDidChangeDefaultAccount.event;
@@ -358,18 +358,11 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 	private readonly _onDidChangeCopilotTokenInfo = this._register(new Emitter<ICopilotTokenInfo | null>());
 	readonly onDidChangeCopilotTokenInfo = this._onDidChangeCopilotTokenInfo.event;
 
-	private readonly _onDidChangeManagedSettingsCompatibilityError = this._register(new Emitter<IManagedSettingsCompatibilityError | null>());
-	readonly onDidChangeManagedSettingsCompatibilityError = this._onDidChangeManagedSettingsCompatibilityError.event;
-
-	private readonly _onDidChangeManagedSettingsFreshness = this._register(new Emitter<IManagedSettingsFreshness>());
-	readonly onDidChangeManagedSettingsFreshness = this._onDidChangeManagedSettingsFreshness.event;
-
 	private readonly accountStatusContext: IContextKey<string>;
 	private initialized = false;
 	private readonly initPromise: Promise<void>;
 	private readonly updateThrottler = this._register(new ThrottledDelayer(100));
 	private readonly accountDataPollScheduler = this._register(new RunOnceScheduler(() => this.refetchDefaultAccount(), ACCOUNT_DATA_POLL_INTERVAL_MS));
-	private readonly failedManagedSettingsFreshness = new Map<string, ManagedSettingsBlockedFreshness>();
 
 	constructor(
 		private readonly defaultAccountConfig: IDefaultAccountConfig,
@@ -378,10 +371,9 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 		@IAuthenticationExtensionsService private readonly authenticationExtensionsService: IAuthenticationExtensionsService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IExtensionService private readonly extensionService: IExtensionService,
-		@IRequestService private readonly requestService: IRequestService,
+		@IInstantiationService instantiationService: IInstantiationService,
 		@ILogService private readonly logService: ILogService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
-		@IProductService private readonly productService: IProductService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IStorageService private readonly storageService: IStorageService,
 		@IHostService private readonly hostService: IHostService,
@@ -395,8 +387,9 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 		const cachedAccountData = this.getCachedAccountData();
 		this._policyData = cachedAccountData?.accountPolicyData ?? null;
 		this._copilotTokenInfo = cachedAccountData?.copilotTokenInfo ?? null;
-		this._managedSettingsCompatibilityError = cachedAccountData?.accountPolicyData.managedSettingsCompatibilityError ?? null;
-		this.updateManagedSettingsFreshnessRequirement(
+		this.policyClient = this._register(instantiationService.createInstance(AccountPolicyClient, defaultAccountConfig));
+		this.policyClient.setManagedSettingsCompatibilityError(cachedAccountData?.accountPolicyData.managedSettingsCompatibilityError ?? null);
+		this.policyClient.updateManagedSettingsFreshnessRequirement(
 			this.nativeManagedSettingsService.managedSettings,
 			this.getCachedServerManagedSettings(this.getDefaultAccountAuthenticationProvider()),
 			this.fileManagedSettingsService.managedSettings
@@ -633,21 +626,21 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 			this.scheduleAccountDataPoll();
 		} catch (error) {
 			this.logService.error('[DefaultAccount] Error while updating default account', getErrorMessage(error));
-			this.blockPendingManagedSettingsFreshness();
+			this.policyClient.blockPendingManagedSettingsFreshness();
 		}
 	}
 
 	private async fetchDefaultAccount(options?: IDefaultAccountRefreshOptions): Promise<IDefaultAccountData | null> {
 		const defaultAccountProvider = this.getDefaultAccountAuthenticationProvider();
 		this.logService.debug('[DefaultAccount] Default account provider ID:', defaultAccountProvider.id);
-		const managedSettingsSources = await this.initializeManagedSettingsSources();
+		const managedSettingsSources = await this.policyClient.initializeManagedSettingsSources();
 		const refreshRequirement = resolveForceRemoteSettingsRefresh(
 			managedSettingsSources.nativeMdm,
 			this.getCachedServerManagedSettings(defaultAccountProvider),
 			managedSettingsSources.file
 		);
 		if (!refreshRequirement.effective) {
-			this.setManagedSettingsFreshness(MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED);
+			this.policyClient.setManagedSettingsFreshness(MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED);
 		}
 
 		if (this.isMicrosoftDefaultAccountEnabled() && this.isAccountProviderAvailable({ id: MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID })) {
@@ -662,7 +655,7 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 				// A GitHub account goes on to the GitHub path below, which resolves it together with its managed settings.
 				const keptAccount = this._defaultAccount;
 				if (!keptAccount || keptAccount.defaultAccount.authenticationProvider.id === MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID) {
-					this.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
+					this.policyClient.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
 					return keptAccount;
 				}
 			}
@@ -670,7 +663,7 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 
 		if (!this.isAccountProviderAvailable(defaultAccountProvider)) {
 			this.logService.info(`[DefaultAccount] Authentication provider is not available.`, defaultAccountProvider);
-			this.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
+			this.policyClient.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
 			return null;
 		}
 
@@ -696,7 +689,7 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 			} catch (error) {
 				this.logService.error('[DefaultAccount] Failed to get the linked GitHub account', getErrorMessage(error));
 			}
-			const linked = sessions.length ? await this.getDefaultAccountFromAuthenticatedSessions(provider, [...sessions], options, managedSettingsSources) : null;
+			const linked = sessions.length ? await this.policyClient.getDefaultAccountFromAuthenticatedSessions(this.currentAccountData, provider, [...sessions], options, managedSettingsSources) : null;
 			if (linked) {
 				const { authenticationProvider, accountName, sessionId, enterprise, entitlementsData } = linked.defaultAccount;
 				return { ...linked, defaultAccount: { ...microsoftAccount.defaultAccount, entitlementsData, linkedGitHubAccount: { authenticationProvider, accountName, sessionId, enterprise } } };
@@ -706,7 +699,7 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 				return kept;
 			}
 		}
-		this.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
+		this.policyClient.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
 		return microsoftAccount;
 	}
 
@@ -728,7 +721,7 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 			if (asGitHubAccount(account.defaultAccount)) {
 				this.setCopilotTokenInfo(account.copilotTokenInfo);
 				this.setPolicyData(account.policyData);
-				this.setManagedSettingsCompatibilityError(account.policyData?.managedSettingsCompatibilityError ?? null);
+				this.policyClient.setManagedSettingsCompatibilityError(account.policyData?.managedSettingsCompatibilityError ?? null);
 			} else if (hadGitHubAccount) {
 				this.applyPolicyWithoutAccount();
 			}
@@ -758,14 +751,14 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 			this.getCachedServerManagedSettings(this.getDefaultAccountAuthenticationProvider()),
 			this.fileManagedSettingsService.managedSettings
 		);
-		this.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
-		const retainedPolicyData = this._managedSettingsFreshness.state !== ManagedSettingsFreshnessState.NotRequired
-			&& isManagedSettingsFreshnessBlocking(this._managedSettingsFreshness)
-			&& this._managedSettingsFreshness.source === 'server'
+		this.policyClient.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
+		const retainedPolicyData = this.managedSettingsFreshness.state !== ManagedSettingsFreshnessState.NotRequired
+			&& isManagedSettingsFreshnessBlocking(this.managedSettingsFreshness)
+			&& this.managedSettingsFreshness.source === 'server'
 			? this._policyData
 			: null;
 		this.setPolicyData(retainedPolicyData);
-		this.setManagedSettingsCompatibilityError(null);
+		this.policyClient.setManagedSettingsCompatibilityError(null);
 		this.setCopilotTokenInfo(null);
 	}
 
@@ -778,88 +771,14 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 		this._onDidChangePolicyData.fire(this._policyData?.policyData ?? null);
 	}
 
-	private setManagedSettingsCompatibilityError(error: IManagedSettingsCompatibilityError | null): void {
-		if (equals(this._managedSettingsCompatibilityError, error)) {
-			return;
-		}
-		this._managedSettingsCompatibilityError = error;
-		this._onDidChangeManagedSettingsCompatibilityError.fire(error);
-	}
-
-	private setManagedSettingsFreshness(freshness: IManagedSettingsFreshness): void {
-		if (equals(this._managedSettingsFreshness, freshness)) {
-			return;
-		}
-		this._managedSettingsFreshness = freshness;
-		this._onDidChangeManagedSettingsFreshness.fire(freshness);
-	}
-
-	private blockPendingManagedSettingsFreshness(): void {
-		if (this._managedSettingsFreshness.state === ManagedSettingsFreshnessState.Pending) {
-			this.setManagedSettingsFreshness({
-				...this._managedSettingsFreshness,
-				state: ManagedSettingsFreshnessState.Blocked,
-				failure: ManagedSettingsFreshnessFailure.Network,
-			});
-		}
-	}
-
-	private updateManagedSettingsFreshnessRequirement(nativeMdm: ManagedSettingsData, server: ManagedSettingsData | undefined, file: ManagedSettingsData): void {
-		const requirement = resolveForceRemoteSettingsRefresh(nativeMdm, server, file);
-		this.setManagedSettingsFreshness(requirement.effective
-			? { state: ManagedSettingsFreshnessState.Pending, source: requirement.source }
-			: MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED);
-	}
-
 	private onManagedSettingsSourceChanged(): void {
 		if (this.initialized) {
 			void this.updateDefaultAccount();
 		}
 	}
 
-	private async initializeManagedSettingsSources(): Promise<IManagedSettingsSources> {
-		let nativeMdm = this.nativeManagedSettingsService.managedSettings;
-		try {
-			nativeMdm = await this.nativeManagedSettingsService.initialize();
-		} catch (error) {
-			this.logService.warn('[DefaultAccount] Failed to initialize native managed settings before resolving forceRemoteSettingsRefresh; using available values', getErrorMessage(error));
-		}
-
-		let file = this.fileManagedSettingsService.managedSettings;
-		try {
-			file = await this.fileManagedSettingsService.initialize();
-		} catch (error) {
-			this.logService.warn('[DefaultAccount] Failed to initialize file managed settings before resolving forceRemoteSettingsRefresh; using available values', getErrorMessage(error));
-		}
-		return { nativeMdm, file };
-	}
-
-	private blockManagedSettingsFreshnessWithoutToken(requirement: ReturnType<typeof resolveForceRemoteSettingsRefresh>): void {
-		if (requirement.effective) {
-			this.setManagedSettingsFreshness({
-				state: ManagedSettingsFreshnessState.Blocked,
-				source: requirement.source,
-				failure: ManagedSettingsFreshnessFailure.NoToken,
-			});
-		}
-	}
-
 	private getCachedServerManagedSettings(authenticationProvider: IDefaultAccountAuthenticationProvider): ManagedSettingsData | undefined {
-		return this.getScopedServerManagedSettings(this._policyData ?? undefined, authenticationProvider, this._policyData?.accountId);
-	}
-
-	private getScopedServerManagedSettings(accountPolicyData: IAccountPolicyData | undefined, authenticationProvider: IDefaultAccountAuthenticationProvider, accountId: string | undefined, sessionContext?: IAccountSessionContext): ManagedSettingsData | undefined {
-		if (!accountPolicyData || accountPolicyData.accountId !== accountId) {
-			return undefined;
-		}
-		const scope = accountPolicyData.managedSettingsScope;
-		const managedSettingsUrl = this.getManagedSettingsUrl(sessionContext ?? this.getAccountSessionContext(undefined, authenticationProvider));
-		if (scope && (scope.accountId !== accountId
-			|| scope.authenticationProviderId !== authenticationProvider.id
-			|| (managedSettingsUrl ? scope.endpointOrigin !== this.createManagedSettingsFreshnessScope(scope.accountId, authenticationProvider.id, managedSettingsUrl).endpointOrigin : false))) {
-			return undefined;
-		}
-		return accountPolicyData.policyData.managedSettings;
+		return this.policyClient.getScopedServerManagedSettings(this._policyData ?? undefined, authenticationProvider, this._policyData?.accountId);
 	}
 
 	private setCopilotTokenInfo(copilotTokenInfo: ICopilotTokenInfo | null): void {
@@ -891,12 +810,6 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 		this.accountDataPollScheduler.schedule(ACCOUNT_DATA_POLL_INTERVAL_MS);
 	}
 
-	private extractFromToken(token: string): Map<string, string> {
-		const result = parseCopilotTokenFields(token);
-		this.logService.debug(`[DefaultAccount] extractFromToken: ${JSON.stringify(Object.fromEntries(result))}`);
-		return result;
-	}
-
 	private async getDefaultAccountForAuthenticationProvider(
 		authenticationProvider: IDefaultAccountAuthenticationProvider,
 		managedSettingsSources: IManagedSettingsSources,
@@ -905,14 +818,14 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 	): Promise<IDefaultAccountData | null> {
 		try {
 			this.logService.debug('[DefaultAccount] Getting Default Account from authenticated sessions for provider:', authenticationProvider.id);
-			const sessions = await this.findMatchingProviderSession(authenticationProvider.id, this.defaultAccountConfig.authenticationProvider.scopes);
+			const sessions = matchingProviderSessions(await this.getSessions(authenticationProvider.id), this.defaultAccountConfig.authenticationProvider.scopes);
 
 			if (!sessions?.length) {
 				this.logService.debug('[DefaultAccount] No matching session found for provider:', authenticationProvider.id);
-				this.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
+				this.policyClient.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
 				return null;
 			}
-			return this.getDefaultAccountFromAuthenticatedSessions(authenticationProvider, sessions, options, managedSettingsSources);
+			return this.policyClient.getDefaultAccountFromAuthenticatedSessions(this.currentAccountData, authenticationProvider, sessions, options, managedSettingsSources);
 		} catch (error) {
 			this.logService.error('[DefaultAccount] Failed to get default account for provider:', authenticationProvider.id, getErrorMessage(error));
 			// A failed lookup (for example while an extension host restart re-registers the provider) is not a sign-out.
@@ -921,12 +834,336 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 				this.logService.info('[DefaultAccount] Keeping the current default account after the session lookup failed');
 				return this._defaultAccount;
 			}
-			this.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
+			this.policyClient.blockManagedSettingsFreshnessWithoutToken(refreshRequirement);
 			return null;
 		}
 	}
 
-	private async getDefaultAccountFromAuthenticatedSessions(
+	private get currentAccountData() {
+		return { account: this._defaultAccount, policy: this._policyData, token: this._copilotTokenInfo };
+	}
+
+	private async getSessions(authProviderId: string): Promise<readonly AuthenticationSession[]> {
+		for (let attempt = 1; attempt <= 3; attempt++) {
+			try {
+				let preferredAccount: AuthenticationSessionAccount | undefined;
+				let preferredAccountName: string | undefined;
+				for (const preferredExtension of this.defaultAccountConfig.preferredExtensions) {
+					preferredAccountName = this.authenticationExtensionsService.getAccountPreference(preferredExtension, authProviderId);
+					if (preferredAccountName) {
+						break;
+					}
+				}
+				for (const account of await this.authenticationService.getAccounts(authProviderId)) {
+					if (account.label === preferredAccountName) {
+						preferredAccount = account;
+						break;
+					}
+				}
+
+				return await this.authenticationService.getSessions(authProviderId, undefined, { account: preferredAccount }, true);
+			} catch (error) {
+				this.logService.warn(`[DefaultAccount] Attempt ${attempt} to get sessions failed:`, getErrorMessage(error));
+				if (attempt === 3) {
+					throw error;
+				}
+				await timeout(500);
+			}
+		}
+		throw new Error('Unable to get sessions after multiple attempts');
+	}
+
+	getDefaultAccountAuthenticationProvider(): IDefaultAccountAuthenticationProvider {
+		return this.policyClient.getDefaultAccountAuthenticationProvider();
+	}
+
+	resolveGitHubUrl(path: string): string | undefined {
+		const gitHubAccount = asGitHubAccount(this._defaultAccount?.defaultAccount);
+		const authenticationProvider = gitHubAccount?.authenticationProvider ?? this.getDefaultAccountAuthenticationProvider();
+		if (authenticationProvider.enterprise) {
+			const enterpriseUri = this._defaultAccount?.enterpriseUri;
+			if (!enterpriseUri) {
+				return undefined;
+			}
+			const enterpriseUrl = new URL(enterpriseUri.toString());
+			return `${enterpriseUrl.protocol}//${enterpriseUrl.host}/${path}`;
+		}
+
+		return `https://github.com/${path}`;
+	}
+
+	async signIn(options?: { additionalScopes?: readonly string[];[key: string]: unknown }): Promise<IDefaultAccount | null> {
+		const authProvider = this.getDefaultAccountAuthenticationProvider();
+		if (!authProvider) {
+			throw new Error('No default account provider configured');
+		}
+		const { additionalScopes, ...sessionOptions } = options ?? {};
+		const defaultAccountScopes = this.defaultAccountConfig.authenticationProvider.scopes[0];
+		const scopes = additionalScopes ? distinct([...defaultAccountScopes, ...additionalScopes]) : defaultAccountScopes;
+		const session = await this.authenticationService.createSession(authProvider.id, scopes, sessionOptions);
+		for (const preferredExtension of this.defaultAccountConfig.preferredExtensions) {
+			this.authenticationExtensionsService.updateAccountPreference(preferredExtension, authProvider.id, session.account);
+		}
+		await this.updateDefaultAccount();
+		return this.defaultAccount;
+	}
+
+	async signOut(): Promise<void> {
+		const account = this.defaultAccount;
+		if (!account) {
+			return;
+		}
+		const linked = asGitHubAccount(account);
+		const accounts = linked && linked.authenticationProvider.id !== account.authenticationProvider.id ? [linked, account] : [account];
+		for (const { authenticationProvider: { id: providerId }, accountName } of accounts) {
+			const sessions = (await this.authenticationService.getSessions(providerId)).filter(session => session.account.label === accountName);
+			await Promise.all(sessions.map(session => this.authenticationService.removeSession(providerId, session.id)));
+			this.authenticationUsageService.removeAccountUsage(providerId, accountName);
+			this.authenticationAccessService.removeAllowedExtensions(providerId, accountName);
+		}
+	}
+
+	async rememberMicrosoftAccount(account: { readonly id: string; readonly label: string }, service: CopilotServiceKind): Promise<void> {
+		if (!this.isMicrosoftDefaultAccountEnabled()) {
+			return;
+		}
+		this.storeRememberedMicrosoftAccount(account.label, service);
+		await this.updateDefaultAccount();
+	}
+
+	async forgetMicrosoftAccount(): Promise<void> {
+		this.removeRememberedMicrosoftAccount();
+		await this.updateDefaultAccount();
+	}
+
+	// The remembered Microsoft account is stored, read, removed and watched by the four members below only.
+	// They are the only place that names its storage key and scope, so that moving it elsewhere changes just these.
+
+	private storeRememberedMicrosoftAccount(label: string, service: CopilotServiceKind): void {
+		this.storageService.store(MICROSOFT_ACCOUNT_KEY, { label, service }, StorageScope.APPLICATION, StorageTarget.MACHINE);
+	}
+
+	private removeRememberedMicrosoftAccount(): void {
+		this.storageService.remove(MICROSOFT_ACCOUNT_KEY, StorageScope.APPLICATION);
+	}
+
+	/** Reads the stored account. A value that is not a stored object is the label of an account remembered without a service. */
+	private get rememberedMicrosoftAccount(): { readonly label: string; readonly service?: CopilotServiceKind } | undefined {
+		const stored = this.storageService.get(MICROSOFT_ACCOUNT_KEY, StorageScope.APPLICATION);
+		if (!stored) {
+			return undefined;
+		}
+		try {
+			const parsed: unknown = JSON.parse(stored);
+			if (isObject(parsed)) {
+				const { label, service } = parsed as { readonly label?: unknown; readonly service?: unknown };
+				if (typeof label === 'string') {
+					return { label, service: service === 'github' || service === 'm365' ? service : undefined };
+				}
+			}
+		} catch {
+			// Not JSON: an older build stored the label alone.
+		}
+		return { label: stored };
+	}
+
+	/** Fires when the remembered account changed. */
+	private get onDidChangeRememberedMicrosoftAccount(): Event<unknown> {
+		return this.storageService.onDidChangeValue(StorageScope.APPLICATION, MICROSOFT_ACCOUNT_KEY, this._store);
+	}
+
+	private isMicrosoftDefaultAccountEnabled(): boolean {
+		return this.configurationService.getValue(AgentHostCopilotM365EnabledSettingId) === true;
+	}
+
+	/** Whether a Microsoft default account or a remembered Microsoft account exists, so that Microsoft provider changes can affect the default account. */
+	private hasMicrosoftDefaultAccountState(): boolean {
+		return this.defaultAccount?.authenticationProvider.id === MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID
+			|| !!this.rememberedMicrosoftAccount?.label;
+	}
+
+	/** Whether the registration or unregistration of the given authentication provider affects the default account. */
+	private isFollowedProviderRegistration(providerId: string): boolean {
+		return providerId === this.getDefaultAccountAuthenticationProvider().id
+			|| (providerId === MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID && this.isMicrosoftDefaultAccountEnabled() && this.hasMicrosoftDefaultAccountState());
+	}
+
+	/**
+	 * Returns the Microsoft default account for the remembered account label, or `undefined` when there is none.
+	 * Throws when the sessions of the Microsoft provider cannot be read.
+	 */
+	private async getMicrosoftDefaultAccount(): Promise<IDefaultAccountData | undefined> {
+		const remembered = this.rememberedMicrosoftAccount;
+		if (!remembered?.label) {
+			return undefined;
+		}
+		const sessions = await this.authenticationService.getSessions(MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID, undefined, {}, true);
+		const session = sessions.find(s => s.account.label === remembered.label);
+		if (!session) {
+			return undefined;
+		}
+		return {
+			accountId: session.account.id,
+			defaultAccount: {
+				authenticationProvider: {
+					id: MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID,
+					name: this.authenticationService.getProvider(MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID).label,
+					enterprise: false
+				},
+				accountName: session.account.label,
+				sessionId: session.id,
+				enterprise: false,
+				...(remembered.service ? { copilotService: remembered.service } : {})
+			},
+			policyData: null,
+			copilotTokenInfo: null
+		};
+	}
+
+	/**
+	 * Handles changes of the Microsoft provider's sessions. The remembered account is forgotten only when the
+	 * session of the current Microsoft default account was removed and no session of that account remains.
+	 */
+	private async onDidChangeMicrosoftSessions(event: AuthenticationSessionsChangeEvent): Promise<void> {
+		const current = this.defaultAccount;
+		const currentIsMicrosoft = current?.authenticationProvider.id === MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID;
+		if (!this.hasMicrosoftDefaultAccountState()) {
+			return;
+		}
+		const currentSessionRemoved = currentIsMicrosoft && (event.removed?.some(session => session.id === current.sessionId) ?? false);
+		if (currentSessionRemoved) {
+			try {
+				const sessions = await this.authenticationService.getSessions(MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID, undefined, {}, true);
+				if (this.rememberedMicrosoftAccount?.label === current.accountName && !sessions.some(session => session.account.label === current.accountName)) {
+					this.logService.info('[DefaultAccount] The remembered Microsoft account signed out, forgetting it');
+					await this.forgetMicrosoftAccount();
+					return;
+				}
+			} catch (error) {
+				this.logService.error('[DefaultAccount] Error while reading Microsoft sessions', getErrorMessage(error));
+			}
+		}
+		await this.updateDefaultAccount();
+	}
+
+}
+
+export class AccountPolicyClient extends Disposable {
+	private _managedSettingsFetchStatus: ManagedSettingsFetchStatus = null;
+	get managedSettingsFetchStatus(): ManagedSettingsFetchStatus { return this._managedSettingsFetchStatus; }
+
+	private _managedSettingsRawResponse: unknown = null;
+	get managedSettingsRawResponse(): unknown { return this._managedSettingsRawResponse; }
+
+	private _managedSettingsCompatibilityError: IManagedSettingsCompatibilityError | null = null;
+	get managedSettingsCompatibilityError(): IManagedSettingsCompatibilityError | null { return this._managedSettingsCompatibilityError; }
+
+	private _managedSettingsFreshness: IManagedSettingsFreshness = MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED;
+	get managedSettingsFreshness(): IManagedSettingsFreshness { return this._managedSettingsFreshness; }
+
+	private readonly _onDidChangeManagedSettingsCompatibilityError = this._register(new Emitter<IManagedSettingsCompatibilityError | null>());
+	readonly onDidChangeManagedSettingsCompatibilityError = this._onDidChangeManagedSettingsCompatibilityError.event;
+
+	private readonly _onDidChangeManagedSettingsFreshness = this._register(new Emitter<IManagedSettingsFreshness>());
+	readonly onDidChangeManagedSettingsFreshness = this._onDidChangeManagedSettingsFreshness.event;
+
+	private readonly failedManagedSettingsFreshness = new Map<string, ManagedSettingsBlockedFreshness>();
+
+	constructor(
+		private readonly defaultAccountConfig: IDefaultAccountConfig,
+		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IRequestService private readonly requestService: IRequestService,
+		@ILogService private readonly logService: ILogService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@IProductService private readonly productService: IProductService,
+		@INativeManagedSettingsService private readonly nativeManagedSettingsService: INativeManagedSettingsService,
+		@IFileManagedSettingsService private readonly fileManagedSettingsService: IFileManagedSettingsService,
+	) {
+		super();
+	}
+
+	setManagedSettingsCompatibilityError(error: IManagedSettingsCompatibilityError | null): void {
+		if (equals(this._managedSettingsCompatibilityError, error)) {
+			return;
+		}
+		this._managedSettingsCompatibilityError = error;
+		this._onDidChangeManagedSettingsCompatibilityError.fire(error);
+	}
+
+	setManagedSettingsFreshness(freshness: IManagedSettingsFreshness): void {
+		if (equals(this._managedSettingsFreshness, freshness)) {
+			return;
+		}
+		this._managedSettingsFreshness = freshness;
+		this._onDidChangeManagedSettingsFreshness.fire(freshness);
+	}
+
+	blockPendingManagedSettingsFreshness(): void {
+		if (this._managedSettingsFreshness.state === ManagedSettingsFreshnessState.Pending) {
+			this.setManagedSettingsFreshness({
+				...this._managedSettingsFreshness,
+				state: ManagedSettingsFreshnessState.Blocked,
+				failure: ManagedSettingsFreshnessFailure.Network,
+			});
+		}
+	}
+
+	updateManagedSettingsFreshnessRequirement(nativeMdm: ManagedSettingsData, server: ManagedSettingsData | undefined, file: ManagedSettingsData): void {
+		const requirement = resolveForceRemoteSettingsRefresh(nativeMdm, server, file);
+		this.setManagedSettingsFreshness(requirement.effective
+			? { state: ManagedSettingsFreshnessState.Pending, source: requirement.source }
+			: MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED);
+	}
+
+	async initializeManagedSettingsSources(): Promise<IManagedSettingsSources> {
+		let nativeMdm = this.nativeManagedSettingsService.managedSettings;
+		try {
+			nativeMdm = await this.nativeManagedSettingsService.initialize();
+		} catch (error) {
+			this.logService.warn('[DefaultAccount] Failed to initialize native managed settings before resolving forceRemoteSettingsRefresh; using available values', getErrorMessage(error));
+		}
+
+		let file = this.fileManagedSettingsService.managedSettings;
+		try {
+			file = await this.fileManagedSettingsService.initialize();
+		} catch (error) {
+			this.logService.warn('[DefaultAccount] Failed to initialize file managed settings before resolving forceRemoteSettingsRefresh; using available values', getErrorMessage(error));
+		}
+		return { nativeMdm, file };
+	}
+
+	blockManagedSettingsFreshnessWithoutToken(requirement: ReturnType<typeof resolveForceRemoteSettingsRefresh>): void {
+		if (requirement.effective) {
+			this.setManagedSettingsFreshness({
+				state: ManagedSettingsFreshnessState.Blocked,
+				source: requirement.source,
+				failure: ManagedSettingsFreshnessFailure.NoToken,
+			});
+		}
+	}
+
+	getScopedServerManagedSettings(accountPolicyData: IAccountPolicyData | undefined, authenticationProvider: IDefaultAccountAuthenticationProvider, accountId: string | undefined, sessionContext?: IAccountSessionContext): ManagedSettingsData | undefined {
+		if (!accountPolicyData || accountPolicyData.accountId !== accountId) {
+			return undefined;
+		}
+		const scope = accountPolicyData.managedSettingsScope;
+		const managedSettingsUrl = this.getManagedSettingsUrl(sessionContext ?? this.getAccountSessionContext(undefined, authenticationProvider));
+		if (scope && (scope.accountId !== accountId
+			|| scope.authenticationProviderId !== authenticationProvider.id
+			|| (managedSettingsUrl ? scope.endpointOrigin !== this.createManagedSettingsFreshnessScope(scope.accountId, authenticationProvider.id, managedSettingsUrl).endpointOrigin : false))) {
+			return undefined;
+		}
+		return accountPolicyData.policyData.managedSettings;
+	}
+
+	private extractFromToken(token: string): Map<string, string> {
+		const result = parseCopilotTokenFields(token);
+		this.logService.debug(`[DefaultAccount] extractFromToken: ${JSON.stringify(Object.fromEntries(result))}`);
+		return result;
+	}
+
+	async getDefaultAccountFromAuthenticatedSessions(
+		current: { account: IDefaultAccountData | null; policy: IAccountPolicyData | null; token: ICopilotTokenInfo | null },
 		authenticationProvider: IDefaultAccountAuthenticationProvider,
 		sessions: AuthenticationSession[],
 		options?: IDefaultAccountRefreshOptions,
@@ -940,7 +1177,7 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 			}
 			const accountId = sessions[0].account.id;
 			const enterpriseUri = sessionContext.enterpriseUri ? extUri.getComparisonKey(sessionContext.enterpriseUri) : undefined;
-			const accountPolicyData = this._policyData?.accountId === accountId && this._policyData.enterpriseUri === enterpriseUri ? this._policyData : undefined;
+			const accountPolicyData = current.policy?.accountId === accountId && current.policy.enterpriseUri === enterpriseUri ? current.policy : undefined;
 			const sources = managedSettingsSources ?? await this.initializeManagedSettingsSources();
 			const requirement = resolveForceRemoteSettingsRefresh(
 				sources.nativeMdm,
@@ -961,11 +1198,11 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 				});
 			}
 
-			const entitlementsResult = await this.getEntitlements(sessions, accountPolicyData, options, sessionContext);
+			const entitlementsResult = await this.getEntitlements(current.account, sessions, accountPolicyData, options, sessionContext);
 			const entitlementsData = entitlementsResult?.data;
 			const entitlementsFetchedAt = entitlementsResult?.fetchedAt;
 			const [tokenEntitlementsResult, managedSettingsResult] = await Promise.all([
-				entitlementsData?.chat_enabled ? this.getTokenEntitlements(sessions, accountPolicyData, options, sessionContext) : undefined,
+				entitlementsData?.chat_enabled ? this.getTokenEntitlements(current.token, sessions, accountPolicyData, options, sessionContext) : undefined,
 				entitlementsData?.chat_enabled || requirement.effective
 					? this.getManagedSettings(sessions, accountPolicyData, options, authenticationProvider, sources, requirement, sessionContext)
 					: undefined,
@@ -1045,53 +1282,10 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 		}
 	}
 
-	private async findMatchingProviderSession(authProviderId: string, allScopes: string[][]): Promise<AuthenticationSession[] | undefined> {
-		const sessions = await this.getSessions(authProviderId);
-		const matchingSessions = sessions.filter(session => {
-			this.logService.debug('[DefaultAccount] Checking session with scopes', session.scopes);
-			return allScopes.some(scopes => this.scopesMatch(session.scopes, scopes));
-		});
-		return matchingSessions.length > 0 ? matchingSessions : undefined;
-	}
-
-	private async getSessions(authProviderId: string): Promise<readonly AuthenticationSession[]> {
-		for (let attempt = 1; attempt <= 3; attempt++) {
-			try {
-				let preferredAccount: AuthenticationSessionAccount | undefined;
-				let preferredAccountName: string | undefined;
-				for (const preferredExtension of this.defaultAccountConfig.preferredExtensions) {
-					preferredAccountName = this.authenticationExtensionsService.getAccountPreference(preferredExtension, authProviderId);
-					if (preferredAccountName) {
-						break;
-					}
-				}
-				for (const account of await this.authenticationService.getAccounts(authProviderId)) {
-					if (account.label === preferredAccountName) {
-						preferredAccount = account;
-						break;
-					}
-				}
-
-				return await this.authenticationService.getSessions(authProviderId, undefined, { account: preferredAccount }, true);
-			} catch (error) {
-				this.logService.warn(`[DefaultAccount] Attempt ${attempt} to get sessions failed:`, getErrorMessage(error));
-				if (attempt === 3) {
-					throw error;
-				}
-				await timeout(500);
-			}
-		}
-		throw new Error('Unable to get sessions after multiple attempts');
-	}
-
-	private scopesMatch(scopes: ReadonlyArray<string>, expectedScopes: string[]): boolean {
-		return expectedScopes.every(scope => scopes.includes(scope));
-	}
-
-	private async getTokenEntitlements(sessions: AuthenticationSession[], accountPolicyData: IAccountPolicyData | undefined, options?: IDefaultAccountRefreshOptions, sessionContext = this.getAccountSessionContext(sessions[0])): Promise<{ data: { policyData: Partial<IPolicyData>; copilotTokenInfo: ICopilotTokenInfo } | undefined; fetchedAt: number }> {
+	private async getTokenEntitlements(token: ICopilotTokenInfo | null, sessions: AuthenticationSession[], accountPolicyData: IAccountPolicyData | undefined, options?: IDefaultAccountRefreshOptions, sessionContext = this.getAccountSessionContext(sessions[0])): Promise<{ data: { policyData: Partial<IPolicyData>; copilotTokenInfo: ICopilotTokenInfo } | undefined; fetchedAt: number }> {
 		if (!options?.forceRefresh && accountPolicyData?.tokenEntitlementsFetchedAt && !this.isDataStale(accountPolicyData.tokenEntitlementsFetchedAt)) {
 			this.logService.debug('[DefaultAccount] Using last fetched token entitlements data');
-			return { data: { policyData: accountPolicyData.policyData, copilotTokenInfo: this._copilotTokenInfo ?? {} }, fetchedAt: accountPolicyData.tokenEntitlementsFetchedAt };
+			return { data: { policyData: accountPolicyData.policyData, copilotTokenInfo: token ?? {} }, fetchedAt: accountPolicyData.tokenEntitlementsFetchedAt };
 		}
 		const data = await this.requestTokenEntitlements(sessions, sessionContext);
 		return { data, fetchedAt: Date.now() };
@@ -1142,11 +1336,11 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 		return undefined;
 	}
 
-	private async getEntitlements(sessions: AuthenticationSession[], accountPolicyData: IAccountPolicyData | undefined, options?: IDefaultAccountRefreshOptions, sessionContext = this.getAccountSessionContext(sessions[0])): Promise<{ data: IEntitlementsData | undefined | null; fetchedAt: number | undefined }> {
+	private async getEntitlements(account: IDefaultAccountData | null, sessions: AuthenticationSession[], accountPolicyData: IAccountPolicyData | undefined, options?: IDefaultAccountRefreshOptions, sessionContext = this.getAccountSessionContext(sessions[0])): Promise<{ data: IEntitlementsData | undefined | null; fetchedAt: number | undefined }> {
 		const accountId = sessions[0].account.id;
-		const existingData = this._defaultAccount?.accountId === accountId
-			&& extUri.isEqual(this._defaultAccount.enterpriseUri, sessionContext.enterpriseUri)
-			? this._defaultAccount.defaultAccount.entitlementsData : undefined;
+		const existingData = account?.accountId === accountId
+			&& extUri.isEqual(account.enterpriseUri, sessionContext.enterpriseUri)
+			? account.defaultAccount.entitlementsData : undefined;
 		if (!options?.forceRefresh && !options?.refreshEntitlements && existingData && accountPolicyData?.entitlementsFetchedAt && !this.isDataStale(accountPolicyData.entitlementsFetchedAt)) {
 			this.logService.debug('[DefaultAccount] Using last fetched entitlements data');
 			return { data: existingData, fetchedAt: accountPolicyData.entitlementsFetchedAt };
@@ -1234,7 +1428,7 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 		}
 	}
 
-	private async getManagedSettings(
+	async getManagedSettings(
 		sessions: AuthenticationSession[],
 		accountPolicyData: IAccountPolicyData | undefined,
 		options?: IDefaultAccountRefreshOptions,
@@ -1704,176 +1898,6 @@ export class DefaultAccountProvider extends Disposable implements IDefaultAccoun
 			enterprise: false
 		};
 	}
-
-	resolveGitHubUrl(path: string): string | undefined {
-		const gitHubAccount = asGitHubAccount(this._defaultAccount?.defaultAccount);
-		const authenticationProvider = gitHubAccount?.authenticationProvider ?? this.getDefaultAccountAuthenticationProvider();
-		if (authenticationProvider.enterprise) {
-			const enterpriseUri = this._defaultAccount?.enterpriseUri;
-			if (!enterpriseUri) {
-				return undefined;
-			}
-			const enterpriseUrl = new URL(enterpriseUri.toString());
-			return `${enterpriseUrl.protocol}//${enterpriseUrl.host}/${path}`;
-		}
-
-		return `https://github.com/${path}`;
-	}
-
-	async signIn(options?: { additionalScopes?: readonly string[];[key: string]: unknown }): Promise<IDefaultAccount | null> {
-		const authProvider = this.getDefaultAccountAuthenticationProvider();
-		if (!authProvider) {
-			throw new Error('No default account provider configured');
-		}
-		const { additionalScopes, ...sessionOptions } = options ?? {};
-		const defaultAccountScopes = this.defaultAccountConfig.authenticationProvider.scopes[0];
-		const scopes = additionalScopes ? distinct([...defaultAccountScopes, ...additionalScopes]) : defaultAccountScopes;
-		const session = await this.authenticationService.createSession(authProvider.id, scopes, sessionOptions);
-		for (const preferredExtension of this.defaultAccountConfig.preferredExtensions) {
-			this.authenticationExtensionsService.updateAccountPreference(preferredExtension, authProvider.id, session.account);
-		}
-		await this.updateDefaultAccount();
-		return this.defaultAccount;
-	}
-
-	async signOut(): Promise<void> {
-		const account = this.defaultAccount;
-		if (!account) {
-			return;
-		}
-		const linked = asGitHubAccount(account);
-		const accounts = linked && linked.authenticationProvider.id !== account.authenticationProvider.id ? [linked, account] : [account];
-		for (const { authenticationProvider: { id: providerId }, accountName } of accounts) {
-			const sessions = (await this.authenticationService.getSessions(providerId)).filter(session => session.account.label === accountName);
-			await Promise.all(sessions.map(session => this.authenticationService.removeSession(providerId, session.id)));
-			this.authenticationUsageService.removeAccountUsage(providerId, accountName);
-			this.authenticationAccessService.removeAllowedExtensions(providerId, accountName);
-		}
-	}
-
-	async rememberMicrosoftAccount(account: { readonly id: string; readonly label: string }, service: CopilotServiceKind): Promise<void> {
-		if (!this.isMicrosoftDefaultAccountEnabled()) {
-			return;
-		}
-		this.storeRememberedMicrosoftAccount(account.label, service);
-		await this.updateDefaultAccount();
-	}
-
-	async forgetMicrosoftAccount(): Promise<void> {
-		this.removeRememberedMicrosoftAccount();
-		await this.updateDefaultAccount();
-	}
-
-	// The remembered Microsoft account is stored, read, removed and watched by the four members below only.
-	// They are the only place that names its storage key and scope, so that moving it elsewhere changes just these.
-
-	private storeRememberedMicrosoftAccount(label: string, service: CopilotServiceKind): void {
-		this.storageService.store(MICROSOFT_ACCOUNT_KEY, { label, service }, StorageScope.APPLICATION, StorageTarget.MACHINE);
-	}
-
-	private removeRememberedMicrosoftAccount(): void {
-		this.storageService.remove(MICROSOFT_ACCOUNT_KEY, StorageScope.APPLICATION);
-	}
-
-	/** Reads the stored account. A value that is not a stored object is the label of an account remembered without a service. */
-	private get rememberedMicrosoftAccount(): { readonly label: string; readonly service?: CopilotServiceKind } | undefined {
-		const stored = this.storageService.get(MICROSOFT_ACCOUNT_KEY, StorageScope.APPLICATION);
-		if (!stored) {
-			return undefined;
-		}
-		try {
-			const parsed: unknown = JSON.parse(stored);
-			if (isObject(parsed)) {
-				const { label, service } = parsed as { readonly label?: unknown; readonly service?: unknown };
-				if (typeof label === 'string') {
-					return { label, service: service === 'github' || service === 'm365' ? service : undefined };
-				}
-			}
-		} catch {
-			// Not JSON: an older build stored the label alone.
-		}
-		return { label: stored };
-	}
-
-	/** Fires when the remembered account changed. */
-	private get onDidChangeRememberedMicrosoftAccount(): Event<unknown> {
-		return this.storageService.onDidChangeValue(StorageScope.APPLICATION, MICROSOFT_ACCOUNT_KEY, this._store);
-	}
-
-	private isMicrosoftDefaultAccountEnabled(): boolean {
-		return this.configurationService.getValue(AgentHostCopilotM365EnabledSettingId) === true;
-	}
-
-	/** Whether a Microsoft default account or a remembered Microsoft account exists, so that Microsoft provider changes can affect the default account. */
-	private hasMicrosoftDefaultAccountState(): boolean {
-		return this.defaultAccount?.authenticationProvider.id === MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID
-			|| !!this.rememberedMicrosoftAccount?.label;
-	}
-
-	/** Whether the registration or unregistration of the given authentication provider affects the default account. */
-	private isFollowedProviderRegistration(providerId: string): boolean {
-		return providerId === this.getDefaultAccountAuthenticationProvider().id
-			|| (providerId === MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID && this.isMicrosoftDefaultAccountEnabled() && this.hasMicrosoftDefaultAccountState());
-	}
-
-	/**
-	 * Returns the Microsoft default account for the remembered account label, or `undefined` when there is none.
-	 * Throws when the sessions of the Microsoft provider cannot be read.
-	 */
-	private async getMicrosoftDefaultAccount(): Promise<IDefaultAccountData | undefined> {
-		const remembered = this.rememberedMicrosoftAccount;
-		if (!remembered?.label) {
-			return undefined;
-		}
-		const sessions = await this.authenticationService.getSessions(MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID, undefined, {}, true);
-		const session = sessions.find(s => s.account.label === remembered.label);
-		if (!session) {
-			return undefined;
-		}
-		return {
-			accountId: session.account.id,
-			defaultAccount: {
-				authenticationProvider: {
-					id: MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID,
-					name: this.authenticationService.getProvider(MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID).label,
-					enterprise: false
-				},
-				accountName: session.account.label,
-				sessionId: session.id,
-				enterprise: false,
-				...(remembered.service ? { copilotService: remembered.service } : {})
-			},
-			policyData: null,
-			copilotTokenInfo: null
-		};
-	}
-
-	/**
-	 * Handles changes of the Microsoft provider's sessions. The remembered account is forgotten only when the
-	 * session of the current Microsoft default account was removed and no session of that account remains.
-	 */
-	private async onDidChangeMicrosoftSessions(event: AuthenticationSessionsChangeEvent): Promise<void> {
-		const current = this.defaultAccount;
-		const currentIsMicrosoft = current?.authenticationProvider.id === MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID;
-		if (!this.hasMicrosoftDefaultAccountState()) {
-			return;
-		}
-		const currentSessionRemoved = currentIsMicrosoft && (event.removed?.some(session => session.id === current.sessionId) ?? false);
-		if (currentSessionRemoved) {
-			try {
-				const sessions = await this.authenticationService.getSessions(MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID, undefined, {}, true);
-				if (this.rememberedMicrosoftAccount?.label === current.accountName && !sessions.some(session => session.account.label === current.accountName)) {
-					this.logService.info('[DefaultAccount] The remembered Microsoft account signed out, forgetting it');
-					await this.forgetMicrosoftAccount();
-					return;
-				}
-			} catch (error) {
-				this.logService.error('[DefaultAccount] Error while reading Microsoft sessions', getErrorMessage(error));
-			}
-		}
-		await this.updateDefaultAccount();
-	}
-
 }
 
 class DefaultAccountProviderContribution extends Disposable implements IWorkbenchContribution {

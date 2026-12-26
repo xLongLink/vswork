@@ -3,15 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import fs from 'fs';
 import { defineConfig, type OxlintOverride } from 'oxlint';
 import { lintExcludedSources } from './build/filters.ts';
-
-const allowedBracketNotationFiles = fs.readFileSync(new URL('./.eslint-allowed-bracket-notation-files', import.meta.url), 'utf8')
-	.toString()
-	.split(/\r\n|\n/)
-	.map(line => line.trim())
-	.filter(line => line && !line.startsWith('#'));
 
 // The layers of `local/code-layering`: each folder name maps to the layers it may import, besides its own.
 const codeLayers = {
@@ -187,7 +180,6 @@ const overrides: OxlintOverride[] = [
 			'**/*.{js,cjs,mjs,ts,tsx,mts,cts}',
 			'.eslint-plugin-local/**/*.ts',
 		],
-		excludeFiles: allowedBracketNotationFiles,
 		rules: {
 			'local/code-no-bracket-notation-for-identifiers': 'warn',
 		},

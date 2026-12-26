@@ -33,6 +33,22 @@ import { getGridBottomCornerViews, getGridEdgeInsets, NO_GRID_EDGE_INSETS, updat
 import { ISessionPaneContent } from '../../../../services/sessions/common/sessionPane.js';
 import { updateSashEndpoints } from '../../../../browser/part.js';
 
+export function reconcileChatCatalog(known: Map<string, IChat>, catalog: readonly IChat[], visible: ReadonlySet<string>, active?: string): IChat | undefined {
+	const retained = new Set(visible);
+	for (const chat of catalog) {
+		const id = chat.resource.toString();
+		retained.add(id);
+		known.set(id, chat);
+	}
+	const removed = active && !visible.has(active) ? known.get(active) : undefined;
+	for (const id of known.keys()) {
+		if (!retained.has(id)) {
+			known.delete(id);
+		}
+	}
+	return removed;
+}
+
 interface IGroupEntry {
 	readonly id: number;
 	readonly view: ChatGroupView;
@@ -433,12 +449,7 @@ export class ChatGroupsView extends Themable {
 		}
 		const session = content.session;
 
-		const catalogIds = new Set<string>();
-		for (const chat of session.chats.read(reader)) {
-			const resourceId = chat.resource.toString();
-			catalogIds.add(resourceId);
-			this._knownChatsByResource.set(resourceId, chat);
-		}
+		const catalog = session.chats.read(reader);
 		const chats = content.state.tabs.visibleChatTabs.read(reader);
 		const sessionActiveChat = content.chat.read(reader);
 		const orderedIds = chats.map(c => c.resource.toString());
@@ -447,18 +458,11 @@ export class ChatGroupsView extends Themable {
 		// session fallback. Preserve group-local continuity when the active group
 		// instead still contains that side chat or subagent's owner.
 		const groupActiveResource = this._activeGroup?.activeResourceId.get();
-		const removedGroupActiveChat = groupActiveResource && !validIds.has(groupActiveResource)
-			? this._knownChatsByResource.get(groupActiveResource)
-			: undefined;
+		const removedGroupActiveChat = reconcileChatCatalog(this._knownChatsByResource, catalog, validIds, groupActiveResource);
 		const owningChat = this._activeGroup && removedGroupActiveChat
 			? this._getOwningChatToRestoreOnClose(this._activeGroup, removedGroupActiveChat)
 			: undefined;
 		const owningChatToRestore = owningChat && validIds.has(owningChat.resource.toString()) ? owningChat : undefined;
-		for (const resourceId of this._knownChatsByResource.keys()) {
-			if (!catalogIds.has(resourceId) && !validIds.has(resourceId)) {
-				this._knownChatsByResource.delete(resourceId);
-			}
-		}
 		const activeChat = owningChatToRestore ?? sessionActiveChat;
 		const activeId = activeChat?.resource.toString();
 		const hasUnassignedVisibleChats = orderedIds.some(id => !this._groups.some(group => group.resourceIds.get().includes(id)));

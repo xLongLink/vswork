@@ -140,7 +140,7 @@ suite('TerminalCompletionModel', function () {
 				...createFileItems(
 					'__init__.py',
 					'.editorconfig',
-					'.eslint-ignore',
+					'.eslint-local',
 					'.git-blame-ignore-revs',
 					'.gitattributes',
 					'.gitignore',
@@ -179,7 +179,7 @@ suite('TerminalCompletionModel', function () {
 				'.devcontainer',
 				'.editorconfig',
 				'eslint.config.js',
-				'.eslint-ignore',
+				'.eslint-local',
 				'.eslint-plugin-local',
 				'extensions',
 				'.gitattributes',

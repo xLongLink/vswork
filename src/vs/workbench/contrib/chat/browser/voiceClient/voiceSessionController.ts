@@ -4658,6 +4658,9 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 		if (!text) {
 			return false;
 		}
+		if ((kind === 'confirmation' || kind === 'question') && this._isBoundElsewhere(sessionId)) {
+			return false;
+		}
 		const sessionKey = this._sessionKey(sessionId);
 		const identity = this._narratableIdentity({ text, pending, confirmationType });
 		// Persistent exactly-once dedup applies only to completed responses: a
@@ -6286,8 +6289,6 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			// A deferred narration from the previous turn is now stale.
 			this._clearDeferred(sessionKey);
 		}
-		const targetSessionId = this._targetSession.get()?.toString();
-		const sessionBoundElsewhere = this._hasDraftTarget.get() || (targetSessionId && !this._isSameSession(sessionId, targetSessionId));
 		if (!this._isSameSession(sessionId, shownNow)) {
 			// Background session. A completed reply must not play now: show the
 			// sessions-list indicator and remember the summary so focusing the
@@ -6311,7 +6312,7 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 			}
 			return;
 		}
-		if (sessionBoundElsewhere) {
+		if (this._isBoundElsewhere(sessionId)) {
 			// A pinned target makes Voice Mode session-bound. Other sessions keep
 			// their normal visual state but do not speak through this connection.
 			return;
@@ -6356,6 +6357,11 @@ export class VoiceSessionController extends Disposable implements IVoiceSessionC
 				this._narrate(sessionId, confirmation.kind, confirmation.text, undefined, undefined, confirmation.confirmationType, confirmation.pending);
 			}
 		}
+	}
+
+	private _isBoundElsewhere(sessionId: string): boolean {
+		const target = this._targetSession.get();
+		return this._hasDraftTarget.get() || (!!target && !this._isSameSession(sessionId, target.toString()));
 	}
 
 	/** The resident chat model for a session id, or `undefined` when it isn't loaded (or the id isn't a URI). */
