@@ -30,7 +30,7 @@ import { summarizeAnthropicRequest, summarizeResponsesRequest } from '../harness
 import { getActionEnvelope, isActionNotification, defaultChatChannel } from '../../serverIntegrationTestHelpers.js';
 import { getAgentHostTestProfile, type AgentHostTestProfile } from '../../agentHostTestProfile.js';
 import { conformanceTest, providerHostOnlyTest, type IAgentHostE2ETestContext } from './e2eTestContext.js';
-import { createTestDirectory } from '../harness/testDirectories.js';
+import { createTestDirectory, ownCodexProtectedDirectories } from '../harness/testDirectories.js';
 import { newTestChatUri } from '../../hostDefaultChats.js';
 
 const RECORDING = process.env['AGENT_HOST_REPLAY_RECORD'] === '1' || process.env['AGENT_HOST_UPDATE_SNAPSHOTS'] === '1';
@@ -53,6 +53,7 @@ export function defineMultiChatTests(context: IAgentHostE2ETestContext): void {
 	async function createSession(prefix: string): Promise<{ sessionUri: string; defaultChatUri: string; workspace: string }> {
 		const workspace = createTestDirectory(join(tmpdir(), `ahp-multichat-${prefix}-`));
 		tempDirs.push(workspace);
+		ownCodexProtectedDirectories(workspace, config.provider, context.isLinux);
 		const sessionUri = await createRealSession(
 			context.client,
 			config,

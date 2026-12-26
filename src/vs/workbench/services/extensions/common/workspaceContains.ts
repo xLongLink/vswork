@@ -13,7 +13,6 @@ import { QueryBuilder } from '../../search/common/queryBuilder.js';
 import { ISearchService } from '../../search/common/search.js';
 import { toWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
-import { promiseWithResolvers } from '../../../../base/common/async.js';
 
 const WORKSPACE_CONTAINS_TIMEOUT = 7000;
 
@@ -54,7 +53,7 @@ export function checkActivateWorkspaceContainsExtension(host: IExtensionActivati
 		return Promise.resolve(undefined);
 	}
 
-	const { promise, resolve } = promiseWithResolvers<IExtensionActivationResult | undefined>();
+	const { promise, resolve } = Promise.withResolvers<IExtensionActivationResult | undefined>();
 	const activate = (activationEvent: string) => resolve({ activationEvent });
 
 	const fileNamePromise = Promise.all(fileNames.map((fileName) => _activateIfFileName(host, fileName, activate))).then(() => { });
