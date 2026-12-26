@@ -17,7 +17,7 @@ if not exist "%NODE%" (
 )
 
 :: Launch Server
-call "%NODE%" scripts\code-web.js %*
+call "%NODE%" scripts\code-web.mts %*
 
 popd
 

@@ -179,7 +179,7 @@ src/vs/sessions/test/
 └── sessions.web.test.internal.ts  # Test entry point
 
 scripts/
-├── code-sessions-web.js      # HTTP server that serves Sessions as a web app
+├── code-sessions-web.mts      # HTTP server that serves Sessions as a web app
 └── code-sessions-web.sh      # Shell wrapper
 ```
 
