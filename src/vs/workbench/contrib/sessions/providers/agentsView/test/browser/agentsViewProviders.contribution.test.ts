@@ -5,7 +5,6 @@
 
 import assert from 'assert';
 import { IDisposable } from '../../../../../../../base/common/lifecycle.js';
-import { isWeb } from '../../../../../../../base/common/platform.js';
 import { upcastPartial } from '../../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../../../../platform/instantiation/common/instantiation.js';
@@ -17,19 +16,14 @@ import { runWithFakedTimers } from '../../../../../../../base/test/common/virtua
 suite('AgentsViewProvidersService', () => {
 
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
-	// The composer controls come and go with the providers whose sessions they act on
-	const providers = isWeb ? ['registerAgentsViewComposerControls', 'registerCopilotChatSessionsProviders'] : ['registerAgentsViewComposerControls', 'registerLocalAgentHostSessionsProvider', 'registerCopilotChatSessionsProviders'];
+	const providers = ['registerAgentsViewComposerControls'];
 
 	function createService(composer: { open: boolean; idle: boolean }, events: string[]) {
-		// Records the providers registered and released, instead of starting them
-		const providersInstantiationService = upcastPartial<IInstantiationService>({
+		const instantiationService = upcastPartial<IInstantiationService>({
 			invokeFunction: <R, TS extends unknown[] = []>(fn: (accessor: ServicesAccessor, ...args: TS) => R, ..._args: TS): R => {
 				events.push(`register ${fn.name}`);
 				return upcastPartial<IDisposable>({ dispose: () => { events.push(`release ${fn.name}`); } }) as R;
 			},
-		});
-		const instantiationService = upcastPartial<IInstantiationService>({
-			invokeFunction: <R, TS extends unknown[] = []>(fn: (accessor: ServicesAccessor, ...args: TS) => R, ...args: TS): R => fn(upcastPartial<ServicesAccessor>({ get: <T>(): T => providersInstantiationService as T }), ...args),
 		});
 		const holder = upcastPartial<IEditorWindowComposerHolder>({
 			hasComposer: () => composer.open,

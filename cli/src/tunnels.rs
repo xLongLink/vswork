@@ -13,10 +13,6 @@ pub mod shutdown_signal;
 pub mod singleton_client;
 pub mod singleton_server;
 
-pub mod agent_host;
-pub mod agent_host_registry;
-#[cfg(windows)]
-mod agent_host_registry_acl_windows;
 mod challenge;
 mod control_server;
 pub mod idle_timeout;
@@ -39,11 +35,10 @@ mod service_macos;
 #[cfg(target_os = "windows")]
 mod service_windows;
 mod socket_signal;
-pub mod user_data_path;
 mod wsl_detect;
 
 pub use control_server::{
-	serve, serve_stream, AuthRequired, Next, ServeStreamParams, SharedActiveAgentHost,
+	serve, serve_stream, AuthRequired, Next, ServeStreamParams,
 };
 pub use nosleep::SleepInhibitor;
 pub use service::{

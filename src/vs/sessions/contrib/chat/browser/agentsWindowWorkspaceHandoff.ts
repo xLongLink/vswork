@@ -29,7 +29,6 @@ import { INewSessionComposerService } from '../../../../workbench/contrib/sessio
 import { IAgentsWindowDraft } from '../../../../platform/window/common/window.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { readNewChatDraftState } from '../../../../workbench/contrib/sessions/common/newChatDraftState.js';
-import { IRemoteWorkspaceHandoffService } from '../../../common/remoteWorkspaceHandoff.js';
 import { IAgentsWindowRemoteWorkspace } from './agentsWindowOpenIntent.js';
 import { ISessionWorkspace, ISessionWorkspaceConfig, isSessionCreated } from '../../../../workbench/services/sessions/common/session.js';
 import { IRecentSessionWorkspace, isSameSessionWorkspaceFolders, ISessionWorkspacesService, SessionWorkspaceError } from '../../../../workbench/services/sessions/common/sessionWorkspaces.js';
@@ -102,7 +101,6 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 		@ICommandService private readonly commandService: ICommandService,
 		@ILogService private readonly logService: ILogService,
 		@IStorageService private readonly storageService: IStorageService,
-		@IRemoteWorkspaceHandoffService private readonly remoteWorkspaceHandoffService: IRemoteWorkspaceHandoffService,
 		@ISessionWorkspacesService private readonly sessionWorkspacesService: ISessionWorkspacesService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
@@ -174,15 +172,7 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 				onState('preservedSession');
 				return;
 			}
-			const startRemoteResolution = () => {
-				const resolution = intent.remote?.folder ? this.remoteWorkspaceHandoffService.resolveFolder(intent.remote.folder, source.token) : undefined;
-				resolution?.catch(() => undefined);
-				return resolution;
-			};
-			// Registering and connecting the remote host runs while setup and the session view get ready. An inferred
-			// default waits for restore instead, so it never adds or connects a host for a window that keeps its session.
 			const inferredDefault = intent.isDefault && !intent.draft && !intent.revealNewSession;
-			let remoteResolution = inferredDefault ? undefined : startRemoteResolution();
 			onState('waitingForSetup');
 			await raceCancellationError(this.sessionsSetUpService.whenWelcomeDone(), source.token);
 			if (source.token.isCancellationRequested) {
@@ -191,9 +181,6 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 			onState('waitingForSessionView');
 			if (inferredDefault) {
 				await waitForState(this.sessionsService.initialRestoreComplete, complete => complete, undefined, source.token);
-				if (!isSessionCreated(this._focusedSessionHostService.focusedHost.get().session.get())) {
-					remoteResolution = startRemoteResolution();
-				}
 			} else {
 				await raceCancellationError(this.lifecycleService.when(LifecyclePhase.Restored), source.token);
 				if (source.token.isCancellationRequested) {
@@ -217,13 +204,6 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 			}
 
 			let folderUri = intent.folderUri;
-			let remoteUnavailableReason: string | undefined;
-			if (remoteResolution) {
-				onState('waitingForProvider');
-				const resolution = await raceCancellationError(remoteResolution, source.token);
-				folderUri = resolution.folderUri ?? folderUri;
-				remoteUnavailableReason = resolution.unavailableReason;
-			}
 			if (folderUri && !this._startupProvidersRegistered) {
 				onState('waitingForProvider');
 				await raceCancellationError(this.whenStartupProvidersRegistered.catch(() => undefined), source.token);
@@ -290,8 +270,8 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 					}
 					if (result === 'applied') {
 						if (remoteWithoutFolder) {
-							onState(remoteUnavailableReason ? 'providerUnavailable' : 'unsupportedWorkspace');
-							this._showRemoteUnavailable(intent, remoteUnavailableReason);
+							onState('unsupportedWorkspace');
+							this._showRemoteUnavailable(intent);
 						} else {
 							onState('applied');
 						}
@@ -439,10 +419,8 @@ export class AgentsWindowWorkspaceHandoff extends Disposable {
 	}
 
 	/** Explains why the remote editor window's folder is not selected after starting without a workspace. */
-	private _showRemoteUnavailable(intent: IAgentsWindowWorkspaceHandoff, reason: string | undefined): void {
-		const message = reason
-			? localize('agentsHandoff.remoteUnavailable', "The folder of your remote window could not be opened in the Agents Window. {0}", reason)
-			: intent.remote?.kind === 'codespaces'
+	private _showRemoteUnavailable(intent: IAgentsWindowWorkspaceHandoff): void {
+		const message = intent.remote?.kind === 'codespaces'
 				? localize('agentsHandoff.codespacesUnsupported', "The Agents Window cannot open folders from GitHub Codespaces yet. Choose a workspace to continue.")
 				: localize('agentsHandoff.remoteUnsupported', "The Agents Window cannot open folders from this kind of remote yet. Choose a workspace to continue.");
 		const notification = this.notificationService.prompt(Severity.Warning, message, [

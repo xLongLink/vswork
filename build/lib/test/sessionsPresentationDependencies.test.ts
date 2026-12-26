@@ -11,29 +11,8 @@ import ts from 'typescript';
 import { getResourcePaths } from '../../next/resources.ts';
 
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
-const hostPickerRoot = 'src/vs/sessions/contrib/providers/remoteAgentHost/browser/';
-const sharedHostPickerRoot = 'src/vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/';
-const originalPicker = [
-	'hostFilterActionViewItem.ts',
-	'mobileHostFilterActionViewItem.ts',
-	'media/hostFilter.css',
-	'media/hostPickerSheet.css',
-].map(file => sharedHostPickerRoot + file).concat(hostPickerRoot + 'hostFilter.contribution.ts');
-const experimentalPicker = [
-	'mobileHostFilter.contribution.ts',
-	'mobileHostDrawerHeaderViewItem.ts',
-	'mobileHostPlaceChipViewItem.ts',
-	'mobileHostPickerSheet.ts',
-	'media/hostDrawerHeader.css',
-	'media/hostPlaceChip.css',
-	'media/mobileHostPickerSheet.css',
-].map(file => hostPickerRoot + file);
 const dependenciesByFile = new Map<string, readonly string[]>();
 const sourceFilesByFile = new Map<string, ts.SourceFile>();
-const composerRoot = 'src/vs/sessions/contrib/providers/agentHost/browser/mobile/';
-const originalConfigurationPresenter = 'src/vs/workbench/contrib/sessions/providers/agentHost/browser/mobile/mobileChatPhoneInputPresenter.ts';
-const mobileConfigurationPresenter = composerRoot + 'mobileChatPhoneInputPresenter.ts';
-const mobileInputButton = composerRoot + 'mobileChatInputActionViewItem.ts';
 const defaultRepositoryPicker = 'src/vs/workbench/contrib/sessions/browser/defaultSessionRepositoryPicker.ts';
 const mobileRepositoryPicker = 'src/vs/sessions/contrib/mobile/browser/mobileRepositoryPicker.ts';
 const defaultChatPresentation = 'src/vs/workbench/contrib/chat/browser/chatDefaultPresentation.contribution.ts';
@@ -81,22 +60,10 @@ const chatBackgroundPresentation = [
 ];
 
 suite('Sessions presentation entry isolation', () => {
-	for (const { entry, expected, configurationPresenter } of [
-		{ entry: 'src/vs/sessions/sessions.web.main.ts', expected: originalPicker, configurationPresenter: originalConfigurationPresenter },
-		{ entry: 'src/vs/sessions/agents.web.mobile.main.ts', expected: experimentalPicker, configurationPresenter: mobileConfigurationPresenter },
+	for (const entry of [
+		'src/vs/sessions/sessions.web.main.ts',
+		'src/vs/sessions/agents.web.mobile.main.ts',
 	]) {
-		test(`${entry} reaches only its own host picker implementation and styles`, () => {
-			const dependencies = collectSourceDependencies(entry);
-			assert.deepStrictEqual([...originalPicker, ...experimentalPicker]
-				.filter(file => dependencies.has(file)).sort(), [...expected].sort());
-		});
-
-		test(`${entry} reaches only its own Configure Session presenter`, () => {
-			const dependencies = collectSourceDependencies(entry);
-			assert.deepStrictEqual([originalConfigurationPresenter, mobileConfigurationPresenter]
-				.filter(file => dependencies.has(file)), [configurationPresenter]);
-		});
-
 		test(`${entry} reaches only its own new-session presentation and styles`, () => {
 			const dependencies = collectSourceDependencies(entry);
 			assert.deepStrictEqual([...defaultNewSessionPresentation, ...mobileNewSessionPresentation].filter(file => dependencies.has(file)),
@@ -296,14 +263,11 @@ suite('Sessions presentation entry isolation', () => {
 			});
 		});
 
-		test(`${entry} loads policy-continuation and shared composer contributions`, () => {
+		test(`${entry} loads shared composer contributions`, () => {
 			const dependencies = collectSourceDependencies(entry);
 			const contributions = [
-				'src/vs/sessions/contrib/providers/agentHost/browser/agentHostPolicyContinuationPresenter.contribution.ts',
 				'src/vs/sessions/contrib/chat/browser/sharedChatInputComposer.contribution.ts',
 				'src/vs/sessions/browser/parts/sessionsPartContent.registration.ts',
-				'src/vs/sessions/contrib/providers/agentHost/browser/agentHostSessionConfigPicker.contribution.ts',
-				'src/vs/sessions/contrib/providers/agentHost/browser/mobile/mobileChatInputConfigPicker.contribution.ts',
 			];
 			assert.deepStrictEqual(contributions.filter(file => dependencies.has(file)), contributions);
 		});
@@ -320,10 +284,8 @@ suite('Sessions presentation entry isolation', () => {
 			const dependencies = collectSourceDependencies(entry);
 			const mobile = entry.includes('.mobile.');
 			const implementations = [
-				mobileInputButton,
 				'src/vs/sessions/contrib/mobile/browser/mobileChatEditRow.ts',
 				'src/vs/sessions/contrib/mobile/browser/mobileSessionsListPresentation.ts',
-				hostPickerRoot + 'mobileAgentHostFilterService.ts',
 			];
 			assert.deepStrictEqual(implementations.map(file => dependencies.has(file)), implementations.map(() => mobile));
 		});
@@ -531,13 +493,7 @@ function collectServiceUsage(files: Iterable<string>): { injected: Map<string, S
 function isMobileEntryFile(file: string): boolean {
 	return file.startsWith('src/vs/sessions/contrib/mobile/') ||
 		file.startsWith('src/vs/sessions/browser/mobile/') ||
-		/^src\/vs\/sessions\/sessions\.core(?:\.web)?\.main\.ts$/.test(file) ||
-		[
-			...experimentalPicker,
-			mobileConfigurationPresenter,
-			mobileInputButton,
-			hostPickerRoot + 'mobileAgentHostFilterService.ts',
-		].includes(file);
+		/^src\/vs\/sessions\/sessions\.core(?:\.web)?\.main\.ts$/.test(file);
 }
 
 /** Includes type imports conservatively: neither source graph may depend on the other presentation. */

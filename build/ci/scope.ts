@@ -38,9 +38,6 @@ for (const file of changed.filter(file => docs.test(file) && file.endsWith('.md'
 const outputs = {
 	lightweight, build, extensions, artcraft,
 	extensionSuites: [...extensionSuites].join(','),
-	routine: changed.length > 0 && changed.length <= 10 && changed.every(file =>
-		/^src\/vs\/(?:base\/common|editor|workbench\/contrib)\/.*\.(?:ts|css)$/.test(file)
-		&& !/\/(?:chat|agentHost|agents|sessions|mcp|terminal|test)\//.test(file)),
 	client: changed.some(file => file.startsWith('src/') || file.endsWith('package.json') || file.endsWith('pnpm-lock.yaml')),
 	workflows: changed.some(file => workflow.test(file)),
 };

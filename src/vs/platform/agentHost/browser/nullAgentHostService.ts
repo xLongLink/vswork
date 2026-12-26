@@ -23,12 +23,8 @@ import type { ComponentToState, RootState, StateComponents } from '../common/sta
 import { identityAgentHostResourceUriMapper } from '../common/agentHostUri.js';
 import { AgentHostSessionMoveUnsupportedError } from '../common/agentHostExtensionProtocol.js';
 
-const notSupported = () => { throw new Error('Local agent host is not supported in the browser.'); };
+const notSupported = () => { throw new Error('Agent Host is unavailable.'); };
 
-/**
- * Null implementation of {@link IAgentHostService} for browser contexts
- * where a local agent host process is not available.
- */
 export class NullAgentHostService implements IAgentHostService {
 	declare readonly _serviceBrand: undefined;
 
@@ -46,7 +42,16 @@ export class NullAgentHostService implements IAgentHostService {
 
 	readonly initializeResult: IObservable<InitializeResult | undefined> = constObservable(undefined);
 
-	get rootState(): IAgentSubscription<RootState> { return notSupported(); }
+	readonly connectionAvailable = constObservable(false);
+	private readonly emptyRoot: IAgentSubscription<RootState> = {
+		value: undefined,
+		verifiedValue: undefined,
+		onDidChange: Event.None,
+		onWillApplyAction: Event.None,
+		onDidApplyAction: Event.None,
+	};
+
+	get rootState(): IAgentSubscription<RootState> { return this.emptyRoot; }
 
 	getSubscription<T extends StateComponents>(_kind: T, _resource: URI, _owner: string): IReference<IAgentSubscription<ComponentToState[T]>> { return notSupported(); }
 	getSubscriptionUnmanaged<T extends StateComponents>(_kind: T, _resource: URI): IAgentSubscription<ComponentToState[T]> | undefined { return undefined; }

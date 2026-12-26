@@ -20,8 +20,7 @@
 			"port": 5870,
 			"outFiles": [
 				"${workspaceFolder}/out/**/*.js",
-				"${workspaceFolder}/extensions/*/out/**/*.js",
-				"${workspaceFolder}/extensions/copilot/dist/**/*.js"
+				"${workspaceFolder}/extensions/*/out/**/*.js"
 			]
 		},
 		{
@@ -49,17 +48,6 @@
 			"request": "attach",
 			"name": "Attach to Pty Host Process",
 			"port": 5877,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			]
-		},
-		{
-			"type": "node",
-			"request": "attach",
-			"name": "Attach to Agent Host Process",
-			"port": 5878,
-			"restart": true,
-			"timeout": 0,
 			"outFiles": [
 				"${workspaceFolder}/out/**/*.js"
 			]
@@ -404,21 +392,6 @@
 		{
 			"type": "node",
 			"request": "launch",
-			"name": "VS Code Agent Host",
-			"outputCapture": "std",
-			"program": "./scripts/code-agent-host.mts",
-			"args": ["--port", "7777", "--without-connection-token"],
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"presentation": {
-				"group": "0_vscode",
-				"order": 2
-			}
-		},
-		{
-			"type": "node",
-			"request": "launch",
 			"name": "Main Process",
 			"attachSimplePort": 5875,
 			"enableContentValidation": false,
@@ -728,8 +701,7 @@
 				"Launch VS Code Internal",
 				"Attach to Main Process",
 				"Attach to Extension Host",
-				"Attach to Shared Process",
-				"Attach to Agent Host Process"
+				"Attach to Shared Process"
 			],
 			"preLaunchTask": "Ensure Prelaunch Dependencies",
 			"presentation": {
@@ -744,8 +716,7 @@
 				"Launch VS Code Agents Internal",
 				"Attach to Main Process",
 				"Attach to Extension Host",
-				"Attach to Shared Process",
-				"Attach to Agent Host Process"
+				"Attach to Shared Process"
 			],
 			"preLaunchTask": "Ensure Prelaunch Dependencies",
 			"presentation": {
@@ -760,7 +731,7 @@
 				"Launch VS Code Internal (Hot Reload)",
 				"Attach to Main Process",
 				"Attach to Extension Host",
-				"Attach to Shared Process",
+				"Attach to Shared Process"
 			],
 			"preLaunchTask": "Ensure Prelaunch Dependencies",
 			"presentation": {
@@ -820,16 +791,6 @@
 			"configurations": [
 				"Launch VS Code Internal",
 				"Attach to Main Process"
-			],
-			"preLaunchTask": "Ensure Prelaunch Dependencies"
-		},
-		{
-			"name": "Renderer and Agent Host processes",
-			"stopAll": true,
-			"configurations": [
-				"Launch VS Code Internal",
-				"Attach to Main Process",
-				"Attach to Agent Host Process"
 			],
 			"preLaunchTask": "Ensure Prelaunch Dependencies"
 		},

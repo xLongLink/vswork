@@ -34,8 +34,12 @@ import { IScheduledChatsService, ScheduledChatsService } from '../../../../workb
 import { ISideChatPlacementService, SideChatPlacementService } from '../../../../workbench/contrib/sessions/browser/sideChatPlacement.js';
 import { IWorkspaceFolderRepositories, WorkspaceFolderRepositories } from '../../../../workbench/contrib/sessions/browser/workspaceFolderRepositories.js';
 
+import { IAgentHostFilterService } from '../../../../workbench/contrib/sessions/common/agentHostFilter.js';
+import { AgentHostFilterService } from '../../../../workbench/contrib/sessions/browser/agentHostFilterService.js';
+
 // The session services are implemented in modules that do not register themselves, so that a window loads them only
 // when its entry point imports this module.
+registerSingleton(IAgentHostFilterService, AgentHostFilterService, InstantiationType.Delayed);
 registerSingleton(ISessionsProvidersService, SessionsProvidersService, InstantiationType.Delayed);
 registerSingleton(IAgentHostCustomizationService, AgentHostCustomizationService, InstantiationType.Delayed);
 registerSingleton(IChatHostOpenerService, ChatHostOpenerService, InstantiationType.Delayed);
