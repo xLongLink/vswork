@@ -63,8 +63,8 @@ function determineSimulationFlag(env: NodeJS.ProcessEnv): boolean {
 
 function determineVerboseLoggingEnabled(argv: string[], env: NodeJS.ProcessEnv): boolean {
 	return (
-		env['COPILOT_AGENT_VERBOSE'] === '1' ||
-		env['COPILOT_AGENT_VERBOSE']?.toLowerCase() === 'true' ||
+		env.COPILOT_AGENT_VERBOSE === '1' ||
+		env.COPILOT_AGENT_VERBOSE?.toLowerCase() === 'true' ||
 		determineEnvFlagEnabled(env, 'VERBOSE') ||
 		determineDebugFlag(argv, env)
 	);

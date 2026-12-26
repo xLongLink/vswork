@@ -85,7 +85,7 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
 		assert.ok(tool.inputSchema, 'Tool should have an input schema');
 
 		const schema = tool.inputSchema as { properties?: Record<string, unknown> };
-		assert.ok(schema.properties?.['url'], 'Schema should have a url property');
+		assert.ok(schema.properties?.url, 'Schema should have a url property');
 	});
 
 	test('open_browser_page opens a browser tab and returns a page ID', async function () {

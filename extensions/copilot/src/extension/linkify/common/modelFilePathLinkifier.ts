@@ -84,8 +84,8 @@ export class ModelFilePathLinkifier implements IContributedLinkifier {
 	}
 
 	private parseModelLinkMatch(match: RegExpMatchArray): { readonly text: string; readonly targetPath: string; readonly anchor: string | undefined; readonly preserveDirectorySlash: boolean; readonly originalTargetPath: string } | undefined {
-		const rawText = match.groups?.['text'];
-		const rawTarget = match.groups?.['target'];
+		const rawText = match.groups?.text;
+		const rawTarget = match.groups?.target;
 		if (!rawText || !rawTarget) {
 			return undefined;
 		}

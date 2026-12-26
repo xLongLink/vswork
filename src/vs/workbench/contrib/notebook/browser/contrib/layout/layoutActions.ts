@@ -59,7 +59,7 @@ export class ToggleCellToolbarPositionAction extends Action2 {
 				return config;
 			}
 		} else {
-			const oldValue = toolbarPosition[viewType] ?? toolbarPosition['default'] ?? 'right';
+			const oldValue = toolbarPosition[viewType] ?? toolbarPosition.default ?? 'right';
 			const newViewValue = oldValue === 'right' ? 'left' : 'right';
 			const newConfig = {
 				...toolbarPosition

@@ -32,17 +32,17 @@ export async function readAgentPluginManifest(pluginUri: URI, fileService: IFile
 	} catch {
 		return undefined;
 	}
-	if (!isRecord(parsed) || !isAgentPluginSchema(parsed['$schema'])) {
+	if (!isRecord(parsed) || !isAgentPluginSchema(parsed.$schema)) {
 		return undefined;
 	}
 
 	const manifest: IAgentPluginManifest = {
-		$schema: parsed['$schema'],
+		$schema: parsed.$schema,
 	};
-	const name = asNonEmptyString(parsed['name']);
-	const version = asString(parsed['version']);
-	const description = asString(parsed['description']);
-	const extensions = isRecord(parsed['extensions']) ? parsed['extensions'] : undefined;
+	const name = asNonEmptyString(parsed.name);
+	const version = asString(parsed.version);
+	const description = asString(parsed.description);
+	const extensions = isRecord(parsed.extensions) ? parsed.extensions : undefined;
 	return {
 		...manifest,
 		...(name ? { name } : {}),

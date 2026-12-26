@@ -816,7 +816,7 @@ export class McpHTTPHandle extends Disposable {
 				});
 				this._proxy.$logMcpAuthSetup(this._authMetadata.telemetry);
 				await this._addAuthHeader(headers);
-				if (headers['Authorization']) {
+				if (headers.Authorization) {
 					// Update the headers in the init object
 					init.headers = headers;
 					res = await doFetch();
@@ -825,7 +825,7 @@ export class McpHTTPHandle extends Disposable {
 				// We have auth metadata, but got an auth error. Check if the scopes changed.
 				if (this._authMetadata.update(res.headers)) {
 					await this._addAuthHeader(headers);
-					if (headers['Authorization']) {
+					if (headers.Authorization) {
 						// Update the headers in the init object
 						init.headers = headers;
 						res = await doFetch();
@@ -834,7 +834,7 @@ export class McpHTTPHandle extends Disposable {
 			}
 		}
 		// If we have an Authorization header and still get an auth error, we should retry with a new auth registration
-		if (headers['Authorization'] && isAuthStatusCode(res.status)) {
+		if (headers.Authorization && isAuthStatusCode(res.status)) {
 			const errorText = await this._getErrText(res);
 			this._log(LogLevel.Info, `Received ${res.status} status with Authorization header, retrying with new auth registration. Error details: ${errorText || 'no additional details'}`);
 			await this._addAuthHeader(headers, { forceNewRegistration: true });
@@ -1064,10 +1064,10 @@ class AuthMetadata implements IAuthMetadata {
 		}
 		const challenges = parseWWWAuthenticateHeader(authHeader);
 		for (const challenge of challenges) {
-			if (challenge.scheme === 'Bearer' && challenge.params['scope']) {
-				const scopes = challenge.params['scope'].split(AUTH_SCOPE_SEPARATOR).filter(s => s.trim().length);
+			if (challenge.scheme === 'Bearer' && challenge.params.scope) {
+				const scopes = challenge.params.scope.split(AUTH_SCOPE_SEPARATOR).filter(s => s.trim().length);
 				if (scopes.length) {
-					this._log(LogLevel.Info, `Found scope challenge in WWW-Authenticate header: ${challenge.params['scope']}`);
+					this._log(LogLevel.Info, `Found scope challenge in WWW-Authenticate header: ${challenge.params.scope}`);
 					return scopes;
 				}
 			}
@@ -1218,14 +1218,14 @@ function parseWWWAuthenticateHeaderForChallenges(
 	const challenges = parseWWWAuthenticateHeader(wwwAuthenticateValue);
 	for (const challenge of challenges) {
 		if (challenge.scheme === 'Bearer') {
-			if (!resourceMetadataChallenge && challenge.params['resource_metadata']) {
-				resourceMetadataChallenge = challenge.params['resource_metadata'];
+			if (!resourceMetadataChallenge && challenge.params.resource_metadata) {
+				resourceMetadataChallenge = challenge.params.resource_metadata;
 				log(LogLevel.Debug, `Found resource_metadata challenge in WWW-Authenticate header: ${resourceMetadataChallenge}`);
 			}
-			if (!scopesChallenge && challenge.params['scope']) {
-				const scopes = challenge.params['scope'].split(AUTH_SCOPE_SEPARATOR).filter(s => s.trim().length);
+			if (!scopesChallenge && challenge.params.scope) {
+				const scopes = challenge.params.scope.split(AUTH_SCOPE_SEPARATOR).filter(s => s.trim().length);
 				if (scopes.length) {
-					log(LogLevel.Debug, `Found scope challenge in WWW-Authenticate header: ${challenge.params['scope']}`);
+					log(LogLevel.Debug, `Found scope challenge in WWW-Authenticate header: ${challenge.params.scope}`);
 					scopesChallenge = scopes;
 				}
 			}

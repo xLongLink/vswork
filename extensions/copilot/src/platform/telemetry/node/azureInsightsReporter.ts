@@ -120,18 +120,18 @@ function configureReporter(capiClientService: ICAPIClientService, envService: IE
 
 function decorateWithCommonProperties(properties: TelemetryProperties, envService: IEnvService): TelemetryProperties {
 	properties = properties || {};
-	properties['common_os'] = os.platform();
-	properties['common_platformversion'] = os.release();
-	properties['common_arch'] = os.arch();
+	properties.common_os = os.platform();
+	properties.common_platformversion = os.release();
+	properties.common_arch = os.arch();
 	setCommonCpuProperty(properties);
 
 	// We have editor-agnostic fields but keep the vs-specific ones for backward compatibility
-	properties['common_vscodemachineid'] = envService.machineId;
-	properties['common_vscodesessionid'] = envService.sessionId;
-	properties['client_deviceid'] = envService.devDeviceId;
+	properties.common_vscodemachineid = envService.machineId;
+	properties.common_vscodesessionid = envService.sessionId;
+	properties.client_deviceid = envService.devDeviceId;
 
-	properties['common_uikind'] = envService.uiKind;
-	properties['common_remotename'] = envService.remoteName ?? 'none';
-	properties['common_isnewappinstall'] = '';
+	properties.common_uikind = envService.uiKind;
+	properties.common_remotename = envService.remoteName ?? 'none';
+	properties.common_isnewappinstall = '';
 	return properties;
 }

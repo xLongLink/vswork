@@ -8,7 +8,6 @@
 #
 # Lines starting with `#` are comments. Blank lines are ignored.
 
-.github/skills/heap-snapshot-analysis/helpers/streamSnapshot.mjs
 .pnpmfile.mjs
 .vscode-test.js
 build/.pnpmfile.mjs

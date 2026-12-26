@@ -321,7 +321,7 @@ suite('AgentSessionSettingsFileSystemProvider', () => {
 
 			const refreshed = schemaRegistry.getSchemaContributions().schemas[schemaId];
 			assert.notStrictEqual(refreshed, initial);
-			assert.ok(refreshed.properties?.['mode'], 'refreshed schema should include the newly added property');
+			assert.ok(refreshed.properties?.mode, 'refreshed schema should include the newly added property');
 		});
 
 		test('schema is disposed when the session is removed', async () => {

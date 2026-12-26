@@ -23,7 +23,7 @@ g.$$playgroundRunner_data = { currentPath: [] };
 
 
 g.$$debugValueEditor_run = (...args) => { setTimeout(() => run(...args), 0); };
-(g.$$debugValueEditor_debugChannels ?? (g.$$debugValueEditor_debugChannels = {}))['run'] = host => ({
+(g.$$debugValueEditor_debugChannels ?? (g.$$debugValueEditor_debugChannels = {})).run = host => ({
 	handleRequest: (args) => { setTimeout(() => run(args as any), 0); }
 });
 

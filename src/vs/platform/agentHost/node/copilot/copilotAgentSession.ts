@@ -6499,7 +6499,7 @@ export class CopilotAgentSession extends Disposable {
 		if (inputSchema === null || typeof inputSchema !== 'object' || Array.isArray(inputSchema)) {
 			return false;
 		}
-		const required = inputSchema['required'];
+		const required = inputSchema.required;
 		return Array.isArray(required) && required.some(value => typeof value === 'string' && value.trim().length > 0);
 	}
 
@@ -9762,18 +9762,18 @@ export class CopilotAgentSession extends Disposable {
 			case 'tools/list':
 				return apps.listTools({ serverName, originServerName: serverName });
 			case 'tools/call': {
-				const name = params && typeof params['name'] === 'string' ? params['name'] : undefined;
+				const name = params && typeof params.name === 'string' ? params.name : undefined;
 				if (!name) {
 					throw new Error(`tools/call missing 'name' parameter`);
 				}
-				const rawArgs = params ? params['arguments'] : undefined;
+				const rawArgs = params ? params.arguments : undefined;
 				const args = isObject(rawArgs) ? rawArgs as Record<string, JsonValue> : undefined;
-				const callParams = { serverName, toolName: name, arguments: args, originServerName: serverName, _meta: params?.['_meta'] };
+				const callParams = { serverName, toolName: name, arguments: args, originServerName: serverName, _meta: params?._meta };
 				// TODO: Remove the cast once the SDK exposes request metadata.
 				return apps.callTool(callParams as Parameters<typeof apps.callTool>[0]);
 			}
 			case 'resources/read': {
-				const uri = params && typeof params['uri'] === 'string' ? params['uri'] : undefined;
+				const uri = params && typeof params.uri === 'string' ? params.uri : undefined;
 				if (!uri) {
 					throw new Error(`resources/read missing 'uri' parameter`);
 				}

@@ -92,9 +92,9 @@ class TestableExecuteHookService {
 				}
 
 				const resultObj = commandResult.result as Record<string, unknown>;
-				const stopReason = typeof resultObj['stopReason'] === 'string' ? resultObj['stopReason'] : undefined;
-				const continueFlag = resultObj['continue'];
-				const systemMessage = typeof resultObj['systemMessage'] === 'string' ? resultObj['systemMessage'] : undefined;
+				const stopReason = typeof resultObj.stopReason === 'string' ? resultObj.stopReason : undefined;
+				const continueFlag = resultObj.continue;
+				const systemMessage = typeof resultObj.systemMessage === 'string' ? resultObj.systemMessage : undefined;
 
 				let effectiveStopReason = stopReason;
 				if (continueFlag === false && !effectiveStopReason) {
@@ -102,16 +102,16 @@ class TestableExecuteHookService {
 				}
 
 				// Check hookEventName at top level — if present and mismatched, skip this result
-				const topLevelHookEventName = resultObj['hookEventName'];
+				const topLevelHookEventName = resultObj.hookEventName;
 				if (typeof topLevelHookEventName === 'string' && !isCompatibleHookEventName(topLevelHookEventName, hookType)) {
 					return { resultKind: 'success', output: undefined };
 				}
 
 				// Check hookEventName inside hookSpecificOutput — if mismatched, strip hookSpecificOutput but keep the rest
 				let stripHookSpecificOutput = false;
-				const hookSpecificOutput = resultObj['hookSpecificOutput'];
+				const hookSpecificOutput = resultObj.hookSpecificOutput;
 				if (typeof hookSpecificOutput === 'object' && hookSpecificOutput !== null) {
-					const nestedHookEventName = (hookSpecificOutput as Record<string, unknown>)['hookEventName'];
+					const nestedHookEventName = (hookSpecificOutput as Record<string, unknown>).hookEventName;
 					if (typeof nestedHookEventName === 'string' && !isCompatibleHookEventName(nestedHookEventName, hookType)) {
 						stripHookSpecificOutput = true;
 					}
@@ -262,10 +262,10 @@ describe('ChatHookService.executeHook', () => {
 		await service.executeHook('PreToolUse', { PreToolUse: [cmd('test')] }, { tool_name: 'myTool', tool_input: { x: 1 } });
 
 		const input = service.executorCalls[0].input as Record<string, unknown>;
-		expect(input['tool_name']).toBe('myTool');
-		expect(input['tool_input']).toEqual({ x: 1 });
-		expect(input['hook_event_name']).toBe('PreToolUse');
-		expect(typeof input['timestamp']).toBe('string');
+		expect(input.tool_name).toBe('myTool');
+		expect(input.tool_input).toEqual({ x: 1 });
+		expect(input.hook_event_name).toBe('PreToolUse');
+		expect(typeof input.timestamp).toBe('string');
 	});
 
 	it('includes transcript_path when configured', async () => {

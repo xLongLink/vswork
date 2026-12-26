@@ -64,9 +64,9 @@ const shellCommand: IJSONSchema = {
 
 schema.definitions = Objects.deepClone(commonSchema.definitions);
 const definitions = schema.definitions!;
-definitions['commandConfiguration']['properties']!['isShellCommand'] = Objects.deepClone(shellCommand);
-definitions['taskDescription']['properties']!['isShellCommand'] = Objects.deepClone(shellCommand);
-definitions['taskRunnerConfiguration']['properties']!['isShellCommand'] = Objects.deepClone(shellCommand);
+definitions.commandConfiguration.properties!.isShellCommand = Objects.deepClone(shellCommand);
+definitions.taskDescription.properties!.isShellCommand = Objects.deepClone(shellCommand);
+definitions.taskRunnerConfiguration.properties!.isShellCommand = Objects.deepClone(shellCommand);
 
 Object.getOwnPropertyNames(definitions).forEach(key => {
 	const newKey = key + '1';
@@ -82,8 +82,8 @@ function fixReferences(literal: Record<string, unknown> | unknown[]) {
 			}
 		});
 	} else if (typeof literal === 'object') {
-		if (literal['$ref']) {
-			literal['$ref'] = literal['$ref'] + '1';
+		if (literal.$ref) {
+			literal.$ref = literal.$ref + '1';
 		}
 		Object.getOwnPropertyNames(literal).forEach(property => {
 			const value = literal[property];

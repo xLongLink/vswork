@@ -375,13 +375,13 @@ export function getGitHubIssueOrPullRequestAttachments(input: string, metadata?:
 	const ids = new Set<string>();
 	for (const match of input.matchAll(GITHUB_ISSUE_OR_PULL_REQUEST_URL_PATTERN)) {
 		const groups = match.groups;
-		const number = Number(groups?.['number']);
+		const number = Number(groups?.number);
 		if (!groups || !Number.isSafeInteger(number) || number <= 0) {
 			continue;
 		}
-		const owner = groups['owner'];
-		const repo = groups['repo'];
-		const kind = groups['kind'].toLowerCase();
+		const owner = groups.owner;
+		const repo = groups.repo;
+		const kind = groups.kind.toLowerCase();
 		const uri = `https://github.com/${owner}/${repo}/${kind}/${number}`;
 		const id = `github-context:${uri}`;
 		if (ids.has(id)) {

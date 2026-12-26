@@ -8,7 +8,7 @@ import { URI } from '../../../base/common/uri.js';
 import product from '../../product/common/product.js';
 
 function hasUnpackedNodeModulesArchive(): boolean {
-	return !!process.versions['electron'] && !!product.commit && !process.env['VSCODE_DEV'];
+	return !!process.versions.electron && !!product.commit && !process.env['VSCODE_DEV'];
 }
 
 function getAppNodeModulesPath(): AppResourcePath {

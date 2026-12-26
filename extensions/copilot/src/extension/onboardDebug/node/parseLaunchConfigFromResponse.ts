@@ -62,8 +62,8 @@ function tryGetJsonDataFromPart<T>(attempts: readonly string[], process: (parsed
 const defaultSchema = ['name', 'type', 'request', 'debugServer', 'preLaunchTask', 'postDebugTask', 'presentation', 'internalConsoleOptions', 'suppressMultipleSessionWarning'];
 function processSchemaProperties(parsed: any, extensionsService: IExtensionsService): DebugConfiguration {
 	// See #7684
-	if ('type' in parsed && parsed['type'] === 'python') {
-		parsed['type'] = 'debugpy';
+	if ('type' in parsed && parsed.type === 'python') {
+		parsed.type = 'debugpy';
 	}
 	const schema = getSchemasForType(parsed.type, extensionsService);
 	if (!schema) {

@@ -298,7 +298,7 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 			}
 
 			modeTools[ManageTodoListToolToolId] = false;
-			modeTools['copilot_askQuestions'] = false;
+			modeTools.copilot_askQuestions = false;
 
 			if (maxDepth > 0) {
 				this.logService.debug(`RunSubagentTool: Nested subagents enabling ${modeTools[RunSubagentTool.Id]}: session ${sessionKey}, currentDepth: ${currentDepth}, maxDepth: ${maxDepth}, allowInvocationsFromSubagents: ${allowInvocationsFromSubagents}`);

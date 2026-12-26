@@ -71,8 +71,8 @@ const getGlobalPackagesGenerator: Fig.Generator = {
 
 		try {
 			const packageContent = JSON.parse(stdout);
-			const dependencyScripts = packageContent['dependencies'] || {};
-			const devDependencyScripts = packageContent['devDependencies'] || {};
+			const dependencyScripts = packageContent.dependencies || {};
+			const devDependencyScripts = packageContent.devDependencies || {};
 			const dependencies = [
 				...Object.keys(dependencyScripts),
 				...Object.keys(devDependencyScripts),
@@ -150,9 +150,9 @@ export const dependenciesGenerator: Fig.Generator = {
 
 		try {
 			const packageContent = JSON.parse(out);
-			const dependencies = packageContent['dependencies'] ?? {};
-			const devDependencies = packageContent['devDependencies'];
-			const optionalDependencies = packageContent['optionalDependencies'] ?? {};
+			const dependencies = packageContent.dependencies ?? {};
+			const devDependencies = packageContent.devDependencies;
+			const optionalDependencies = packageContent.optionalDependencies ?? {};
 			Object.assign(dependencies, devDependencies, optionalDependencies);
 
 			return Object.keys(dependencies)
@@ -1575,7 +1575,7 @@ const completionSpec: Fig.Spec = {
 										}
 										try {
 											const packageContent = JSON.parse(out);
-											const scripts = packageContent['scripts'];
+											const scripts = packageContent.scripts;
 											if (scripts) {
 												return Object.keys(scripts).map((script) => ({
 													name: script,

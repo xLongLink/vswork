@@ -32,7 +32,7 @@ async function extractFromCsv(csvContents: string): Promise<(Scoring.t | undefin
 			if (err) {
 				reject(err);
 			} else {
-				if (result.every((item: any) => typeof item === 'object' && 'Data' in item && typeof item['Data'] === 'string')) {
+				if (result.every((item: any) => typeof item === 'object' && 'Data' in item && typeof item.Data === 'string')) {
 					resolve(result);
 				} else {
 					reject(new Error('Invalid CSV format'));

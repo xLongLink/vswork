@@ -22,7 +22,7 @@ export type ProgressCallback<T> = (progress: T) => void;
 
 
 export function getWindowsShell(env = processCommon.env): string {
-	return env['comspec'] || 'cmd.exe';
+	return env.comspec || 'cmd.exe';
 }
 
 export interface IQueuedSender {

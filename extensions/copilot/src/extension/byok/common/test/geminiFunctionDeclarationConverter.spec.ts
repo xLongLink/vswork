@@ -61,15 +61,15 @@ describe('GeminiFunctionDeclarationConverter', () => {
 			expect(result.parameters!.type).toBe(Type.OBJECT);
 			expect(result.parameters!.required).toEqual(['name', 'age']);
 			expect(result.parameters!.properties).toBeDefined();
-			expect(result.parameters!.properties!['name']).toEqual({
+			expect(result.parameters!.properties!.name).toEqual({
 				type: Type.STRING,
 				description: 'The name parameter'
 			});
-			expect(result.parameters!.properties!['age']).toEqual({
+			expect(result.parameters!.properties!.age).toEqual({
 				type: Type.NUMBER,
 				description: 'The age parameter'
 			});
-			expect(result.parameters!.properties!['isActive']).toEqual({
+			expect(result.parameters!.properties!.isActive).toEqual({
 				type: Type.BOOLEAN,
 				description: 'Whether the user is active'
 			});
@@ -110,11 +110,11 @@ describe('GeminiFunctionDeclarationConverter', () => {
 			expect(result.parameters!.type).toBe(Type.OBJECT);
 			expect(result.parameters!.required).toEqual(['count']);
 			expect(result.parameters!.properties).toBeDefined();
-			expect(result.parameters!.properties!['count']).toEqual({
+			expect(result.parameters!.properties!.count).toEqual({
 				type: Type.INTEGER,
 				description: 'An integer count'
 			});
-			expect(result.parameters!.properties!['groupIndex']).toEqual({
+			expect(result.parameters!.properties!.groupIndex).toEqual({
 				type: Type.INTEGER,
 				description: 'Group index'
 			});
@@ -135,7 +135,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 
 			expect(result.parameters).toBeDefined();
 			expect(result.parameters!.properties).toBeDefined();
-			expect(result.parameters!.properties!['nullableField']).toEqual({
+			expect(result.parameters!.properties!.nullableField).toEqual({
 				type: Type.NULL,
 				description: 'A nullable field'
 			});
@@ -152,7 +152,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['value']).toEqual({
+			expect(result.parameters!.properties!.value).toEqual({
 				type: Type.STRING,
 				nullable: true,
 				description: 'An optional string'
@@ -170,7 +170,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['values']).toEqual({
+			expect(result.parameters!.properties!.values).toEqual({
 				type: Type.ARRAY,
 				items: {
 					type: Type.INTEGER,
@@ -202,7 +202,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['values']).toEqual({
+			expect(result.parameters!.properties!.values).toEqual({
 				type: Type.ARRAY,
 				items: {
 					type: Type.OBJECT,
@@ -228,7 +228,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['value']).toEqual({
+			expect(result.parameters!.properties!.value).toEqual({
 				type: Type.STRING,
 				nullable: true,
 				description: 'A nullable value'
@@ -246,7 +246,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['value']).toEqual({
+			expect(result.parameters!.properties!.value).toEqual({
 				anyOf: [
 					{ type: Type.STRING },
 					{ type: Type.NUMBER }
@@ -275,10 +275,10 @@ describe('GeminiFunctionDeclarationConverter', () => {
 			expect(result.parameters!.type).toBe(Type.OBJECT);
 			expect(result.parameters!.required).toEqual(['id']);
 			expect(result.parameters!.properties).toBeDefined();
-			expect(result.parameters!.properties!['id']).toEqual({
+			expect(result.parameters!.properties!.id).toEqual({
 				type: Type.STRING
 			});
-			expect(result.parameters!.properties!['count']).toEqual({
+			expect(result.parameters!.properties!.count).toEqual({
 				type: Type.NUMBER
 			});
 		});
@@ -316,30 +316,30 @@ describe('GeminiFunctionDeclarationConverter', () => {
 
 			expect(result.parameters).toBeDefined();
 			expect(result.parameters!.properties).toBeDefined();
-			const userProperty = result.parameters!.properties!['user'];
+			const userProperty = result.parameters!.properties!.user;
 			expect(userProperty.type).toBe(Type.OBJECT);
 			expect(userProperty.description).toBe('User information');
 			expect(userProperty.required).toEqual(['profile']);
 			expect(userProperty.properties).toBeDefined();
 
-			const profileProperty = userProperty.properties!['profile'];
+			const profileProperty = userProperty.properties!.profile;
 			expect(profileProperty.type).toBe(Type.OBJECT);
 			expect(profileProperty.required).toEqual(['firstName']);
 			expect(profileProperty.properties).toBeDefined();
-			expect(profileProperty.properties!['firstName']).toEqual({
+			expect(profileProperty.properties!.firstName).toEqual({
 				type: Type.STRING
 			});
-			expect(profileProperty.properties!['lastName']).toEqual({
+			expect(profileProperty.properties!.lastName).toEqual({
 				type: Type.STRING
 			});
 
-			const settingsProperty = userProperty.properties!['settings'];
+			const settingsProperty = userProperty.properties!.settings;
 			expect(settingsProperty.type).toBe(Type.OBJECT);
 			expect(settingsProperty.properties).toBeDefined();
-			expect(settingsProperty.properties!['theme']).toEqual({
+			expect(settingsProperty.properties!.theme).toEqual({
 				type: Type.STRING
 			});
-			expect(settingsProperty.properties!['notifications']).toEqual({
+			expect(settingsProperty.properties!.notifications).toEqual({
 				type: Type.BOOLEAN
 			});
 		});
@@ -369,7 +369,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 
 			expect(result.parameters).toBeDefined();
 			expect(result.parameters!.properties).toBeDefined();
-			const tagsProperty = result.parameters!.properties!['tags'];
+			const tagsProperty = result.parameters!.properties!.tags;
 			expect(tagsProperty.type).toBe(Type.ARRAY);
 			expect(tagsProperty.description).toBe('List of tags');
 			expect(tagsProperty.items).toEqual({
@@ -377,7 +377,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				description: 'Individual tag'
 			});
 
-			const scoresProperty = result.parameters!.properties!['scores'];
+			const scoresProperty = result.parameters!.properties!.scores;
 			expect(scoresProperty.type).toBe(Type.ARRAY);
 			expect(scoresProperty.items).toEqual({
 				type: Type.NUMBER
@@ -415,7 +415,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 
 			expect(result.parameters).toBeDefined();
 			expect(result.parameters!.properties).toBeDefined();
-			const itemsProperty = result.parameters!.properties!['items'];
+			const itemsProperty = result.parameters!.properties!.items;
 			expect(itemsProperty.type).toBe(Type.ARRAY);
 			expect(itemsProperty.description).toBe('List of items');
 			expect(itemsProperty.items).toBeDefined();
@@ -423,18 +423,18 @@ describe('GeminiFunctionDeclarationConverter', () => {
 			expect(itemsProperty.items!.description).toBe('Individual item');
 			expect(itemsProperty.items!.required).toEqual(['id', 'name']);
 			expect(itemsProperty.items!.properties).toBeDefined();
-			expect(itemsProperty.items!.properties!['id']).toEqual({
+			expect(itemsProperty.items!.properties!.id).toEqual({
 				type: Type.STRING
 			});
-			expect(itemsProperty.items!.properties!['name']).toEqual({
+			expect(itemsProperty.items!.properties!.name).toEqual({
 				type: Type.STRING
 			});
-			expect(itemsProperty.items!.properties!['metadata'].type).toBe(Type.OBJECT);
-			expect(itemsProperty.items!.properties!['metadata'].properties).toBeDefined();
-			expect(itemsProperty.items!.properties!['metadata'].properties!['created']).toEqual({
+			expect(itemsProperty.items!.properties!.metadata.type).toBe(Type.OBJECT);
+			expect(itemsProperty.items!.properties!.metadata.properties).toBeDefined();
+			expect(itemsProperty.items!.properties!.metadata.properties!.created).toEqual({
 				type: Type.STRING
 			});
-			expect(itemsProperty.items!.properties!['metadata'].properties!['version']).toEqual({
+			expect(itemsProperty.items!.properties!.metadata.properties!.version).toEqual({
 				type: Type.NUMBER
 			});
 		});
@@ -459,12 +459,12 @@ describe('GeminiFunctionDeclarationConverter', () => {
 
 			expect(result.parameters).toBeDefined();
 			expect(result.parameters!.properties).toBeDefined();
-			const statusProperty = result.parameters!.properties!['status'];
+			const statusProperty = result.parameters!.properties!.status;
 			expect(statusProperty.type).toBe(Type.STRING);
 			expect(statusProperty.description).toBe('Status value');
 			expect(statusProperty.enum).toEqual(['active', 'inactive', 'pending']);
 
-			const priorityProperty = result.parameters!.properties!['priority'];
+			const priorityProperty = result.parameters!.properties!.priority;
 			expect(priorityProperty.type).toBe(Type.STRING);
 			expect(priorityProperty.enum).toEqual(['1', '2', '3', '4', '5']);
 		});
@@ -484,7 +484,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 
 			const result = toGeminiFunction('anyOfFunction', 'Function with anyOf', schema);
 
-			expect(result.parameters!.properties!['value']).toEqual({
+			expect(result.parameters!.properties!.value).toEqual({
 				anyOf: [
 					{ type: Type.STRING, description: 'String value' },
 					{ type: Type.NUMBER, description: 'Number value' }
@@ -507,7 +507,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 
 			const result = toGeminiFunction('oneOfFunction', 'Function with oneOf', schema);
 
-			expect(result.parameters!.properties!['data']).toEqual({
+			expect(result.parameters!.properties!.data).toEqual({
 				anyOf: [
 					{ type: Type.BOOLEAN, description: 'Boolean data' },
 					{ type: Type.STRING, description: 'String data' }
@@ -528,7 +528,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['value']).toEqual({
+			expect(result.parameters!.properties!.value).toEqual({
 				anyOf: [
 					{ type: Type.STRING },
 					{ type: Type.NUMBER }
@@ -550,7 +550,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['value']).toEqual({
+			expect(result.parameters!.properties!.value).toEqual({
 				anyOf: [
 					{ type: Type.NUMBER },
 					{ type: Type.STRING }
@@ -576,7 +576,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 
 			expect(result.parameters).toBeDefined();
 			expect(result.parameters!.properties).toBeDefined();
-			const configProperty = result.parameters!.properties!['config'];
+			const configProperty = result.parameters!.properties!.config;
 			expect(configProperty.type).toBe(Type.OBJECT);
 			expect(configProperty.description).toBe('Config object');
 		});
@@ -608,10 +608,10 @@ describe('GeminiFunctionDeclarationConverter', () => {
 			expect(result.parameters).toBeDefined();
 			expect(result.parameters!.required).toEqual([]);
 			expect(result.parameters!.properties).toBeDefined();
-			expect(result.parameters!.properties!['optional1']).toEqual({
+			expect(result.parameters!.properties!.optional1).toEqual({
 				type: Type.STRING
 			});
-			expect(result.parameters!.properties!['optional2']).toEqual({
+			expect(result.parameters!.properties!.optional2).toEqual({
 				type: Type.NUMBER
 			});
 		});
@@ -629,7 +629,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 
 			expect(result.parameters).toBeDefined();
 			expect(result.parameters!.properties).toBeDefined();
-			const fieldProperty = result.parameters!.properties!['field'];
+			const fieldProperty = result.parameters!.properties!.field;
 			expect(fieldProperty.type).toBe(Type.OBJECT);
 			expect(fieldProperty.description).toBe('Field without type');
 		});
@@ -652,7 +652,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['address']).toEqual({
+			expect(result.parameters!.properties!.address).toEqual({
 				type: Type.OBJECT,
 				nullable: true,
 				description: 'Optional address',
@@ -675,7 +675,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['tags']).toEqual({
+			expect(result.parameters!.properties!.tags).toEqual({
 				type: Type.ARRAY,
 				nullable: true,
 				items: { type: Type.STRING }
@@ -693,7 +693,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['status']).toEqual({
+			expect(result.parameters!.properties!.status).toEqual({
 				type: Type.STRING,
 				nullable: true,
 				enum: ['active', 'inactive']
@@ -717,7 +717,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['people']).toEqual({
+			expect(result.parameters!.properties!.people).toEqual({
 				type: Type.ARRAY,
 				items: {
 					type: Type.OBJECT,
@@ -742,7 +742,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['payload']).toEqual({
+			expect(result.parameters!.properties!.payload).toEqual({
 				anyOf: [
 					{ type: Type.OBJECT, properties: { kind: { type: Type.STRING }, a: { type: Type.NUMBER } }, required: ['kind'] },
 					{ type: Type.OBJECT, properties: { kind: { type: Type.STRING }, b: { type: Type.BOOLEAN } }, required: ['kind'] }
@@ -763,7 +763,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['value']).toEqual({
+			expect(result.parameters!.properties!.value).toEqual({
 				type: Type.STRING,
 				nullable: true
 			});
@@ -782,7 +782,7 @@ describe('GeminiFunctionDeclarationConverter', () => {
 				}
 			});
 
-			expect(result.parameters!.properties!['value']).toEqual({ type: Type.NULL });
+			expect(result.parameters!.properties!.value).toEqual({ type: Type.NULL });
 		});
 	});
 

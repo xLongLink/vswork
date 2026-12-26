@@ -179,7 +179,7 @@ export class GitHubMcpDefinitionProvider implements McpServerDefinitionProvider<
 		}
 		this.assertCurrentDefinition(server, session);
 		this.assertCurrentDefinition(server, this.authenticationService.anyGitHubSession);
-		server.headers['Authorization'] = `Bearer ${session.accessToken}`;
+		server.headers.Authorization = `Bearer ${session.accessToken}`;
 		return server;
 	}
 

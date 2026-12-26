@@ -159,7 +159,7 @@ export const DEFAULT_ESRP_STALL_TIMEOUT_MINUTES = 20;
  * held a job until its 90 minute limit).
  */
 export function getEsrpStallTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
-	const minutes = Number(env['VSCODE_ESRP_STALL_TIMEOUT_MINUTES']);
+	const minutes = Number(env.VSCODE_ESRP_STALL_TIMEOUT_MINUTES);
 	return (Number.isFinite(minutes) && minutes > 0 ? minutes : DEFAULT_ESRP_STALL_TIMEOUT_MINUTES) * 60_000;
 }
 
@@ -339,8 +339,8 @@ export function getEsrpDownloadStallOptions(env: NodeJS.ProcessEnv = process.env
 		return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 	};
 	return {
-		windowMs: positive(env['VSCODE_ESRP_DOWNLOAD_STALL_WINDOW_SECONDS'], DEFAULT_ESRP_DOWNLOAD_STALL_WINDOW_SECONDS) * 1000,
-		minBytesPerSecond: positive(env['VSCODE_ESRP_DOWNLOAD_MIN_MB_PER_SECOND'], DEFAULT_ESRP_DOWNLOAD_MIN_MB_PER_SECOND) * 1024 * 1024,
+		windowMs: positive(env.VSCODE_ESRP_DOWNLOAD_STALL_WINDOW_SECONDS, DEFAULT_ESRP_DOWNLOAD_STALL_WINDOW_SECONDS) * 1000,
+		minBytesPerSecond: positive(env.VSCODE_ESRP_DOWNLOAD_MIN_MB_PER_SECOND, DEFAULT_ESRP_DOWNLOAD_MIN_MB_PER_SECOND) * 1024 * 1024,
 	};
 }
 

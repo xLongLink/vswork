@@ -129,7 +129,7 @@ function registerExtensionsCompletionsInWorkspaceConfigurationDocument(): vscode
 			const location = getLocation(document.getText(), document.offsetAt(position));
 			if (location.path[0] === 'extensions' && location.path[1] === 'recommendations') {
 				const range = getReplaceRange(document, location, position);
-				const extensionsContent = <IExtensionsContent>parse(document.getText())['extensions'];
+				const extensionsContent = <IExtensionsContent>parse(document.getText()).extensions;
 				return provideInstalledExtensionProposals(extensionsContent && extensionsContent.recommendations || [], '', range, false);
 			}
 			return [];

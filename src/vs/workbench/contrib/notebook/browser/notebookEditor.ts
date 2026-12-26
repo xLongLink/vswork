@@ -489,12 +489,12 @@ export class NotebookEditor extends EditorPane implements INotebookEditorPane, I
 			notebookStatsLoaded: number | undefined;
 		};
 
-		const startTime = perfMarks['startTime'];
-		const extensionActivated = perfMarks['extensionActivated'];
-		const inputLoaded = perfMarks['inputLoaded'];
-		const webviewCommLoaded = perfMarks['webviewCommLoaded'];
-		const customMarkdownLoaded = perfMarks['customMarkdownLoaded'];
-		const editorLoaded = perfMarks['editorLoaded'];
+		const startTime = perfMarks.startTime;
+		const extensionActivated = perfMarks.extensionActivated;
+		const inputLoaded = perfMarks.inputLoaded;
+		const webviewCommLoaded = perfMarks.webviewCommLoaded;
+		const customMarkdownLoaded = perfMarks.customMarkdownLoaded;
+		const editorLoaded = perfMarks.editorLoaded;
 
 		let extensionActivationTimespan = -1;
 		let inputLoadingTimespan = -1;

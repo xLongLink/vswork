@@ -37,7 +37,7 @@ function getSystemShellUnixLike(os: platform.OperatingSystem, env: platform.IPro
 		if (platform.isWindows) {
 			unixLikeTerminal = '/bin/bash'; // for WSL
 		} else {
-			unixLikeTerminal = env['SHELL'];
+			unixLikeTerminal = env.SHELL;
 
 			if (!unixLikeTerminal) {
 				try {

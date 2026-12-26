@@ -39,10 +39,10 @@ suite('Host build info _meta helpers', () => {
 
 	test('withHostBuildInfo preserves other keys and removes on undefined', () => {
 		const withOther = withHostBuildInfo({ other: 1 }, full);
-		assert.strictEqual(withOther?.['other'], 1);
+		assert.strictEqual(withOther?.other, 1);
 		const removed = withHostBuildInfo(withOther, undefined);
 		assert.strictEqual(removed?.[ROOT_META_HOST_BUILD_KEY], undefined);
-		assert.strictEqual(removed?.['other'], 1);
+		assert.strictEqual(removed?.other, 1);
 		// Removing the only key yields undefined.
 		assert.strictEqual(withHostBuildInfo({ [ROOT_META_HOST_BUILD_KEY]: full }, undefined), undefined);
 	});

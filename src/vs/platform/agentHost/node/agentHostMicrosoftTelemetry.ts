@@ -35,9 +35,9 @@ function getInternalCommonProperties(commonProperties: ICommonProperties | undef
 	result['common.extname'] = INTERNAL_EXTENSION_ID;
 	result['common.extversion'] = extensionVersion;
 	result['common.vscodemachineid'] = commonProperties['common.machineId'];
-	result['common.vscodesessionid'] = commonProperties['sessionID'];
-	result['common.vscodecommithash'] = commonProperties['commitHash'];
-	result['common.vscodeversion'] = commonProperties['version'];
+	result['common.vscodesessionid'] = commonProperties.sessionID;
+	result['common.vscodecommithash'] = commonProperties.commitHash;
+	result['common.vscodeversion'] = commonProperties.version;
 	return result;
 }
 

@@ -63,7 +63,7 @@ export class FilePathLinkifier implements IContributedLinkifier {
 
 			const matched = match[0];
 
-			const pathText = match.groups?.['inlineCodePath'] ?? match.groups?.['plainTextPath'] ?? '';
+			const pathText = match.groups?.inlineCodePath ?? match.groups?.plainTextPath ?? '';
 
 			parts.push(this.resolvePathText(pathText, context)
 				.then(uri => {

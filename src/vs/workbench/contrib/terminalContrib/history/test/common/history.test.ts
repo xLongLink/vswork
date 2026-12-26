@@ -166,17 +166,17 @@ suite('Terminal history', () => {
 			suite('local', () => {
 				let originalEnvValues: { HOME: string | undefined };
 				setup(() => {
-					originalEnvValues = { HOME: env['HOME'] };
-					env['HOME'] = '/home/user';
+					originalEnvValues = { HOME: env.HOME };
+					env.HOME = '/home/user';
 					remoteConnection = { remoteAuthority: 'some-remote' };
 					fileScheme = Schemas.vscodeRemote;
 					filePath = '/home/user/.bash_history';
 				});
 				teardown(() => {
-					if (originalEnvValues['HOME'] === undefined) {
-						delete env['HOME'];
+					if (originalEnvValues.HOME === undefined) {
+						delete env.HOME;
 					} else {
-						env['HOME'] = originalEnvValues['HOME'];
+						env.HOME = originalEnvValues.HOME;
 					}
 				});
 				test('current OS', async () => {
@@ -188,17 +188,17 @@ suite('Terminal history', () => {
 		suite('remote', () => {
 			let originalEnvValues: { HOME: string | undefined };
 			setup(() => {
-				originalEnvValues = { HOME: env['HOME'] };
-				env['HOME'] = '/home/user';
+				originalEnvValues = { HOME: env.HOME };
+				env.HOME = '/home/user';
 				remoteConnection = { remoteAuthority: 'some-remote' };
 				fileScheme = Schemas.vscodeRemote;
 				filePath = '/home/user/.bash_history';
 			});
 			teardown(() => {
-				if (originalEnvValues['HOME'] === undefined) {
-					delete env['HOME'];
+				if (originalEnvValues.HOME === undefined) {
+					delete env.HOME;
 				} else {
-					env['HOME'] = originalEnvValues['HOME'];
+					env.HOME = originalEnvValues.HOME;
 				}
 			});
 			test('Windows', async () => {
@@ -279,17 +279,17 @@ suite('Terminal history', () => {
 					suite('local', () => {
 						let originalEnvValues: { HOME: string | undefined };
 						setup(() => {
-							originalEnvValues = { HOME: env['HOME'] };
-							env['HOME'] = '/home/user';
+							originalEnvValues = { HOME: env.HOME };
+							env.HOME = '/home/user';
 							remoteConnection = { remoteAuthority: 'some-remote' };
 							fileScheme = Schemas.vscodeRemote;
 							filePath = '/home/user/.bash_history';
 						});
 						teardown(() => {
-							if (originalEnvValues['HOME'] === undefined) {
-								delete env['HOME'];
+							if (originalEnvValues.HOME === undefined) {
+								delete env.HOME;
 							} else {
-								env['HOME'] = originalEnvValues['HOME'];
+								env.HOME = originalEnvValues.HOME;
 							}
 						});
 						test('current OS', async () => {
@@ -301,17 +301,17 @@ suite('Terminal history', () => {
 				suite('remote', () => {
 					let originalEnvValues: { HOME: string | undefined };
 					setup(() => {
-						originalEnvValues = { HOME: env['HOME'] };
-						env['HOME'] = '/home/user';
+						originalEnvValues = { HOME: env.HOME };
+						env.HOME = '/home/user';
 						remoteConnection = { remoteAuthority: 'some-remote' };
 						fileScheme = Schemas.vscodeRemote;
 						filePath = '/home/user/.zsh_history';
 					});
 					teardown(() => {
-						if (originalEnvValues['HOME'] === undefined) {
-							delete env['HOME'];
+						if (originalEnvValues.HOME === undefined) {
+							delete env.HOME;
 						} else {
-							env['HOME'] = originalEnvValues['HOME'];
+							env.HOME = originalEnvValues.HOME;
 						}
 					});
 					test('Windows', async () => {
@@ -376,30 +376,30 @@ suite('Terminal history', () => {
 		suite('local', () => {
 			let originalEnvValues: { HOME: string | undefined; APPDATA: string | undefined };
 			setup(() => {
-				originalEnvValues = { HOME: env['HOME'], APPDATA: env['APPDATA'] };
-				env['HOME'] = '/home/user';
-				env['APPDATA'] = 'C:\\AppData';
+				originalEnvValues = { HOME: env.HOME, APPDATA: env.APPDATA };
+				env.HOME = '/home/user';
+				env.APPDATA = 'C:\\AppData';
 				remoteConnection = { remoteAuthority: 'some-remote' };
 				fileScheme = Schemas.vscodeRemote;
 				filePath = '/home/user/.zsh_history';
 			});
 			teardown(() => {
-				if (originalEnvValues['HOME'] === undefined) {
-					delete env['HOME'];
+				if (originalEnvValues.HOME === undefined) {
+					delete env.HOME;
 				} else {
-					env['HOME'] = originalEnvValues['HOME'];
+					env.HOME = originalEnvValues.HOME;
 				}
-				if (originalEnvValues['APPDATA'] === undefined) {
-					delete env['APPDATA'];
+				if (originalEnvValues.APPDATA === undefined) {
+					delete env.APPDATA;
 				} else {
-					env['APPDATA'] = originalEnvValues['APPDATA'];
+					env.APPDATA = originalEnvValues.APPDATA;
 				}
 			});
 			test('current OS', async () => {
 				if (isWindows) {
-					filePath = join(env['APPDATA']!, 'Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt');
+					filePath = join(env.APPDATA!, 'Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt');
 				} else {
-					filePath = join(env['HOME']!, '.local/share/powershell/PSReadline/ConsoleHost_history.txt');
+					filePath = join(env.HOME!, '.local/share/powershell/PSReadline/ConsoleHost_history.txt');
 				}
 				deepStrictEqual((await instantiationService.invokeFunction(fetchPwshHistory))!.commands, expectedCommands);
 			});
@@ -409,35 +409,35 @@ suite('Terminal history', () => {
 			setup(() => {
 				remoteConnection = { remoteAuthority: 'some-remote' };
 				fileScheme = Schemas.vscodeRemote;
-				originalEnvValues = { HOME: env['HOME'], APPDATA: env['APPDATA'] };
+				originalEnvValues = { HOME: env.HOME, APPDATA: env.APPDATA };
 			});
 			teardown(() => {
-				if (originalEnvValues['HOME'] === undefined) {
-					delete env['HOME'];
+				if (originalEnvValues.HOME === undefined) {
+					delete env.HOME;
 				} else {
-					env['HOME'] = originalEnvValues['HOME'];
+					env.HOME = originalEnvValues.HOME;
 				}
-				if (originalEnvValues['APPDATA'] === undefined) {
-					delete env['APPDATA'];
+				if (originalEnvValues.APPDATA === undefined) {
+					delete env.APPDATA;
 				} else {
-					env['APPDATA'] = originalEnvValues['APPDATA'];
+					env.APPDATA = originalEnvValues.APPDATA;
 				}
 			});
 			test('Windows', async () => {
 				remoteEnvironment = { os: OperatingSystem.Windows };
-				env['APPDATA'] = 'C:\\AppData';
+				env.APPDATA = 'C:\\AppData';
 				filePath = 'C:\\AppData\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt';
 				deepStrictEqual((await instantiationService.invokeFunction(fetchPwshHistory))!.commands, expectedCommands);
 			});
 			test('macOS', async () => {
 				remoteEnvironment = { os: OperatingSystem.Macintosh };
-				env['HOME'] = '/home/user';
+				env.HOME = '/home/user';
 				filePath = '/home/user/.local/share/powershell/PSReadline/ConsoleHost_history.txt';
 				deepStrictEqual((await instantiationService.invokeFunction(fetchPwshHistory))!.commands, expectedCommands);
 			});
 			test('Linux', async () => {
 				remoteEnvironment = { os: OperatingSystem.Linux };
-				env['HOME'] = '/home/user';
+				env.HOME = '/home/user';
 				filePath = '/home/user/.local/share/powershell/PSReadline/ConsoleHost_history.txt';
 				deepStrictEqual((await instantiationService.invokeFunction(fetchPwshHistory))!.commands, expectedCommands);
 			});
@@ -485,23 +485,23 @@ suite('Terminal history', () => {
 			suite('local', () => {
 				let originalEnvValues: { HOME: string | undefined; XDG_DATA_HOME: string | undefined };
 				setup(() => {
-					originalEnvValues = { HOME: env['HOME'], XDG_DATA_HOME: env['XDG_DATA_HOME'] };
-					env['HOME'] = '/home/user';
-					delete env['XDG_DATA_HOME'];
+					originalEnvValues = { HOME: env.HOME, XDG_DATA_HOME: env.XDG_DATA_HOME };
+					env.HOME = '/home/user';
+					delete env.XDG_DATA_HOME;
 					remoteConnection = { remoteAuthority: 'some-remote' };
 					fileScheme = Schemas.vscodeRemote;
 					filePath = '/home/user/.local/share/fish/fish_history';
 				});
 				teardown(() => {
-					if (originalEnvValues['HOME'] === undefined) {
-						delete env['HOME'];
+					if (originalEnvValues.HOME === undefined) {
+						delete env.HOME;
 					} else {
-						env['HOME'] = originalEnvValues['HOME'];
+						env.HOME = originalEnvValues.HOME;
 					}
-					if (originalEnvValues['XDG_DATA_HOME'] === undefined) {
-						delete env['XDG_DATA_HOME'];
+					if (originalEnvValues.XDG_DATA_HOME === undefined) {
+						delete env.XDG_DATA_HOME;
 					} else {
-						env['XDG_DATA_HOME'] = originalEnvValues['XDG_DATA_HOME'];
+						env.XDG_DATA_HOME = originalEnvValues.XDG_DATA_HOME;
 					}
 				});
 				test('current OS', async () => {
@@ -513,17 +513,17 @@ suite('Terminal history', () => {
 			suite('local (overriden path)', () => {
 				let originalEnvValues: { XDG_DATA_HOME: string | undefined };
 				setup(() => {
-					originalEnvValues = { XDG_DATA_HOME: env['XDG_DATA_HOME'] };
-					env['XDG_DATA_HOME'] = '/home/user/data-home';
+					originalEnvValues = { XDG_DATA_HOME: env.XDG_DATA_HOME };
+					env.XDG_DATA_HOME = '/home/user/data-home';
 					remoteConnection = { remoteAuthority: 'some-remote' };
 					fileScheme = Schemas.vscodeRemote;
 					filePath = '/home/user/data-home/fish/fish_history';
 				});
 				teardown(() => {
-					if (originalEnvValues['XDG_DATA_HOME'] === undefined) {
-						delete env['XDG_DATA_HOME'];
+					if (originalEnvValues.XDG_DATA_HOME === undefined) {
+						delete env.XDG_DATA_HOME;
 					} else {
-						env['XDG_DATA_HOME'] = originalEnvValues['XDG_DATA_HOME'];
+						env.XDG_DATA_HOME = originalEnvValues.XDG_DATA_HOME;
 					}
 				});
 				test('current OS', async () => {
@@ -535,23 +535,23 @@ suite('Terminal history', () => {
 		suite('remote', () => {
 			let originalEnvValues: { HOME: string | undefined; XDG_DATA_HOME: string | undefined };
 			setup(() => {
-				originalEnvValues = { HOME: env['HOME'], XDG_DATA_HOME: env['XDG_DATA_HOME'] };
-				env['HOME'] = '/home/user';
-				delete env['XDG_DATA_HOME'];
+				originalEnvValues = { HOME: env.HOME, XDG_DATA_HOME: env.XDG_DATA_HOME };
+				env.HOME = '/home/user';
+				delete env.XDG_DATA_HOME;
 				remoteConnection = { remoteAuthority: 'some-remote' };
 				fileScheme = Schemas.vscodeRemote;
 				filePath = '/home/user/.local/share/fish/fish_history';
 			});
 			teardown(() => {
-				if (originalEnvValues['HOME'] === undefined) {
-					delete env['HOME'];
+				if (originalEnvValues.HOME === undefined) {
+					delete env.HOME;
 				} else {
-					env['HOME'] = originalEnvValues['HOME'];
+					env.HOME = originalEnvValues.HOME;
 				}
-				if (originalEnvValues['XDG_DATA_HOME'] === undefined) {
-					delete env['XDG_DATA_HOME'];
+				if (originalEnvValues.XDG_DATA_HOME === undefined) {
+					delete env.XDG_DATA_HOME;
 				} else {
-					env['XDG_DATA_HOME'] = originalEnvValues['XDG_DATA_HOME'];
+					env.XDG_DATA_HOME = originalEnvValues.XDG_DATA_HOME;
 				}
 			});
 			test('Windows', async () => {
@@ -571,17 +571,17 @@ suite('Terminal history', () => {
 		suite('remote (overriden path)', () => {
 			let originalEnvValues: { XDG_DATA_HOME: string | undefined };
 			setup(() => {
-				originalEnvValues = { XDG_DATA_HOME: env['XDG_DATA_HOME'] };
-				env['XDG_DATA_HOME'] = '/home/user/data-home';
+				originalEnvValues = { XDG_DATA_HOME: env.XDG_DATA_HOME };
+				env.XDG_DATA_HOME = '/home/user/data-home';
 				remoteConnection = { remoteAuthority: 'some-remote' };
 				fileScheme = Schemas.vscodeRemote;
 				filePath = '/home/user/data-home/fish/fish_history';
 			});
 			teardown(() => {
-				if (originalEnvValues['XDG_DATA_HOME'] === undefined) {
-					delete env['XDG_DATA_HOME'];
+				if (originalEnvValues.XDG_DATA_HOME === undefined) {
+					delete env.XDG_DATA_HOME;
 				} else {
-					env['XDG_DATA_HOME'] = originalEnvValues['XDG_DATA_HOME'];
+					env.XDG_DATA_HOME = originalEnvValues.XDG_DATA_HOME;
 				}
 			});
 			test('Windows', async () => {

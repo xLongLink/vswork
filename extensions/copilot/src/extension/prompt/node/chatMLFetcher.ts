@@ -165,7 +165,7 @@ export class ChatMLFetcherImpl extends AbstractChatMLFetcher {
 		}
 		// Avoid sending a prediction with no content as this will yield a 400 Bad Request
 		if (!requestOptions.prediction?.content) {
-			delete requestOptions['prediction'];
+			delete requestOptions.prediction;
 		}
 
 		const postOptions = this.preparePostOptions(requestOptions);
@@ -808,7 +808,7 @@ export class ChatMLFetcherImpl extends AbstractChatMLFetcher {
 					token = '';
 				}
 			}
-			authHeaders['Authorization'] = `Bearer ${token}`;
+			authHeaders.Authorization = `Bearer ${token}`;
 		}
 		return authHeaders;
 	}
@@ -1553,7 +1553,7 @@ export class ChatMLFetcherImpl extends AbstractChatMLFetcher {
 		// The request ID we are passed in is sent in the request to the proxy, and included in our pre-request telemetry.
 		// We hope (but do not rely on) that the model will use the same ID in the response, allowing us to correlate
 		// the request and response.
-		telemetryData.properties['headerRequestId'] = ourRequestId;
+		telemetryData.properties.headerRequestId = ourRequestId;
 
 		this._telemetryService.sendGHTelemetryEvent('request.sent', telemetryData.properties, telemetryData.measurements);
 

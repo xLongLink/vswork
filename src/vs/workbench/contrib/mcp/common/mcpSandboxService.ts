@@ -324,14 +324,14 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 			env = { ...env, TMPDIR: tempDir.path, SRT_DEBUG: 'true', NODE_USE_ENV_PROXY: '1' };
 		}
 		if (rgPath) {
-			env = { ...env, PATH: env['PATH'] ? `${env['PATH']}${await this._getPathDelimiter(remoteAuthority)}${dirname(rgPath)}` : dirname(rgPath) };
+			env = { ...env, PATH: env.PATH ? `${env.PATH}${await this._getPathDelimiter(remoteAuthority)}${dirname(rgPath)}` : dirname(rgPath) };
 		}
 		if (!remoteAuthority) {
 			// Add any remote-specific environment variables here
 			env = { ...env, ELECTRON_RUN_AS_NODE: '1' };
 		}
 		// Ensure VSCODE_INSPECTOR_OPTIONS is not inherited by the sandboxed process, as it can cause issues with sandboxing.
-		env['VSCODE_INSPECTOR_OPTIONS'] = null;
+		env.VSCODE_INSPECTOR_OPTIONS = null;
 		return env;
 	}
 

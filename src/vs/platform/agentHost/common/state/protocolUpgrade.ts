@@ -97,14 +97,14 @@ export function readUnsupportedProtocolVersionErrorMeta(data: unknown): Unsuppor
 	if (!data || typeof data !== 'object') {
 		return undefined;
 	}
-	const meta = (data as Record<string, unknown>)['_meta'];
+	const meta = (data as Record<string, unknown>)._meta;
 	if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
 		return undefined;
 	}
 	const raw = meta as Record<string, unknown>;
 	const result: Mutable<UnsupportedProtocolVersionErrorMeta> = {};
-	if (typeof raw['vscodeUpgradeMethod'] === 'string') {
-		result.vscodeUpgradeMethod = raw['vscodeUpgradeMethod'];
+	if (typeof raw.vscodeUpgradeMethod === 'string') {
+		result.vscodeUpgradeMethod = raw.vscodeUpgradeMethod;
 	}
 	return Object.keys(result).length > 0 ? result : undefined;
 }

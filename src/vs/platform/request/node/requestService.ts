@@ -301,7 +301,7 @@ async function nodeRequestAttempt(options: NodeRequestOptions, token: Cancellati
 		let body: Readable | undefined;
 		const req = rawRequest(opts, (res: http.IncomingMessage) => {
 			let stream: Readable = res;
-			if (!options.isChromiumNetwork && followRedirect(res.statusCode, res.headers['location'])) {
+			if (!options.isChromiumNetwork && followRedirect(res.statusCode, res.headers.location)) {
 				res.resume();
 			} else {
 				// Responses from Electron net module should be treated as response

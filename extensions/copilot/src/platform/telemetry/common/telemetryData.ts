@@ -63,15 +63,15 @@ export class TelemetryData {
 	}
 
 	extendWithEditorAgnosticFields(envService: IEnvService): void {
-		this.properties['editor_version'] = envService.getEditorInfo().format();
-		this.properties['editor_plugin_version'] = envService.getEditorPluginInfo().format();
-		this.properties['client_machineid'] = envService.machineId;
-		this.properties['client_sessionid'] = envService.sessionId;
-		this.properties['copilot_version'] = `copilot/${envService.getVersion()}`;
+		this.properties.editor_version = envService.getEditorInfo().format();
+		this.properties.editor_plugin_version = envService.getEditorPluginInfo().format();
+		this.properties.client_machineid = envService.machineId;
+		this.properties.client_sessionid = envService.sessionId;
+		this.properties.copilot_version = `copilot/${envService.getVersion()}`;
 
-		this.properties['common_extname'] = envService.getEditorPluginInfo().name;
-		this.properties['common_extversion'] = envService.getEditorPluginInfo().version;
-		this.properties['common_vscodeversion'] = envService.getEditorInfo().format();
+		this.properties.common_extname = envService.getEditorPluginInfo().name;
+		this.properties.common_extversion = envService.getEditorPluginInfo().version;
+		this.properties.common_vscodeversion = envService.getEditorInfo().format();
 	}
 
 	/**
@@ -89,10 +89,10 @@ export class TelemetryData {
 			configProperties['copilot.trackingId'] = telemetryConfig.trackingId;
 		}
 		if (telemetryConfig.organizationsList) {
-			configProperties['organizations_list'] = telemetryConfig.organizationsList;
+			configProperties.organizations_list = telemetryConfig.organizationsList;
 		}
 		if (telemetryConfig.enterpriseList) {
-			configProperties['enterprise_list'] = telemetryConfig.enterpriseList;
+			configProperties.enterprise_list = telemetryConfig.enterpriseList;
 		}
 
 		// By being the second argument, configProperties will always override
@@ -208,8 +208,8 @@ export function eventPropertiesToSimpleObject(properties?: TelemetryEventPropert
 }
 
 function addRequiredProperties(envService: IEnvService, properties: { [key: string]: string }) {
-	properties['unique_id'] = generateUuid(); // add a unique id to the telemetry event so copilot-foundations can correlate with duplicate events
-	properties['common_extname'] = envService.getEditorPluginInfo().name;
-	properties['common_extversion'] = envService.getEditorPluginInfo().version;
-	properties['common_vscodeversion'] = envService.getEditorInfo().format();
+	properties.unique_id = generateUuid(); // add a unique id to the telemetry event so copilot-foundations can correlate with duplicate events
+	properties.common_extname = envService.getEditorPluginInfo().name;
+	properties.common_extversion = envService.getEditorPluginInfo().version;
+	properties.common_vscodeversion = envService.getEditorInfo().format();
 }

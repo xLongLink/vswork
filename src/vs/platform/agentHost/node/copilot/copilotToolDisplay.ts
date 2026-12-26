@@ -1026,9 +1026,9 @@ export function getStreamingInvocationMessage(toolName: string, displayName: str
 }
 
 export function getSdkImageGenerationMetadata(data: unknown, toolUsage?: unknown): IImageGenerationToolMetadata | undefined {
-	const structuredContent = isObject(data) ? (data as Record<string, unknown>)['structuredContent'] : undefined;
+	const structuredContent = isObject(data) ? (data as Record<string, unknown>).structuredContent : undefined;
 	const image = isObject(structuredContent)
-		? (structuredContent as Record<string, unknown>)['imageGeneration']
+		? (structuredContent as Record<string, unknown>).imageGeneration
 		: undefined;
 	const identity = parseImageGenerationToolMetadata({
 		requestedModel: isObject(image) ? (image as Record<string, unknown>).requestedModel : undefined,
@@ -1156,8 +1156,8 @@ export function synthesizeSkillToolCall(
 	const displayName = localize('toolName.skill', "Read Skill");
 	const origin = data.mcpOrigin;
 	const originRecord = typeof origin === 'object' && origin !== null && !Array.isArray(origin) ? origin : undefined;
-	const originServer = originRecord?.['serverName'];
-	const originResource = originRecord?.['uri'];
+	const originServer = originRecord?.serverName;
+	const originResource = originRecord?.uri;
 	const mcpOrigin = typeof originServer === 'string' && originServer && typeof originResource === 'string' && originResource
 		? { serverName: originServer, uri: originResource } : undefined;
 	const skill = resolveSkill?.(data.name, mcpOrigin);
@@ -1216,7 +1216,7 @@ export function getToolKind(toolName: string, parameters?: Record<string, unknow
 		return 'search';
 	}
 	if (toolName === CopilotToolName.View
-		|| (toolName === CopilotToolName.StrReplaceEditor && parameters?.['command'] === 'view')) {
+		|| (toolName === CopilotToolName.StrReplaceEditor && parameters?.command === 'view')) {
 		return 'read';
 	}
 	return undefined;

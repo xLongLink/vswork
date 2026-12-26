@@ -102,7 +102,7 @@
     "core-ci": "pnpm run gulp core-ci",
     "core-ci-pr": "pnpm run gulp core-ci-pr",
     "perf": "node scripts/code-perf.js",
-    "perf:css": "node .github/skills/auto-perf-optimize/scripts/workbench-css-performance.mts",
+    "perf:css": "node scripts/workbench-css-performance.mts",
     "perf:chat": "node scripts/chat-simulation/test-chat-perf-regression.js",
     "perf:chat-leak": "node scripts/chat-simulation/test-chat-mem-leaks.js",
     "copilot:setup": "pnpm -C extensions/copilot run setup",

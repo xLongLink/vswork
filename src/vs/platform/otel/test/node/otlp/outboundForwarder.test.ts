@@ -68,7 +68,7 @@ async function startFakeUpstream(behavior: 'ok' | 'fail' = 'ok'): Promise<IFakeU
 			received.push({
 				body: Buffer.concat(chunks),
 				contentType: (req.headers['content-type'] ?? '').toString(),
-				auth: req.headers['authorization']?.toString(),
+				auth: req.headers.authorization?.toString(),
 				path: req.url ?? '',
 			});
 			if (behavior === 'ok') {

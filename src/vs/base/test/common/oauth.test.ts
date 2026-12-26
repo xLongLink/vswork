@@ -887,7 +887,7 @@ suite('OAuth', () => {
 			assert.strictEqual(fetchStub.callCount, 1);
 			assert.strictEqual(fetchStub.firstCall.args[0], resourceMetadataUrl);
 			assert.strictEqual(fetchStub.firstCall.args[1].method, 'GET');
-			assert.strictEqual(fetchStub.firstCall.args[1].headers['Accept'], 'application/json');
+			assert.strictEqual(fetchStub.firstCall.args[1].headers.Accept, 'application/json');
 		});
 
 		test('should include same-origin headers when origins match', async () => {
@@ -915,7 +915,7 @@ suite('OAuth', () => {
 
 			assert.strictEqual(result.discoveryUrl, resourceMetadataUrl);
 			const headers = fetchStub.firstCall.args[1].headers;
-			assert.strictEqual(headers['Accept'], 'application/json');
+			assert.strictEqual(headers.Accept, 'application/json');
 			assert.strictEqual(headers['X-Test-Header'], 'test-value');
 			assert.strictEqual(headers['X-Custom-Header'], 'value');
 		});
@@ -944,7 +944,7 @@ suite('OAuth', () => {
 
 			assert.strictEqual(result.discoveryUrl, resourceMetadataUrl);
 			const headers = fetchStub.firstCall.args[1].headers;
-			assert.strictEqual(headers['Accept'], 'application/json');
+			assert.strictEqual(headers.Accept, 'application/json');
 			assert.strictEqual(headers['X-Test-Header'], undefined);
 		});
 
@@ -1342,7 +1342,7 @@ suite('OAuth', () => {
 
 			assert.strictEqual(result.discoveryUrl, 'https://example.com/.well-known/oauth-protected-resource/api');
 			const headers = fetchStub.firstCall.args[1].headers;
-			assert.strictEqual(headers['Accept'], 'application/json');
+			assert.strictEqual(headers.Accept, 'application/json');
 			assert.strictEqual(headers['X-Test-Header'], 'test-value');
 			assert.strictEqual(headers['X-Custom-Header'], 'value');
 		});
@@ -1825,8 +1825,8 @@ suite('OAuth', () => {
 			assert.strictEqual(result.discoveryUrl, 'https://auth.example.com/.well-known/oauth-authorization-server/tenant');
 			const headers = fetchStub.firstCall.args[1].headers;
 			assert.strictEqual(headers['X-Custom-Header'], 'custom-value');
-			assert.strictEqual(headers['Authorization'], 'Bearer token123');
-			assert.strictEqual(headers['Accept'], 'application/json');
+			assert.strictEqual(headers.Authorization, 'Bearer token123');
+			assert.strictEqual(headers.Accept, 'application/json');
 		});
 		test('should throw AggregateError when all discovery endpoints fail', async () => {
 			const authorizationServer = 'https://auth.example.com/tenant';
@@ -2253,7 +2253,7 @@ suite('OAuth', () => {
 
 			assert.strictEqual(result.discoveryUrl, 'https://auth.example.com/.well-known/oauth-authorization-server');
 			const headers = fetchStub.firstCall.args[1].headers;
-			assert.strictEqual(headers['Accept'], 'application/json');
+			assert.strictEqual(headers.Accept, 'application/json');
 		});
 	});
 

@@ -42,7 +42,7 @@ suite('PartialToolInput', () => {
 		const raw = '{"command":"npm test"}';
 		const first = parsePartialToolInputForDisplay(raw);
 		assert.ok(first);
-		first['command'] = 'modified';
+		first.command = 'modified';
 
 		assert.deepStrictEqual(parsePartialToolInputForDisplay(raw), {
 			command: 'npm test',
@@ -53,8 +53,8 @@ suite('PartialToolInput', () => {
 		const raw = `{"command":"npm test","content":"${'x'.repeat(70 * 1024)}"}`;
 		const parsed = parsePartialToolInputForDisplay(raw);
 		assert.deepStrictEqual({
-			command: parsed?.['command'],
-			contentIsTruncated: typeof parsed?.['content'] === 'string' && parsed['content'].length < raw.length,
+			command: parsed?.command,
+			contentIsTruncated: typeof parsed?.content === 'string' && parsed.content.length < raw.length,
 		}, {
 			command: 'npm test',
 			contentIsTruncated: true,
@@ -63,6 +63,6 @@ suite('PartialToolInput', () => {
 
 	test('supports uncapped provider parsing', () => {
 		const content = 'x'.repeat(70 * 1024);
-		assert.strictEqual(parsePartialToolInput(`{"content":"${content}"}`)?.['content'], content);
+		assert.strictEqual(parsePartialToolInput(`{"content":"${content}"}`)?.content, content);
 	});
 });

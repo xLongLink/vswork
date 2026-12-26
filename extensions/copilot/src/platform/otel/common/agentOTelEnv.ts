@@ -23,20 +23,20 @@ export function deriveCopilotCliOTelEnv(config: OTelConfig, env: Record<string, 
 
 	const result: Record<string, string> = {};
 
-	if (!env['COPILOT_OTEL_ENABLED']) {
-		result['COPILOT_OTEL_ENABLED'] = 'true';
+	if (!env.COPILOT_OTEL_ENABLED) {
+		result.COPILOT_OTEL_ENABLED = 'true';
 	}
-	if (!env['OTEL_EXPORTER_OTLP_ENDPOINT'] && config.otlpEndpoint) {
-		result['OTEL_EXPORTER_OTLP_ENDPOINT'] = config.otlpEndpoint;
+	if (!env.OTEL_EXPORTER_OTLP_ENDPOINT && config.otlpEndpoint) {
+		result.OTEL_EXPORTER_OTLP_ENDPOINT = config.otlpEndpoint;
 	}
-	if (!env['OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT'] && config.captureContent) {
-		result['OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT'] = 'true';
+	if (!env.OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT && config.captureContent) {
+		result.OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT = 'true';
 	}
-	if (!env['COPILOT_OTEL_FILE_EXPORTER_PATH'] && config.fileExporterPath) {
-		result['COPILOT_OTEL_FILE_EXPORTER_PATH'] = config.fileExporterPath;
+	if (!env.COPILOT_OTEL_FILE_EXPORTER_PATH && config.fileExporterPath) {
+		result.COPILOT_OTEL_FILE_EXPORTER_PATH = config.fileExporterPath;
 	}
-	if (!env['COPILOT_OTEL_EXPORTER_TYPE'] && config.exporterType === 'file') {
-		result['COPILOT_OTEL_EXPORTER_TYPE'] = 'file';
+	if (!env.COPILOT_OTEL_EXPORTER_TYPE && config.exporterType === 'file') {
+		result.COPILOT_OTEL_EXPORTER_TYPE = 'file';
 	}
 	// Note: Copilot CLI runtime only supports otlp-http (not gRPC).
 	// The OTEL_EXPORTER_OTLP_ENDPOINT is used with the HTTP protocol regardless.

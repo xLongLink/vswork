@@ -719,7 +719,7 @@ function getClientToolPreApproval(toolCall: ToolCallState): ConfirmedReason | un
  */
 function metaWithoutToolSearchCandidates(source: { readonly _meta?: Record<string, unknown> }): Record<string, unknown> {
 	const meta = { ...source._meta };
-	delete meta['toolSearchCandidates'];
+	delete meta.toolSearchCandidates;
 	return meta;
 }
 

@@ -58,8 +58,8 @@ export function parseGitRemotes(raw: string): Remote[] {
 		if (remoteSection.subSectionName) {
 			remotes.push({
 				name: remoteSection.subSectionName,
-				fetchUrl: remoteSection.properties['url'],
-				pushUrl: remoteSection.properties['pushurl'] ?? remoteSection.properties['url'],
+				fetchUrl: remoteSection.properties.url,
+				pushUrl: remoteSection.properties.pushurl ?? remoteSection.properties.url,
 				isReadOnly: false
 			});
 		}

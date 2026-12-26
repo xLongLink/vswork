@@ -221,7 +221,7 @@ export function activate(context: vscode.ExtensionContext) {
 				outputChannel.appendLine(`Launching server: "${serverCommandPath}" ${commandArgs.join(' ')}`);
 				const shell = (process.platform === 'win32');
 				// Skip prelaunch to avoid redownloading electron while it may be in use
-				env['VSCODE_SKIP_PRELAUNCH'] = '1';
+				env.VSCODE_SKIP_PRELAUNCH = '1';
 				extHostProcess = cp.spawn(serverCommandPath, commandArgs, { env, cwd: vscodePath, shell });
 			} else {
 				const extensionToInstall = process.env['TESTRESOLVER_INSTALL_BUILTIN_EXTENSION'];
@@ -230,7 +230,7 @@ export function activate(context: vscode.ExtensionContext) {
 					commandArgs.push('--start-server');
 				}
 				const serverCommand = `${serverApplicationName}${process.platform === 'win32' ? '.cmd' : ''}`;
-				let serverLocation = env['VSCODE_REMOTE_SERVER_PATH']; // support environment variable to specify location of server on disk
+				let serverLocation = env.VSCODE_REMOTE_SERVER_PATH; // support environment variable to specify location of server on disk
 				if (!serverLocation) {
 					const serverBin = path.join(remoteDataDir, 'bin');
 					progress.report({ message: 'Installing VSCode Server' });
@@ -564,7 +564,7 @@ function getProductConfiguration(): IProductConfiguration {
 
 function getNewEnv(): { [x: string]: string | undefined } {
 	const env = { ...process.env };
-	delete env['ELECTRON_RUN_AS_NODE'];
+	delete env.ELECTRON_RUN_AS_NODE;
 	return env;
 }
 

@@ -2484,16 +2484,16 @@ export function h(tag: string, ...args: [] | [attributes: { $: string } & Partia
 		throw new Error('Bad use of h');
 	}
 
-	const tagName = match.groups['tag'] || 'div';
+	const tagName = match.groups.tag || 'div';
 	const el = document.createElement(tagName);
 
-	if (match.groups['id']) {
-		el.id = match.groups['id'];
+	if (match.groups.id) {
+		el.id = match.groups.id;
 	}
 
 	const classNames = [];
-	if (match.groups['class']) {
-		for (const className of match.groups['class'].split('.')) {
+	if (match.groups.class) {
+		for (const className of match.groups.class.split('.')) {
 			if (className !== '') {
 				classNames.push(className);
 			}
@@ -2512,8 +2512,8 @@ export function h(tag: string, ...args: [] | [attributes: { $: string } & Partia
 
 	const result: Record<string, HTMLElement> = {};
 
-	if (match.groups['name']) {
-		result[match.groups['name']] = el;
+	if (match.groups.name) {
+		result[match.groups.name] = el;
 	}
 
 	if (children) {
@@ -2546,7 +2546,7 @@ export function h(tag: string, ...args: [] | [attributes: { $: string } & Partia
 		}
 	}
 
-	result['root'] = el;
+	result.root = el;
 
 	return result;
 }
@@ -2587,17 +2587,17 @@ export function svgElem(tag: string, ...args: [] | [attributes: { $: string } & 
 		throw new Error('Bad use of h');
 	}
 
-	const tagName = match.groups['tag'] || 'div';
+	const tagName = match.groups.tag || 'div';
 	// eslint-disable-next-line local/code-no-any-casts
 	const el = document.createElementNS('http://www.w3.org/2000/svg', tagName) as any as HTMLElement;
 
-	if (match.groups['id']) {
-		el.id = match.groups['id'];
+	if (match.groups.id) {
+		el.id = match.groups.id;
 	}
 
 	const classNames = [];
-	if (match.groups['class']) {
-		for (const className of match.groups['class'].split('.')) {
+	if (match.groups.class) {
+		for (const className of match.groups.class.split('.')) {
 			if (className !== '') {
 				classNames.push(className);
 			}
@@ -2616,8 +2616,8 @@ export function svgElem(tag: string, ...args: [] | [attributes: { $: string } & 
 
 	const result: Record<string, HTMLElement> = {};
 
-	if (match.groups['name']) {
-		result[match.groups['name']] = el;
+	if (match.groups.name) {
+		result[match.groups.name] = el;
 	}
 
 	if (children) {
@@ -2650,7 +2650,7 @@ export function svgElem(tag: string, ...args: [] | [attributes: { $: string } & 
 		}
 	}
 
-	result['root'] = el;
+	result.root = el;
 
 	return result;
 }
