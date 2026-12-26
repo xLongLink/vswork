@@ -11,6 +11,8 @@ on:
         type: string
 permissions:
   contents: read
+env:
+  IMAGE: ghcr.io/xlonglink/vswork
 jobs:
   build:
     strategy:
@@ -63,18 +65,65 @@ jobs:
           name: ${{ runner.os }}
           path: dist/*
           if-no-files-found: error
+  server:
+    if: ${{ !inputs.windows_only }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev
+          npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
+          export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
+          pnpm install --frozen-lockfile
+          pnpm run gulp "vscode-reh-web-linux-$(node -p process.arch)-min"
+          bash scripts/vswork-server.sh
+          sudo dpkg -i dist/*.deb
+          work-server --version
+          docker build -f docker/Dockerfile -t vswork:test dist
+          docker run -d --name server -p 127.0.0.1:8080:8080 vswork:test --connection-token smoke-test
+          curl --retry 12 --retry-delay 2 --retry-all-errors -fsSL -c cookies 'http://127.0.0.1:8080/?tkn=smoke-test' -o editor.html
+          grep -q 'vscode-workbench' editor.html
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" = 403
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-${{ runner.arch }}
+          path: dist/*
+      - if: github.event_name == 'push'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="$IMAGE:$GITHUB_SHA-$(dpkg --print-architecture)"
+          docker tag vswork:test "$tag"
+          docker push "$tag"
   publish:
-    needs: build
+    needs: [build, server]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      packages: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "VSWork $GITHUB_REF_NAME" --notes "Launch with work. Windows and macOS packages are not publisher-signed."
+      - run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create -t "$IMAGE:${GITHUB_REF_NAME#v}" -t "$IMAGE:latest" "$IMAGE:$GITHUB_SHA-amd64" "$IMAGE:$GITHUB_SHA-arm64"
+          (cd dist && sha256sum VSWork-* > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "VSWork $GITHUB_REF_NAME" --notes "Desktop: work. Windows and macOS packages are not publisher-signed. Linux: work-server --host 127.0.0.1 --port 8080. Container: docker run --rm -p 127.0.0.1:8080:8080 $IMAGE:${GITHUB_REF_NAME#v}. Open the private URL printed at startup. Use SSH forwarding for remote access."
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

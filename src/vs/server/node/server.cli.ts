@@ -78,6 +78,7 @@ const isSupportedForPipe = (optionId: keyof RemoteParsedArgs) => {
 		case 'verbose':
 		case 'remote':
 		case 'locate-shell-integration-path':
+		case 'stdin-to-clipboard':
 			return true;
 		default:
 			return false;
@@ -307,6 +308,14 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
 			}
 		}
 	} else {
+		if (parsedArgs['stdin-to-clipboard']) {
+			if (!hasStdinWithoutTty()) {
+				throw new Error('Pipe text to --stdin-to-clipboard.');
+			}
+			await sendToPipe({ type: 'clipboard', content: fs.readFileSync(0, 'utf8') }, verbose);
+			return;
+		}
+
 		if (parsedArgs.status) {
 			await sendToPipe({
 				type: 'status'
