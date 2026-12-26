@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { promiseWithResolvers } from '../../../../base/common/async.js';
 import { KeyMod, KeyCode } from '../../../../base/common/keyCodes.js';
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import { assertReturnsDefined } from '../../../../base/common/types.js';
@@ -100,7 +99,7 @@ class NewFileTemplatesManager extends Disposable {
 	}
 
 	private async selectNewEntry(entries: NewFileItem[]): Promise<boolean> {
-		const { promise: resultPromise, resolve: resolveResult } = promiseWithResolvers<boolean>();
+		const { promise: resultPromise, resolve: resolveResult } = Promise.withResolvers<boolean>();
 
 		const disposables = new DisposableStore();
 		const qp = this.quickInputService.createQuickPick({ useSeparators: true });

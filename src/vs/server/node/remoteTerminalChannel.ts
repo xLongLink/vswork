@@ -32,7 +32,6 @@ import { IProductService } from '../../platform/product/common/productService.js
 import { IExtensionManagementService } from '../../platform/extensionManagement/common/extensionManagement.js';
 import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
 import { ILogService } from '../../platform/log/common/log.js';
-import { promiseWithResolvers } from '../../base/common/async.js';
 import { shouldUseEnvironmentVariableCollection } from '../../platform/terminal/common/terminalEnvironment.js';
 
 class CustomVariableResolver extends AbstractVariableResolverService {
@@ -281,7 +280,7 @@ export class RemoteTerminalChannel extends Disposable implements IServerChannel<
 	}
 
 	private _executeCommand<T>(persistentProcessId: number, commandId: string, commandArgs: unknown[], uriTransformer: IURITransformer): Promise<T> {
-		const { resolve, reject, promise } = promiseWithResolvers<T>();
+		const { resolve, reject, promise } = Promise.withResolvers<T>();
 
 		const reqId = ++this._lastReqId;
 		this._pendingCommands.set(reqId, { resolve: resolve as (value: unknown) => void, reject, uriTransformer });
