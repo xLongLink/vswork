@@ -312,10 +312,7 @@ suite('RemoteTunnelWorkbenchContribution', () => {
 		}, { result: 'canceled', confirmations: 1, commands: [RemoteTunnelCommandIds.turnOn], startedModes: [], quickPicks: 0, authentication: [] });
 	});
 
-	test('dismissing the account picker cancels without starting a tunnel or reporting a failure', async () => {
-		const remoteTunnelService = new TestRemoteTunnelService();
-		const quickInputService = new DismissingQuickInputService();
-		createContribution(store, new TestAuthenticationService([githubSession]), quickInputService, remoteTunnelService);
+	function turnOn(quickInputService: IQuickInputService, authenticationProviderId?: 'github') {
 		const instantiation = store.add(new TestInstantiationService());
 		instantiation.set(IStorageService, store.add(new InMemoryStorageService()));
 		// Reporting a failure would call these services' missing notify and executeCommand methods and throw.
@@ -325,7 +322,16 @@ suite('RemoteTunnelWorkbenchContribution', () => {
 		instantiation.set(IDialogService, new TestDialogService());
 		instantiation.set(IQuickInputService, quickInputService);
 		instantiation.set(IProductService, new class extends mock<IProductService>() { }());
-		const result = await instantiation.invokeFunction(CommandsRegistry.getCommand(RemoteTunnelCommandIds.turnOn)!.handler, { showServiceOption: false });
+		return instantiation.invokeFunction(CommandsRegistry.getCommand(RemoteTunnelCommandIds.turnOn)!.handler, {
+			showServiceOption: false, showSuccessNotification: false, authenticationProviderId,
+		});
+	}
+
+	test('dismissing the account picker cancels without starting a tunnel or reporting a failure', async () => {
+		const remoteTunnelService = new TestRemoteTunnelService();
+		const quickInputService = new DismissingQuickInputService();
+		createContribution(store, new TestAuthenticationService([githubSession]), quickInputService, remoteTunnelService);
+		const result = await turnOn(quickInputService);
 		assert.deepStrictEqual({ result, startedModes: remoteTunnelService.startedModes }, { result: 'canceled', startedModes: [] });
 	});
 
@@ -476,9 +482,9 @@ suite('RemoteTunnelWorkbenchContribution', () => {
 		const authenticationService = new TestAuthenticationService([githubSession]);
 		const quickInputService = new TestQuickInputService();
 		const remoteTunnelService = new TestRemoteTunnelService();
-		const contribution = createContribution(store, authenticationService, quickInputService, remoteTunnelService);
+		createContribution(store, authenticationService, quickInputService, remoteTunnelService);
 
-		await contribution['startTunnel'](false, 'github');
+		await turnOn(quickInputService, 'github');
 
 		assert.deepStrictEqual({
 			quickPickCalls: quickInputService.createQuickPickCalls,
@@ -510,14 +516,17 @@ suite('RemoteTunnelWorkbenchContribution', () => {
 		test(`explains why Agents remote access needs a GitHub sign-in before signing in (${reason})`, async () => {
 			const authenticationService = new TestAuthenticationService(sessions, githubSession, accounts);
 			const quickInputService = new TestQuickInputService();
-			const remoteTunnelService = new TestRemoteTunnelService();
+			const status = store.add(new Emitter<TunnelStatus>());
+			const remoteTunnelService = new class extends TestRemoteTunnelService {
+				override readonly onDidChangeTunnelStatus = status.event;
+			}();
 			const dialogService = new RecordingDialogService(true);
-			const contribution = createContribution(store, authenticationService, quickInputService, remoteTunnelService, dialogService);
+			createContribution(store, authenticationService, quickInputService, remoteTunnelService, dialogService);
 			if (rejected) {
-				contribution['expiredSessions'].add(githubSession.id);
+				status.fire({ type: 'disconnected', onTokenFailed: { providerId: 'github', sessionId: githubSession.id, accountLabel: githubSession.account.label } });
 			}
 
-			await contribution['startTunnel'](false, 'github');
+			await turnOn(quickInputService, 'github');
 
 			assert.deepStrictEqual({
 				details: dialogService.details,
@@ -546,9 +555,10 @@ suite('RemoteTunnelWorkbenchContribution', () => {
 		const authenticationService = new TestAuthenticationService([]);
 		const remoteTunnelService = new TestRemoteTunnelService();
 		const dialogService = new RecordingDialogService(false);
-		const contribution = createContribution(store, authenticationService, new TestQuickInputService(), remoteTunnelService, dialogService);
+		const quickInputService = new TestQuickInputService();
+		createContribution(store, authenticationService, quickInputService, remoteTunnelService, dialogService);
 
-		const result = await contribution['startTunnel'](false, 'github');
+		const result = await turnOn(quickInputService, 'github');
 
 		assert.deepStrictEqual({
 			result,

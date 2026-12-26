@@ -11,6 +11,11 @@ on:
       - '**/pnpm-workspace.yaml'
       - '**/.pnpmfile.mjs'
       - 'build/npm/**'
+      - 'build/ci/**'
+      - '**/.npmrc'
+      - '**/*.patch'
+      - 'build/lib/electron*'
+      - 'extensions/copilot/script/**'
       - 'build/checksums/**'
       - 'build/next/**'
       - 'build/ripple/**'
@@ -52,6 +57,7 @@ jobs:
       suites: ${{ steps.matrix.outputs.suites }}
       selected: ${{ steps.select.outcome == 'success' }}
       artifact: ${{ steps.install.outputs.artifact }}
+      extensionSuites: ${{ steps.scope.outputs.extensionSuites }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -191,7 +197,7 @@ jobs:
           pnpm -C build run typecheck
           pnpm -C build test
       - name: Restore incremental compiler state
-        if: matrix.suite == 'quality' || matrix.suite == 'cache'
+        if: matrix.suite == 'cache' || (matrix.suite == 'quality' && (env.BASE_SHA == '' || needs.prepare.outputs.client == 'true'))
         uses: actions/cache@v4
         with:
           path: .build/client.tsbuildinfo
@@ -281,9 +287,17 @@ jobs:
         if: matrix.suite == 'extensions'
         env:
           TMPDIR: ${{ runner.temp }}
+          EXTENSION_SUITES: ${{ needs.prepare.outputs.selected == 'true' && needs.prepare.outputs.extensionSuites || '' }}
         run: |
-          pnpm run build-fast-extensions
-          xvfb-run -a ./scripts/test-integration.sh --only-extension-host-tests
+          args=()
+          if [[ -n "$EXTENSION_SUITES" ]]; then
+            IFS=, read -ra suites <<< "$EXTENSION_SUITES"
+            pnpm run gulp copy-codicons "${suites[@]/#/compile-extension:}" compile-extension-media
+            args=(--suite "$EXTENSION_SUITES")
+          else
+            pnpm run build-fast-extensions
+          fi
+          xvfb-run -a ./scripts/test-integration.sh --only-extension-host-tests "${args[@]}"
 
   desktop:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.revision != ''

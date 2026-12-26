@@ -17,7 +17,7 @@ import { ActionListWidget, IActionListDelegate, IActionListItem } from '../../..
 import { IActionWidgetService } from '../../../../../../../platform/actionWidget/browser/actionWidget.js';
 import { IAgentHostEnablementService } from '../../../../../../../platform/agentHost/common/agentHostEnablementService.js';
 import { TestConfigurationService } from '../../../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { IConfigurationValue } from '../../../../../../../platform/configuration/common/configuration.js';
+import { IConfigurationChangeEvent, IConfigurationValue } from '../../../../../../../platform/configuration/common/configuration.js';
 import { IDialogService } from '../../../../../../../platform/dialogs/common/dialogs.js';
 import { TestDialogService } from '../../../../../../../platform/dialogs/test/common/testDialogService.js';
 import { IHoverService } from '../../../../../../../platform/hover/browser/hover.js';
@@ -45,6 +45,10 @@ import { ISessionHost } from '../../../../../../services/sessions/browser/sessio
 
 const POLICY_DESCRIPTION = '$(briefcase) Disabled by your organization';
 const POLICY_HOVER = 'Your organization doesn\'t allow this permission level. Contact your administrator.';
+
+function sandboxToggle(picker: PermissionPicker) {
+	return picker.getActionListItems(() => true).find(item => item.standaloneToggle)?.standaloneToggle;
+}
 
 suite('Copilot PermissionPicker', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -401,7 +405,7 @@ suite('Copilot PermissionPicker', () => {
 				allowBypass = bypass;
 				for (const configured of [AgentSandboxEnabledValue.Off, AgentSandboxEnabledValue.On]) {
 					await configurationService.setUserConfiguration(sandboxSettingId, configured);
-					const toggle = picker['_getSandboxStandaloneToggle']()!;
+					const toggle = sandboxToggle(picker)!;
 					const initiallyChecked = toggle.checked;
 					writes.length = 0;
 					toggle.onChange(false);
@@ -421,26 +425,30 @@ suite('Copilot PermissionPicker', () => {
 
 		managedSandboxEnforced.set(false, undefined);
 		sandboxEnabled.set(false, undefined);
-		assert.strictEqual(picker['_getSandboxStandaloneToggle']()!.checked, false);
+		assert.strictEqual(sandboxToggle(picker)!.checked, false);
 		sandboxEnabled.set(true, undefined);
 		await configurationService.setUserConfiguration(sandboxSettingId, AgentSandboxEnabledValue.Off);
-		assert.strictEqual(picker['_getSandboxStandaloneToggle']()!.checked, true);
+		assert.strictEqual(sandboxToggle(picker)!.checked, true);
 		sandboxEnabled.set(undefined, undefined);
 
-		const toggle = picker['_getSandboxStandaloneToggle']()!;
+		const toggle = sandboxToggle(picker)!;
 		managedSandboxEnforced.set(true, undefined);
 		allowBypass = false;
 		writes.length = 0;
 		toggle.onChange(false);
-		assert.deepStrictEqual({ writes, disabled: picker['_getSandboxStandaloneToggle']()!.disabled }, { writes: [], disabled: true });
+		assert.deepStrictEqual({ writes, disabled: sandboxToggle(picker)!.disabled }, { writes: [], disabled: true });
 		allowBypass = true;
-		assert.strictEqual(picker['_getSandboxStandaloneToggle']()!.disabled, false);
+		assert.strictEqual(sandboxToggle(picker)!.disabled, false);
 
-		picker['_triggerElement'] = document.createElement('div');
+		picker.render(document.createElement('div'));
 		allowBypass = false;
+		managedSettingsChanged.fire();
 		picker.showPicker();
-		picker['_sandboxDefaultChanged'].trigger(undefined);
-		picker['_sandboxDefaultChanged'].trigger(undefined);
+		const change = new class extends mock<IConfigurationChangeEvent>() {
+			override affectsConfiguration(key: string) { return key === sandboxSettingId; }
+		}();
+		configurationService.onDidChangeConfigurationEmitter.fire(change);
+		configurationService.onDidChangeConfigurationEmitter.fire(change);
 		allowBypass = true;
 		managedSettingsChanged.fire();
 		managedSettingsChanged.fire();
@@ -688,7 +696,7 @@ suite('Copilot PermissionPicker', () => {
 			store.add(toDisposable(() => container.remove()));
 			picker.render(container);
 			picker.showPicker();
-			const toggleTitle = picker['_getSandboxStandaloneToggle']()?.title;
+			const toggleTitle = sandboxToggle(picker)?.title;
 
 			widget!.focus();
 			widget!.focusNext();
@@ -776,7 +784,7 @@ suite('Copilot PermissionPicker', () => {
 		assert.deepStrictEqual({
 			labels: Array.from(trigger.querySelectorAll('.sessions-chat-dropdown-label')).map(element => element.textContent),
 			presentation: picker.presentation,
-			toggleLabel: picker['_getSandboxStandaloneToggle']()?.label,
+			toggleLabel: sandboxToggle(picker)?.label,
 		}, {
 			labels: ['Manual permissions'],
 			presentation: { label: 'Manual permissions', level: ChatPermissionLevel.Default, sandboxed: true },
@@ -786,8 +794,8 @@ suite('Copilot PermissionPicker', () => {
 		assert.deepStrictEqual({
 			labels: Array.from(trigger.querySelectorAll('.sessions-chat-dropdown-label')).map(element => element.textContent),
 			shield: trigger.querySelector('.sessions-chat-sandbox-icon'),
-			toggleDisabled: picker['_getSandboxStandaloneToggle']()?.disabled,
-			requestedOn: picker['_getSandboxStandaloneToggle']()?.checked,
+			toggleDisabled: sandboxToggle(picker)?.disabled,
+			requestedOn: sandboxToggle(picker)?.checked,
 			presentation: picker.presentation,
 		}, {
 			labels: ['Manual permissions'], shield: null, toggleDisabled: false, requestedOn: true,

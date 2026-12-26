@@ -20,12 +20,8 @@ runs:
     - id: inputs
       shell: bash
       run: |
-        # Hash tracked inputs before restoring any generated files.
-        deps=$(git ls-files -s -- '*package.json' '*pnpm-lock.yaml' '*pnpm-workspace.yaml' \
-          '*.npmrc' '*.pnpmfile.mjs' '*.patch' build/npm build/checksums build/lib/electron* \
-          extensions/copilot/script .github/actions/prepare-linux | git hash-object --stdin)
-        echo "key=installed-v1-ubuntu24-$RUNNER_ARCH-$(node -v)-$deps" >> "$GITHUB_OUTPUT"
-        npm install -g "$(node -p 'require("./package.json").packageManager')"
+        deps=$(node build/ci/installKey.ts)
+        echo "key=installed-v1-ubuntu24-$RUNNER_ARCH-$deps" >> "$GITHUB_OUTPUT"
     - id: installed
       if: inputs.artifact != 'true'
       uses: actions/cache/restore@v4
@@ -33,6 +29,9 @@ runs:
         lookup-only: ${{ inputs.prepare }}
         key: ${{ steps.inputs.outputs.key }}
         path: .build/installed.tar
+    - if: inputs.prepare != 'true' || steps.installed.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm install -g "$(node -p 'require("./package.json").packageManager')"
     - if: inputs.artifact == 'true'
       uses: actions/download-artifact@v4
       with:

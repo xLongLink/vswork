@@ -938,24 +938,14 @@ suite('AgentHostGitStateService', () => {
 		});
 		const overlapping = addChats('overlapping');
 		const forced = addChats('forced');
-		// Reading Git takes a while, so the chats' refreshes overlap. Each refresh resolves once its read published, without waiting out the cooldown that follows.
-		const realTimeout = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
-		const read = new DeferredPromise<ISessionGitState | undefined>();
-		h.setGitResultPromise(read.p);
-
-		const refreshes = overlapping.map(chat => h.service.refreshSessionGitState(chat));
-		await realTimeout(50);
-		await read.complete({ branchName: 'feature', baseBranchName: 'main' });
-		await realTimeout(50);
-		const sharedReads = h.gitCalls.length;
-		h.setGitResultPromise(undefined);
+		// Resolve every base branch in the same microtask batch so even an immediate Git read overlaps.
+		h.stateStore.readBaseBranchWithoutImport = async () => undefined;
 		h.setGitResult({ branchName: 'feature', baseBranchName: 'main' });
-		refreshes.push(...forced.map(chat => h.service.refreshSessionGitState(chat, undefined, { force: true })));
-		await realTimeout(50);
-		const forcedReads = h.gitCalls.length - sharedReads;
-
-		await Promise.all(refreshes);
-		assert.deepStrictEqual({ sharedReads, forcedReads }, { sharedReads: 1, forcedReads: 1 });
+		await Promise.all([
+			...overlapping.map(chat => h.service.refreshSessionGitState(chat)),
+			...forced.map(chat => h.service.refreshSessionGitState(chat, undefined, { force: true })),
+		]);
+		assert.deepStrictEqual(h.gitCalls, ['file:///shared', 'file:///shared']);
 	});
 
 	/**

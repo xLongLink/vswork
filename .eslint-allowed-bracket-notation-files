@@ -3,8 +3,6 @@
 
 extensions/copilot/src/extension/inlineChat/node/rendererVisualization.ts
 src/vs/platform/agentHost/test/electron-browser/agentHostProtocolClient.test.ts
-src/vs/platform/agentHost/test/node/agentHostSessionTitleController.test.ts
-src/vs/platform/agentHost/test/node/agentSideEffects.test.ts
 src/vs/platform/agentHost/test/node/claudeAgent.test.ts
 src/vs/platform/agentHost/test/node/codex/codexCreateChat.test.ts
 src/vs/platform/agentHost/test/node/codex/codexModelRefresh.test.ts
@@ -17,7 +15,5 @@ src/vs/sessions/test/browser/chatGroupsView.test.ts
 src/vs/workbench/contrib/chat/test/browser/agentSessions/agentHostChatInputPicker.test.ts
 src/vs/workbench/contrib/chat/test/browser/voiceClient/voiceSessionController.test.ts
 src/vs/workbench/contrib/chat/test/browser/widget/input/chatModelConfigurationStore.test.ts
-src/vs/workbench/contrib/remoteTunnel/test/electron-browser/remoteTunnel.contribution.test.ts
-src/vs/workbench/contrib/sessions/providers/copilotChatSessions/test/browser/permissionPicker.test.ts
 src/vs/workbench/contrib/terminal/test/browser/terminalInstance.test.ts
 src/vs/workbench/services/accounts/test/browser/defaultAccount.test.ts
