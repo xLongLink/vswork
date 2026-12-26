@@ -7,8 +7,8 @@ import fs from 'fs';
 import path from 'path';
 import { computePnpmStoreBaseCacheKey, computePnpmStoreCacheKey } from './cacheKeys.ts';
 
-// Writes the files of the pnpm store cache key (see restore-pnpm-store.yml, and
-// .github/actions/restore-pnpm-store in GitHub Actions): `.build/pnpmstorebase`, for the platform of the
+// Writes the files of the pnpm store cache key (see restore-pnpm-store.yml):
+// `.build/pnpmstorebase`, for the platform of the
 // job (the arguments, and the platform and architecture that pnpm installs the optional dependencies
 // of), and `.build/pnpmstorelockfiles`, for the lockfiles.
 //
