@@ -6,7 +6,7 @@ import path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
 import { isCloudSandbox } from './cloudSandbox.ts';
-import { checkPackageManager, getPinnedPnpmVersion } from '../lib/pnpm.ts';
+import { checkPackageManager, getMinimumNodeVersion, getPinnedPnpmVersion, isSupportedNodeVersion } from '../lib/pnpm.ts';
 import { getNodeGypHeadersDirectory, installNodeGypHeaders } from './nodeGypHeaders.ts';
 import { headerOverlayDir, readNativeBuildConfig } from './pnpm/nativeBuildEnv.ts';
 
@@ -16,36 +16,16 @@ if (!process.env.npm_config_node_gyp) {
 	throw new Error();
 }
 
+const root = path.join(import.meta.dirname, '..', '..');
 if (!process.env['VSCODE_SKIP_NODE_VERSION_CHECK']) {
-	// Get the running Node.js version
-	const nodeVersion = /^(\d+)\.(\d+)\.(\d+)/.exec(process.versions.node);
-	const majorNodeVersion = parseInt(nodeVersion![1]);
-	const minorNodeVersion = parseInt(nodeVersion![2]);
-	const patchNodeVersion = parseInt(nodeVersion![3]);
-
-	// Get the required Node.js version from .nvmrc
-	const nvmrcPath = path.join(import.meta.dirname, '..', '..', '.nvmrc');
-	const requiredVersion = fs.readFileSync(nvmrcPath, 'utf8').trim();
-	const requiredVersionMatch = /^(\d+)\.(\d+)\.(\d+)/.exec(requiredVersion);
-
-	if (!requiredVersionMatch) {
-		console.error('\x1b[1;31m*** Unable to parse required Node.js version from .nvmrc\x1b[0;0m');
-		throw new Error();
-	}
-
-	const requiredMajor = parseInt(requiredVersionMatch[1]);
-	const requiredMinor = parseInt(requiredVersionMatch[2]);
-	const requiredPatch = parseInt(requiredVersionMatch[3]);
-
-	if (majorNodeVersion !== requiredMajor ||
-		minorNodeVersion < requiredMinor ||
-		(minorNodeVersion === requiredMinor && patchNodeVersion < requiredPatch)) {
-		console.error(`\x1b[1;31m*** Please use Node.js v${requiredVersion} or newer with the same major version (${requiredMajor}) as specified in .nvmrc. Currently using v${process.versions.node}.\x1b[0;0m`);
+	const requiredVersion = getMinimumNodeVersion(root);
+	if (!isSupportedNodeVersion(process.versions.node, requiredVersion)) {
+		console.error(`\x1b[1;31m*** Please use Node.js v${requiredVersion} or newer with the same major version as specified in package.json (engines.node). Currently using v${process.versions.node}.\x1b[0;0m`);
 		throw new Error();
 	}
 }
 
-const packageManagerError = checkPackageManager(process.env.npm_config_user_agent, getPinnedPnpmVersion(path.join(import.meta.dirname, '..', '..')), process.env.pnpm_config_pm_on_fail);
+const packageManagerError = checkPackageManager(process.env.npm_config_user_agent, getPinnedPnpmVersion(root), process.env.pnpm_config_pm_on_fail);
 if (packageManagerError) {
 	for (const line of packageManagerError.split('\n')) {
 		console.error(`\x1b[1;31m*** ${line}\x1b[0;0m`);

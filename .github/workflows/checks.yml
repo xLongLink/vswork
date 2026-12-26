@@ -10,7 +10,6 @@ on:
       - '**/pnpm-lock.yaml'
       - '**/pnpm-workspace.yaml'
       - '**/.pnpmfile.mjs'
-      - '.nvmrc'
       - 'build/npm/**'
       - 'build/checksums/**'
       - 'build/next/**'
@@ -55,7 +54,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: package.json
       - name: Classify changes
         id: scope
         if: env.BASE_SHA != ''
@@ -229,7 +228,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: package.json
       - run: |
           npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
