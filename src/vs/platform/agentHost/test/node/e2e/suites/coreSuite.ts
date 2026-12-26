@@ -28,6 +28,7 @@ import { assertRecordedAhpSnapshot } from '../harness/ahpSnapshot.js';
 import { summarizeAnthropicRequest, summarizeResponsesRequest, type IReadableAnthropicRequest } from '../harness/capiWireCodec.js';
 import { fetchSessionWithChat, getActionEnvelope, isActionNotification, defaultChatChannel } from '../../serverIntegrationTestHelpers.js';
 import { providerHostOnlyTest, type IAgentHostE2ETestContext } from './e2eTestContext.js';
+import { ensureWorkspacelessScratchDir } from '../../../../node/workspacelessScratchDir.js';
 import { createTestDirectory, ownCodexProtectedDirectories } from '../harness/testDirectories.js';
 
 export function defineCoreTests(context: IAgentHostE2ETestContext): void {
@@ -107,7 +108,12 @@ export function defineCoreTests(context: IAgentHostE2ETestContext): void {
 			resource: 'https://api.github.com',
 			token: config.githubToken ?? resolveGitHubToken(),
 		}, 30_000);
-		const sessionUri = URI.from({ scheme: config.scheme, path: `/${generateUuid()}` }).toString();
+		const sessionId = generateUuid();
+		if (!workingDirectories.length && context.isLinux && config.provider === 'codex') {
+			const scratch = await ensureWorkspacelessScratchDir(URI.file(context.homeDir), sessionId);
+			ownCodexProtectedDirectories(scratch.fsPath, config.provider, context.isLinux);
+		}
+		const sessionUri = URI.from({ scheme: config.scheme, path: `/${sessionId}` }).toString();
 		await context.client.call('createSession', {
 			channel: sessionUri,
 			provider: config.provider,

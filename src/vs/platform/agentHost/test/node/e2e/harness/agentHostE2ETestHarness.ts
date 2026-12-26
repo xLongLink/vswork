@@ -1070,6 +1070,10 @@ export class AgentHostE2EServerLease {
 		this._startOptions = { ...this._startOptions, ...this._createDataDirectories() };
 	}
 
+	get homeDir(): string {
+		return this._startOptions.homeDir;
+	}
+
 	get observedModelRequestBodies(): readonly string[] {
 		return this._server?.capiReplay?.observedModelRequestBodies ?? [];
 	}
