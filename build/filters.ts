@@ -3,9 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { readFileSync } from 'fs';
-import { join } from 'path';
-
 /**
  * Hygiene works by creating cascading subsets of all our files and
  * passing them through a sequence of checks. Here are the current subsets,
@@ -242,15 +239,29 @@ export const tsFormattingFilter = Object.freeze<string[]>([
 
 ]);
 
+export const lintExcludedSources = [
+	// Test inputs, including deliberately invalid programs.
+	'**/fixtures/**',
+	'extensions/**/colorize-fixtures/**',
+	'extensions/{css,html}-language-features/server/**/pathCompletionFixtures/**',
+	'extensions/typescript-language-features/test-workspace/**',
+	'extensions/vscode-api-tests/testWorkspace/**',
+	// Generated sources and vendored libraries.
+	'extensions/html-language-features/server/lib/jquery.d.ts',
+	'extensions/terminal-suggest/src/completions/{upstream/**,index.d.ts}',
+	'extensions/terminal-suggest/src/shell/{fish,zsh}BuiltinsCache.ts',
+	'src/vs/base/browser/dompurify/dompurify.{js,d.ts}',
+	'src/vs/base/common/marked/marked.{js,d.ts}',
+	'src/vs/base/common/semver/semver.{js,d.ts}',
+	'src/vs/base/common/{lit-html,signals-core}/**',
+	'src/vs/workbench/contrib/debug/common/debugProtocol.d.ts',
+	'src/vs/base/test/common/filters.perf.data.js',
+	'test/unit/assert.js',
+];
+
 export const lintFilter = Object.freeze<string[]>([
-	'**/*.{js,cjs,mjs}',
-	'**/*.{ts,tsx,mts,cts}',
-	'.eslint-plugin-local/**/*.ts',
-	...readFileSync(join(import.meta.dirname, '..', '.eslint-ignore'))
-		.toString()
-		.split(/\r\n|\n/)
-		.filter(line => line && !line.startsWith('#'))
-		.map(line => line.startsWith('!') ? line.slice(1) : `!${line}`)
+	'**/*.{js,cjs,mjs,ts,tsx,mts,cts}',
+	...lintExcludedSources.map(pattern => '!' + pattern),
 ]);
 
 export const stylelintFilter = Object.freeze<string[]>([
