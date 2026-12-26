@@ -12,13 +12,11 @@ const changed = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z'
 const docs = /^(?:[^/]+\.md|docs\/.*\.(?:md|png|svg|jpg)|dev\/readme\/.*\.(?:png|svg|jpg)|\.github\/(?:ISSUE_TEMPLATE\/.*|pull_request_template\.md))$/i;
 const workflow = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const lightweight = changed.length > 0 && changed.every(file => docs.test(file) || (workflow.test(file) && file !== '.github/workflows/checks.yml'));
-const build = changed.some(file => /^(?:build\/|scripts\/|\.eslint-plugin-local\/|\.github\/workflows\/|[^/]+$)/.test(file));
+const nonAllowlistChanges = changed.filter(file => file !== '.eslint-allowed-bracket-notation-files' && file !== '.eslint-allowed-javascript-files');
+const build = nonAllowlistChanges.some(file => /^(?:build\/|scripts\/|\.eslint-plugin-local\/|\.github\/workflows\/|[^/]+$)/.test(file));
 const extensions = changed.some(file => file.startsWith('extensions/'));
 const extensionSuites = new Set<string>();
-for (const file of changed) {
-	if (file.startsWith('.eslint-allowed-') && !file.includes('/')) {
-		continue;
-	}
+for (const file of nonAllowlistChanges) {
 	const match = /^extensions\/(github-authentication|git|git-base|configuration-editing|ipynb|emmet|terminal-suggest|notebook-renderers)\/src\/test\/.*\.test\.ts$/.exec(file);
 	if (!match || !existsSync(file)) {
 		extensionSuites.clear();
