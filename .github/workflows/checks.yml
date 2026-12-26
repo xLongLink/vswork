@@ -34,6 +34,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev xvfb xauth
+          # Allow Electron's Chromium sandbox to create a user namespace on Ubuntu 24.04.
+          if [[ $(sysctl -n kernel.apparmor_restrict_unprivileged_userns) == 1 ]]; then
+            sudo apparmor_parser -r <<EOF
+          abi <abi/4.0>,
+          profile vswork-tests "$GITHUB_WORKSPACE/.build/electron/work" flags=(unconfined) {
+            userns,
+          }
+          EOF
+          fi
           npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
           pnpm install --frozen-lockfile

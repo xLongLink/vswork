@@ -34,6 +34,8 @@ else
 fi
 
 pnpm run gulp transpile-client-esbuild
+bash build/artcraft/install.sh .
+unset GIT_ASKPASS SSH_ASKPASS
 for list in "${unit[1]:-}" "${integration[1]:-}"; do
 	[[ -n $list ]] || continue
 	while IFS= read -r file; do
