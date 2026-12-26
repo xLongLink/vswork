@@ -12,7 +12,7 @@ import { TurnState } from '../../../../common/state/sessionState.js';
 import { createRealSession, dispatchTurn, driveTurnToCompletion, getMarkdownResponseText } from '../harness/agentHostE2ETestHarness.js';
 import { fetchSessionWithChat, getActionEnvelope, isActionNotification, defaultChatChannel } from '../../serverIntegrationTestHelpers.js';
 import type { IAgentHostE2ETestContext } from './e2eTestContext.js';
-import { createTestDirectory } from '../harness/testDirectories.js';
+import { createTestDirectory, ownCodexProtectedDirectories } from '../harness/testDirectories.js';
 
 const RECORD = process.env['AGENT_HOST_REPLAY_RECORD'] === '1' || process.env['AGENT_HOST_UPDATE_SNAPSHOTS'] === '1';
 
@@ -35,6 +35,7 @@ export function defineProviderErrorTests(context: IAgentHostE2ETestContext): voi
 			this.timeout(180_000);
 			const workspace = createTestDirectory(join(tmpdir(), 'ahp-provider-error-'));
 			context.tempDirs.push(workspace);
+			ownCodexProtectedDirectories(workspace, context.config.provider, context.isLinux);
 			const session = await createRealSession(context.client, context.config, `provider-error-${status}-${context.config.provider}`, context.createdSessions, URI.file(workspace));
 			await driveTurnToCompletion(context.client, session, 'before-error', 'Reply exactly "READY".', 1);
 			const message = `Injected E2E ${name} failure.`;
