@@ -24,7 +24,7 @@ import { AUTOMATION_CATALOG_URI, MessageKind, ROOT_STATE_URI, type AutomationRun
 import { resolveGitHubToken } from '../harness/agentHostE2ETestHarness.js';
 import { fetchSessionWithChat, getActionEnvelope, isActionNotification } from '../../serverIntegrationTestHelpers.js';
 import { conformanceTest, type IAgentHostE2ETestContext } from './e2eTestContext.js';
-import { createTestDirectory } from '../harness/testDirectories.js';
+import { createTestDirectory, ownCodexProtectedDirectories } from '../harness/testDirectories.js';
 
 const AUTOMATIONS_DISABLED_MESSAGE = 'Automations are disabled.';
 /** Mirrors the host's advertised `runHistoryLimit`. */
@@ -376,6 +376,7 @@ export function defineAutomationsTests(context: IAgentHostE2ETestContext): void 
 		await subscribeCatalog();
 		const workspace = createTestDirectory(join(tmpdir(), 'ahp-automation-lifecycle-'));
 		context.tempDirs.push(workspace);
+		ownCodexProtectedDirectories(workspace, provider, context.isLinux);
 		const resource = automationResource(prefix);
 		const definition: AutomationDefinition = {
 			...buildDefinition(prefix),

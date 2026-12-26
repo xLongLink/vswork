@@ -1307,12 +1307,14 @@ suite('Sessions - View Menu', () => {
 			list.setItemCollapsed({ section: SessionInboxSection.Acknowledged }, !acknowledgedExpanded);
 			list.setSelectedItems(unrelatedSelection ? [{ session: other.resource }, { session: existingAcknowledged.resource }] : [{ session: session.resource }]);
 			const button = await retry(async () => {
-				assert.ok(list.setFocusedItem({ session: source === 'toolbar click' ? existingAcknowledged.resource : session.resource }));
+				mainWindow.focus();
 				list.focus();
+				assert.ok(list.setFocusedItem({ session: source === 'toolbar click' ? existingAcknowledged.resource : session.resource }));
 				const row = list.getItemRow({ session: session.resource })!;
 				const action = row.querySelector<HTMLElement>('.session-title-toolbar [aria-label^="Acknowledge"]');
 				assert.ok(action);
 				if (source !== 'toolbar click') {
+					assert.ok(row.closest('.monaco-list:focus-within'));
 					assert.ok(action.checkVisibility());
 					action.focus();
 					assert.strictEqual(getActiveElement(), action);
