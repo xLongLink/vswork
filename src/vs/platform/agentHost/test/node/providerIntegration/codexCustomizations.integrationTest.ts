@@ -24,6 +24,7 @@ import { customizationId, CustomizationType, MessageKind, ROOT_STATE_URI, type C
 import { fetchSessionWithChat, getActionEnvelope, isActionNotification, type IServerHandle, startRealServer, stopServer, TestProtocolClient, defaultChatChannel } from '../serverIntegrationTestHelpers.js';
 import { CODEX_SDK_ROOT } from '../e2e/providers/codexTestConfiguration.js';
 import { driveTurnToCompletion } from '../e2e/harness/agentHostE2ETestHarness.js';
+import { ownCodexProtectedDirectories } from '../e2e/harness/testDirectories.js';
 
 const AGENT_MARKER = 'CODEX_CUSTOM_AGENT_INSTRUCTION_MARKER';
 const WORKSPACE_AGENT_MARKER = 'CODEX_WORKSPACE_AGENT_INSTRUCTION_MARKER';
@@ -185,6 +186,7 @@ suite('Agent Host Provider Integration — Codex Customizations', function () {
 		const workspaceDir = await mkdtemp(join(tmpdir(), 'codex-customizations-workspace-'));
 		const pluginDir = await mkdtemp(join(tmpdir(), 'codex-customizations-plugin-'));
 		tempDirs.push(workspaceDir, pluginDir);
+		ownCodexProtectedDirectories(workspaceDir, 'codex', process.platform === 'linux');
 
 		const agentFile = join(pluginDir, 'agents', 'reviewer.agent.md');
 		const skillFile = join(pluginDir, 'skills', 'customization-skill', 'SKILL.md');
@@ -488,6 +490,8 @@ suite('Agent Host Provider Integration — Codex Customizations', function () {
 		}]);
 
 		const turnId = 'turn-codex-workspace-agent';
+		const prompt = 'Reply with exactly CODEX_WORKSPACE_AGENT_OK.';
+		const requestOffset = server.mockLlm?.getRequests?.().length ?? 0;
 		client.dispatch({
 			channel: defaultChatChannel(sessionUri),
 			clientSeq: 1,
@@ -496,7 +500,7 @@ suite('Agent Host Provider Integration — Codex Customizations', function () {
 				turnId,
 				startedAt: '2026-08-13T00:00:00.000Z',
 				message: {
-					text: 'Reply with exactly CODEX_WORKSPACE_AGENT_OK.',
+					text: prompt,
 					origin: { kind: MessageKind.User },
 					agent: { uri: agentUri },
 				},
@@ -510,8 +514,9 @@ suite('Agent Host Provider Integration — Codex Customizations', function () {
 		);
 
 		const requests = (server.mockLlm?.getRequests?.() ?? []) as readonly ICapturedRequest[];
-		const responsesRequest = [...requests].reverse().find(request => request.path.includes('/responses'));
-		assert.ok(responsesRequest, `expected a Codex /responses request; got paths: ${requests.map(request => request.path).join(', ')}`);
+		const responsesRequest = requests.slice(requestOffset).find(request =>
+			request.path.includes('/responses') && JSON.stringify(request.body).includes(prompt));
+		assert.ok(responsesRequest, 'expected a Codex /responses request for the workspace-agent turn');
 		assert.ok(developerInputText(responsesRequest.body).includes(WORKSPACE_AGENT_MARKER), 'selected workspace-agent instructions must reach the Codex developer message');
 	});
 

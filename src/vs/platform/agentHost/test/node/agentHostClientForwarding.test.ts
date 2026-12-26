@@ -298,6 +298,7 @@ suite('AgentHostClientForwarding', () => {
 			HOME: folder,
 			XDG_CONFIG_HOME: join(folder, '.config'),
 			GIT_CONFIG_NOSYSTEM: '1',
+			GIT_ASKPASS: '',
 			GIT_TERMINAL_PROMPT: '0',
 			GIT_CONFIG_COUNT: '1',
 			GIT_CONFIG_KEY_0: 'core.autocrlf',
@@ -361,12 +362,13 @@ suite('AgentHostClientForwarding', () => {
 			});
 			socket.write(data);
 		});
-		const run = (command: string, args: readonly string[], input = '') => new Promise<string>((resolve, reject) => {
+		const run = (command: string, args: readonly string[], input?: string) => new Promise<string>((resolve, reject) => {
 			const child = spawn(command, args, { env: environment, cwd: folder });
 			let output = '';
 			child.stdout.on('data', data => output += data.toString());
 			child.once('error', reject);
 			child.once('close', () => resolve(output));
+			child.stdin.once('error', reject);
 			child.stdin.end(input);
 		});
 		// SSH_AGENTC_REQUEST_IDENTITIES
@@ -530,7 +532,7 @@ suite('AgentHostClientForwarding', () => {
 
 	test('reports why the client could not connect to its agent or answer a Git credential request, with fixed values only', async () => {
 		const folder = await mkdtemp(join(tmpdir(), 'vscode-ah-fwd-test-'));
-		const environment: NodeJS.ProcessEnv = { ...process.env, [AgentHostClientForwardingEnvVar]: '1', HOME: folder, XDG_CONFIG_HOME: join(folder, '.config'), GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0' };
+		const environment: NodeJS.ProcessEnv = { ...process.env, [AgentHostClientForwardingEnvVar]: '1', HOME: folder, XDG_CONFIG_HOME: join(folder, '.config'), GIT_CONFIG_NOSYSTEM: '1', GIT_ASKPASS: '', GIT_TERMINAL_PROMPT: '0' };
 		delete environment.SSH_AUTH_SOCK;
 		delete environment.GIT_CONFIG_GLOBAL;
 		const stateManager = store.add(new AgentHostStateManager(new NullLogService()));
