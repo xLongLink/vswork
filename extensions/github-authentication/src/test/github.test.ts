@@ -18,92 +18,6 @@ import { createTestExtensionContext } from './testExtensionContext';
 import { TestMemento } from './testMemento';
 import { holdNextRead, holdNextWrite, rewriteSameValue, spyOnWrites, TestSecretStorage } from './testSecretStorage';
 
-interface TestGitHubAuthenticationProvider {
-	readonly _keychain: {
-		getToken(): Promise<string>;
-		deleteToken(): Promise<void>;
-	};
-	readonly _githubServer: {
-		getFallbackBaseUri(): vscode.Uri;
-		getUserInfo(token: string): Promise<{ id: string; accountName: string; avatarUrl: string | undefined }>;
-	};
-	readonly _logger: {
-		error(message: string): void;
-		info(message: string): void;
-		trace(message: string): void;
-	};
-	readSessions(): Promise<vscode.AuthenticationSession[]>;
-	storeSessions(sessions: vscode.AuthenticationSession[]): Promise<void>;
-}
-
-suite('GitHub session persistence', () => {
-	test('does not loop when Codespaces secret storage drops hydrated account data', async () => {
-		const storedSessions = JSON.stringify([{
-			id: 'session-id',
-			scopes: ['repo'],
-			accessToken: 'access-token'
-		}]);
-		let userInfoRequests = 0;
-		let secretWrites = 0;
-		const secretChangeReads: Promise<vscode.AuthenticationSession[]>[] = [];
-
-		const provider: TestGitHubAuthenticationProvider = Object.assign(Object.create(GitHubSessionEngine.prototype), {
-			_keychain: {
-				getToken: async () => storedSessions,
-				deleteToken: async () => { }
-			},
-			_githubServer: {
-				getFallbackBaseUri: () => vscode.Uri.parse('https://github.com'),
-				getUserInfo: async _token => {
-					userInfoRequests++;
-					return {
-						id: 'account-id',
-						accountName: 'octocat',
-						avatarUrl: 'https://avatars.githubusercontent.com/u/1'
-					};
-				}
-			},
-			_logger: {
-				error: _message => { },
-				info: _message => { },
-				trace: _message => { }
-			},
-			readSessions: GitHubSessionEngine.prototype['readSessions'],
-			storeSessions: async _sessions => {
-				secretWrites++;
-				// Browser secret storage fires a change event for every write. The Codespaces
-				// provider then exposes the original accountless session on the next read.
-				if (secretWrites === 1) {
-					secretChangeReads.push(provider.readSessions());
-				}
-			}
-		} satisfies TestGitHubAuthenticationProvider);
-
-		const sessions = await provider.readSessions();
-		await Promise.all(secretChangeReads);
-
-		assert.deepStrictEqual({
-			authorizationServer: sessions[0].authorizationServer?.toString(),
-			account: {
-				id: sessions[0].account.id,
-				label: sessions[0].account.label,
-				icon: sessions[0].account.icon?.toString()
-			},
-			userInfoRequests,
-			secretWrites
-		}, {
-			authorizationServer: 'https://github.com/login/oauth',
-			account: {
-				id: 'account-id',
-				label: 'octocat',
-				icon: 'https://avatars.githubusercontent.com/u/1'
-			},
-			userInfoRequests: 1,
-			secretWrites: 0
-		});
-	});
-});
-
 /**
  * The sessions brokered through Microsoft, which only ever live in this process: rebuilding them in
  * a window that never had them, renewing them when their token runs out, and letting go of them.
@@ -1202,7 +1116,7 @@ function registerMicrosoftBrokeredSessionTests(type: AuthProviderType, baseUri: 
 			sinon.restore();
 		});
 
-		function openWindow(globalState = new TestMemento()): IWindow {
+		function openWindow(globalState = new TestMemento(), getUserInfo?: IGitHubServer['getUserInfo']): IWindow {
 			const uriHandler = new UriEventHandler();
 			const engine = new GitHubSessionEngine(
 				createTestExtensionContext(disposables, secrets, globalState),
@@ -1210,10 +1124,11 @@ function registerMicrosoftBrokeredSessionTests(type: AuthProviderType, baseUri: 
 				type === AuthProviderType.githubEnterprise ? baseUri : undefined,
 				SERVICE_ID);
 			disposables.push(uriHandler, engine);
-			const server: IProviderState['_githubServer'] = {
+			const server = {
+				getUserInfo,
 				getFallbackBaseUri: () => baseUri,
 				loginWithMicrosoft: async () => { throw new Error('No interactive sign in is expected.'); },
-				renewWithMicrosoft: async renewal => {
+				renewWithMicrosoft: async (renewal: IEntraRenewal) => {
 					window.renewals.push(renewal);
 					return { token: `gho_${window.renewals.length}`, expiresAfter: 3_600_000, account: GITHUB_ACCOUNT, scopes: renewal.scopes ?? SCOPES, authorizationServer: vscode.Uri.parse(authorizationServer) };
 				},
@@ -1238,6 +1153,22 @@ function registerMicrosoftBrokeredSessionTests(type: AuthProviderType, baseUri: 
 			}));
 			return window;
 		}
+
+		test('hydrates an accountless Codespaces session without writing it back to secret storage', async () => {
+			await secrets.store(SERVICE_ID, JSON.stringify([{ id: 'session-id', scopes: ['repo'], accessToken: 'access-token' }]));
+			const writes = spyOnWrites(secrets);
+			const avatarUrl = 'https://avatars.githubusercontent.com/u/1';
+			const getUserInfo = sinon.stub().resolves({ ...GITHUB_ACCOUNT, avatarUrl });
+			const { engine } = openWindow(undefined, getUserInfo);
+			const [session] = await engine.getCachedSessions();
+
+			sinon.assert.calledOnceWithExactly(getUserInfo, 'access-token');
+			assert.strictEqual(session.authorizationServer?.toString(), authorizationServer);
+			assert.strictEqual(session.account.id, GITHUB_ACCOUNT.id);
+			assert.strictEqual(session.account.label, GITHUB_ACCOUNT_LABEL);
+			assert.strictEqual(session.account.icon?.toString(), avatarUrl);
+			assert.deepStrictEqual(writes(), []);
+		});
 
 		/** Lets a window finish reacting to a change another window made to the shared storage. */
 		function settle(): Promise<void> {
