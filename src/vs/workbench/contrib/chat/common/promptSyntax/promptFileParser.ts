@@ -537,17 +537,17 @@ export class PromptBody {
 					if (isInsideInlineCode(match.index)) {
 						continue; // skip matches inside inline code
 					}
-					const contentMatch = match.groups?.['filePath'] || match.groups?.['toolName'];
+					const contentMatch = match.groups?.filePath || match.groups?.toolName;
 					if (!contentMatch) {
 						continue;
 					}
 					const startOffset = match.index + fullMatch.length - contentMatch.length;
 					const endOffset = match.index + fullMatch.length;
 					const range = new Range(i + 1, startOffset + 1, i + 1, endOffset + 1);
-					if (match.groups?.['filePath']) {
-						fileReferences.push({ content: match.groups?.['filePath'], range, isMarkdownLink: false });
-					} else if (match.groups?.['toolName']) {
-						variableReferences.push({ name: match.groups?.['toolName'], range, offset: lineStartOffset + match.index, fullLength: fullMatch.length });
+					if (match.groups?.filePath) {
+						fileReferences.push({ content: match.groups?.filePath, range, isMarkdownLink: false });
+					} else if (match.groups?.toolName) {
+						variableReferences.push({ name: match.groups?.toolName, range, offset: lineStartOffset + match.index, fullLength: fullMatch.length });
 					}
 				}
 				for (const match of line.matchAll(/\{\{(?<placeholder>[a-zA-Z][a-zA-Z0-9]*)\}\}/g)) {

@@ -134,20 +134,20 @@ export class TelemetryData {
 		const envService = accessor.get(IEnvService);
 		const editorAndPluginInfo = accessor.get(ICompletionsEditorAndPluginInfo);
 
-		this.properties['editor_version'] = formatNameAndVersion(editorAndPluginInfo.getEditorInfo());
-		this.properties['editor_plugin_version'] = formatNameAndVersion(
+		this.properties.editor_version = formatNameAndVersion(editorAndPluginInfo.getEditorInfo());
+		this.properties.editor_plugin_version = formatNameAndVersion(
 			editorAndPluginInfo.getEditorPluginInfo()
 		);
-		this.properties['client_machineid'] = envService.machineId;
-		this.properties['client_sessionid'] = envService.sessionId;
-		this.properties['copilot_version'] = `copilot/${BuildInfo.getVersion()}`;
+		this.properties.client_machineid = envService.machineId;
+		this.properties.client_sessionid = envService.sessionId;
+		this.properties.copilot_version = `copilot/${BuildInfo.getVersion()}`;
 		if (typeof process !== 'undefined') {
-			this.properties['runtime_version'] = `node/${process.versions.node}`;
+			this.properties.runtime_version = `node/${process.versions.node}`;
 		}
 
-		this.properties['common_extname'] = editorAndPluginInfo.getEditorPluginInfo().name;
-		this.properties['common_extversion'] = editorAndPluginInfo.getEditorPluginInfo().version;
-		this.properties['common_vscodeversion'] = formatNameAndVersion(editorAndPluginInfo.getEditorInfo());
+		this.properties.common_extname = editorAndPluginInfo.getEditorPluginInfo().name;
+		this.properties.common_extversion = editorAndPluginInfo.getEditorPluginInfo().version;
+		this.properties.common_vscodeversion = formatNameAndVersion(editorAndPluginInfo.getEditorInfo());
 	}
 
 	/**

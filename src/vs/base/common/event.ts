@@ -37,7 +37,7 @@ const _bufferLeakWarnCountThreshold = 100;
 const _bufferLeakWarnTimeThreshold = 60_000; // 1 minute
 
 function _isBufferLeakWarningEnabled(): boolean {
-	return !!env['VSCODE_DEV'];
+	return !!env.VSCODE_DEV;
 }
 
 /**

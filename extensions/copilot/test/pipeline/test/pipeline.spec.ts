@@ -68,7 +68,7 @@ function convertToInputRows(csvEntries: unknown[]): Result<IInputRow, Error>[] {
 				return Result.error(e);
 			}
 		}
-		obj['originalRowIndex'] = index;
+		obj.originalRowIndex = index;
 		return Result.ok(obj as IInputRow);
 	}
 	return csvEntries.map((entry: unknown, index: number) => {

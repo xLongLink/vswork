@@ -305,10 +305,10 @@ suite('ExtHostTreeView', function () {
 	});
 
 	test('duplicate id across siblings is handled gracefully', (done) => {
-		tree['a'] = {
+		tree.a = {
 			'aa': {},
 		};
-		tree['b'] = {
+		tree.b = {
 			'aa': {},
 			'ba': {}
 		};
@@ -465,7 +465,7 @@ suite('ExtHostTreeView', function () {
 	});
 
 	test('refresh an element for label change', function (done) {
-		labels['a'] = 'aa';
+		labels.a = 'aa';
 		store.add(target.onRefresh.event(actuals => {
 			assert.deepStrictEqual(['0/0:a'], Object.keys(actuals));
 			assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:a']), {
@@ -604,26 +604,26 @@ suite('ExtHostTreeView', function () {
 			'jdup1': 'k'
 		};
 
-		labels['c'] = 'a';
-		labels['e'] = 'b';
-		labels['g'] = 'a';
-		labels['i'] = 'h';
-		labels['l'] = 'h';
-		labels['k'] = 'j';
+		labels.c = 'a';
+		labels.e = 'b';
+		labels.g = 'a';
+		labels.i = 'h';
+		labels.l = 'h';
+		labels.k = 'j';
 
-		tree[dupItems['adup1']] = {};
-		tree['d'] = {};
+		tree[dupItems.adup1] = {};
+		tree.d = {};
 
 		const bdup1Tree: { [key: string]: any } = {};
-		bdup1Tree['h'] = {};
-		bdup1Tree[dupItems['hdup1']] = {};
-		bdup1Tree['j'] = {};
-		bdup1Tree[dupItems['jdup1']] = {};
-		bdup1Tree[dupItems['hdup2']] = {};
+		bdup1Tree.h = {};
+		bdup1Tree[dupItems.hdup1] = {};
+		bdup1Tree.j = {};
+		bdup1Tree[dupItems.jdup1] = {};
+		bdup1Tree[dupItems.hdup2] = {};
 
-		tree[dupItems['bdup1']] = bdup1Tree;
-		tree['f'] = {};
-		tree[dupItems['adup2']] = {};
+		tree[dupItems.bdup1] = bdup1Tree;
+		tree.f = {};
+		tree[dupItems.adup2] = {};
 
 		store.add(target.onRefresh.event(() => {
 			testObject.$getChildren('testNodeTreeProvider')

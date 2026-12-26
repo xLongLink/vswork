@@ -70,7 +70,7 @@ class AgentHostTerminalSandboxHost extends Disposable implements ITerminalSandbo
 		this._applicationReadRoots = await getApplicationSandboxReadRoots(this._environmentService.appRoot, this._environmentService.appBundleRoot);
 		const nodeModulesUri = getAppNodeModulesUri();
 		const appRoot = dirname(nodeModulesUri.fsPath);
-		const runAsNode = !!process.versions['electron'];
+		const runAsNode = !!process.versions.electron;
 		const nativeModulesDir = basename(nodeModulesUri.fsPath);
 		const readPaths = this._environmentService.appRoot !== this._environmentService.appBundleRoot ? this._applicationReadRoots.map(root => root.fsPath) : undefined;
 		return { appRoot, execPath: process.execPath, runAsNode, nativeModulesDir, readPaths };

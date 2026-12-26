@@ -103,8 +103,8 @@ export class ChatQuotaService extends Disposable implements IChatQuotaService {
 
 	processQuotaSnapshots(snapshots: QuotaSnapshots): void {
 		const snapshot = this._authService.copilotToken?.isFreeUser
-			? snapshots['chat']
-			: snapshots['premium_models'] ?? snapshots['premium_interactions'];
+			? snapshots.chat
+			: snapshots.premium_models ?? snapshots.premium_interactions;
 		if (!snapshot) {
 			return;
 		}

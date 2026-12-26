@@ -1034,7 +1034,7 @@ suite('CopilotApiService', () => {
 				const url = getUrl(input);
 				if (url.includes('/copilot_internal')) {
 					const headers = init?.headers as Record<string, string>;
-					capturedAuthHeader = headers?.['Authorization'];
+					capturedAuthHeader = headers?.Authorization;
 					return userResponse();
 				}
 				return anthropicResponse([{ type: 'text', text: 'ok' }]);
@@ -1163,7 +1163,7 @@ suite('CopilotApiService', () => {
 			const service = createService(async (input, init) => {
 				const url = getUrl(input);
 				if (url.includes('/copilot_internal')) {
-					const auth = (init?.headers as Record<string, string>)?.['Authorization'] ?? '';
+					const auth = (init?.headers as Record<string, string>)?.Authorization ?? '';
 					authorizationHeaders.push(auth);
 					await new Promise(r => setTimeout(r, 10)); // ensure overlap
 					return userResponse();
@@ -1347,7 +1347,7 @@ suite('CopilotApiService', () => {
 			const headers = captured().init?.headers as Record<string, string>;
 
 			assert.strictEqual(headers['Content-Type'], 'application/json');
-			assert.strictEqual(headers['Authorization'], 'Bearer gh-tok');
+			assert.strictEqual(headers.Authorization, 'Bearer gh-tok');
 			assert.strictEqual(headers['OpenAI-Intent'], 'messages-proxy');
 			assert.strictEqual(headers['X-Interaction-Type'], 'messages-proxy');
 			assert.ok(headers['X-Request-Id'], 'should have a request id');
@@ -1397,7 +1397,7 @@ suite('CopilotApiService', () => {
 
 			assert.strictEqual(headers['X-Custom-Trace'], 'abc-123');
 			assert.strictEqual(headers['X-Session-Id'], 'sess-456');
-			assert.strictEqual(headers['Authorization'], 'Bearer gh-tok', 'standard headers should not be overridden');
+			assert.strictEqual(headers.Authorization, 'Bearer gh-tok', 'standard headers should not be overridden');
 		});
 
 		test('caller-supplied headers cannot override security-sensitive standard headers', async () => {
@@ -1418,7 +1418,7 @@ suite('CopilotApiService', () => {
 			});
 			const headers = captured().init?.headers as Record<string, string>;
 
-			assert.strictEqual(headers['Authorization'], 'Bearer gh-tok');
+			assert.strictEqual(headers.Authorization, 'Bearer gh-tok');
 			assert.strictEqual(headers['Content-Type'], 'application/json');
 			assert.notStrictEqual(headers['X-Request-Id'], 'attacker-id');
 			assert.strictEqual(headers['OpenAI-Intent'], 'messages-proxy');
@@ -2357,7 +2357,7 @@ suite('CopilotApiService', () => {
 				if (url.includes('/copilot_internal')) {
 					return userResponse();
 				}
-				capturedAuthHeader = (init?.headers as Record<string, string>)?.['Authorization'];
+				capturedAuthHeader = (init?.headers as Record<string, string>)?.Authorization;
 				return modelsResponse([]);
 			});
 
@@ -2423,7 +2423,7 @@ suite('CopilotApiService', () => {
 			await service.models('gh-tok', {
 				headers: { 'Authorization': 'Bearer attacker-token' },
 			});
-			assert.strictEqual(capturedHeaders?.['Authorization'], 'Bearer gh-tok');
+			assert.strictEqual(capturedHeaders?.Authorization, 'Bearer gh-tok');
 		});
 
 		test('suppressIntegrationId opt-in controls the Copilot-Integration-Id header', async () => {

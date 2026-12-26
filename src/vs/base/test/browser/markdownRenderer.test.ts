@@ -642,9 +642,9 @@ suite('MarkdownRenderer', () => {
 
 		const anchor = element.querySelector('a')!;
 		assert.ok(anchor);
-		assert.ok(anchor.dataset['href']);
+		assert.ok(anchor.dataset.href);
 
-		const uri = URI.parse(anchor.dataset['href']!);
+		const uri = URI.parse(anchor.dataset.href!);
 
 		const data = <{ script: string; documentUri: URI }>parse(decodeURIComponent(uri.query));
 		assert.ok(data);

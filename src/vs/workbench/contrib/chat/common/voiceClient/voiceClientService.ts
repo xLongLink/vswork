@@ -131,7 +131,7 @@ export function getVoiceToolApprovalCommand(invocation: IChatToolInvocation, inc
 	if (!command && includeParameters) {
 		const state = invocation.state.get();
 		const parameters = state.type === IChatToolInvocation.StateKind.Streaming ? undefined : state.parameters as Record<string, unknown> | undefined;
-		const parameterCommand = parameters?.['command'] ?? parameters?.['input'];
+		const parameterCommand = parameters?.command ?? parameters?.input;
 		command = typeof parameterCommand === 'string' ? parameterCommand : undefined;
 	}
 	return command?.trim() || undefined;

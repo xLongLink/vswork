@@ -2431,7 +2431,7 @@ suite('AgentHostUntitledProvisionalSessionService', () => {
 		// First applyConfigChange: seed an overlay.
 		agentHost.resolveQueue = [{ schema: makeSchema(false), values: { isolation: 'worktree', branch: 'main' } }];
 		await provisional.applyConfigChange(ui, 'copilot', undefined, { isolation: 'worktree' });
-		assert.strictEqual(provisional.getResolvedConfig(ui)?.values?.['isolation'], 'worktree');
+		assert.strictEqual(provisional.getResolvedConfig(ui)?.values?.isolation, 'worktree');
 
 		// Second applyConfigChange: block the re-resolve and assert that the
 		// overlay's `values` reflects the new partial *before* the re-resolve
@@ -2448,8 +2448,8 @@ suite('AgentHostUntitledProvisionalSessionService', () => {
 		await timeout(0);
 
 		const mid = provisional.getResolvedConfig(ui);
-		assert.strictEqual(mid?.values?.['branch'], 'feature/x', 'overlay value updated optimistically');
-		assert.strictEqual(mid?.values?.['isolation'], 'worktree', 'previous overlay values preserved');
+		assert.strictEqual(mid?.values?.branch, 'feature/x', 'overlay value updated optimistically');
+		assert.strictEqual(mid?.values?.isolation, 'worktree', 'previous overlay values preserved');
 
 		blocked.complete({ schema: makeSchema(false), values: { isolation: 'worktree', branch: 'feature/x' } });
 		await promise;
@@ -2477,8 +2477,8 @@ suite('AgentHostUntitledProvisionalSessionService', () => {
 
 		const overlay = provisional.getResolvedConfig(ui);
 		// The `folder` resolve was issued second and should be the final overlay.
-		assert.strictEqual(overlay?.values?.['isolation'], 'folder');
-		assert.strictEqual(overlay?.schema.properties['branch'].readOnly, true);
+		assert.strictEqual(overlay?.values?.isolation, 'folder');
+		assert.strictEqual(overlay?.schema.properties.branch.readOnly, true);
 	});
 
 	test('equals check skips onDidChange when re-resolved config is identical', async () => {
@@ -2781,7 +2781,7 @@ suite('AgentHostUntitledProvisionalSessionService', () => {
 		const after = provisional.getResolvedConfig(ui);
 		assert.deepStrictEqual(after?.schema, before.schema, 'schema unchanged after failed re-resolve');
 		// Optimistic merge still applied for values.
-		assert.strictEqual(after?.values?.['branch'], 'feature/x');
+		assert.strictEqual(after?.values?.branch, 'feature/x');
 	});
 
 	// Yield enough microtasks + a macrotask for the fire-and-forget folder-change
@@ -2815,7 +2815,7 @@ suite('AgentHostUntitledProvisionalSessionService', () => {
 			recreatedWithFreshUri: recreate.session?.toString() !== original.toString(),
 			currentSession: provisional.get(ui)?.toString(),
 			recreatedCwd: recreate.workingDirectories?.[0]?.toString(),
-			recreatedConfig: recreate.config?.['isolation'],
+			recreatedConfig: recreate.config?.isolation,
 		}, {
 			createCount: 2,
 			disposedOld: true,

@@ -85,7 +85,7 @@ suite('Networking test Suite', function () {
 			requestId: 'id',
 		});
 
-		assert.strictEqual(headerBuffer!['Authorization'], 'Bearer abc');
+		assert.strictEqual(headerBuffer!.Authorization, 'Bearer abc');
 	});
 
 	test('omits Authorization header when secretKey is undefined', async function () {

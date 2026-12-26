@@ -443,11 +443,11 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 			const value = args[key];
 			return typeof value === 'string' ? value : '';
 		};
-		const response = args['response'];
+		const response = args.response;
 		if (!response || typeof response !== 'object' || Array.isArray(response)) {
 			return { ok: false, reason: 'unsupported' };
 		}
-		const responseType = (response as Record<string, unknown>)['type'];
+		const responseType = (response as Record<string, unknown>).type;
 		if (responseType !== 'approve' && responseType !== 'reject' && responseType !== 'answer' && responseType !== 'skip') {
 			return { ok: false, reason: 'unsupported' };
 		}
@@ -610,7 +610,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 		if (skip && !carousel.allowSkip) {
 			return { ok: false, reason: 'stale_pending' };
 		}
-		const raw = response['answers'];
+		const raw = response.answers;
 		// Only an absent `answers` means "none". A present non-array is a
 		// malformed call, and coercing it to empty would let a skip succeed while
 		// discarding whatever was actually meant.

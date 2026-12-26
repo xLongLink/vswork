@@ -1610,14 +1610,14 @@ function isSerializedArchivedRun(value: unknown): value is ISerializedArchivedRu
 		return false;
 	}
 	const run = value as Record<string, unknown>;
-	return typeof run['id'] === 'string'
-		&& typeof run['automationId'] === 'string'
-		&& (run['status'] === 'pending' || run['status'] === 'running' || run['status'] === 'completed' || run['status'] === 'failed')
-		&& (run['trigger'] === 'schedule' || run['trigger'] === 'catch_up' || run['trigger'] === 'manual')
-		&& typeof run['startedAt'] === 'string'
-		&& (run['sessionResource'] === undefined || typeof run['sessionResource'] === 'string')
-		&& (run['completedAt'] === undefined || typeof run['completedAt'] === 'string')
-		&& (run['errorMessage'] === undefined || typeof run['errorMessage'] === 'string');
+	return typeof run.id === 'string'
+		&& typeof run.automationId === 'string'
+		&& (run.status === 'pending' || run.status === 'running' || run.status === 'completed' || run.status === 'failed')
+		&& (run.trigger === 'schedule' || run.trigger === 'catch_up' || run.trigger === 'manual')
+		&& typeof run.startedAt === 'string'
+		&& (run.sessionResource === undefined || typeof run.sessionResource === 'string')
+		&& (run.completedAt === undefined || typeof run.completedAt === 'string')
+		&& (run.errorMessage === undefined || typeof run.errorMessage === 'string');
 }
 
 interface IArchiveCleanupIntent {
@@ -1667,14 +1667,14 @@ function parseArchivedRuns(raw: string): ParsedArchivedRuns {
 		return { kind: 'invalid', error: 'archive is not an object' };
 	}
 	const archive = value as Record<string, unknown>;
-	if (typeof archive['version'] === 'number' && archive['version'] > LEGACY_RUN_ARCHIVE_VERSION) {
-		return { kind: 'unsupported', version: archive['version'] };
+	if (typeof archive.version === 'number' && archive.version > LEGACY_RUN_ARCHIVE_VERSION) {
+		return { kind: 'unsupported', version: archive.version };
 	}
-	if (archive['version'] !== LEGACY_RUN_ARCHIVE_VERSION || !Array.isArray(archive['runs'])) {
+	if (archive.version !== LEGACY_RUN_ARCHIVE_VERSION || !Array.isArray(archive.runs)) {
 		return { kind: 'invalid', error: 'archive has an invalid version or runs collection' };
 	}
 	const runs: IAutomationRun[] = [];
-	for (const run of archive['runs']) {
+	for (const run of archive.runs) {
 		if (!isSerializedArchivedRun(run)) {
 			continue;
 		}
@@ -1687,5 +1687,5 @@ function parseArchivedRuns(raw: string): ParsedArchivedRuns {
 			continue;
 		}
 	}
-	return { kind: 'archive', runs, droppedRuns: archive['runs'].length - runs.length };
+	return { kind: 'archive', runs, droppedRuns: archive.runs.length - runs.length };
 }

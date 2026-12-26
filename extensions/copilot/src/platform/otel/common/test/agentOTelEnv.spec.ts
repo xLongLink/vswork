@@ -61,18 +61,18 @@ describe('deriveCopilotCliOTelEnv', () => {
 
 	it('includes capture content var when captureContent is true', () => {
 		const result = deriveCopilotCliOTelEnv(makeConfig({ captureContent: true }), emptyEnv);
-		expect(result['OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT']).toBe('true');
+		expect(result.OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT).toBe('true');
 	});
 
 	it('includes file exporter path when set', () => {
 		const result = deriveCopilotCliOTelEnv(makeConfig({ fileExporterPath: '/tmp/otel.jsonl', exporterType: 'file' }), emptyEnv);
-		expect(result['COPILOT_OTEL_FILE_EXPORTER_PATH']).toBe('/tmp/otel.jsonl');
-		expect(result['COPILOT_OTEL_EXPORTER_TYPE']).toBe('file');
+		expect(result.COPILOT_OTEL_FILE_EXPORTER_PATH).toBe('/tmp/otel.jsonl');
+		expect(result.COPILOT_OTEL_EXPORTER_TYPE).toBe('file');
 	});
 
 	it('does not set exporter type for non-file exporters', () => {
 		const result = deriveCopilotCliOTelEnv(makeConfig({ exporterType: 'otlp-http' }), emptyEnv);
-		expect(result['COPILOT_OTEL_EXPORTER_TYPE']).toBeUndefined();
+		expect(result.COPILOT_OTEL_EXPORTER_TYPE).toBeUndefined();
 	});
 
 	it('does not overwrite existing env vars', () => {
@@ -81,12 +81,12 @@ describe('deriveCopilotCliOTelEnv', () => {
 			OTEL_EXPORTER_OTLP_ENDPOINT: 'http://custom:9999',
 		};
 		const result = deriveCopilotCliOTelEnv(makeConfig(), existingEnv);
-		expect(result['COPILOT_OTEL_ENABLED']).toBeUndefined();
-		expect(result['OTEL_EXPORTER_OTLP_ENDPOINT']).toBeUndefined();
+		expect(result.COPILOT_OTEL_ENABLED).toBeUndefined();
+		expect(result.OTEL_EXPORTER_OTLP_ENDPOINT).toBeUndefined();
 	});
 
 	it('does not include capture content when captureContent is false', () => {
 		const result = deriveCopilotCliOTelEnv(makeConfig({ captureContent: false }), emptyEnv);
-		expect(result['OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT']).toBeUndefined();
+		expect(result.OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT).toBeUndefined();
 	});
 });

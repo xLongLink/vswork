@@ -2111,7 +2111,7 @@ function sideOptions(side: ISideData): Record<string, unknown> {
 	// so a request that *stops* sending effort shows up as an option change.
 	const hasEffort = out['output_config.effort'] !== undefined
 		|| out['reasoning.effort'] !== undefined
-		|| out['reasoning_effort'] !== undefined;
+		|| out.reasoning_effort !== undefined;
 	const hasThinking = Object.keys(out).some(k => k === 'thinking' || k.startsWith('thinking.'));
 	if (!hasEffort && hasThinking) {
 		out['output_config.effort'] = localize('chatDebug.cache.effortNotSent', "(not sent \u2014 provider default)");

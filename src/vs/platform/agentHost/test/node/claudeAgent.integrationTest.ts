@@ -450,8 +450,8 @@ class ProxyRoundTripSdkService implements IClaudeAgentSdkService {
 		this.capturedStartupOptions.push(params.options);
 		const settings = params.options.settings;
 		const settingsEnv = (settings && typeof settings === 'object' && settings.env) ? settings.env : {};
-		const baseUrl = settingsEnv['ANTHROPIC_BASE_URL'];
-		const bearer = settingsEnv['ANTHROPIC_AUTH_TOKEN'];
+		const baseUrl = settingsEnv.ANTHROPIC_BASE_URL;
+		const bearer = settingsEnv.ANTHROPIC_AUTH_TOKEN;
 		if (!baseUrl || !bearer) {
 			throw new Error('ANTHROPIC_BASE_URL / ANTHROPIC_AUTH_TOKEN missing from settings.env');
 		}
@@ -787,14 +787,14 @@ suite('ClaudeAgent integration (proxy-backed)', function () {
 			startupCwd: startup.cwd,
 			startupSessionId: startup.sessionId,
 			startupExecutable: startup.executable,
-			subprocessElectronRunAsNode: startup.env?.['ELECTRON_RUN_AS_NODE'],
-			subprocessNodeOptions: startup.env?.['NODE_OPTIONS'],
-			subprocessAnthropicApiKey: startup.env?.['ANTHROPIC_API_KEY'],
-			settingsBaseUrlIsLoopback: typeof settingsEnv['ANTHROPIC_BASE_URL'] === 'string'
-				&& settingsEnv['ANTHROPIC_BASE_URL'].startsWith('http://127.0.0.1:'),
-			settingsBearerHasNonceAndSession: typeof settingsEnv['ANTHROPIC_AUTH_TOKEN'] === 'string'
-				&& settingsEnv['ANTHROPIC_AUTH_TOKEN'].split('.').length === 2
-				&& settingsEnv['ANTHROPIC_AUTH_TOKEN'].endsWith(`.${sessionId}`),
+			subprocessElectronRunAsNode: startup.env?.ELECTRON_RUN_AS_NODE,
+			subprocessNodeOptions: startup.env?.NODE_OPTIONS,
+			subprocessAnthropicApiKey: startup.env?.ANTHROPIC_API_KEY,
+			settingsBaseUrlIsLoopback: typeof settingsEnv.ANTHROPIC_BASE_URL === 'string'
+				&& settingsEnv.ANTHROPIC_BASE_URL.startsWith('http://127.0.0.1:'),
+			settingsBearerHasNonceAndSession: typeof settingsEnv.ANTHROPIC_AUTH_TOKEN === 'string'
+				&& settingsEnv.ANTHROPIC_AUTH_TOKEN.split('.').length === 2
+				&& settingsEnv.ANTHROPIC_AUTH_TOKEN.endsWith(`.${sessionId}`),
 			httpStatus: round.status,
 			httpContentType: round.contentType,
 			eventTypes: round.events.map(e => e.type),

@@ -259,7 +259,7 @@ export function setupCompletionParams(
 
 	const postOptions: PostOptions = {};
 	if (blockMode === BlockMode.Parsing && !isSupportedLanguage) {
-		postOptions['stop'] = ['\n\n', '\r\n\r\n'];
+		postOptions.stop = ['\n\n', '\r\n\r\n'];
 	}
 
 	const engineInfo = getEngineRequestInfo(accessor, telemetryData);

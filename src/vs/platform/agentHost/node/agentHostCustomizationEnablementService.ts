@@ -774,9 +774,9 @@ export class AgentHostCustomizationEnablementService extends Disposable implemen
 		if (!isRecord(value)) {
 			return {};
 		}
-		const global = readBooleanRecord(value['global']);
-		const workingDirectories = isRecord(value['workingDirectories'])
-			? Object.fromEntries(Object.entries(value['workingDirectories']).map(([directory, decisions]) => [directory, readBooleanRecord(decisions)]).filter(([, decisions]) => Object.keys(decisions).length > 0))
+		const global = readBooleanRecord(value.global);
+		const workingDirectories = isRecord(value.workingDirectories)
+			? Object.fromEntries(Object.entries(value.workingDirectories).map(([directory, decisions]) => [directory, readBooleanRecord(decisions)]).filter(([, decisions]) => Object.keys(decisions).length > 0))
 			: undefined;
 		return {
 			...(global && Object.keys(global).length > 0 ? { global } : {}),
@@ -791,9 +791,9 @@ export class AgentHostCustomizationEnablementService extends Disposable implemen
 		}
 		return value.filter((entry): entry is ILruEntry =>
 			isRecord(entry)
-			&& (entry['scope'] === 'global' || entry['scope'] === 'workspace')
-			&& typeof entry['key'] === 'string'
-			&& (entry['workingDirectory'] === undefined || typeof entry['workingDirectory'] === 'string')
+			&& (entry.scope === 'global' || entry.scope === 'workspace')
+			&& typeof entry.key === 'string'
+			&& (entry.workingDirectory === undefined || typeof entry.workingDirectory === 'string')
 		);
 	}
 

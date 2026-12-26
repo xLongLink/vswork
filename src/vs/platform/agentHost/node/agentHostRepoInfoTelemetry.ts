@@ -56,8 +56,8 @@ export function resolveRepoInfoRemote(remoteUrl: string, enterpriseHost: string 
 	let path: string;
 	let normalizedRemoteUrl: string;
 	if (scpMatch?.groups) {
-		host = scpMatch.groups['host'];
-		path = scpMatch.groups['path'];
+		host = scpMatch.groups.host;
+		path = scpMatch.groups.path;
 		normalizedRemoteUrl = `https://${host}/${path}`;
 	} else {
 		let parsed: URL;
@@ -81,7 +81,7 @@ export function resolveRepoInfoRemote(remoteUrl: string, enterpriseHost: string 
 		}
 		return {
 			remoteUrl: normalizedRemoteUrl,
-			repoId: `${match.groups['owner']}/${match.groups['repo']}`.toLowerCase(),
+			repoId: `${match.groups.owner}/${match.groups.repo}`.toLowerCase(),
 			repoType: 'github',
 		};
 	}
@@ -94,16 +94,16 @@ export function resolveRepoInfoRemote(remoteUrl: string, enterpriseHost: string 
 	} else if (normalizedHostname.endsWith('.visualstudio.com')) {
 		adoMatch = /^v3\/(?<org>[^/]+)\/(?<project>[^/]+)\/(?:_(?:optimized|full)\/)?(?<repo>[^/]+?)(?:\.git)?$/i.exec(normalizedPath)
 			?? /^(?:[^/]+\/)?(?<project>[^/]+)\/_git\/(?:_(?:optimized|full)\/)?(?<repo>[^/]+?)(?:\.git)?$/i.exec(normalizedPath);
-		if (adoMatch?.groups && !adoMatch.groups['org']) {
-			adoMatch.groups['org'] = normalizedHostname.substring(0, normalizedHostname.length - '.visualstudio.com'.length);
+		if (adoMatch?.groups && !adoMatch.groups.org) {
+			adoMatch.groups.org = normalizedHostname.substring(0, normalizedHostname.length - '.visualstudio.com'.length);
 		}
 	}
-	if (!adoMatch?.groups?.['org'] || !adoMatch.groups['project'] || !adoMatch.groups['repo']) {
+	if (!adoMatch?.groups?.org || !adoMatch.groups.project || !adoMatch.groups.repo) {
 		return undefined;
 	}
 	return {
 		remoteUrl: normalizedRemoteUrl,
-		repoId: `${adoMatch.groups['org']}/${adoMatch.groups['project']}/${adoMatch.groups['repo']}`.toLowerCase(),
+		repoId: `${adoMatch.groups.org}/${adoMatch.groups.project}/${adoMatch.groups.repo}`.toLowerCase(),
 		repoType: 'ado',
 	};
 }

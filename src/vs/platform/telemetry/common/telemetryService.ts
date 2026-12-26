@@ -100,7 +100,7 @@ export class TelemetryService implements ITelemetryService {
 		this._appenders = config.appenders;
 		this._commonProperties = config.commonProperties ?? Object.create(null);
 
-		this.sessionId = this._commonProperties['sessionID'] as string;
+		this.sessionId = this._commonProperties.sessionID as string;
 		this.machineId = this._commonProperties['common.machineId'] as string;
 		this.sqmId = this._commonProperties['common.sqmId'] as string;
 		this.devDeviceId = this._commonProperties['common.devDeviceId'] as string;

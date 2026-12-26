@@ -116,7 +116,7 @@ if (require.main === module) {
 	}
 
 
-	main(parsedArgs['simulation-folder'], parsedArgs['all'], parsedArgs['annotation']).catch(err => {
+	main(parsedArgs['simulation-folder'], parsedArgs.all, parsedArgs.annotation).catch(err => {
 		console.error(err);
 		process.exit(1);
 	});

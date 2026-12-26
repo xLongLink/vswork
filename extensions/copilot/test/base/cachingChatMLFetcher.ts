@@ -42,7 +42,7 @@ export class CacheableChatRequest {
 		extraCacheProperties: any | undefined
 	) {
 		this.obj = { messages: rawMessageToCAPI(messages), model, requestOptions, extraCacheProperties };
-		const salt = CHAT_ML_CACHE_SALT_PER_MODEL[model] ?? CHAT_ML_CACHE_SALT_PER_MODEL['DEFAULT'];
+		const salt = CHAT_ML_CACHE_SALT_PER_MODEL[model] ?? CHAT_ML_CACHE_SALT_PER_MODEL.DEFAULT;
 		this.hash = computeSHA256(salt + JSON.stringify(this.obj));
 
 		// To aid in reading cache entries, we will write objects to disk splitting each message by new lines

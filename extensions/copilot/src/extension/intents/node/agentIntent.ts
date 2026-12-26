@@ -286,7 +286,7 @@ export const getAgentTools = async (accessor: ServicesAccessor, request: vscode.
 
 	// Enable task_complete in autopilot mode so the model can signal task completion.
 	// The tool is registered in core as a built-in but needs explicit opt-in here.
-	allowTools['task_complete'] = request.permissionLevel === 'autopilot';
+	allowTools.task_complete = request.permissionLevel === 'autopilot';
 
 	allowTools[ToolName.EditFilesPlaceholder] = false;
 	// todo@connor4312: string check here is for back-compat for 1.109 Insiders
@@ -1339,9 +1339,9 @@ export class AgentIntentInvocation extends EditCodeIntentInvocation implements I
 		const chatResult = turn?.responseChatResult;
 		if (chatResult) {
 			const metadata = (chatResult.metadata ?? {}) as Record<string, unknown>;
-			const existingSummaries = (metadata['summaries'] as unknown[] ?? []);
+			const existingSummaries = (metadata.summaries as unknown[] ?? []);
 			existingSummaries.push({ toolCallRoundId: bgResult.toolCallRoundId, text: bgResult.summary });
-			metadata['summaries'] = existingSummaries;
+			metadata.summaries = existingSummaries;
 			(chatResult as { metadata: unknown }).metadata = metadata;
 		}
 		// Also store as a pending summary on the turn so normalizeSummariesOnRounds

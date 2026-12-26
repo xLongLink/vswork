@@ -69,7 +69,7 @@ export async function resolveNLSConfiguration({ userLocale, osLocale, userDataPa
 		}
 
 		const languagePack = languagePacks[resolvedLanguage];
-		const mainLanguagePackPath = languagePack?.translations?.['vscode'];
+		const mainLanguagePackPath = languagePack?.translations?.vscode;
 		if (
 			!languagePack ||
 			typeof languagePack.hash !== 'string' ||

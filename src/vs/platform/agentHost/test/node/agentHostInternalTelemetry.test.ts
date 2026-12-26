@@ -34,7 +34,7 @@ suite('AgentHostInternalTelemetrySender', () => {
 					actualRequestService,
 					eventPrefix,
 					commonProperties: {
-						version: actualCommonProperties?.['version'],
+						version: actualCommonProperties?.version,
 						extensionName: actualCommonProperties?.['common.extname'],
 						extensionVersion: actualCommonProperties?.['common.extversion'],
 						vscodeMachineId: actualCommonProperties?.['common.vscodemachineid'],

@@ -94,7 +94,7 @@ function getMemoryPathFromParams(params: unknown): string | undefined {
 	if (typeof params !== 'object' || params === null) {
 		return undefined;
 	}
-	const path = (params as Record<string, unknown>)['path'];
+	const path = (params as Record<string, unknown>).path;
 	return typeof path === 'string' ? path : undefined;
 }
 
@@ -104,7 +104,7 @@ function isMemoryWriteCommand(params: unknown): boolean {
 	if (typeof params !== 'object' || params === null) {
 		return false;
 	}
-	const command = (params as Record<string, unknown>)['command'];
+	const command = (params as Record<string, unknown>).command;
 	return typeof command === 'string' && memoryWriteCommands.has(command);
 }
 

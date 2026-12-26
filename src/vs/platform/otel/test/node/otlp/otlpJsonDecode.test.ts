@@ -176,8 +176,8 @@ suite('platform/otel - otlpJsonDecode', () => {
 			],
 		}]);
 		const { spans } = decodeExportTraceRequest(request);
-		strictEqual(spans[0].attributes['mixed'], '["x",7]');
-		strictEqual(spans[0].attributes['nested'], '{"k":"v"}');
+		strictEqual(spans[0].attributes.mixed, '["x",7]');
+		strictEqual(spans[0].attributes.nested, '{"k":"v"}');
 	});
 
 	test('treats time stringified as decimal nanos and floors to ms', () => {

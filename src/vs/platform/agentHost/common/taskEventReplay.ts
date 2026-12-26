@@ -101,16 +101,16 @@ function parseActionEnvelope(value: unknown, eventIndex: number): ActionEnvelope
 	if (!isRecord(value)) {
 		throw new TaskEventReplayError(`Task AHP event ${eventIndex} did not contain an ActionEnvelope object.`);
 	}
-	requireNonEmptyString(value['channel'], 'payload.data.channel', eventIndex);
-	requireNonNegativeInteger(value['serverSeq'], 'payload.data.serverSeq', eventIndex);
+	requireNonEmptyString(value.channel, 'payload.data.channel', eventIndex);
+	requireNonNegativeInteger(value.serverSeq, 'payload.data.serverSeq', eventIndex);
 
-	const action = value['action'];
+	const action = value.action;
 	if (!isRecord(action)) {
 		throw new TaskEventReplayError(`Task AHP event ${eventIndex} has an invalid payload.data.action.`);
 	}
-	requireNonEmptyString(action['type'], 'payload.data.action.type', eventIndex);
+	requireNonEmptyString(action.type, 'payload.data.action.type', eventIndex);
 
-	const rejectionReason = value['rejectionReason'];
+	const rejectionReason = value.rejectionReason;
 	if (rejectionReason !== undefined && rejectionReason !== null) {
 		requireNonEmptyString(rejectionReason, 'payload.data.rejectionReason', eventIndex);
 	}
@@ -160,13 +160,13 @@ function decodeEvents(events: readonly unknown[]): Map<string, ISessionReplaySta
 		if (!isRecord(value)) {
 			throw new TaskEventReplayError(`Task AHP event ${eventIndex} must be an object.`);
 		}
-		if (value['ns'] !== 'ahp') {
+		if (value.ns !== 'ahp') {
 			throw new TaskEventReplayError(`Task AHP event ${eventIndex} has an invalid ns.`);
 		}
 
-		const session = sessionChannelFor(requireNonEmptyString(value['session_id'], 'session_id', eventIndex));
-		const seq = requireNonNegativeInteger(value['seq'], 'seq', eventIndex);
-		const at = requireNonEmptyString(value['at'], 'at', eventIndex);
+		const session = sessionChannelFor(requireNonEmptyString(value.session_id, 'session_id', eventIndex));
+		const seq = requireNonNegativeInteger(value.seq, 'seq', eventIndex);
+		const at = requireNonEmptyString(value.at, 'at', eventIndex);
 
 		let entry = sessions.get(session);
 		if (!entry) {
@@ -199,7 +199,7 @@ function decodeEvents(events: readonly unknown[]): Map<string, ISessionReplaySta
 
 		let reassembled: unknown;
 		try {
-			reassembled = entry.reassembler.ingest(value['payload'] as ChunkEnvelope);
+			reassembled = entry.reassembler.ingest(value.payload as ChunkEnvelope);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : 'unknown chunking failure';
 			throw new TaskEventReplayError(
@@ -349,15 +349,15 @@ export function replayTaskAhpEvents(events: readonly unknown[]): IReplayedTaskHi
  * that looks whole.
  */
 export function parseTaskEventsResponse(body: unknown): readonly unknown[] {
-	if (!isRecord(body) || !Array.isArray(body['events'])) {
+	if (!isRecord(body) || !Array.isArray(body.events)) {
 		throw new TaskEventReplayError('Task AHP history response is malformed.');
 	}
-	const total = body['total'];
+	const total = body.total;
 	if (!Number.isInteger(total) || (total as number) < 0) {
 		throw new TaskEventReplayError('Task AHP history response has an invalid total.');
 	}
-	if (total !== body['events'].length) {
+	if (total !== body.events.length) {
 		throw new TaskEventReplayError('Task AHP history response has an inconsistent total.');
 	}
-	return body['events'];
+	return body.events;
 }

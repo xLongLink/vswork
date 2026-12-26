@@ -140,7 +140,7 @@ const workspaceGenerator: Fig.Generator = {
 			}
 
 			const packageContent = JSON.parse(out);
-			const workspaces = packageContent['workspaces'];
+			const workspaces = packageContent.workspaces;
 
 			if (workspaces) {
 				for (const workspace of workspaces) {
@@ -171,9 +171,9 @@ export const dependenciesGenerator: Fig.Generator = {
 				args: [`${npmPrefix}/package.json`],
 			});
 			const packageContent = JSON.parse(out);
-			const dependencies = packageContent['dependencies'] ?? {};
-			const devDependencies = packageContent['devDependencies'];
-			const optionalDependencies = packageContent['optionalDependencies'] ?? {};
+			const dependencies = packageContent.dependencies ?? {};
+			const devDependencies = packageContent.devDependencies;
+			const optionalDependencies = packageContent.optionalDependencies ?? {};
 			Object.assign(dependencies, devDependencies, optionalDependencies);
 
 			return Object.keys(dependencies)
@@ -220,8 +220,8 @@ export const npmScriptsGenerator: Fig.Generator = {
 
 		try {
 			const packageContent = JSON.parse(out);
-			const scripts = packageContent['scripts'];
-			const figCompletions = packageContent['fig'] || {};
+			const scripts = packageContent.scripts;
+			const figCompletions = packageContent.fig || {};
 
 			if (scripts) {
 				return Object.entries(scripts).map(([scriptName, scriptContents]) => {

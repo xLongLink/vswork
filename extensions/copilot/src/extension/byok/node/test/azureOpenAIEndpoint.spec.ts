@@ -69,7 +69,7 @@ describe('AzureOpenAIEndpoint', () => {
 			const headers = endpoint.getExtraHeaders();
 
 			// Should have Authorization header with Bearer token
-			expect(headers['Authorization']).toBe(`Bearer ${entraToken}`);
+			expect(headers.Authorization).toBe(`Bearer ${entraToken}`);
 
 			// Should NOT have api-key header (Azure API key auth)
 			expect(headers['api-key']).toBeUndefined();
@@ -89,7 +89,7 @@ describe('AzureOpenAIEndpoint', () => {
 			const headers = endpoint.getExtraHeaders();
 
 			// Verify the override worked correctly
-			expect(headers['Authorization']).toBe(`Bearer ${entraToken}`);
+			expect(headers.Authorization).toBe(`Bearer ${entraToken}`);
 			expect(headers['api-key']).toBeUndefined();
 			expect(Object.keys(headers)).not.toContain('api-key');
 		});
@@ -114,7 +114,7 @@ describe('AzureOpenAIEndpoint', () => {
 
 				const headers = endpoint.getExtraHeaders();
 
-				expect(headers['Authorization']).toBe(`Bearer ${entraToken}`);
+				expect(headers.Authorization).toBe(`Bearer ${entraToken}`);
 				expect(headers['api-key']).toBeUndefined();
 			}
 		});
@@ -134,8 +134,8 @@ describe('AzureOpenAIEndpoint', () => {
 			expect(headers['Content-Type']).toBe('application/json');
 
 			// Should have Authorization header
-			expect(headers['Authorization']).toBeDefined();
-			expect(headers['Authorization']).toContain('Bearer');
+			expect(headers.Authorization).toBeDefined();
+			expect(headers.Authorization).toContain('Bearer');
 		});
 	});
 

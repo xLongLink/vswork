@@ -338,7 +338,7 @@ describe('CustomEndpointBYOKModelProvider', () => {
 				contentType: headers['Content-Type'],
 				xApiKey: headers['x-api-key'],
 				anthropicVersion: headers['anthropic-version'],
-				authorization: headers['Authorization'],
+				authorization: headers.Authorization,
 			}).toEqual({
 				apiType: 'messages',
 				contentType: 'application/json',
@@ -627,7 +627,7 @@ describe('CustomEndpointBYOKModelProvider', () => {
 
 			expect({
 				apiType: endpoint.apiType,
-				authorization: headers['Authorization'],
+				authorization: headers.Authorization,
 				xApiKey: headers['x-api-key'],
 			}).toEqual({
 				apiType: 'chatCompletions',
@@ -645,7 +645,7 @@ describe('CustomEndpointBYOKModelProvider', () => {
 
 			expect({
 				authApiKey: headers['api-key'],
-				authorization: headers['Authorization'],
+				authorization: headers.Authorization,
 			}).toEqual({
 				authApiKey: 'test-api-key',
 				authorization: undefined,
@@ -663,7 +663,7 @@ describe('CustomEndpointBYOKModelProvider', () => {
 
 			expect({
 				authApiKey: headers['api-key'],
-				authorization: headers['Authorization'],
+				authorization: headers.Authorization,
 			}).toEqual({
 				authApiKey: 'apim-secret',
 				authorization: undefined,
@@ -684,7 +684,7 @@ describe('CustomEndpointBYOKModelProvider', () => {
 
 			expect({
 				authApiKey: headers['api-key'],
-				authorization: headers['Authorization'],
+				authorization: headers.Authorization,
 			}).toEqual({
 				authApiKey: 'apim-secret',
 				authorization: undefined,
@@ -702,7 +702,7 @@ describe('CustomEndpointBYOKModelProvider', () => {
 
 			expect({
 				xApiKey: headers['x-api-key'],
-				authorization: headers['Authorization'],
+				authorization: headers.Authorization,
 				anthropicVersion: headers['anthropic-version'],
 			}).toEqual({
 				xApiKey: undefined,
@@ -734,7 +734,7 @@ describe('CustomEndpointBYOKModelProvider', () => {
 
 			expect({
 				googKey: headers['x-goog-api-key'],
-				authorization: headers['Authorization'],
+				authorization: headers.Authorization,
 				apiKey: headers['api-key'],
 			}).toEqual({
 				googKey: 'gemini-secret',
@@ -936,7 +936,7 @@ describe('CustomEndpointBYOKModelProvider', () => {
 			const headers = endpoint.getExtraHeaders();
 
 			expect({
-				authorization: headers['Authorization'],
+				authorization: headers.Authorization,
 				apiKey: headers['api-key'],
 			}).toEqual({
 				authorization: 'Bearer user-token',
@@ -956,7 +956,7 @@ describe('CustomEndpointBYOKModelProvider', () => {
 			expect({
 				authApiKey: headers['API-KEY'],
 				lowercaseApiKey: headers['api-key'],
-				authorization: headers['Authorization'],
+				authorization: headers.Authorization,
 			}).toEqual({
 				authApiKey: 'apim-secret',
 				lowercaseApiKey: undefined,
@@ -978,7 +978,7 @@ describe('CustomEndpointBYOKModelProvider', () => {
 
 			expect({
 				subKey: headers['Ocp-Apim-Subscription-Key'],
-				authorization: headers['Authorization'],
+				authorization: headers.Authorization,
 			}).toEqual({
 				subKey: 'apim-sub-key',
 				authorization: 'Bearer test-api-key',
@@ -995,8 +995,8 @@ describe('CustomEndpointBYOKModelProvider', () => {
 			const headers = endpoint.getExtraHeaders();
 
 			expect({
-				apikey: headers['apikey'],
-				authorization: headers['Authorization'],
+				apikey: headers.apikey,
+				authorization: headers.Authorization,
 				dashedApiKey: headers['api-key'],
 			}).toEqual({
 				apikey: 'supabase-style-key',

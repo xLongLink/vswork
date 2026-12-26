@@ -174,10 +174,10 @@ suite('TelemetryService', () => {
 		assert.strictEqual(testAppender.getEventsCount(), 1);
 		assert.strictEqual(testAppender.events[0].eventName, 'testEvent');
 		assert.notStrictEqual(testAppender.events[0].data, null);
-		assert.strictEqual(testAppender.events[0].data['stringProp'], 'property');
-		assert.strictEqual(testAppender.events[0].data['numberProp'], 1);
-		assert.strictEqual(testAppender.events[0].data['booleanProp'], true);
-		assert.strictEqual(testAppender.events[0].data['complexProp'].value, 0);
+		assert.strictEqual(testAppender.events[0].data.stringProp, 'property');
+		assert.strictEqual(testAppender.events[0].data.numberProp, 1);
+		assert.strictEqual(testAppender.events[0].data.booleanProp, true);
+		assert.strictEqual(testAppender.events[0].data.complexProp.value, 0);
 
 		service.dispose();
 	}));
@@ -221,8 +221,8 @@ suite('TelemetryService', () => {
 		const [first] = testAppender.events;
 
 		assert.strictEqual(Object.keys(first.data).length, 2);
-		assert.strictEqual(typeof first.data['foo'], 'string');
-		assert.strictEqual(typeof first.data['bar'], 'boolean');
+		assert.strictEqual(typeof first.data.foo, 'string');
+		assert.strictEqual(typeof first.data.bar, 'boolean');
 
 		service.dispose();
 	});
@@ -238,10 +238,10 @@ suite('TelemetryService', () => {
 		const [first] = testAppender.events;
 
 		assert.strictEqual(Object.keys(first.data).length, 4);
-		assert.strictEqual(typeof first.data['foo'], 'string');
-		assert.strictEqual(typeof first.data['bar'], 'boolean');
-		assert.strictEqual(typeof first.data['hightower'], 'string');
-		assert.strictEqual(typeof first.data['price'], 'number');
+		assert.strictEqual(typeof first.data.foo, 'string');
+		assert.strictEqual(typeof first.data.bar, 'boolean');
+		assert.strictEqual(typeof first.data.hightower, 'string');
+		assert.strictEqual(typeof first.data.price, 'number');
 
 		service.dispose();
 	});

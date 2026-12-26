@@ -355,7 +355,7 @@ function readMcpChannel(params: unknown): string | undefined {
 	if (!isParamsObject(params)) {
 		return undefined;
 	}
-	const channel = params['channel'];
+	const channel = params.channel;
 	if (typeof channel !== 'string' || !channel.startsWith('mcp://')) {
 		return undefined;
 	}
@@ -5244,7 +5244,7 @@ export class ProtocolServerHandler extends Disposable implements IAgentHostClien
 				if (!isParamsObject(params)) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'params must be an object'));
 				}
-				const sessionParam = params['session'];
+				const sessionParam = params.session;
 				if (typeof sessionParam !== 'string') {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'session must be a URI string'));
 				}
@@ -5257,7 +5257,7 @@ export class ProtocolServerHandler extends Disposable implements IAgentHostClien
 				if (!session.scheme) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'session must be an Agent Session URI'));
 				}
-				const chatParam = params['chat'];
+				const chatParam = params.chat;
 				let chat: URI | undefined;
 				if (chatParam !== undefined) {
 					if (typeof chatParam !== 'string') {
@@ -5279,8 +5279,8 @@ export class ProtocolServerHandler extends Disposable implements IAgentHostClien
 				if (!isParamsObject(params)) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'params must be an object'));
 				}
-				const sessionParam = params['session'];
-				const prompt = params['prompt'];
+				const sessionParam = params.session;
+				const prompt = params.prompt;
 				if (typeof sessionParam !== 'string') {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'session must be a URI string'));
 				}
@@ -5308,8 +5308,8 @@ export class ProtocolServerHandler extends Disposable implements IAgentHostClien
 				if (!isParamsObject(params)) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'params must be an object'));
 				}
-				const handle = params['handle'];
-				const archived = params['archived'];
+				const handle = params.handle;
+				const archived = params.archived;
 				if (!isAgentDevContainerWorktreeHandle(handle)) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'handle must be a valid worktree handle'));
 				}
@@ -5325,7 +5325,7 @@ export class ProtocolServerHandler extends Disposable implements IAgentHostClien
 				if (!isParamsObject(params)) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'params must be an object'));
 				}
-				const handle = params['handle'];
+				const handle = params.handle;
 				if (!isAgentDevContainerWorktreeHandle(handle)) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'handle must be a valid worktree handle'));
 				}
@@ -5338,7 +5338,7 @@ export class ProtocolServerHandler extends Disposable implements IAgentHostClien
 				if (!isParamsObject(params)) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'params must be an object'));
 				}
-				const handle = params['handle'];
+				const handle = params.handle;
 				if (!isAgentDevContainerWorktreeHandle(handle)) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'handle must be a valid worktree handle'));
 				}
@@ -5351,8 +5351,8 @@ export class ProtocolServerHandler extends Disposable implements IAgentHostClien
 				if (!isParamsObject(params)) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'params must be an object'));
 				}
-				const scope = params['scope'];
-				const activeHandles = params['activeHandles'];
+				const scope = params.scope;
+				const activeHandles = params.activeHandles;
 				if (typeof scope !== 'string' || !scope) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'scope must be a non-empty string'));
 				}
@@ -5427,13 +5427,13 @@ export class ProtocolServerHandler extends Disposable implements IAgentHostClien
 				if (!this._agentService.cancelDebugLogs) {
 					return undefined;
 				}
-				if (!isParamsObject(params) || typeof params['progressToken'] !== 'string') {
+				if (!isParamsObject(params) || typeof params.progressToken !== 'string') {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'progressToken must be a string'));
 				}
-				if (this._debugLogCollectionOwners.get(params['progressToken']) !== client.clientId) {
+				if (this._debugLogCollectionOwners.get(params.progressToken) !== client.clientId) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'Unknown debug-log collection'));
 				}
-				return this._agentService.cancelDebugLogs(params['progressToken']);
+				return this._agentService.cancelDebugLogs(params.progressToken);
 			}
 			case ReadAgentHostDebugLogsChunkExtensionMethod: {
 				if (!this._agentService.readDebugLogsChunk) {
@@ -5442,7 +5442,7 @@ export class ProtocolServerHandler extends Disposable implements IAgentHostClien
 				if (!isParamsObject(params)) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'params must be an object'));
 				}
-				const resourceParam = params['resource'];
+				const resourceParam = params.resource;
 				if (typeof resourceParam !== 'string') {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'resource must be a URI string'));
 				}
@@ -5452,7 +5452,7 @@ export class ProtocolServerHandler extends Disposable implements IAgentHostClien
 				} catch {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'resource must be a valid URI string'));
 				}
-				const position = params['position'];
+				const position = params.position;
 				if (typeof position !== 'number' || !Number.isSafeInteger(position) || position < 0) {
 					return Promise.reject(new ProtocolError(JsonRpcErrorCodes.InvalidParams, 'position must be a non-negative integer'));
 				}

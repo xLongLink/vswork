@@ -229,7 +229,7 @@ export class TelemetryContribution extends Disposable implements IWorkbenchContr
 		};
 
 		if (ext === '.json' && TelemetryContribution.ALLOWLIST_JSON.indexOf(fileName) > -1) {
-			telemetryData['allowlistedjson'] = fileName;
+			telemetryData.allowlistedjson = fileName;
 		}
 
 		return telemetryData;

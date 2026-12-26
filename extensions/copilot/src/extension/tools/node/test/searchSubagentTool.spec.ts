@@ -130,7 +130,7 @@ suite('SearchSubagentTool', () => {
 				pushedParts.push(part);
 			}
 		}, () => { });
-		tool['_inputContext'] = {
+		tool._inputContext = {
 			request: { id: 'request-id', sessionId: 'session-id', location: 1 },
 			conversation: { sessionId: 'conversation-id' },
 			stream,
@@ -172,7 +172,7 @@ suite('SearchSubagentTool', () => {
 			const result = tool.alternativeDefinition(makeToolInfo());
 			const props = (result.inputSchema as { properties: Record<string, unknown> }).properties;
 			expect(props).toHaveProperty('thoroughness');
-			expect((props['thoroughness'] as { enum: string[] }).enum).toEqual(['normal', 'deep']);
+			expect((props.thoroughness as { enum: string[] }).enum).toEqual(['normal', 'deep']);
 		});
 
 		test('preserves existing schema properties when enabled', () => {
@@ -187,7 +187,7 @@ suite('SearchSubagentTool', () => {
 		test('deep doubles the base toolCallLimit', async () => {
 			const baseLimit = 4;
 			const { tool, capturedLoopOptions } = makeToolInstance(true, baseLimit);
-			tool['_inputContext'] = {
+			tool._inputContext = {
 				request: { location: 1 },
 				conversation: { sessionId: 'test-session' },
 				stream: undefined,
@@ -204,7 +204,7 @@ suite('SearchSubagentTool', () => {
 		test('normal uses base toolCallLimit unchanged', async () => {
 			const baseLimit = 4;
 			const { tool, capturedLoopOptions } = makeToolInstance(true, baseLimit);
-			tool['_inputContext'] = {
+			tool._inputContext = {
 				request: { location: 1 },
 				conversation: { sessionId: 'test-session' },
 				stream: undefined,
@@ -221,7 +221,7 @@ suite('SearchSubagentTool', () => {
 		test('thoroughness disabled: omitted thoroughness uses base limit', async () => {
 			const baseLimit = 4;
 			const { tool, capturedLoopOptions } = makeToolInstance(false, baseLimit);
-			tool['_inputContext'] = {
+			tool._inputContext = {
 				request: { location: 1 },
 				conversation: { sessionId: 'test-session' },
 				stream: undefined,
@@ -238,7 +238,7 @@ suite('SearchSubagentTool', () => {
 		test('thoroughness disabled: deep is ignored and base limit is used', async () => {
 			const baseLimit = 4;
 			const { tool, capturedLoopOptions } = makeToolInstance(false, baseLimit);
-			tool['_inputContext'] = {
+			tool._inputContext = {
 				request: { location: 1 },
 				conversation: { sessionId: 'test-session' },
 				stream: undefined,
@@ -264,7 +264,7 @@ suite('SearchSubagentTool', () => {
 				'- /workspace/other.ts (lines 30-40): test2',
 			].join('\n');
 
-			const result = await tool['parseFinalAnswerAndHydrate'](response, '/workspace', undefined, notCancelled);
+			const result = await tool.parseFinalAnswerAndHydrate(response, '/workspace', undefined, notCancelled);
 
 			expect(result).toBe(response);
 		});
@@ -277,7 +277,7 @@ suite('SearchSubagentTool', () => {
 			});
 
 			const response = '/external/secret.ts:5-10';
-			const result = await tool['parseFinalAnswerAndHydrate'](response, '/workspace', undefined, notCancelled);
+			const result = await tool.parseFinalAnswerAndHydrate(response, '/workspace', undefined, notCancelled);
 
 			expect(result).toBe('');
 		});
@@ -292,7 +292,7 @@ suite('SearchSubagentTool', () => {
 			});
 
 			const response = 'inside/file.ts:5-10';
-			const result = await tool['parseFinalAnswerAndHydrate'](response, '/workspace', undefined, notCancelled);
+			const result = await tool.parseFinalAnswerAndHydrate(response, '/workspace', undefined, notCancelled);
 
 			expect(result).toBe(response);
 		});
@@ -311,7 +311,7 @@ suite('SearchSubagentTool', () => {
 				openTextDocument: async () => makeFakeDocument(uri, fileText),
 			});
 
-			const result = await tool['parseFinalAnswerAndHydrate'](`${filePath}:1-2`, cwd, undefined, notCancelled);
+			const result = await tool.parseFinalAnswerAndHydrate(`${filePath}:1-2`, cwd, undefined, notCancelled);
 
 			expect(result).toBe(`File: \`${uri.fsPath}\`, lines 1-2:\n\`\`\`\n${fileText}\n\`\`\``);
 		});

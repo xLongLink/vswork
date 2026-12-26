@@ -916,12 +916,12 @@ suite('Completions Prompt Factory', function () {
 		assert.strictEqual(reporter.events.length, 1);
 
 		assert.strictEqual(reporter.events[0].name, 'contextProvider.traits');
-		assert.strictEqual(reporter.events[0].properties['targetFrameworks'], 'framework value');
-		assert.strictEqual(reporter.events[0].properties['languageVersion'], 'language version');
-		assert.strictEqual(reporter.events[0].properties['languageId'], 'typescript');
+		assert.strictEqual(reporter.events[0].properties.targetFrameworks, 'framework value');
+		assert.strictEqual(reporter.events[0].properties.languageVersion, 'language version');
+		assert.strictEqual(reporter.events[0].properties.languageId, 'typescript');
 
-		assert.strictEqual(reporter.events[0].properties['trait1'], undefined);
-		assert.strictEqual(reporter.events[0].properties['trait2'], undefined);
+		assert.strictEqual(reporter.events[0].properties.trait1, undefined);
+		assert.strictEqual(reporter.events[0].properties.trait2, undefined);
 
 		assert.strictEqual(reporter.hasException, false);
 	});

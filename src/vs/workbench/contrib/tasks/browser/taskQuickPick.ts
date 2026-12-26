@@ -73,8 +73,8 @@ export class TaskQuickPick extends Disposable {
 		if (ConfiguringTask.is(task)) {
 			let label: string = task.configures.type;
 			const configures: Partial<KeyedTaskIdentifier> = Objects.deepClone(task.configures);
-			delete configures['_key'];
-			delete configures['type'];
+			delete configures._key;
+			delete configures.type;
 			Object.keys(configures).forEach(key => label += `: ${configures[key]}`);
 			return label;
 		}

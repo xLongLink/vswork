@@ -121,7 +121,7 @@
 		// ESM Import - load the sessions workbench main module
 		try {
 			let workbenchUrl: string;
-			if (!!safeProcess.env['VSCODE_DEV'] && globalThis._VSCODE_USE_RELATIVE_IMPORTS) {
+			if (!!safeProcess.env.VSCODE_DEV && globalThis._VSCODE_USE_RELATIVE_IMPORTS) {
 				workbenchUrl = './sessions.desktop.main.js'; // for dev purposes only
 			} else {
 				workbenchUrl = new URL(`vs/sessions/sessions.desktop.main.js`, baseUrl).href;
@@ -165,7 +165,7 @@
 			forceDisableShowDevtoolsOnError: false
 		};
 
-		const isDev = !!safeProcess.env['VSCODE_DEV'];
+		const isDev = !!safeProcess.env.VSCODE_DEV;
 		const enableDeveloperKeybindings = Boolean(isDev || forceEnableDeveloperKeybindings);
 		let developerDeveloperKeybindingsDisposable: Function | undefined = undefined;
 		if (enableDeveloperKeybindings) {

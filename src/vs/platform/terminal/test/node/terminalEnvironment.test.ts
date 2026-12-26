@@ -27,7 +27,7 @@ const defaultEnvironment = {};
 
 function deepStrictEqualIgnoreStableVar(actual: IShellIntegrationConfigInjection | IShellIntegrationInjectionFailure | undefined, expected: IShellIntegrationConfigInjection) {
 	if (actual?.type === 'injection' && actual.envMixin) {
-		delete actual.envMixin['VSCODE_STABLE'];
+		delete actual.envMixin.VSCODE_STABLE;
 	}
 	deepStrictEqual(actual, expected);
 }
@@ -136,9 +136,9 @@ suite('platform - terminalEnvironment', async () => {
 					];
 					function assertIsEnabled(result: IShellIntegrationConfigInjection, globalZdotdir = homedir()) {
 						strictEqual(Object.keys(result.envMixin!).length, 3);
-						ok(result.envMixin!['ZDOTDIR']?.match(expectedDir));
-						strictEqual(result.envMixin!['USER_ZDOTDIR'], globalZdotdir);
-						ok(result.envMixin!['VSCODE_INJECTION']?.match('1'));
+						ok(result.envMixin!.ZDOTDIR?.match(expectedDir));
+						strictEqual(result.envMixin!.USER_ZDOTDIR, globalZdotdir);
+						ok(result.envMixin!.VSCODE_INJECTION?.match('1'));
 						strictEqual(result.filesToCopy?.length, 4);
 						ok(result.filesToCopy[0].dest.match(expectedDests[0]));
 						ok(result.filesToCopy[1].dest.match(expectedDests[1]));

@@ -527,25 +527,25 @@ export async function writePluginToDisk(
 export function serializeHookCommand(cmd: Record<string, unknown>): Record<string, unknown> {
 	const result: Record<string, unknown> = { type: 'command' };
 	if (typeof cmd.command === 'string') {
-		result['command'] = cmd.command;
+		result.command = cmd.command;
 	}
 	if (typeof cmd.windows === 'string') {
-		result['windows'] = cmd.windows;
+		result.windows = cmd.windows;
 	}
 	if (typeof cmd.linux === 'string') {
-		result['linux'] = cmd.linux;
+		result.linux = cmd.linux;
 	}
 	if (typeof cmd.osx === 'string') {
-		result['osx'] = cmd.osx;
+		result.osx = cmd.osx;
 	}
 	if (cmd.cwd !== undefined) {
-		result['cwd'] = isUriComponents(cmd.cwd) ? URI.revive(cmd.cwd).fsPath : String(cmd.cwd);
+		result.cwd = isUriComponents(cmd.cwd) ? URI.revive(cmd.cwd).fsPath : String(cmd.cwd);
 	}
 	if (cmd.env && typeof cmd.env === 'object' && Object.keys(cmd.env as Record<string, unknown>).length > 0) {
-		result['env'] = cmd.env;
+		result.env = cmd.env;
 	}
 	if (typeof cmd.timeout === 'number') {
-		result['timeout'] = cmd.timeout;
+		result.timeout = cmd.timeout;
 	}
 	return result;
 }
@@ -577,13 +577,13 @@ export function serializeMcpLaunch(launch: McpServerDefinition['launch'], server
 			command: launch.command,
 		};
 		if (launch.args.length > 0) {
-			result['args'] = [...launch.args];
+			result.args = [...launch.args];
 		}
 		if (launch.cwd) {
-			result['cwd'] = launch.cwd;
+			result.cwd = launch.cwd;
 		}
 		if (Object.keys(env).length > 0) {
-			result['env'] = env;
+			result.env = env;
 		}
 		return result;
 	} else {
@@ -682,11 +682,11 @@ export async function updateMarketplaceIfNeeded(fileService: IFileService, targe
 				const content = await fileService.readFile(marketplaceUri);
 				const marketplace = parseJSONC<Record<string, unknown>>(content.value.toString());
 				if (marketplace && typeof marketplace === 'object') {
-					if (!Array.isArray(marketplace['plugins'])) {
-						marketplace['plugins'] = [];
+					if (!Array.isArray(marketplace.plugins)) {
+						marketplace.plugins = [];
 					}
 
-					const plugins = marketplace['plugins'] as { name?: string; source?: string }[];
+					const plugins = marketplace.plugins as { name?: string; source?: string }[];
 
 					// Skip if a plugin with this name already exists
 					if (plugins.some(p => p.name === pluginName)) {

@@ -163,7 +163,7 @@ export class AdapterManager extends Disposable implements IAdapterManager {
 
 	private updateDebugAdapterSchema() {
 		// update the schema to include all attributes, snippets and types from extensions.
-		const items = (<IJSONSchema>launchSchema.properties!['configurations'].items);
+		const items = (<IJSONSchema>launchSchema.properties!.configurations.items);
 		const taskSchema = TaskDefinitionRegistry.getJsonSchema();
 		const definitions: IJSONSchemaMap = {
 			'common': {

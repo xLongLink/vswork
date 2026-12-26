@@ -36,14 +36,14 @@ suite('Processes', () => {
 			VSCODE_PYTHON_AUTOACTIVATE_GUARD: '1'
 		};
 		processes.sanitizeProcessEnvironment(env);
-		assert.strictEqual(env['FOO'], 'bar');
-		assert.strictEqual(env['VSCODE_SHELL_LOGIN'], '1');
-		assert.strictEqual(env['VSCODE_PORTABLE'], '3');
-		assert.strictEqual(env['VSCODE_PYTHON_BASH_ACTIVATE'], undefined);
-		assert.strictEqual(env['VSCODE_PYTHON_ZSH_ACTIVATE'], undefined);
-		assert.strictEqual(env['VSCODE_PYTHON_PWSH_ACTIVATE'], undefined);
-		assert.strictEqual(env['VSCODE_PYTHON_FISH_ACTIVATE'], undefined);
-		assert.strictEqual(env['VSCODE_PYTHON_AUTOACTIVATE_GUARD'], undefined);
+		assert.strictEqual(env.FOO, 'bar');
+		assert.strictEqual(env.VSCODE_SHELL_LOGIN, '1');
+		assert.strictEqual(env.VSCODE_PORTABLE, '3');
+		assert.strictEqual(env.VSCODE_PYTHON_BASH_ACTIVATE, undefined);
+		assert.strictEqual(env.VSCODE_PYTHON_ZSH_ACTIVATE, undefined);
+		assert.strictEqual(env.VSCODE_PYTHON_PWSH_ACTIVATE, undefined);
+		assert.strictEqual(env.VSCODE_PYTHON_FISH_ACTIVATE, undefined);
+		assert.strictEqual(env.VSCODE_PYTHON_AUTOACTIVATE_GUARD, undefined);
 		assert.strictEqual(Object.keys(env).length, 3);
 	});
 

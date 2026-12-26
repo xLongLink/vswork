@@ -463,7 +463,7 @@ suite('Configuration Resolver Service', () => {
 			'outDir': null
 		};
 		const commandVariables = Object.create(null);
-		commandVariables['commandVariable1'] = 'command1';
+		commandVariables.commandVariable1 = 'command1';
 
 		return configurationResolverService!.resolveWithInteractionReplace(undefined, configuration, undefined, commandVariables).then(result => {
 			assert.deepStrictEqual({ ...result }, {
@@ -495,7 +495,7 @@ suite('Configuration Resolver Service', () => {
 			}
 		};
 		const commandVariables = Object.create(null);
-		commandVariables['commandVariable1'] = 'command1';
+		commandVariables.commandVariable1 = 'command1';
 
 		return configurationResolverService!.resolveWithInteractionReplace(undefined, configuration, undefined, commandVariables).then(result => {
 			const expected = {
@@ -534,7 +534,7 @@ suite('Configuration Resolver Service', () => {
 			'value': '${env:key1}'
 		};
 		const commandVariables = Object.create(null);
-		commandVariables['commandVariable1'] = 'command1';
+		commandVariables.commandVariable1 = 'command1';
 
 		return configurationResolverService!.resolveWithInteractionReplace(undefined, configuration, undefined, commandVariables).then(result => {
 

@@ -81,7 +81,7 @@ class SimulationTestCopilotTokenManagerFromGitHubToken {
 		} catch (err: unknown) {
 			let errAsString: string;
 			if (err instanceof Error) {
-				errAsString = `${err.stack ? err.stack : err.message}\n${'cause' in err ? 'Cause:\n' + err['cause'] : ''}`;
+				errAsString = `${err.stack ? err.stack : err.message}\n${'cause' in err ? 'Cause:\n' + err.cause : ''}`;
 			} else {
 				errAsString = safeStringify(err);
 			}

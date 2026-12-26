@@ -219,8 +219,8 @@ suite('Debug - Debugger', () => {
 		const attributes = malformedDebugger.getSchemaAttributes(definitions);
 
 		assert.ok(attributes);
-		assert.strictEqual(attributes![0].properties?.['valid'].type, 'string');
-		assert.strictEqual(attributes![0].properties?.['malformed'], 'integer');
+		assert.strictEqual(attributes![0].properties?.valid.type, 'string');
+		assert.strictEqual(attributes![0].properties?.malformed, 'integer');
 		assert.ok(warningMessage);
 		assert.match(warningMessage, /^Ignoring malformed debug configuration schema properties for type 'mock': malformed$/);
 	});

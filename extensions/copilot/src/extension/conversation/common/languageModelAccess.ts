@@ -141,7 +141,7 @@ export function buildAutoModeTierSchemaProperty(tiers: readonly string[], defaul
 export function resolveModelWarnings(endpoint: Pick<IChatEndpoint, 'warningText' | 'degradationReason'>): { texts: Record<string, string>; rowWarning: string | undefined } | undefined {
 	const texts: Record<string, string> = { ...endpoint.warningText };
 	if (endpoint.degradationReason) {
-		texts['degradation'] = endpoint.degradationReason;
+		texts.degradation = endpoint.degradationReason;
 	}
 	if (Object.keys(texts).length === 0) {
 		return undefined;

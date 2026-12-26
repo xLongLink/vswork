@@ -92,8 +92,8 @@ suite('ExtHostConfiguration', function () {
 		assert.ok(config.has('config0'));
 		assert.strictEqual(config.get('config0'), true);
 		assert.strictEqual(config.get('config4'), '');
-		assert.strictEqual(config['config0'], true);
-		assert.strictEqual(config['config4'], '');
+		assert.strictEqual(config.config0, true);
+		assert.strictEqual(config.config4, '');
 
 		assert.ok(config.has('nested.config1'));
 		assert.strictEqual(config.get('nested.config1'), 42);
@@ -119,12 +119,12 @@ suite('ExtHostConfiguration', function () {
 
 		assert.deepStrictEqual(all.getConfiguration('farboo.nested').get('config1'), 42);
 		assert.deepStrictEqual(all.getConfiguration('farboo.nested').get('config2'), 'Das Pferd frisst kein Reis.');
-		assert.deepStrictEqual(all.getConfiguration('farboo.nested')['config1'], 42);
-		assert.deepStrictEqual(all.getConfiguration('farboo.nested')['config2'], 'Das Pferd frisst kein Reis.');
+		assert.deepStrictEqual(all.getConfiguration('farboo.nested').config1, 42);
+		assert.deepStrictEqual(all.getConfiguration('farboo.nested').config2, 'Das Pferd frisst kein Reis.');
 		assert.deepStrictEqual(all.getConfiguration('farboo.nested1').get('config1'), undefined);
 		assert.deepStrictEqual(all.getConfiguration('farboo.nested1').get('config2'), undefined);
 		assert.deepStrictEqual(all.getConfiguration('farboo.config0.config1').get('a'), undefined);
-		assert.deepStrictEqual(all.getConfiguration('farboo.config0.config1')['a'], undefined);
+		assert.deepStrictEqual(all.getConfiguration('farboo.config0.config1').a, undefined);
 	});
 
 	test('can modify the returned configuration', function () {
@@ -147,30 +147,30 @@ suite('ExtHostConfiguration', function () {
 
 		let testObject = all.getConfiguration();
 		let actual = testObject.get<any>('farboo')!;
-		actual['nested']['config1'] = 41;
-		assert.strictEqual(41, actual['nested']['config1']);
-		actual['farboo1'] = 'newValue';
-		assert.strictEqual('newValue', actual['farboo1']);
+		actual.nested.config1 = 41;
+		assert.strictEqual(41, actual.nested.config1);
+		actual.farboo1 = 'newValue';
+		assert.strictEqual('newValue', actual.farboo1);
 
 		testObject = all.getConfiguration();
 		actual = testObject.get('farboo')!;
-		assert.strictEqual(actual['nested']['config1'], 42);
-		assert.strictEqual(actual['farboo1'], undefined);
+		assert.strictEqual(actual.nested.config1, 42);
+		assert.strictEqual(actual.farboo1, undefined);
 
 		testObject = all.getConfiguration();
 		actual = testObject.get('farboo')!;
-		assert.strictEqual(actual['config0'], true);
-		actual['config0'] = false;
-		assert.strictEqual(actual['config0'], false);
+		assert.strictEqual(actual.config0, true);
+		actual.config0 = false;
+		assert.strictEqual(actual.config0, false);
 
 		testObject = all.getConfiguration();
 		actual = testObject.get('farboo')!;
-		assert.strictEqual(actual['config0'], true);
+		assert.strictEqual(actual.config0, true);
 
 		testObject = all.getConfiguration();
 		actual = testObject.inspect('farboo')!;
-		actual['value'] = 'effectiveValue';
-		assert.strictEqual('effectiveValue', actual['value']);
+		actual.value = 'effectiveValue';
+		assert.strictEqual('effectiveValue', actual.value);
 
 		testObject = all.getConfiguration('workbench');
 		actual = testObject.get('colorCustomizations')!;
@@ -215,7 +215,7 @@ suite('ExtHostConfiguration', function () {
 		assert.deepStrictEqual(undefined, JSON.stringify(testObject.get('unknownkey')));
 
 		actual = testObject.get('farboo')!;
-		actual['config0'] = false;
+		actual.config0 = false;
 		assert.deepStrictEqual(JSON.stringify({
 			'config0': false,
 			'nested': {
@@ -225,7 +225,7 @@ suite('ExtHostConfiguration', function () {
 			'config4': ''
 		}), JSON.stringify(actual));
 
-		actual = testObject.get<any>('workbench')!['colorCustomizations']!;
+		actual = testObject.get<any>('workbench')!.colorCustomizations!;
 		actual['statusBar.background'] = 'anothervalue';
 		assert.deepStrictEqual(JSON.stringify({
 			'statusBar.foreground': 'somevalue',
@@ -233,7 +233,7 @@ suite('ExtHostConfiguration', function () {
 		}), JSON.stringify(actual));
 
 		actual = testObject.get('workbench');
-		actual['unknownkey'] = 'somevalue';
+		actual.unknownkey = 'somevalue';
 		assert.deepStrictEqual(JSON.stringify({
 			'colorCustomizations': {
 				'statusBar.foreground': 'somevalue'
@@ -281,19 +281,19 @@ suite('ExtHostConfiguration', function () {
 		const testObject: any = all.getConfiguration();
 
 		try {
-			testObject['get'] = null;
+			testObject.get = null;
 			assert.fail('This should be readonly');
 		} catch (e) {
 		}
 
 		try {
-			testObject['farboo']['config0'] = false;
+			testObject.farboo.config0 = false;
 			assert.fail('This should be readonly');
 		} catch (e) {
 		}
 
 		try {
-			testObject['farboo']['farboo1'] = 'hello';
+			testObject.farboo.farboo1 = 'hello';
 			assert.fail('This should be readonly');
 		} catch (e) {
 		}
@@ -746,9 +746,9 @@ suite('ExtHostConfiguration', function () {
 
 		assert.ok(config.has('get'));
 		assert.strictEqual(config.get('get'), 'get-prop');
-		assert.deepStrictEqual(config['get'], config.get);
+		assert.deepStrictEqual(config.get, config.get);
 		// eslint-disable-next-line local/code-no-any-casts
-		assert.throws(() => config['get'] = <any>'get-prop');
+		assert.throws(() => config.get = <any>'get-prop');
 	});
 
 	test('update: no target passes null', function () {

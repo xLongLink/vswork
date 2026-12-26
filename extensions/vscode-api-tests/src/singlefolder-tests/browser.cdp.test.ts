@@ -147,7 +147,7 @@ const CAPTURED_DOMAINS = ['Browser', 'Target'];
 						out[key] = replaceId('context', value as string);
 					} else if (key === 'vscodeBrowserViewId') {
 						out[key] = replaceId('browser-view', value as string);
-					} else if (key === 'title' && obj['type'] === 'browser') {
+					} else if (key === 'title' && obj.type === 'browser') {
 						out[key] = '<browser-title>';
 					} else if ((key === 'title' || key === 'url') && (value === '' || value === 'about:blank')) {
 						// On Linux, '' can show up instead of 'about:blank'. So normalize both to '<blank>'.

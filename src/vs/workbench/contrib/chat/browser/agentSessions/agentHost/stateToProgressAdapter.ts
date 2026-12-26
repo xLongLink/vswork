@@ -1528,20 +1528,20 @@ export function usageInfoToQuotas(usage: UsageInfo | undefined): IAgentHostQuota
 	const update: Mutable<IAgentHostQuotaUpdate> = {};
 	let hasAny = false;
 
-	const chatRaw = snapshots['chat'];
+	const chatRaw = snapshots.chat;
 	const chat = chatRaw && mapAccountQuotaSnapshot(chatRaw);
 	if (chat) {
 		update.chat = chat;
 		hasAny = true;
 	}
-	const completions = snapshots['completions'] && mapAccountQuotaSnapshot(snapshots['completions']);
+	const completions = snapshots.completions && mapAccountQuotaSnapshot(snapshots.completions);
 	if (completions) {
 		update.completions = completions;
 		hasAny = true;
 	}
 	// The backend reports the premium allowance as `premium_models`, or `premium_interactions` on
 	// older backends. Missing the alias left agent-host quota stale, so no banners. #332787
-	const premiumRaw = snapshots['premium_models'] ?? snapshots['premium_interactions'];
+	const premiumRaw = snapshots.premium_models ?? snapshots.premium_interactions;
 	const premiumChat = premiumRaw && mapAccountQuotaSnapshot(premiumRaw);
 	if (premiumChat) {
 		update.premiumChat = premiumChat;
@@ -1564,12 +1564,12 @@ export function usageInfoToQuotas(usage: UsageInfo | undefined): IAgentHostQuota
 	}
 
 	// Rate limits ride along on the same event but are tracked separately from account quotas.
-	const sessionRateLimit = mapRateLimitSnapshot(snapshots['session']);
+	const sessionRateLimit = mapRateLimitSnapshot(snapshots.session);
 	if (sessionRateLimit) {
 		update.sessionRateLimit = sessionRateLimit;
 		hasAny = true;
 	}
-	const weeklyRateLimit = mapRateLimitSnapshot(snapshots['weekly']);
+	const weeklyRateLimit = mapRateLimitSnapshot(snapshots.weekly);
 	if (weeklyRateLimit) {
 		update.weeklyRateLimit = weeklyRateLimit;
 		hasAny = true;

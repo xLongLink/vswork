@@ -116,9 +116,9 @@ suite('convertCarouselAnswers', () => {
 			'q3': { selectedValues: ['a'] },
 		});
 		assert.strictEqual(Object.keys(result).length, 3);
-		assert.strictEqual(result['q1'].state, ChatInputAnswerState.Submitted);
-		assert.strictEqual(result['q2'].state, ChatInputAnswerState.Submitted);
-		assert.strictEqual(result['q3'].state, ChatInputAnswerState.Submitted);
+		assert.strictEqual(result.q1.state, ChatInputAnswerState.Submitted);
+		assert.strictEqual(result.q2.state, ChatInputAnswerState.Submitted);
+		assert.strictEqual(result.q3.state, ChatInputAnswerState.Submitted);
 	});
 
 	test('skips empty object answers', () => {

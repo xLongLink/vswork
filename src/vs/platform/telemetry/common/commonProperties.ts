@@ -38,11 +38,11 @@ export function resolveCommonProperties(
 	// __GDPR__COMMON__ "common.devDeviceId" : { "endPoint": "SqmMachineId", "classification": "EndUserPseudonymizedInformation", "purpose": "BusinessInsight" }
 	result['common.devDeviceId'] = devDeviceId;
 	// __GDPR__COMMON__ "sessionID" : { "classification": "SystemMetaData", "purpose": "FeatureInsight" }
-	result['sessionID'] = generateUuid() + Date.now();
+	result.sessionID = generateUuid() + Date.now();
 	// __GDPR__COMMON__ "commitHash" : { "classification": "SystemMetaData", "purpose": "PerformanceAndHealth" }
-	result['commitHash'] = commit;
+	result.commitHash = commit;
 	// __GDPR__COMMON__ "version" : { "classification": "SystemMetaData", "purpose": "FeatureInsight" }
-	result['version'] = version;
+	result.version = version;
 	// __GDPR__COMMON__ "common.releaseDate" : { "classification": "SystemMetaData", "purpose": "FeatureInsight" }
 	result['common.releaseDate'] = releaseDate;
 	// __GDPR__COMMON__ "common.platformVersion" : { "classification": "SystemMetaData", "purpose": "FeatureInsight" }
@@ -98,7 +98,7 @@ export function resolveCommonProperties(
 }
 
 export function verifyMicrosoftInternalDomain(domainList: readonly string[]): boolean {
-	const userDnsDomain = env['USERDNSDOMAIN'];
+	const userDnsDomain = env.USERDNSDOMAIN;
 	if (!userDnsDomain) {
 		return false;
 	}

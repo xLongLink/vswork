@@ -283,7 +283,7 @@ export abstract class InlineChatWidget {
 		this.#setupDisclaimer();
 
 		this._store.add(hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._elements.statusLabel, () => {
-			return this._elements.statusLabel.dataset['title'];
+			return this._elements.statusLabel.dataset.title;
 		}));
 
 		this._store.add(this.#chatService.onDidPerformUserAction(e => {
@@ -413,9 +413,9 @@ export abstract class InlineChatWidget {
 
 	updateStatus(message: string, ops: { classes?: string[]; resetAfter?: number; keepMessage?: boolean; title?: string } = {}) {
 		const isTempMessage = typeof ops.resetAfter === 'number';
-		if (isTempMessage && !this._elements.statusLabel.dataset['state']) {
+		if (isTempMessage && !this._elements.statusLabel.dataset.state) {
 			const statusLabel = this._elements.statusLabel.innerText;
-			const title = this._elements.statusLabel.dataset['title'];
+			const title = this._elements.statusLabel.dataset.title;
 			const classes = Array.from(this._elements.statusLabel.classList.values());
 			setTimeout(() => {
 				this.updateStatus(statusLabel, { classes, keepMessage: true, title });
@@ -426,15 +426,15 @@ export abstract class InlineChatWidget {
 		this._elements.statusLabel.className = `label status ${(ops.classes ?? []).join(' ')}`;
 		this._elements.statusLabel.classList.toggle('hidden', !message);
 		if (isTempMessage) {
-			this._elements.statusLabel.dataset['state'] = 'temp';
+			this._elements.statusLabel.dataset.state = 'temp';
 		} else {
-			delete this._elements.statusLabel.dataset['state'];
+			delete this._elements.statusLabel.dataset.state;
 		}
 
 		if (ops.title) {
-			this._elements.statusLabel.dataset['title'] = ops.title;
+			this._elements.statusLabel.dataset.title = ops.title;
 		} else {
-			delete this._elements.statusLabel.dataset['title'];
+			delete this._elements.statusLabel.dataset.title;
 		}
 		this._onDidChangeHeight.fire();
 	}

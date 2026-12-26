@@ -16,13 +16,13 @@ export function parseCodexDelegation(text: string): ICodexDelegation | undefined
 	if (!groups) {
 		return undefined;
 	}
-	const sourceThreadId = decodeXmlText(groups['sourceThreadId']).trim();
+	const sourceThreadId = decodeXmlText(groups.sourceThreadId).trim();
 	if (!sourceThreadId) {
 		return undefined;
 	}
 	return {
 		sourceThreadId,
-		input: decodeXmlText(groups['input']).trim(),
+		input: decodeXmlText(groups.input).trim(),
 	};
 }
 
