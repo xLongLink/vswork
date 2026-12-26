@@ -230,7 +230,7 @@ export function createApp(options: ApplicationOptions, optionsTransform?: (opts:
  * disabled built-in ("...is a built-in extension and not allowed to be
  * installed") and surfaces a "try again" dialog before the retry recovers.
  *
- * Mirrors the perf:chat harness (`scripts/chat-simulation/common/utils.js`).
+ * Mirrors the perf:chat harness (`scripts/chat-simulation/common/utils.mts`).
  */
 export async function preseedChatExtensionEnablement(userDataDir: string | undefined): Promise<void> {
 	if (!userDataDir) {
@@ -320,7 +320,7 @@ export function getCopilotSmokeTestEnv(mockServer?: MockLlmServer, opts?: { user
 	}
 
 	return {
-		// Mirror the env-var bypass used by `scripts/chat-simulation/common/utils.js#buildEnv`
+		// Mirror the env-var bypass used by `scripts/chat-simulation/common/utils.mts#buildEnv`
 		// for perf-regression / memory-leak runs:
 		//   - GITHUB_PAT switches copilotTokenManager into FixedCopilotTokenManager,
 		//     skipping the real GitHub OAuth flow.

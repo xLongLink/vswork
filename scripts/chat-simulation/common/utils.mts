@@ -3,37 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @ts-check
-
 /**
  * Shared utilities for chat performance benchmarks and leak checks.
  *
  * Platform: macOS and Linux only. Windows is not supported — several
- * utilities (`sqlite3`, `sleep`, `pkill`) are Unix-specific.
- * CI runs on ubuntu-latest.
+ * utilities (`sqlite3`, `pkill`) are Unix-specific.
  */
 
-const path = require('path');
-const fs = require('fs');
-const os = require('os');
-const http = require('http');
-const { execSync, execFileSync, spawn } = require('child_process');
+import { execSync, execFileSync, spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import WebSocket from 'ws';
+import product from '../../../product.json' with { type: 'json' };
 
-const ROOT = path.join(__dirname, '..', '..', '..');
+const ROOT = path.join(import.meta.dirname, '..', '..', '..');
 const DATA_DIR = path.join(ROOT, '.chat-simulation-data');
 
 // -- Config loading ----------------------------------------------------------
 
-/** @param {string} text */
-function stripJsoncComments(text) { return text.replace(/\/\/.*/g, '').replace(/\/\*[\s\S]*?\*\//g, ''); }
+function stripJsoncComments(text: string) { return text.replace(/\/\/.*/g, '').replace(/\/\*[\s\S]*?\*\//g, ''); }
 
 /**
  * Load a namespaced section from config.jsonc.
- * @param {string} section - Top-level key (e.g. 'perfRegression', 'memLeaks')
- * @returns {Record<string, any>}
  */
-function loadConfig(section) {
-	const raw = fs.readFileSync(path.join(__dirname, '..', 'config.jsonc'), 'utf-8');
+function loadConfig(section: string) {
+	const raw = fs.readFileSync(path.join(import.meta.dirname, '..', 'config.jsonc'), 'utf-8');
 	const config = JSON.parse(stripJsoncComments(raw));
 	return config[section] ?? {};
 }
@@ -45,10 +40,8 @@ function loadConfig(section) {
  * Dev builds live at `<repo>/.build/electron/<app>/`, so we walk up
  * from the path to find the directory containing `.build`.
  * Returns `undefined` if the path doesn't look like a dev build.
- * @param {string} electronPath
- * @returns {string | undefined}
  */
-function getRepoRoot(electronPath) {
+function getRepoRoot(electronPath: string) {
 	const buildIdx = electronPath.indexOf(`${path.sep}.build${path.sep}`);
 	if (buildIdx === -1) {
 		// Also check for posix separators (path may be user-supplied)
@@ -60,7 +53,6 @@ function getRepoRoot(electronPath) {
 }
 
 function getElectronPath() {
-	const product = require(path.join(ROOT, 'product.json'));
 	if (process.platform === 'darwin') {
 		return path.join(ROOT, '.build', 'electron', `${product.nameLong}.app`, 'Contents', 'MacOS', product.nameShort);
 	} else if (process.platform === 'linux') {
@@ -73,9 +65,8 @@ function getElectronPath() {
 /**
  * Returns true if the string looks like a VS Code version or commit hash
  * rather than a file path.
- * @param {string} value
  */
-function isVersionString(value) {
+function isVersionString(value: string) {
 	if (value === 'insiders' || value === 'stable') { return true; }
 	if (/^\d+\.\d+\.\d+/.test(value)) { return true; }
 	if (/^[0-9a-f]{7,40}$/.test(value)) { return true; }
@@ -84,10 +75,8 @@ function isVersionString(value) {
 
 /**
  * Get the built-in extensions directory for a VS Code executable.
- * @param {string} exePath
- * @returns {string | undefined}
  */
-function getBuiltinExtensionsDir(exePath) {
+function getBuiltinExtensionsDir(exePath: string) {
 	if (process.platform === 'darwin') {
 		const appDir = exePath.split('/Contents/')[0];
 		return path.join(appDir, 'Contents', 'Resources', 'app', 'extensions');
@@ -101,16 +90,14 @@ function getBuiltinExtensionsDir(exePath) {
 /**
  * Resolve a build arg to an executable path.
  * Version strings are downloaded via @vscode/test-electron.
- * @param {string | undefined} buildArg
- * @returns {Promise<string>}
  */
-async function resolveBuild(buildArg) {
+async function resolveBuild(buildArg: string | undefined) {
 	if (!buildArg) {
 		return getElectronPath();
 	}
 	if (isVersionString(buildArg)) {
 		console.log(`[chat-simulation] Downloading VS Code ${buildArg}...`);
-		const { downloadAndUnzipVSCode, resolveCliArgsFromVSCodeExecutablePath } = require('@vscode/test-electron');
+		const { downloadAndUnzipVSCode, resolveCliArgsFromVSCodeExecutablePath } = await import('@vscode/test-electron');
 		const exePath = await downloadAndUnzipVSCode(buildArg);
 		console.log(`[chat-simulation] Downloaded: ${exePath}`);
 
@@ -131,7 +118,6 @@ async function resolveBuild(buildArg) {
 			const [cli, ...cliArgs] = resolveCliArgsFromVSCodeExecutablePath(exePath);
 			const extId = 'GitHub.copilot-chat';
 			console.log(`[chat-simulation] Installing ${extId} into ${extDir}...`);
-			const { spawnSync } = require('child_process');
 			const result = spawnSync(cli, [...cliArgs, '--extensions-dir', extDir, '--install-extension', extId], {
 				encoding: 'utf-8',
 				stdio: 'pipe',
@@ -158,9 +144,8 @@ async function resolveBuild(buildArg) {
  * extension on fresh user data directories.
  *
  * Requires `sqlite3` on PATH (pre-installed on macOS and Ubuntu).
- * @param {string} userDataDir
  */
-function preseedStorage(userDataDir) {
+function preseedStorage(userDataDir: string) {
 	const globalStorageDir = path.join(userDataDir, 'User', 'globalStorage');
 	fs.mkdirSync(globalStorageDir, { recursive: true });
 	const dbPath = path.join(globalStorageDir, 'state.vscdb');
@@ -176,13 +161,9 @@ function preseedStorage(userDataDir) {
 
 /**
  * Build the environment variables for launching VS Code with the mock server.
- * @param {{ url: string }} mockServer
- * @param {{ isDevBuild?: boolean }} [opts]
- * @returns {Record<string, string>}
  */
-function buildEnv(mockServer, { isDevBuild = true } = {}) {
-	/** @type {Record<string, string>} */
-	const env = {
+function buildEnv(mockServer: { url: string }, { isDevBuild = true } = {}) {
+	const env: NodeJS.ProcessEnv = {
 		...process.env,
 		ELECTRON_ENABLE_LOGGING: '1',
 		IS_SCENARIO_AUTOMATION: '1',
@@ -212,12 +193,8 @@ function buildEnv(mockServer, { isDevBuild = true } = {}) {
 
 /**
  * Build the default VS Code launch args.
- * @param {string} userDataDir
- * @param {string} extDir
- * @param {string} logsDir
- * @returns {string[]}
  */
-function buildArgs(userDataDir, extDir, logsDir, { isDevBuild = true, extHostInspectPort = 0, traceFile = '', appRoot = ROOT, gcObjectStats = false } = {}) {
+function buildArgs(userDataDir: string, extDir: string, logsDir: string, { isDevBuild = true, extHostInspectPort = 0, traceFile = '', appRoot = ROOT, gcObjectStats = false } = {}) {
 	// Chromium switches must come BEFORE the app path (ROOT) — Chromium
 	// only processes switches that precede the first non-switch argument.
 	const chromiumFlags = [];
@@ -270,11 +247,8 @@ function buildArgs(userDataDir, extDir, logsDir, { isDevBuild = true, extHostIns
 
 /**
  * Write VS Code settings that point the copilot extension at the mock server.
- * @param {string} userDataDir
- * @param {{ url: string }} mockServer
- * @param {Record<string, any>} [overrides]
  */
-function writeSettings(userDataDir, mockServer, overrides) {
+function writeSettings(userDataDir: string, mockServer: { url: string }, overrides?: Record<string, unknown>) {
 	const settingsDir = path.join(userDataDir, 'User');
 	fs.mkdirSync(settingsDir, { recursive: true });
 	fs.writeFileSync(path.join(settingsDir, 'settings.json'), JSON.stringify({
@@ -296,30 +270,13 @@ function writeSettings(userDataDir, mockServer, overrides) {
 
 /**
  * Prepare a fresh run directory (clean, create, preseed, write settings).
- * @param {string} runId
- * @param {{ url: string }} mockServer
- * @param {Record<string, any>} [settingsOverrides]
- * @returns {{ userDataDir: string, extDir: string, logsDir: string }}
  */
-function prepareRunDir(runId, mockServer, settingsOverrides) {
+function prepareRunDir(runId: string, mockServer: { url: string }, settingsOverrides?: Record<string, unknown>) {
 	const tmpBase = path.join(os.tmpdir(), 'vscode-chat-simulation');
 	const userDataDir = path.join(tmpBase, `run-${runId}`);
 	const extDir = path.join(DATA_DIR, 'extensions');
 	const logsDir = path.join(tmpBase, 'logs', `run-${runId}`);
-	// Retry rmSync to handle ENOTEMPTY race conditions from Electron cache locks
-	for (let attempt = 0; attempt < 3; attempt++) {
-		try {
-			fs.rmSync(userDataDir, { recursive: true, force: true });
-			break;
-		} catch (err) {
-			const error = /** @type {NodeJS.ErrnoException} */ (err);
-			if (attempt < 2 && error.code === 'ENOTEMPTY') {
-				require('child_process').execSync(`sleep 0.5`);
-			} else {
-				throw error;
-			}
-		}
-	}
+	fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 2, retryDelay: 500 });
 	fs.mkdirSync(userDataDir, { recursive: true });
 	fs.mkdirSync(extDir, { recursive: true });
 	fs.mkdirSync(logsDir, { recursive: true });
@@ -332,10 +289,8 @@ function prepareRunDir(runId, mockServer, settingsOverrides) {
 
 // -- Extension host inspector ------------------------------------------------
 
-/** @type {number} */
 let nextExtHostPort = 29222;
 
-/** @returns {number} */
 function getNextExtHostInspectPort() {
 	return nextExtHostPort++;
 }
@@ -343,18 +298,13 @@ function getNextExtHostInspectPort() {
 /**
  * Connect to the extension host's Node inspector via WebSocket.
  * The extension host must be started with `--inspect-extensions=<port>`.
- *
- * @param {number} port
- * @param {{ verbose?: boolean, timeoutMs?: number }} [opts]
- * @returns {Promise<{ send: (method: string, params?: any) => Promise<any>, on: (event: string, listener: (params: any) => void) => void, close: () => void, port: number }>}
  */
-async function connectToExtHostInspector(port, opts = {}) {
+async function connectToExtHostInspector(port: number, opts: { verbose?: boolean; timeoutMs?: number } = {}) {
 	const { verbose = false, timeoutMs = 30_000 } = opts;
 
 	// Wait for the inspector endpoint to be available
 	const deadline = Date.now() + timeoutMs;
-	/** @type {any} */
-	let wsUrl;
+	let wsUrl: string | undefined;
 	while (Date.now() < deadline) {
 		try {
 			const targets = await getJson(`http://127.0.0.1:${port}/json`);
@@ -373,24 +323,22 @@ async function connectToExtHostInspector(port, opts = {}) {
 		console.log(`  [ext-host] Connected to inspector: ${wsUrl}`);
 	}
 
-	const WebSocket = require('ws');
 	const ws = new WebSocket(wsUrl);
-	await new Promise((resolve, reject) => {
+	await new Promise<void>((resolve, reject) => {
 		ws.once('open', resolve);
 		ws.once('error', reject);
 	});
 
 	let msgId = 1;
-	/** @type {Map<number, { resolve: (v: any) => void, reject: (e: Error) => void }>} */
-	const pending = new Map();
-	/** @type {Map<string, ((params: any) => void)[]>} */
-	const eventListeners = new Map();
+	const pending = new Map<number, { timer: NodeJS.Timeout; resolve: (value: unknown) => void; reject: (error: Error) => void }>();
+	const eventListeners = new Map<string, ((params: unknown) => void)[]>();
 
-	ws.on('message', (/** @type {Buffer} */ data) => {
+	ws.on('message', (data) => {
 		const msg = JSON.parse(data.toString());
 		if (msg.id !== undefined) {
 			const p = pending.get(msg.id);
 			if (p) {
+				clearTimeout(p.timer);
 				pending.delete(msg.id);
 				if (msg.error) { p.reject(new Error(msg.error.message)); }
 				else { p.resolve(msg.result); }
@@ -401,31 +349,29 @@ async function connectToExtHostInspector(port, opts = {}) {
 		}
 	});
 
+	ws.on('close', () => {
+		for (const request of pending.values()) {
+			clearTimeout(request.timer);
+			request.reject(new Error('Inspector connection closed'));
+		}
+		pending.clear();
+	});
+
 	return {
 		port,
-		/**
-		 * @param {string} method
-		 * @param {any} [params]
-		 * @returns {Promise<any>}
-		 */
-		send(method, params) {
+		send(method: string, params?: unknown) {
 			return new Promise((resolve, reject) => {
 				const id = msgId++;
-				pending.set(id, { resolve, reject });
-				ws.send(JSON.stringify({ id, method, params }));
-				setTimeout(() => {
-					if (pending.has(id)) {
-						pending.delete(id);
-						reject(new Error(`Inspector call timed out: ${method}`));
-					}
+				const message = JSON.stringify({ id, method, params });
+				const timer = setTimeout(() => {
+					pending.delete(id);
+					reject(new Error(`Inspector call timed out: ${method}`));
 				}, 30_000);
+				pending.set(id, { timer, resolve, reject });
+				ws.send(message);
 			});
 		},
-		/**
-		 * @param {string} event
-		 * @param {(params: any) => void} listener
-		 */
-		on(event, listener) {
+		on(event: string, listener: (params: unknown) => void) {
 			const list = eventListeners.get(event) || [];
 			list.push(listener);
 			eventListeners.set(event, list);
@@ -438,29 +384,19 @@ async function connectToExtHostInspector(port, opts = {}) {
 
 /**
  * Fetch JSON from a URL. Used to probe the CDP endpoint.
- * @param {string} url
- * @returns {Promise<any>}
  */
-function getJson(url) {
-	return new Promise((resolve, reject) => {
-		http.get(url, res => {
-			let data = '';
-			res.on('data', chunk => { data += chunk; });
-			res.on('end', () => {
-				try { resolve(JSON.parse(data)); }
-				catch { reject(new Error(`Invalid JSON from ${url}`)); }
-			});
-		}).on('error', reject);
-	});
+async function getJson(url: string) {
+	const response = await fetch(url);
+	if (!response.ok) {
+		throw new Error('CDP request failed: ' + response.status);
+	}
+	return response.json();
 }
 
 /**
  * Wait until VS Code exposes its CDP endpoint.
- * @param {number} port
- * @param {number} timeoutMs
- * @returns {Promise<void>}
  */
-async function waitForCDP(port, timeoutMs = 60_000) {
+async function waitForCDP(port: number, timeoutMs: number = 60_000) {
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
 		try {
@@ -477,11 +413,8 @@ async function waitForCDP(port, timeoutMs = 60_000) {
  * Find the workbench page among all CDP pages.
  * For dev builds this checks for `globalThis.driver` (smoke-test driver).
  * For stable builds it checks for `.monaco-workbench` in the DOM.
- * @param {import('@playwright/test').Browser} browser
- * @param {number} timeoutMs
- * @returns {Promise<import('@playwright/test').Page>}
  */
-async function findWorkbenchPage(browser, timeoutMs = 60_000) {
+async function findWorkbenchPage(browser: import('@playwright/test').Browser, timeoutMs: number = 60_000) {
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
 		const pages = browser.contexts().flatMap(ctx => ctx.pages());
@@ -499,21 +432,14 @@ async function findWorkbenchPage(browser, timeoutMs = 60_000) {
 	throw new Error('Timed out waiting for the workbench page');
 }
 
-/** @type {number} */
 let nextPort = 19222;
 
 /**
  * Launch VS Code via child_process and connect via CDP.
  * Works with dev builds, insiders, and stable releases.
- *
- * @param {string} executable - Path to the VS Code executable (Electron binary or CLI)
- * @param {string[]} launchArgs - Arguments to pass to the executable
- * @param {Record<string, string>} env - Environment variables
- * @param {{ verbose?: boolean }} [opts]
- * @returns {Promise<{ page: import('@playwright/test').Page, browser: import('@playwright/test').Browser, close: () => Promise<void> }>}
  */
-async function launchVSCode(executable, launchArgs, env, opts = {}) {
-	const { chromium } = require('@playwright/test');
+async function launchVSCode(executable: string, launchArgs: string[], env: NodeJS.ProcessEnv, opts: { verbose?: boolean } = {}) {
+	const { chromium } = await import('@playwright/test');
 	const port = nextPort++;
 
 	const args = [`--remote-debugging-port=${port}`, ...launchArgs];
@@ -531,7 +457,7 @@ async function launchVSCode(executable, launchArgs, env, opts = {}) {
 	});
 
 	// Track early exit
-	let exitError = /** @type {Error | null} */ (null);
+	let exitError: Error | undefined;
 	child.once('exit', (code, signal) => {
 		if (!exitError) {
 			exitError = new Error(`VS Code exited before CDP connected (code=${code} signal=${signal})`);
@@ -566,7 +492,7 @@ async function launchVSCode(executable, launchArgs, env, opts = {}) {
 			}
 			const pid = child.pid;
 			// Wait for graceful exit (up to 30s for trace flush)
-			await new Promise(resolve => {
+			await new Promise<void>(resolve => {
 				const timer = setTimeout(() => {
 					if (pid) {
 						try { execSync(`pkill -9 -P ${pid}`, { stdio: 'ignore' }); }
@@ -590,10 +516,7 @@ async function launchVSCode(executable, launchArgs, env, opts = {}) {
 
 // -- Statistics --------------------------------------------------------------
 
-/**
- * @param {number[]} values
- */
-function median(values) {
+function median(values: number[]) {
 	const sorted = [...values].sort((a, b) => a - b);
 	const mid = Math.floor(sorted.length / 2);
 	return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
@@ -601,10 +524,8 @@ function median(values) {
 
 /**
  * Remove outliers using IQR method.
- * @param {number[]} values
- * @returns {number[]}
  */
-function removeOutliers(values) {
+function removeOutliers(values: number[]) {
 	if (values.length < 4) { return values; }
 	const sorted = [...values].sort((a, b) => a - b);
 	const q1 = sorted[Math.floor(sorted.length * 0.25)];
@@ -618,12 +539,8 @@ function removeOutliers(values) {
 /**
  * Regularized incomplete beta function I_x(a, b) via continued fraction.
  * Used for computing t-distribution CDF / p-values.
- * @param {number} x
- * @param {number} a
- * @param {number} b
- * @returns {number}
  */
-function betaIncomplete(x, a, b) {
+function betaIncomplete(x: number, a: number, b: number): number {
 	if (x <= 0) { return 0; }
 	if (x >= 1) { return 1; }
 	// Use symmetry relation when x > (a+1)/(a+b+2) for better convergence
@@ -659,10 +576,8 @@ function betaIncomplete(x, a, b) {
 
 /**
  * Log-gamma via Lanczos approximation.
- * @param {number} z
- * @returns {number}
  */
-function lnGamma(z) {
+function lnGamma(z: number): number {
 	const g = 7;
 	const coef = [0.99999999999980993, 676.5203681218851, -1259.1392167224028,
 		771.32342877765313, -176.61502916214059, 12.507343278686905,
@@ -679,22 +594,16 @@ function lnGamma(z) {
 
 /**
  * Two-tailed p-value from t-distribution.
- * @param {number} t - t-statistic
- * @param {number} df - degrees of freedom
- * @returns {number}
  */
-function tDistPValue(t, df) {
+function tDistPValue(t: number, df: number) {
 	const x = df / (df + t * t);
 	return betaIncomplete(x, df / 2, 0.5);
 }
 
 /**
  * Welch's t-test for two independent samples (unequal variance).
- * @param {number[]} a - Sample 1 (e.g., baseline values)
- * @param {number[]} b - Sample 2 (e.g., current values)
- * @returns {{ t: number, df: number, pValue: number, significant: boolean, confidence: string } | null}
  */
-function welchTTest(a, b) {
+function welchTTest(a: number[], b: number[]) {
 	if (a.length < 2 || b.length < 2) { return null; }
 	const meanA = a.reduce((s, v) => s + v, 0) / a.length;
 	const meanB = b.reduce((s, v) => s + v, 0) / b.length;
@@ -719,9 +628,8 @@ function welchTTest(a, b) {
 
 /**
  * Compute robust stats for a metric array.
- * @param {number[]} raw
  */
-function robustStats(raw) {
+function robustStats(raw: number[]) {
 	const valid = raw.filter(v => v >= 0);
 	if (valid.length === 0) { return null; }
 	const cleaned = removeOutliers(valid);
@@ -748,9 +656,8 @@ function robustStats(raw) {
 
 /**
  * Simple linear regression slope (y per unit x).
- * @param {number[]} values
  */
-function linearRegressionSlope(values) {
+function linearRegressionSlope(values: number[]) {
 	const n = values.length;
 	if (n < 2) { return 0; }
 	let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
@@ -765,11 +672,8 @@ function linearRegressionSlope(values) {
 
 /**
  * Format a single metric line for console output.
- * @param {number[]} values
- * @param {string} label
- * @param {string} unit
  */
-function summarize(values, label, unit) {
+function summarize(values: number[], label: string, unit: string) {
 	const s = robustStats(values);
 	if (!s) { return `  ${label}: (no data)`; }
 	const cv = s.cv > 0.15 ? ` cv=${(s.cv * 100).toFixed(0)}%⚠` : ` cv=${(s.cv * 100).toFixed(0)}%`;
@@ -779,11 +683,8 @@ function summarize(values, label, unit) {
 
 /**
  * Compute duration between two chat perf marks.
- * @param {Array<{name: string, startTime: number}>} marks
- * @param {string} from
- * @param {string} to
  */
-function markDuration(marks, from, to) {
+function markDuration(marks: Array<{ name: string; startTime: number }>, from: string, to: string) {
 	const fromMark = marks.find(m => m.name.endsWith('/' + from));
 	const toMark = marks.find(m => m.name.endsWith('/' + to));
 	if (fromMark && toMark) {
@@ -792,8 +693,7 @@ function markDuration(marks, from, to) {
 	return -1;
 }
 
-/** @type {Array<[string, string, string]>} */
-const METRIC_DEFS = [
+const METRIC_DEFS: [string, string, string][] = [
 	['timeToFirstToken', 'timing', 'ms'],
 	['timeToComplete', 'timing', 'ms'],
 	['timeToRenderComplete', 'timing', 'ms'],
@@ -819,7 +719,7 @@ const METRIC_DEFS = [
 	['extHostHeapDeltaPostGC', 'extHost', 'MB'],
 ];
 
-module.exports = {
+export {
 	ROOT,
 	DATA_DIR,
 	METRIC_DEFS,

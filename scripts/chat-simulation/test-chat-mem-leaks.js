@@ -35,10 +35,10 @@ const {
 	DATA_DIR, loadConfig,
 	resolveBuild, buildEnv, buildArgs, prepareRunDir,
 	launchVSCode,
-} = require('./common/utils');
+} = require('./common/utils.mts');
 const {
 	CONTENT_SCENARIOS, TOOL_CALL_SCENARIOS, MULTI_TURN_SCENARIOS,
-} = require('./common/perf-scenarios');
+} = require('./common/perf-scenarios.mts');
 const {
 	getUserTurns, getModelTurnCount,
 } = require('./common/mock-llm-server.ts');
@@ -386,7 +386,7 @@ async function main() {
 	}
 
 	const { startServer } = require('./common/mock-llm-server.ts');
-	const { registerPerfScenarios } = require('./common/perf-scenarios');
+	const { registerPerfScenarios } = require('./common/perf-scenarios.mts');
 	registerPerfScenarios();
 	const mockServer = await startServer(0);
 
