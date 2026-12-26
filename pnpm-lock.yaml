@@ -227,9 +227,6 @@ importers:
       '@vscode/diff':
         specifier: 0.0.2-176
         version: 0.0.2-176
-      '@vscode/fs-copyfile':
-        specifier: 2.0.0
-        version: 2.0.0
       '@vscode/iconv-lite-umd':
         specifier: 0.7.1
         version: 0.7.1

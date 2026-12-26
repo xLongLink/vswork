@@ -207,9 +207,6 @@ importers:
       '@vscode/diff':
         specifier: 0.0.2-176
         version: 0.0.2-176
-      '@vscode/fs-copyfile':
-        specifier: 2.0.0
-        version: 2.0.0
       '@vscode/iconv-lite-umd':
         specifier: 0.7.1
         version: 0.7.1
@@ -430,10 +427,6 @@ packages:
 
   '@vscode/diff@0.0.2-176':
     resolution: {integrity: sha512-3XqtfKAesjjXJcAzMO50yuyIlL0jc8UZPCsX/2zhS6HjfCvT39NoODUHKnSMcmXiU2wIDWxMdf9/ANj9P76oIA==}
-
-  '@vscode/fs-copyfile@2.0.0':
-    resolution: {integrity: sha512-ARb4+9rN905WjJtQ2mSBG/q4pjJkSRun/MkfCeRkk7h/5J8w4vd18NCePFJ/ZucIwXx/7mr9T6nz9Vtt1tk7hg==}
-    engines: {node: '>=22.6.0'}
 
   '@vscode/iconv-lite-umd@0.7.1':
     resolution: {integrity: sha512-tK6k0DXFHW7q5+GGuGZO+phpAqpxO4WXl+BLc/8/uOk3RsM2ssAL3CQUQDb1TGfwltjsauhN6S4ghYZzs4sPFw==}
@@ -894,10 +887,6 @@ snapshots:
       uuid: 14.0.0
 
   '@vscode/diff@0.0.2-176': {}
-
-  '@vscode/fs-copyfile@2.0.0':
-    dependencies:
-      node-addon-api: 7.1.1
 
   '@vscode/iconv-lite-umd@0.7.1': {}
 
