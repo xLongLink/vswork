@@ -8,8 +8,8 @@ The goal is to work on all these files side by side, with the same Explorer, tab
 - DO simplify the code you change in small, reviewable steps.
 - PREFER existing platform services over new dependencies or abstractions.
 - DO preserve extension compatibility and familiar editor behavior during refactors.
-- DO follow the [upstream architecture, coding, and validation guidance](.github/copilot-instructions.md).
-- PREFER `CancellationToken` and `CancellationTokenSource` internally. Adapt `AbortSignal` only at [native or third-party API boundaries](.github/copilot-instructions.md#cancellation).
+- DO follow existing architecture and coding conventions and run relevant checks.
+- PREFER `CancellationToken` and `CancellationTokenSource` internally. Adapt `AbortSignal` only at native or third-party API boundaries.
 
 ## Integrate ArtCraft editors
 
