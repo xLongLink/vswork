@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.windows_only && '["windows-2025"]' || inputs.recover_run && '["macos-26"]' || '["ubuntu-24.04","windows-2025","macos-26"]') }}
+        os: ${{ fromJSON(inputs.windows_only && '["windows-2025"]' || inputs.recover_run && '["macos-15"]' || '["ubuntu-24.04","windows-2025","macos-15"]') }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -58,7 +58,7 @@ jobs:
       - run: |
           npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
-          VSCODE_SKIP_REMOTE_INSTALL=1 pnpm install --frozen-lockfile
+          GITHUB_TOKEN="${{ github.token }}" VSCODE_SKIP_REMOTE_INSTALL=1 pnpm install --frozen-lockfile
           VSCODE_NO_SOURCEMAP=1 pnpm run gulp vscode-min
           mkdir dist
       - if: runner.os == 'Linux'
