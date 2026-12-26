@@ -8,7 +8,7 @@
   "license": "MIT",
   "icon": "icons/seti-circular-128x128.png",
   "scripts": {
-    "update": "node ./build/update-icon-theme.js"
+    "update": "node ./build/update-icon-theme.mts"
   },
   "engines": {
     "vscode": "*"

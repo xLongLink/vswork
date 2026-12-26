@@ -1,1 +1,1 @@
-node ./update-specs.js
+node "$(dirname "$0")/update-specs.mts"

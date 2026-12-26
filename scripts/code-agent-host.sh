@@ -25,7 +25,7 @@ function code() {
 
 	NODE_ENV=development \
 	VSCODE_DEV=1 \
-	exec "$NODE" "$ROOT/scripts/code-agent-host.js" "$@"
+	exec "$NODE" "$ROOT/scripts/code-agent-host.mts" "$@"
 }
 
 code "$@"

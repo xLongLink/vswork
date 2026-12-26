@@ -25,7 +25,7 @@ function code() {
 
 	NODE_ENV=development \
 	VSCODE_DEV=1 \
-	$NODE $ROOT/scripts/code-server.js "$@"
+	$NODE $ROOT/scripts/code-server.mts "$@"
 }
 
 code "$@"

@@ -306,10 +306,10 @@ The workspace has the [launch skill](../../../../../../.agents/skills/launch/SKI
 4. Use the **code-oss-logs** skill to inspect agent-host logs for `[AgentSideEffects] Creating subagent session` and the absence of buffered-signal warnings; also confirm a `claude.subagent.resolved_via.<strategy>` telemetry counter incremented.
 5. Restart Code OSS; reopen the same parent session; click into the same subagent marker; confirm the transcript still loads (this exercises the cold path through the resolver chain + priming).
 
-If the live model rarely invokes the `Agent` tool in a deterministic way, fall back to a `MockAgent`-driven scenario (`scripts/code-agent-host.js --enable-mock-agent`) that synthesises an Agent turn and a paired subagent transcript on disk.
+If the live model rarely invokes the `Agent` tool in a deterministic way, fall back to a `MockAgent`-driven scenario (`scripts/code-agent-host.mts --enable-mock-agent`) that synthesises an Agent turn and a paired subagent transcript on disk.
 
 ### Manual
-- After landing, smoke `node ./scripts/code-agent-host.js --enable-mock-agent` plus the `ahp-websocket` client to drive `getSessionMessages(subagentURI)` directly against the proxy. (Optional; covered by integration test.)
+- After landing, smoke `node ./scripts/code-agent-host.mts --enable-mock-agent` plus the `ahp-websocket` client to drive `getSessionMessages(subagentURI)` directly against the proxy. (Optional; covered by integration test.)
 
 ## Implementation Notes
 

@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, suite, test } from 'node:test';
-import { normalizeCommentDashes, resolveCodexBinary } from '../generate-protocol.mjs';
+import { normalizeCommentDashes, resolveCodexBinary } from '../generate-protocol.mts';
 
 suite('codex protocol binary resolution', () => {
 	let root: string;

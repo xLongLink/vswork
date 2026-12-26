@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
+import sinon from 'sinon';
 import { setARIAContainer } from '../../../../../base/browser/ui/aria/aria.js';
 import { $, addDisposableListener, append, registerWindow, scheduleAtNextAnimationFrame } from '../../../../../base/browser/dom.js';
 import { ensureCodeWindow, mainWindow } from '../../../../../base/browser/window.js';
@@ -626,6 +627,13 @@ suite('Part Grid', () => {
 		});
 	});
 
+	function usePointerClock() {
+		// Advance polling synchronously so native window focus events cannot interrupt synthetic pointer sequences.
+		const clock = sinon.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		disposables.add(toDisposable(() => clock.restore()));
+		return clock;
+	}
+
 	test('the grabber shows for a part whose webview the pointer is in, also when the window had no event as the pointer went in, and hides once it left the window from there', async () => {
 		const parts = await createParts();
 		const container = boxAt(0, 0, 1000, 800);
@@ -645,17 +653,18 @@ suite('Part Grid', () => {
 		disposables.add(registerOverlayAnchor(anchor, { setHidden: () => { }, element: overlay, isPointerOver: () => pointerInWebview }));
 		const showing = () => ['main', 'chat'].filter(id => cardOf(id).classList.contains('part-grid-pointer-over'));
 
+		const clock = usePointerClock();
 		cardOf('chat').dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
 		// The last event of the window: a move inside the chat; then the pointer is in the webview
 		cardOf('chat').dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
 		pointerInWebview = true;
 		const atOnce = showing();
-		await timeout(150);
+		clock.tick(150);
 		const once = showing();
-		await timeout(300);
+		clock.tick(300);
 		const stillThere = showing();
 		pointerInWebview = false;
-		await timeout(300);
+		clock.tick(300);
 		const leftTheWindow = showing();
 
 		// From the tabs of the main part into its own webview, again without an event of the window
@@ -665,10 +674,10 @@ suite('Part Grid', () => {
 		mainTab.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
 		const overMainTabs = { showing: showing(), marks: marksOfMain() };
 		pointerInWebview = true;
-		await timeout(150);
+		clock.tick(150);
 		const inMainWebview = { showing: showing(), marks: marksOfMain() };
 		pointerInWebview = false;
-		await timeout(300);
+		clock.tick(300);
 
 		assert.deepStrictEqual({ atOnce, once, stillThere, leftTheWindow, overMainTabs, inMainWebview }, {
 			atOnce: ['chat'],
@@ -695,6 +704,7 @@ suite('Part Grid', () => {
 		const cardOf = (id: string) => container.querySelector<HTMLElement>(`[data-part-grid-cell="${id}"] > .part-grid-card`)!;
 		const showing = () => ['chat', 'main'].filter(id => cardOf(id).classList.contains('part-grid-pointer-over'));
 		const chatRect = cardOf('chat').getBoundingClientRect();
+		const clock = usePointerClock();
 		cardOf('chat').dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
 		// Over the title row across the window, which is not a part
 		titleRow.element.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
@@ -703,7 +713,7 @@ suite('Part Grid', () => {
 		cardOf('chat').dispatchEvent(new PointerEvent('pointerout', { bubbles: true, relatedTarget: null, clientX: chatRect.left + 40, clientY: chatRect.top + 6 }));
 		mainWindow.document.documentElement.dispatchEvent(new MouseEvent('mouseleave', { clientX: chatRect.left + 40, clientY: chatRect.top + 6 }));
 		const overDragRegion = showing();
-		await timeout(150);
+		clock.tick(150);
 		const afterQuiet = showing();
 		mainWindow.document.documentElement.dispatchEvent(new MouseEvent('mouseleave', { clientX: chatRect.left + 40, clientY: -1 }));
 
@@ -751,6 +761,7 @@ suite('Part Grid', () => {
 
 		// Over the tabs, which reveals their scrollbar at the top edge of the card
 		scrollable.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+		await timeout(0); // ScrollbarVisibilityController reveals the scrollbar on the next timer tick.
 		const overTabs = over(scrollable.querySelector('.tab')!);
 		const tabsGeometry = geometry();
 		const overGrabber = over(grabber);
@@ -907,15 +918,16 @@ suite('Part Grid', () => {
 		disposables.add(registerOverlayAnchor(anchor, { setHidden: () => { }, element: overlay, isPointerOver: () => { looked++; return true; } }));
 		const showing = () => ['main', 'chat'].filter(id => cardOf(id).classList.contains('part-grid-pointer-over'));
 
+		const clock = usePointerClock();
 		cardOf('chat').dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
-		await timeout(150);
+		clock.tick(150);
 		const inWebview = showing();
 		mainWindow.dispatchEvent(new FocusEvent('blur'));
 		const lookedAtBlur = looked;
-		await timeout(600);
+		clock.tick(600);
 		const whileBlurred = { showing: showing(), looksAgain: looked > lookedAtBlur };
 		mainWindow.dispatchEvent(new FocusEvent('focus'));
-		await timeout(150);
+		clock.tick(150);
 
 		assert.deepStrictEqual({ inWebview, whileBlurred, focusedAgain: showing() }, {
 			inWebview: ['main'],

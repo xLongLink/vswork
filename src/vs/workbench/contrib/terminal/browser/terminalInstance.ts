@@ -59,7 +59,7 @@ import { IViewDescriptorService, ViewContainerLocation } from '../../../common/v
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
 import { IRequestAddInstanceToGroupEvent, ITerminalConfigurationService, ITerminalContribution, ITerminalInstance, IXtermColorProvider, TerminalDataTransfers } from './terminal.js';
-import { TerminalLaunchHelpAction } from './terminalActions.js';
+import { createTerminalLaunchHelpAction } from './terminalActions.js';
 import { TerminalEditorInput } from './terminalEditorInput.js';
 import { TerminalExtensionsRegistry } from './terminalExtensions.js';
 import { getColorClass, createColorStyleElement, getStandardColors } from './terminalIcon.js';
@@ -1804,7 +1804,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 					this._notificationService.notify({
 						message: exitMessage,
 						severity: Severity.Error,
-						actions: { primary: [this._scopedInstantiationService.createInstance(TerminalLaunchHelpAction)] }
+						actions: { primary: [createTerminalLaunchHelpAction(this._openerService)] }
 					});
 				} else {
 					// Log to help surface the error in case users report issues with showExitAlert
