@@ -12,8 +12,6 @@
 .pnpmfile.mjs
 .vscode-test.js
 build/.pnpmfile.mjs
-build/azure-pipelines/common/installPlaywright.js
-build/azure-pipelines/github-check-run.js
 build/builtin/browser-main.js
 build/builtin/main.js
 build/codex/generate-protocol.mjs

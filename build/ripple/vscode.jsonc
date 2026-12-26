@@ -92,18 +92,8 @@
 			".pnpmfile.mjs",
 			"remote/.pnpmfile.mjs",
 			"build/npm/**",
-			"build/azure-pipelines/win32/exec.ps1",
-			"build/azure-pipelines/linux/setup-env.sh",
 			"build/.pnpmfile.mjs",
-			"build/.cachesalt",
-			"build/azure-pipelines/common/computePnpmStoreCacheKey.ts",
-			"build/azure-pipelines/common/cacheKeys.ts"
-		],
-		// Workspace images and Linux test setup.
-		"test job definition": [
-			".github/workflows/workspace_image/**",
-			"build/azure-pipelines/linux/apt-retry.sh",
-			"build/azure-pipelines/linux/xvfb.init"
+			"build/.cachesalt"
 		],
 		// ripple and this file decide what runs.
 		"test planner": [
