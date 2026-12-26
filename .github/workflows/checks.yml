@@ -14,23 +14,37 @@ concurrency:
 
 jobs:
   checks:
+    name: VSWork PR tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+      - name: Cache Ripple
+        uses: actions/cache@v4
+        with:
+          path: build/ripple/target/release/ripple
+          key: ripple-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('build/ripple/Cargo.*', 'build/ripple/rust-toolchain.toml', 'build/ripple/src/**/*.rs') }}
       - name: Install test dependencies
         run: |
-          npm install -g "$(node -p 'require("./package.json").packageManager')"
-          pnpm install --frozen-lockfile --ignore-scripts
-          pnpm -C build install --frozen-lockfile --ignore-scripts
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev xvfb xauth
+          npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
+          export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
+          pnpm install --frozen-lockfile
       - name: Type-check build tools
         run: pnpm -C build run typecheck
       - name: Test build tools and lint rules
         env:
           TMPDIR: ${{ runner.temp }}
         run: pnpm -C build test
+      - name: Run application tests
+        env:
+          TMPDIR: ${{ runner.temp }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: xvfb-run -a bash scripts/test-pr.sh "${BASE_SHA:-HEAD^}"
