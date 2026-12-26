@@ -20,12 +20,9 @@ import { autorun, IReaderWithStore, observableFromEvent, observableSignal, obser
 import { basename, isEqual } from '../../../../base/common/resources.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { localize } from '../../../../nls.js';
-import { cloudSandboxAddress } from '../../../../platform/agentHost/common/cloudSandboxAgentHost.js';
 import { IExtensionRemoteAgentHostsService } from '../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
-import { IMissionControlEnvironmentService } from '../../../../platform/agentHost/common/missionControlEnvironment.js';
 import { agentHostAuthority } from '../../../../platform/agentHost/common/agentHostUri.js';
 import { getEntryAddress, IRemoteAgentHostService, readSSHRemoteAgentHostEntries, RemoteAgentHostEntryType, RemoteAgentHostsEnabledSettingId } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { IWSLRemoteAgentHostService, WSL_ADDRESS_PREFIX } from '../../../../platform/agentHost/common/wslRemoteAgentHost.js';
 import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -203,9 +200,7 @@ export class AutomationsModalWidget extends Disposable {
 		@IHoverService private readonly hoverService: IHoverService,
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IRemoteAgentHostService remoteAgentHostService: IRemoteAgentHostService,
-		@IMissionControlEnvironmentService missionControlEnvironmentService: IMissionControlEnvironmentService,
 		@IExtensionRemoteAgentHostsService extensionRemoteAgentHostsService: IExtensionRemoteAgentHostsService,
-		@IWSLRemoteAgentHostService wslRemoteAgentHostService: IWSLRemoteAgentHostService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@ILogService private readonly logService: ILogService,
 		@IChatService chatService: IChatService,
@@ -533,7 +528,6 @@ export class AutomationsModalWidget extends Disposable {
 			const remoteAddresses = [
 				...remoteAgentHostService.configuredEntries.filter(entry => entry.connection.type !== RemoteAgentHostEntryType.WebSocket).map(entry => getEntryAddress(entry)),
 				...readSSHRemoteAgentHostEntries(this.storageService).map(entry => getEntryAddress(entry)),
-				...wslRemoteAgentHostService.getCachedDistros().map(({ distro }) => `${WSL_ADDRESS_PREFIX}${distro}`),
 				...extensionRemoteAgentHostsService.hosts.read(reader).map(host => host.address),
 			];
 			const remoteProviderIds = new Set(remoteAddresses.map(address => `agenthost-${agentHostAuthority(address)}`));
@@ -548,9 +542,7 @@ export class AutomationsModalWidget extends Disposable {
 			};
 			this.canManageRemotes.set(managementEnabled && (this.remoteStatus.connected < this.remoteStatus.tunnels || this.remoteStatus.remoteUnavailable), undefined);
 			const tunnelProviderIds = new Set(remoteStatus.tunnelEntries.map(entry => `agenthost-${agentHostAuthority(getEntryAddress(entry))}`));
-			// GitHub Environments start on demand, so the environments list leaves out the ones that aren't connected.
-			const githubEnvironmentProviderIds = new Set(missionControlEnvironmentService.hosts.read(reader).map(host => `agenthost-${agentHostAuthority(cloudSandboxAddress(host.id))}`));
-			this.environments = this.getEnvironments(automationService.availableProviders.read(reader), unavailableProviders.filter(provider => provider.unavailableReasonCode !== 'disconnected' || !githubEnvironmentProviderIds.has(provider.id)), new Set([...remoteProviderIds, ...tunnelProviderIds]));
+			this.environments = this.getEnvironments(automationService.availableProviders.read(reader), unavailableProviders, new Set([...remoteProviderIds, ...tunnelProviderIds]));
 			this.renderRows();
 			this.renderEnvironmentsPopover?.();
 			this.restoreSelection(catalogueState === 'ready');

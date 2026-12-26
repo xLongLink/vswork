@@ -7,7 +7,6 @@ import assert from 'assert';
 import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { constObservable, IObservable, observableValue } from '../../../../../base/common/observable.js';
 import { ITunnelApplicationConfig } from '../../../../../base/common/product.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
@@ -15,13 +14,13 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { IConfirmation, IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { AgentHostRemoteConnectionsBackend, AgentHostRemoteConnectionsSettingId, IMissionControlSharingService } from '../../../../../platform/agentHost/common/missionControlEnvironment.js';
+import { AgentHostRemoteConnectionsSettingId } from '../../../../../platform/agentHost/common/missionControlEnvironment.js';
 import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { INativeEnvironmentService } from '../../../../../platform/environment/common/environment.js';
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { NullLoggerService } from '../../../../../platform/log/common/log.js';
-import { INotification, INotificationHandle, INotificationService, NotificationMessage } from '../../../../../platform/notification/common/notification.js';
+import { INotificationService } from '../../../../../platform/notification/common/notification.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickItem, QuickInputHideReason } from '../../../../../platform/quickinput/common/quickInput.js';
 import { INACTIVE_TUNNEL_MODE, IRemoteTunnelService, type ActiveTunnelMode, type IRemoteTunnelSession, type TunnelStatus } from '../../../../../platform/remoteTunnel/common/remoteTunnel.js';
@@ -196,15 +195,7 @@ class TestWorkspaceContextService extends mock<IWorkspaceContextService>() {
 class TestNotificationService extends mock<INotificationService>() { }
 
 /** How this computer is shared as a GitHub environment. */
-interface ITestGitHubEnvironment {
-	readonly backend: AgentHostRemoteConnectionsBackend;
-	readonly enabled: IObservable<boolean>;
-	/** Defaults to registered. */
-	readonly state?: IObservable<'disabled' | 'connecting' | 'enabled'>;
-	readonly accountId?: string;
-}
-
-function createContribution(store: Pick<DisposableStore, 'add'>, authenticationService: TestAuthenticationService, quickInputService: IQuickInputService, remoteTunnelService: TestRemoteTunnelService, dialogService: IDialogService = new TestDialogService(), gitHubEnvironment: ITestGitHubEnvironment = { backend: 'devTunnel', enabled: constObservable(false) }, notificationService: INotificationService = new TestNotificationService()): RemoteTunnelWorkbenchContribution {
+function createContribution(store: Pick<DisposableStore, 'add'>, authenticationService: TestAuthenticationService, quickInputService: IQuickInputService, remoteTunnelService: TestRemoteTunnelService, dialogService: IDialogService = new TestDialogService(), notificationService: INotificationService = new TestNotificationService()): RemoteTunnelWorkbenchContribution {
 	return store.add(new RemoteTunnelWorkbenchContribution(
 		authenticationService,
 		dialogService,
@@ -223,59 +214,7 @@ function createContribution(store: Pick<DisposableStore, 'add'>, authenticationS
 		new TestWorkspaceContextService(),
 		new TestProgressService(),
 		notificationService,
-		new TestConfigurationService({ [AgentHostRemoteConnectionsSettingId]: gitHubEnvironment.backend }),
-		new class extends mock<IMissionControlSharingService>() {
-			override readonly enabled = gitHubEnvironment.enabled;
-			override readonly state = gitHubEnvironment.state ?? constObservable('enabled');
-			override readonly accountId = gitHubEnvironment.accountId;
-			override readonly nextToDevTunnel = constObservable(false);
-		}(),
 	));
-}
-
-/** Runs Turn On like the Command Palette, without options that skip the service option, which it dismisses if offered. */
-async function turnOnFromCommandPalette(authenticationService: TestAuthenticationService, gitHubEnvironment: ITestGitHubEnvironment, options: { readonly dialogService?: IDialogService; readonly secondaryStatus?: TunnelStatus } = {}) {
-	// Each contribution registers the commands, so it is disposed before the next one.
-	const disposables = new DisposableStore();
-	try {
-		const remoteTunnelService = new TestRemoteTunnelService();
-		if (options.secondaryStatus) {
-			remoteTunnelService.secondaryStatus = options.secondaryStatus;
-		}
-		const quickInputService = new DismissingQuickInputService();
-		const notifications: string[] = [];
-		const notificationService = new class extends mock<INotificationService>() {
-			override info(message: NotificationMessage) { notifications.push(`info: ${message}`); }
-			override error(message: NotificationMessage) { notifications.push(`error: ${message}`); }
-			override notify(notification: INotification) {
-				notifications.push(`notify: ${notification.message}`);
-				return upcastPartial<INotificationHandle>({});
-			}
-		}();
-		createContribution(disposables, authenticationService, quickInputService, remoteTunnelService, options.dialogService, gitHubEnvironment, notificationService);
-		const instantiation = disposables.add(new TestInstantiationService());
-		instantiation.set(IStorageService, disposables.add(new InMemoryStorageService()));
-		instantiation.set(INotificationService, notificationService);
-		instantiation.set(ICommandService, new class extends mock<ICommandService>() {
-			override async executeCommand<R>(): Promise<R | undefined> { return undefined; }
-		}());
-		instantiation.set(IClipboardService, new class extends mock<IClipboardService>() { }());
-		instantiation.set(IDialogService, new TestDialogService());
-		instantiation.set(IQuickInputService, quickInputService);
-		instantiation.set(IProductService, new class extends mock<IProductService>() { }());
-		const result = await instantiation.invokeFunction(CommandsRegistry.getCommand(RemoteTunnelCommandIds.turnOn)!.handler, { showSuccessNotification: false });
-		return {
-			result,
-			started: [
-				...remoteTunnelService.startedModes.map(mode => `tunnel${mode.asService ? ' as a service' : ''}`),
-				...remoteTunnelService.startedSecondarySessions.map(session => `next to the GitHub environment as ${session.accountLabel}`),
-			],
-			stoppedSecondary: remoteTunnelService.stoppedSecondary,
-			notifications,
-		};
-	} finally {
-		disposables.dispose();
-	}
 }
 
 suite('RemoteTunnelWorkbenchContribution', () => {
@@ -416,66 +355,6 @@ suite('RemoteTunnelWorkbenchContribution', () => {
 		await turnOff;
 
 		assert.deepStrictEqual({ beforeStop, afterStop: resolved }, { beforeStop: false, afterStop: true });
-	});
-
-	test('turns on a tunnel next to the GitHub environment while this computer is shared as one, without offering a service', async () => {
-		const turnOn = (gitHubEnvironment: ITestGitHubEnvironment) => turnOnFromCommandPalette(new TestAuthenticationService([githubSession]), gitHubEnvironment);
-		assert.deepStrictEqual({
-			shared: await turnOn({ backend: 'githubEnvironment', enabled: constObservable(true), accountId: 'github-account' }),
-			registering: await turnOn({ backend: 'githubEnvironment', enabled: constObservable(true), state: constObservable('connecting'), accountId: 'github-account' }),
-			notShared: await turnOn({ backend: 'githubEnvironment', enabled: constObservable(false), accountId: 'github-account' }),
-			devTunnel: await turnOn({ backend: 'devTunnel', enabled: constObservable(true), accountId: 'github-account' }),
-		}, {
-			shared: { result: 'completed', started: ['next to the GitHub environment as GitHub Account'], stoppedSecondary: [], notifications: [] },
-			// Its account is confirmed once the GitHub environment is registered.
-			registering: { result: 'canceled', started: [], stoppedSecondary: [], notifications: ['info: Remote Tunnel Access wasn\'t turned on because sharing this computer as a GitHub environment hasn\'t finished. Try again once it is shared.'] },
-			// The service option is offered and dismissed.
-			notShared: { result: 'canceled', started: [], stoppedSecondary: [], notifications: [] },
-			devTunnel: { result: 'canceled', started: [], stoppedSecondary: [], notifications: [] },
-		});
-	});
-
-	test('stops a tunnel it started next to the GitHub environment that does not connect', async () => {
-		const turnedOn = await turnOnFromCommandPalette(new TestAuthenticationService([githubSession]), { backend: 'githubEnvironment', enabled: constObservable(true), accountId: 'github-account' }, { secondaryStatus: { type: 'disconnected' } });
-		assert.deepStrictEqual(turnedOn, {
-			result: 'completed',
-			started: ['next to the GitHub environment as GitHub Account'],
-			stoppedSecondary: [{ onlyIfDisconnected: true }],
-			notifications: ['notify: Unable to turn on the remote tunnel access. Check the Remote Tunnel Service log for details.'],
-		});
-	});
-
-	test('turns on a tunnel next to the GitHub environment only with the GitHub account it is shared with', async () => {
-		const environmentAccount = { id: 'environment-account', label: 'Environment Account' };
-		const authenticationService = new TestAuthenticationService([githubSession], githubSession, [githubSession.account, environmentAccount]);
-		const dialogService = new RecordingDialogService(true);
-		const turnedOn = await turnOnFromCommandPalette(authenticationService, { backend: 'githubEnvironment', enabled: constObservable(true), accountId: environmentAccount.id }, { dialogService });
-		assert.deepStrictEqual({ ...turnedOn, signInDetails: dialogService.details, createdSessions: authenticationService.createdSessions }, {
-			result: 'canceled',
-			started: [],
-			stoppedSecondary: [],
-			notifications: ['error: Remote Tunnel Access wasn\'t turned on because you signed in with GitHub Account. Sign in with the GitHub account that this computer is shared with as a GitHub environment.'],
-			// Another account's sign-in doesn't count as rejected.
-			signInDetails: ['Dev tunnels use your GitHub account so that only you can connect to this computer. You\'re signed in, but dev tunnels also need permission to read your email address and organizations. Your browser will open for you to allow this.'],
-			createdSessions: [{ providerId: 'github', scopes: ['user:email'], account: environmentAccount.id }],
-		});
-	});
-
-	test('does not turn on a tunnel when the GitHub environment stops being shared while signing in', async () => {
-		const enabled = observableValue('enabled', true);
-		const dialogService = new class extends mock<IDialogService>() {
-			override async confirm() {
-				enabled.set(false, undefined);
-				return { confirmed: true };
-			}
-		}();
-		const turnedOn = await turnOnFromCommandPalette(new TestAuthenticationService([]), { backend: 'githubEnvironment', enabled, accountId: githubSession.account.id }, { dialogService });
-		assert.deepStrictEqual(turnedOn, {
-			result: 'canceled',
-			started: [],
-			stoppedSecondary: [],
-			notifications: ['info: Remote Tunnel Access wasn\'t turned on because the way this computer is shared changed in the meantime. Try again.'],
-		});
 	});
 
 	test('starts Agents remote access with an existing GitHub session without an authentication quick pick', async () => {

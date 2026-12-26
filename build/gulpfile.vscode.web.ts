@@ -37,7 +37,7 @@ function packageTask(sourceFolderName: string, destinationFolderName: string) {
 		const src = gulp.src(sourceFolderName + '/**', { base: '.' })
 			.pipe(rename(function (path) { path.dirname = path.dirname!.replace(new RegExp('^' + sourceFolderName), 'out'); }));
 
-		const extensions = gulp.src(['.build/web/extensions/**', '!.build/web/extensions/copilot/**'], { base: '.build/web', dot: true });
+		const extensions = gulp.src(['.build/web/extensions/**'], { base: '.build/web', dot: true });
 
 		const sources = merge(src, extensions)
 			.pipe(filter(['**', '!**/*.{js,css}.map'], { dot: true }));

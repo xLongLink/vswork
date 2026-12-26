@@ -15,7 +15,6 @@ on:
       - '**/.npmrc'
       - '**/*.patch'
       - 'build/lib/electron*'
-      - 'extensions/copilot/script/**'
       - 'build/checksums/**'
       - 'build/next/**'
       - 'build/ripple/**'
@@ -104,11 +103,6 @@ jobs:
           printf '%s\n' src/vs/platform/files/test/browser/fileService.test.ts src/vs/workbench/test/browser/parts/editor/editorInput.test.ts src/vs/workbench/services/workingCopy/test/browser/storedFileWorkingCopy.test.ts >> "$plan/unit.txt"
           sort -u -o "$plan/unit.txt" "$plan/unit.txt"
           if jq -e '.integration.select' "$plan/plan.json"; then
-            if [[ "$GITHUB_EVENT_NAME" == pull_request && '${{ steps.scope.outputs.routine }}' == true && $(wc -l < "$plan/unit.txt") -le 100 ]] && grep -q '^src/vs/platform/agentHost/' "$plan/integration.txt"; then
-              echo 'Running the Agent Host handshake here and full coverage nightly and before release'
-              sed -i '/^src\/vs\/platform\/agentHost\//d' "$plan/integration.txt"
-              echo 'src/vs/platform/agentHost/test/node/protocol/handshake.integrationTest.ts' >> "$plan/integration.txt"
-            fi
             if jq -e '.integration.files | length > 0' "$plan/plan.json"; then
               test -s "$plan/integration.txt"
             else
@@ -132,13 +126,8 @@ jobs:
             suites=(cache)
           else
             list=.build/test-plan/integration.txt
-            if [[ '${{ steps.select.outcome }}' != success || ! -f "$list" ]]; then
-              suites+=(integration agent-host-1 agent-host-2)
-            elif [[ -s "$list" ]]; then
+            if [[ '${{ steps.select.outcome }}' != success || ! -f "$list" || -s "$list" ]]; then
               suites+=(integration)
-              if grep -q '^src/vs/platform/agentHost/test/node/e2e/' "$list"; then
-                suites+=(agent-host-1 agent-host-2)
-              fi
             fi
             if [[ -z "$BASE_SHA" || '${{ steps.scope.outputs.extensions }}' == true ]]; then
               suites+=(extensions)
@@ -165,7 +154,6 @@ jobs:
     timeout-minutes: 60
     env:
       SUITE: ${{ matrix.suite }}
-      AGENT_HOST_TEST_PROFILE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -271,17 +259,13 @@ jobs:
           fi | tee "$RUNNER_TEMP/unit.log"
           grep -Eq '([2-9]|[1-9][0-9]+) passing' "$RUNNER_TEMP/unit.log"
       - name: Run integration tests
-        if: matrix.suite == 'integration' || startsWith(matrix.suite, 'agent-host-')
+        if: matrix.suite == 'integration'
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
           args=()
           if [[ -s .build/test-plan/integration.txt ]]; then args=(--runList .build/test-plan/integration.txt); fi
-          if [[ "$SUITE" == integration ]]; then
-            xvfb-run -a ./scripts/test-integration.sh --only-node-tests "${args[@]}"
-          else
-            xvfb-run -a ./scripts/test-agent-host-e2e.sh --storage disk --jobs 2 --shard "${SUITE##*-}/2" "${args[@]}"
-          fi
+          xvfb-run -a ./scripts/test-integration.sh --only-node-tests "${args[@]}"
       - name: Run extension host suites
         if: matrix.suite == 'extensions'
         env:

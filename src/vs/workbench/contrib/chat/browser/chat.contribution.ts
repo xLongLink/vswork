@@ -8,7 +8,6 @@ import './chatDefaultPresentation.contribution.js';
 import './levelUp/levelUp.contribution.js';
 import './planAwareness/chatPlanAwareness.contribution.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { ExportAgentHostDebugLogsAction } from './actions/exportAgentHostDebugLogsAction.js';
 import { ForkConversationAction } from './actions/chatForkActions.js';
 import { ContinueChatInCopilotAction } from './actions/chatContinueInAction.js';
 import { IChatResponseFileChangesService } from './chatResponseFileChangesService.js';
@@ -18,6 +17,5 @@ import { EditorAgentHostPolicyContinuationPresenter } from './agentSessions/agen
 
 registerAction2(ForkConversationAction);
 registerAction2(ContinueChatInCopilotAction);
-registerAction2(ExportAgentHostDebugLogsAction);
 registerSingleton(IChatResponseFileChangesService, EditorChatResponseFileChangesService, InstantiationType.Delayed);
 registerSingleton(IAgentHostPolicyContinuationPresenter, EditorAgentHostPolicyContinuationPresenter, InstantiationType.Delayed);
