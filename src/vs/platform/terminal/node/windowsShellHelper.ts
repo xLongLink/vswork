@@ -8,6 +8,7 @@ import { debounce } from '../../../base/common/decorators.js';
 import { Emitter, Event } from '../../../base/common/event.js';
 import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
 import { isWindows, platform } from '../../../base/common/platform.js';
+import { getWindowsProcessTree } from '../../../base/node/windowsProcessTree.js';
 import { GeneralShellType, TerminalShellType, WindowsShellType } from '../common/terminal.js';
 import type * as WindowsProcessTreeType from '@vscode/windows-process-tree';
 
@@ -52,8 +53,6 @@ const NODE_AGENT_CLI_PATTERNS: ReadonlyArray<{ regex: RegExp; executable: string
 	{ regex: /[\\/]copilot[\\/]/i, executable: 'copilot.exe' },
 	{ regex: /[\\/]gemini-cli[\\/]/i, executable: 'gemini.exe' },
 ];
-
-let windowsProcessTree: typeof WindowsProcessTreeType;
 
 export class WindowsShellHelper extends Disposable implements IWindowsShellHelper {
 	private _currentRequest: Promise<string> | undefined;
@@ -147,25 +146,13 @@ export class WindowsShellHelper extends Disposable implements IWindowsShellHelpe
 	/**
 	 * Returns the innermost shell executable running in the terminal
 	 */
-	async getShellName(): Promise<string> {
+	getShellName(): Promise<string> {
 		if (this._store.isDisposed) {
 			return Promise.resolve('');
 		}
-		// Prevent multiple requests at once, instead return current request
-		if (this._currentRequest) {
-			return this._currentRequest;
-		}
-		if (!windowsProcessTree) {
-			windowsProcessTree = await import('@vscode/windows-process-tree');
-		}
-		this._currentRequest = new Promise<string>(resolve => {
-			windowsProcessTree.getProcessTree(this._rootProcessId, tree => {
-				const name = this.traverseTree(tree);
-				this._currentRequest = undefined;
-				resolve(name);
-			}, windowsProcessTree.ProcessDataFlag.CommandLine);
-		});
-		return this._currentRequest;
+		return this._currentRequest ??= getWindowsProcessTree(this._rootProcessId, { includeCommandLine: true })
+			.then(tree => this.traverseTree(tree))
+			.finally(() => { this._currentRequest = undefined; });
 	}
 
 	getShellType(executable: string): TerminalShellType | undefined {

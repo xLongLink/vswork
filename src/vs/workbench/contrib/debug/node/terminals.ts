@@ -6,6 +6,7 @@
 import * as cp from 'child_process';
 import { getDriveLetter } from '../../../../base/common/extpath.js';
 import * as platform from '../../../../base/common/platform.js';
+import { getWindowsProcessTree } from '../../../../base/node/windowsProcessTree.js';
 
 function spawnAsPromised(command: string, args: string[]): Promise<string> {
 	return new Promise((resolve, reject) => {
@@ -30,12 +31,8 @@ export async function hasChildProcesses(processId: number | undefined): Promise<
 
 		// if shell has at least one child process, assume that shell is busy
 		if (platform.isWindows) {
-			const windowsProcessTree = await import('@vscode/windows-process-tree');
-			return new Promise<boolean>(resolve => {
-				windowsProcessTree.getProcessTree(processId, processTree => {
-					resolve(!!processTree && processTree.children.length > 0);
-				});
-			});
+			const tree = await getWindowsProcessTree(processId);
+			return !!tree && tree.children.length > 0;
 		} else {
 			return spawnAsPromised('/usr/bin/pgrep', ['-lP', String(processId)]).then(stdout => {
 				const r = stdout.trim();
