@@ -262,9 +262,6 @@ importers:
       '@types/node':
         specifier: 24.x
         version: 24.12.4
-      '@types/p-all':
-        specifier: ^1.0.0
-        version: 1.0.0
       '@types/svgo':
         specifier: 2.6.4
         version: 2.6.4
@@ -1211,9 +1208,6 @@ packages:
 
   '@types/node@24.12.4':
     resolution: {integrity: sha512-GUUEShf+PBCGW2KaXwcIt3Yk+e3pkKwWKb9GSyM9WQVE+ep2jzmHdGsHzu4wgcZy5fN9FBdVzjpBQsYlpfpgLA==}
-
-  '@types/p-all@1.0.0':
-    resolution: {integrity: sha512-ZaM7VBS9kzAcDPB7YkoQWYxujUQyblUsjBmVaSO0igkoO7/Sus+cIoriD8/8RPpCOFnyPU1SfDDB5hH+i4S9Eg==}
 
   '@types/responselike@1.0.3':
     resolution: {integrity: sha512-H/+L+UkTV33uf49PH5pCAUBVPNj2nDBXTN+qS1dOwyyg24l3CcicicCA7ca+HMvJBZcFgl5r8e+RR6elsb4Lyw==}
@@ -3226,8 +3220,6 @@ snapshots:
   '@types/node@24.12.4':
     dependencies:
       undici-types: 7.16.0
-
-  '@types/p-all@1.0.0': {}
 
   '@types/responselike@1.0.3':
     dependencies:

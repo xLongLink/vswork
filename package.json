@@ -226,7 +226,6 @@
     "npm-run-all2": "^8.0.4",
     "oxlint": "1.90.0",
     "oxlint-tsgolint": "7.0.2005",
-    "p-all": "^1.0.0",
     "path-browserify": "^1.0.1",
     "playwright": "^1.61.1",
     "readable-stream": "^3.6.0",

@@ -8,7 +8,8 @@ import { Readable } from 'stream';
 import { through, merge, mapStream } from './lib/streams.ts';
 import fs from 'fs';
 import { filter } from './lib/gulp/facade.ts';
-import pall from 'p-all';
+import { promisify } from 'node:util';
+import { mapWithConcurrency } from './next/transpile.ts';
 import path from 'path';
 import VinylFile from 'vinyl';
 import vfs from 'vinyl-fs';
@@ -284,42 +285,28 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	);
 }
 
-function createGitIndexVinyls(paths: string[]): Promise<VinylFile[]> {
+async function createGitIndexVinyls(paths: string[]): Promise<VinylFile[]> {
 	const repositoryPath = process.cwd();
+	const execFile = promisify(cp.execFile);
+	const files = await mapWithConcurrency(paths, 4, async relativePath => {
+		const fullPath = path.join(repositoryPath, relativePath);
+		let stat: fs.Stats;
+		try {
+			stat = await fs.promises.stat(fullPath);
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+				return undefined;
+			}
+			throw error;
+		}
 
-	const fns = paths.map((relativePath) => () =>
-		new Promise<VinylFile | null>((c, e) => {
-			const fullPath = path.join(repositoryPath, relativePath);
-
-			fs.stat(fullPath, (err, stat) => {
-				if (err && err.code === 'ENOENT') {
-					// ignore deletions
-					return c(null);
-				} else if (err) {
-					return e(err);
-				}
-
-				cp.exec(
-					process.platform === 'win32' ? `git show :${relativePath}` : `git show ':${relativePath}'`,
-					{ maxBuffer: Math.max(stat.size * 2, 1024 * 1024), encoding: 'buffer' },
-					(err, out) => {
-						if (err) {
-							return e(err);
-						}
-
-						c(new VinylFile({
-							path: fullPath,
-							base: repositoryPath,
-							contents: out,
-							stat: stat,
-						}));
-					}
-				);
-			});
-		})
-	);
-
-	return pall(fns, { concurrency: 4 }).then((r) => r.filter((p): p is VinylFile => !!p));
+		const { stdout } = await execFile('git', ['show', `:${relativePath}`], {
+			maxBuffer: Math.max(stat.size * 2, 1024 * 1024),
+			encoding: 'buffer',
+		});
+		return new VinylFile({ path: fullPath, base: repositoryPath, contents: stdout, stat });
+	});
+	return files.filter(file => file !== undefined);
 }
 
 // this allows us to run hygiene as a git pre-commit hook
