@@ -238,7 +238,7 @@ suite('"Fetch" unit tests', function () {
 			() => undefined
 		);
 
-		assert.strictEqual(recordingFetchService.lastHeaders?.['Host'], 'bla');
+		assert.strictEqual(recordingFetchService.lastHeaders?.Host, 'bla');
 	});
 
 });
@@ -324,7 +324,7 @@ suite('Telemetry sent on fetch', function () {
 		});
 
 		const standardEvents = reporter.events;
-		const hasContext = standardEvents.some(event => event.properties['request_option_extra']?.includes('context'));
+		const hasContext = standardEvents.some(event => event.properties.request_option_extra?.includes('context'));
 		assert.strictEqual(hasContext, false, 'Standard telemetry event should not include context');
 
 		// todo@dbaeumer we need to understand what our restricted telemetry story is.

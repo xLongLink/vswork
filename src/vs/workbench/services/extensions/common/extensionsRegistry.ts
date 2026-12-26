@@ -687,7 +687,7 @@ export class ExtensionsRegistryImpl {
 			ImplicitActivationEvents.register(desc.extensionPoint, desc.activationEventsGenerator);
 		}
 
-		schema.properties!['contributes'].properties![desc.extensionPoint] = desc.jsonSchema;
+		schema.properties!.contributes.properties![desc.extensionPoint] = desc.jsonSchema;
 		schemaRegistry.registerSchema(schemaId, schema);
 
 		return result;

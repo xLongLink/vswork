@@ -191,7 +191,7 @@ suite.skip('ChatSessionsService', () => {
 		function callExtractFileNameFromLink(filePath: string): string {
 			// Access the private method using bracket notation with proper typing
 			type ServiceWithPrivateMethod = Record<'extractFileNameFromLink', (filePath: string) => string>;
-			return (chatSessionsService as unknown as ServiceWithPrivateMethod)['extractFileNameFromLink'](filePath);
+			return (chatSessionsService as unknown as ServiceWithPrivateMethod).extractFileNameFromLink(filePath);
 		}
 
 		test('should extract filename from markdown link with link text', () => {
@@ -2417,13 +2417,13 @@ suite('ChatSessionOptionsMap', () => {
 		test('should convert a Map to a record', () => {
 			const map = new Map([['models', 'gpt-4']]);
 			const record = ChatSessionOptionsMap.toRecord(map);
-			assert.strictEqual(record['models'], 'gpt-4');
+			assert.strictEqual(record.models, 'gpt-4');
 		});
 
 		test('should handle a plain object as if it were a record (defensive fallback)', () => {
 			const plainObject = { models: 'gpt-4' } as unknown as ReadonlyChatSessionOptionsMap;
 			const record = ChatSessionOptionsMap.toRecord(plainObject);
-			assert.strictEqual(record['models'], 'gpt-4');
+			assert.strictEqual(record.models, 'gpt-4');
 		});
 	});
 

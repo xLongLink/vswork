@@ -68,8 +68,8 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 
 		const result = tool.testConvertCarouselAnswers(questions, { Color: 'Blue', Comment: 'Nice' });
 
-		assert.deepStrictEqual(result.answers['Color'], { selected: ['Blue'], freeText: null, skipped: false });
-		assert.deepStrictEqual(result.answers['Comment'], { selected: [], freeText: 'Nice', skipped: false });
+		assert.deepStrictEqual(result.answers.Color, { selected: ['Blue'], freeText: null, skipped: false });
+		assert.deepStrictEqual(result.answers.Comment, { selected: [], freeText: 'Nice', skipped: false });
 	});
 
 	test('handles array answers for multi-select', () => {
@@ -79,7 +79,7 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 
 		const result = tool.testConvertCarouselAnswers(questions, { Features: { selectedValues: ['A', 'B'] } });
 
-		assert.deepStrictEqual(result.answers['Features'], { selected: ['A', 'B'], freeText: null, skipped: false });
+		assert.deepStrictEqual(result.answers.Features, { selected: ['A', 'B'], freeText: null, skipped: false });
 	});
 
 	test('handles selectedValue object answers', () => {
@@ -93,8 +93,8 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 			Feedback: { selectedValue: 'Great!' }
 		});
 
-		assert.deepStrictEqual(result.answers['Range'], { selected: ['Yes'], freeText: null, skipped: false });
-		assert.deepStrictEqual(result.answers['Feedback'], { selected: [], freeText: 'Great!', skipped: false });
+		assert.deepStrictEqual(result.answers.Range, { selected: ['Yes'], freeText: null, skipped: false });
+		assert.deepStrictEqual(result.answers.Feedback, { selected: [], freeText: 'Great!', skipped: false });
 	});
 
 	test('handles selectedValues object answers', () => {
@@ -104,7 +104,7 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 
 		const result = tool.testConvertCarouselAnswers(questions, { Options: { selectedValues: ['X'] } });
 
-		assert.deepStrictEqual(result.answers['Options'], { selected: ['X'], freeText: null, skipped: false });
+		assert.deepStrictEqual(result.answers.Options, { selected: ['X'], freeText: null, skipped: false });
 	});
 
 	test('handles freeformValue with no selection', () => {
@@ -114,7 +114,7 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 
 		const result = tool.testConvertCarouselAnswers(questions, { Choice: { freeformValue: 'Custom' } });
 
-		assert.deepStrictEqual(result.answers['Choice'], { selected: [], freeText: 'Custom', skipped: false });
+		assert.deepStrictEqual(result.answers.Choice, { selected: [], freeText: 'Custom', skipped: false });
 	});
 
 	test('marks unknown formats as skipped', () => {
@@ -124,7 +124,7 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 
 		const result = tool.testConvertCarouselAnswers(questions, { Odd: 42 as unknown as object });
 
-		assert.deepStrictEqual(result.answers['Odd'], { selected: [], freeText: null, skipped: true });
+		assert.deepStrictEqual(result.answers.Odd, { selected: [], freeText: null, skipped: true });
 	});
 
 	test('handles mixed answers and missing keys', () => {
@@ -141,10 +141,10 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 			Q3: { selectedValues: ['x', 'y'] }
 		});
 
-		assert.strictEqual(result.answers['Q1'].freeText, 'text');
-		assert.deepStrictEqual(result.answers['Q2'].selected, ['A']);
-		assert.deepStrictEqual(result.answers['Q3'].selected, ['x', 'y']);
-		assert.strictEqual(result.answers['Q4'].skipped, true);
+		assert.strictEqual(result.answers.Q1.freeText, 'text');
+		assert.deepStrictEqual(result.answers.Q2.selected, ['A']);
+		assert.deepStrictEqual(result.answers.Q3.selected, ['x', 'y']);
+		assert.strictEqual(result.answers.Q4.skipped, true);
 	});
 
 	test('is case-sensitive when matching options', () => {
@@ -154,7 +154,7 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 
 		const result = tool.testConvertCarouselAnswers(questions, { Case: 'yes' });
 
-		assert.deepStrictEqual(result.answers['Case'], { selected: [], freeText: 'yes', skipped: false });
+		assert.deepStrictEqual(result.answers.Case, { selected: [], freeText: 'yes', skipped: false });
 	});
 });
 

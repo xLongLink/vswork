@@ -239,7 +239,7 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 			// This allows extensions to use shell integration with custom shells
 			if (this._options.shellIntegration.nonce) {
 				this._ptyOptions.env ||= {};
-				this._ptyOptions.env['VSCODE_NONCE'] = this._options.shellIntegration.nonce;
+				this._ptyOptions.env.VSCODE_NONCE = this._options.shellIntegration.nonce;
 			}
 		}
 

@@ -49,11 +49,11 @@ class FakeWebSocket implements IWebSocketLike {
 
 	send(data: string): void {
 		const frame: Record<string, unknown> = JSON.parse(data);
-		if (frame['type'] === 'sequenceAck' && typeof frame['sequenceId'] === 'number') {
+		if (frame.type === 'sequenceAck' && typeof frame.sequenceId === 'number') {
 			if (this.failSequenceAcks) {
 				throw new Error('Cannot send sequence acknowledgement');
 			}
-			this.highestAcknowledgedSequenceId = frame['sequenceId'];
+			this.highestAcknowledgedSequenceId = frame.sequenceId;
 			for (const [sequenceId, bytes] of this.unacknowledged) {
 				if (sequenceId <= this.highestAcknowledgedSequenceId) {
 					this.unacknowledged.delete(sequenceId);
@@ -61,12 +61,12 @@ class FakeWebSocket implements IWebSocketLike {
 				}
 			}
 		}
-		if (frame['type'] === 'sendToGroup' && (frame['data'] as { kind: string }).kind === 'capabilities' && this.failCapabilities) {
+		if (frame.type === 'sendToGroup' && (frame.data as { kind: string }).kind === 'capabilities' && this.failCapabilities) {
 			throw new Error('Capability socket write failed');
 		}
 		this.sent.push(frame);
-		if (frame['type'] === 'sendToGroup' && (frame['data'] as { kind: string }).kind === 'capabilities' && this.acknowledgeCapabilities) {
-			this.emit({ type: 'ack', ackId: frame['ackId'], success: true });
+		if (frame.type === 'sendToGroup' && (frame.data as { kind: string }).kind === 'capabilities' && this.acknowledgeCapabilities) {
+			this.emit({ type: 'ack', ackId: frame.ackId, success: true });
 		}
 	}
 	close(): void {
@@ -110,11 +110,11 @@ class FakeWebSocket implements IWebSocketLike {
 
 	/** Frames sent to the wire of the given WPS command `type`. */
 	sentOfType(type: string): Array<Record<string, unknown>> {
-		return this.sent.filter(frame => frame['type'] === type);
+		return this.sent.filter(frame => frame.type === type);
 	}
 
 	sentApplicationPublishes(): Array<Record<string, unknown>> {
-		return this.sentOfType('sendToGroup').filter(frame => (frame['data'] as { kind: string }).kind !== 'capabilities');
+		return this.sentOfType('sendToGroup').filter(frame => (frame.data as { kind: string }).kind !== 'capabilities');
 	}
 }
 
@@ -140,7 +140,7 @@ suite('WebPubSubRelayTransport', () => {
 		const connected = transport.connect();
 		fake.emit({ type: 'system', event: 'connected' });
 		for (const join of fake.sentOfType('joinGroup')) {
-			fake.emit({ type: 'ack', ackId: join['ackId'], success: true });
+			fake.emit({ type: 'ack', ackId: join.ackId, success: true });
 		}
 		await connected;
 	}
@@ -219,7 +219,7 @@ suite('WebPubSubRelayTransport', () => {
 			transport.send({ jsonrpc: '2.0', id: i, method: 'initialize', params: { private: 'secret-payload' } });
 			const publish = fake.sentApplicationPublishes().at(-1);
 			assert.ok(publish);
-			fake.emit({ type: 'ack', ackId: publish['ackId'], success: true });
+			fake.emit({ type: 'ack', ackId: publish.ackId, success: true });
 			fake.emitGroupMessage(i + 1, { kind: 'message', data: { jsonrpc: '2.0', id: i, result: 'secret-payload' } });
 		}
 		await timeout(10);
@@ -282,7 +282,7 @@ suite('WebPubSubRelayTransport', () => {
 		const ready = transport.connect();
 		socket.emit({ type: 'system', event: 'connected' });
 		socket.emit({
-			type: 'ack', ackId: socket.sentOfType('joinGroup')[0]['ackId'], success: false,
+			type: 'ack', ackId: socket.sentOfType('joinGroup')[0].ackId, success: false,
 			error: { name: 'Forbidden', message: 'Access denied; token=secret' },
 		});
 		await assert.rejects(ready, /Access denied/);
@@ -297,7 +297,7 @@ suite('WebPubSubRelayTransport', () => {
 		await connectHandshake(transport, fake);
 
 		assert.deepStrictEqual(
-			fake.sentOfType('joinGroup').map(f => f['group']),
+			fake.sentOfType('joinGroup').map(f => f.group),
 			[BROADCAST, TO_CLIENT],
 		);
 		assert.strictEqual(transport.isOpen, true);
@@ -312,9 +312,9 @@ suite('WebPubSubRelayTransport', () => {
 		const connected = transport.connect();
 		fake.emit({ type: 'system', event: 'connected' });
 		const joins = fake.sentOfType('joinGroup');
-		fake.emit({ type: 'ack', ackId: joins[0]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: joins[0].ackId, success: true });
 		assert.deepStrictEqual(fake.sentOfType('sendToGroup'), []);
-		fake.emit({ type: 'ack', ackId: joins[1]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: joins[1].ackId, success: true });
 		assert.deepStrictEqual({ publishes: fake.sentOfType('sendToGroup'), open: transport.isOpen }, {
 			publishes: [{ type: 'sendToGroup', group: toHostGroup, ackId: 3, dataType: 'json', noEcho: true, data: { kind: 'capabilities', accepts: ['batch'] } }],
 			open: false,
@@ -344,7 +344,7 @@ suite('WebPubSubRelayTransport', () => {
 			fake.emit({ type: 'system', event: 'connected' });
 			await timeout(9000);
 			for (const join of fake.sentOfType('joinGroup')) {
-				fake.emit({ type: 'ack', ackId: join['ackId'], success: true });
+				fake.emit({ type: 'ack', ackId: join.ackId, success: true });
 			}
 			await timeout(2000);
 			assert.deepStrictEqual({ open: transport.isOpen, closed: fake.closed, errors }, { open: false, closed: false, errors: [] });
@@ -376,7 +376,7 @@ suite('WebPubSubRelayTransport', () => {
 			const connected = transport.connect();
 			fake.emit({ type: 'system', event: 'connected' });
 			for (const join of fake.sentOfType('joinGroup')) {
-				fake.emit({ type: 'ack', ackId: join['ackId'], success: true });
+				fake.emit({ type: 'ack', ackId: join.ackId, success: true });
 			}
 			if (failure === 'rejection') {
 				fake.emit({ type: 'ack', ackId: 3, success: false, error: { name: 'Forbidden' } });
@@ -412,8 +412,8 @@ suite('WebPubSubRelayTransport', () => {
 		fake.emitGroupMessage(1, { kind: 'message', generation: 1, data: { jsonrpc: '2.0', id: 1, result: {} } });
 		assert.deepStrictEqual({
 			received,
-			controls: fake.sentOfType('sendToGroup').filter(frame => (frame['data'] as { kind: string }).kind === 'capabilities').map(frame => ({ group: frame['group'], data: frame['data'] })),
-			newFrames: fake.sent.slice(beforeStaleResponse).map(frame => frame['type']),
+			controls: fake.sentOfType('sendToGroup').filter(frame => (frame.data as { kind: string }).kind === 'capabilities').map(frame => ({ group: frame.group, data: frame.data })),
+			newFrames: fake.sent.slice(beforeStaleResponse).map(frame => frame.type),
 		}, {
 			received: [{ id: 1, advertisements: 2 }, { id: 11, advertisements: 2 }, { id: 2, advertisements: 3 }, { id: 12, advertisements: 3 }],
 			controls: Array.from({ length: 3 }, () => ({ group: TO_HOST, data: { kind: 'capabilities', accepts: ['batch'] } })),
@@ -470,7 +470,7 @@ suite('WebPubSubRelayTransport', () => {
 			await connectHandshake(transport, fake);
 			transport.send({ jsonrpc: '2.0', id: 1, method, params: {} });
 			for (const publish of fake.sentApplicationPublishes()) {
-				fake.emit({ type: 'ack', ackId: publish['ackId'], success: true });
+				fake.emit({ type: 'ack', ackId: publish.ackId, success: true });
 			}
 			await timeout(20_000);
 			fake.emitGroupMessage(1, { kind: 'message', generation: 7, data: { jsonrpc: '2.0', method: 'unrelated' } }, BROADCAST);
@@ -488,13 +488,13 @@ suite('WebPubSubRelayTransport', () => {
 		const transport = createTransport(fake);
 		await connectHandshake(transport, fake);
 		transport.send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
-		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0].ackId, success: true });
 		await timeout(29_000);
 		fake.emitGroupMessage(1, { kind: 'message', generation: 7, data: { jsonrpc: '2.0', id: 1, result: {} } });
 		await timeout(2000);
 		const initialized = transport.isOpen;
 		transport.send({ jsonrpc: '2.0', id: 2, method: 'reconnect', params: {} });
-		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[1]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[1].ackId, success: true });
 		await timeout(29_999);
 		const reconnecting = transport.isOpen;
 		await timeout(1);
@@ -511,7 +511,7 @@ suite('WebPubSubRelayTransport', () => {
 		store.add(transport.onClose(() => closes++));
 		await connectHandshake(transport, fake);
 		transport.send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
-		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0].ackId, success: true });
 		fake.emitGroupMessage(1, { kind: 'message', generation: 7, data: { jsonrpc: '2.0', id: 1, result: {} } });
 		const start = Date.now();
 		const snapshots = [];
@@ -532,14 +532,14 @@ suite('WebPubSubRelayTransport', () => {
 		await connectHandshake(transport, fake);
 		const beforeHandshake = progress.length;
 		transport.send({ jsonrpc: '2.0', id: 1, method: 'reconnect', params: {} });
-		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0].ackId, success: true });
 		fake.emit({ type: 'system', event: 'connected' });
 		const afterRelayControl = progress.slice();
 		fake.emitGroupMessage(1, { kind: 'message', generation: 6, data: { jsonrpc: '2.0', id: 99, result: 'private stale response' } });
 		fake.emitGroupMessage(2, { kind: 'message', generation: 6, data: { jsonrpc: '2.0', method: 'private notification' } }, BROADCAST);
 		fake.emitGroupMessage(3, { kind: 'message', generation: 7, data: { jsonrpc: '2.0', id: 1, error: { code: -32008, message: 'Not found' } } });
 		transport.send({ jsonrpc: '2.0', id: 2, method: 'initialize', params: {} });
-		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[1]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[1].ackId, success: true });
 		const segments = chunk({ jsonrpc: '2.0', id: 2, result: { private: 'x'.repeat(1000) } }, { maxChunkBytes: 512 });
 		for (const [index, segment] of segments.entries()) {
 			fake.emitGroupMessage(index + 4, { ...segment, generation: 8 });
@@ -562,7 +562,7 @@ suite('WebPubSubRelayTransport', () => {
 			const transport = createTransport(fake, { onHandshakeProgress: (method, state) => progress.push([method, state]) });
 			await connectHandshake(transport, fake);
 			transport.send({ jsonrpc: '2.0', id: 1, method: 'reconnect', params: {} });
-			fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0]['ackId'], success: true });
+			fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0].ackId, success: true });
 			await timeout(20_000);
 			if (traffic === 'chunks' || traffic === 'broadcastChunks') {
 				const segments = chunk({ jsonrpc: '2.0', id: 1, result: 'x'.repeat(1000) }, { maxChunkBytes: 512 });
@@ -588,7 +588,7 @@ suite('WebPubSubRelayTransport', () => {
 		const transport = createTransport(fake);
 		await connectHandshake(transport, fake);
 		transport.send({ jsonrpc: '2.0', id: 1, method: 'reconnect', params: {} });
-		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0].ackId, success: true });
 		const segments = chunk({ jsonrpc: '2.0', id: 1, result: { snapshot: 'x'.repeat(1000) } }, { maxChunkBytes: 512 });
 		await timeout(25_000);
 		for (const [index, segment] of segments.slice(0, -1).entries()) {
@@ -672,7 +672,7 @@ suite('WebPubSubRelayTransport', () => {
 		const connected = transport.connect();
 		fake.emit({ type: 'system', event: 'connected' });
 		const firstJoin = fake.sentOfType('joinGroup')[0];
-		fake.emit({ type: 'ack', ackId: firstJoin['ackId'], success: false });
+		fake.emit({ type: 'ack', ackId: firstJoin.ackId, success: false });
 		await assert.rejects(() => connected, /joinGroup failed/);
 	});
 
@@ -797,7 +797,7 @@ suite('WebPubSubRelayTransport', () => {
 		fake.emitGroupMessage(2, chunks[0]);
 
 		for (const join of fake.sentOfType('joinGroup')) {
-			fake.emit({ type: 'ack', ackId: join['ackId'], success: true });
+			fake.emit({ type: 'ack', ackId: join.ackId, success: true });
 		}
 		await connected;
 		fake.emitGroupMessage(1, { kind: 'message', data: early });
@@ -904,7 +904,7 @@ suite('WebPubSubRelayTransport', () => {
 			fake.emit({ type: 'system', event: 'connected' });
 			if (!duringHandshake) {
 				for (const join of fake.sentOfType('joinGroup')) {
-					fake.emit({ type: 'ack', ackId: join['ackId'], success: true });
+					fake.emit({ type: 'ack', ackId: join.ackId, success: true });
 				}
 				await connected;
 			}
@@ -991,7 +991,7 @@ suite('WebPubSubRelayTransport', () => {
 		}), /Refusing to send a shell authentication answer/);
 		const cancellation: JsonRpcRequest = { jsonrpc: '2.0', id: 2, method: 'vscode/answerShellAuthentication', params };
 		transport.send(cancellation);
-		assert.deepStrictEqual(socket.sentApplicationPublishes().map(publish => publish['data']), [{ kind: 'message', data: cancellation }]);
+		assert.deepStrictEqual(socket.sentApplicationPublishes().map(publish => publish.data), [{ kind: 'message', data: cancellation }]);
 	});
 
 	test('redacts sealed authentication from the WPS transcript without changing wire messages', async () => {
@@ -1013,7 +1013,7 @@ suite('WebPubSubRelayTransport', () => {
 		assert.deepStrictEqual({
 			ciphertextLogged: transcript.includes('replayable-ciphertext'),
 			redacted: transcript.includes('[REDACTED]'),
-			published: socket.sentApplicationPublishes()[0]['data'],
+			published: socket.sentApplicationPublishes()[0].data,
 		}, {
 			ciphertextLogged: false,
 			redacted: true,
@@ -1032,7 +1032,7 @@ suite('WebPubSubRelayTransport', () => {
 		const publishes = fake.sentApplicationPublishes();
 		assert.strictEqual(publishes.length, 1);
 		assert.deepStrictEqual(
-			{ group: publishes[0]['group'], dataType: publishes[0]['dataType'], noEcho: publishes[0]['noEcho'], data: publishes[0]['data'] },
+			{ group: publishes[0].group, dataType: publishes[0].dataType, noEcho: publishes[0].noEcho, data: publishes[0].data },
 			{ group: TO_HOST, dataType: 'json', noEcho: true, data: { kind: 'message', data: outbound } },
 		);
 	});
@@ -1049,10 +1049,10 @@ suite('WebPubSubRelayTransport', () => {
 		}
 		const publishes = fake.sentApplicationPublishes();
 		await timeout(29_999);
-		fake.emit({ type: 'ack', ackId: publishes[1]['ackId'], success: false, error: { name: 'Duplicate' } });
-		fake.emit({ type: 'ack', ackId: publishes[0]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: publishes[1].ackId, success: false, error: { name: 'Duplicate' } });
+		fake.emit({ type: 'ack', ackId: publishes[0].ackId, success: true });
 		for (const frame of [...fake.sentOfType('joinGroup'), ...publishes]) {
-			fake.emit({ type: 'ack', ackId: frame['ackId'], success: false, error: { name: 'Forbidden' } });
+			fake.emit({ type: 'ack', ackId: frame.ackId, success: false, error: { name: 'Forbidden' } });
 		}
 		fake.emit({ type: 'ack', ackId: 999, success: false });
 		await timeout(30_001);
@@ -1083,11 +1083,11 @@ suite('WebPubSubRelayTransport', () => {
 		transport.send({ jsonrpc: '2.0', id: 1, method: 'createSession', params: {} });
 		transport.send({ jsonrpc: '2.0', id: 2, method: 'ping', params: {} });
 		const publishes = fake.sentApplicationPublishes();
-		fake.emit({ type: 'ack', ackId: publishes[1]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: publishes[1].ackId, success: true });
 		const pong = { jsonrpc: '2.0', id: 2, result: null };
 		fake.emitGroupMessage(1, { kind: 'message', data: pong });
-		fake.emit({ type: 'ack', ackId: publishes[0]['ackId'], success: false, error: { name: 'Forbidden', message: 'Permission denied; token=private-token' } });
-		fake.emit({ type: 'ack', ackId: publishes[0]['ackId'], success: false });
+		fake.emit({ type: 'ack', ackId: publishes[0].ackId, success: false, error: { name: 'Forbidden', message: 'Permission denied; token=private-token' } });
+		fake.emit({ type: 'ack', ackId: publishes[0].ackId, success: false });
 		fake.emitClose();
 
 		assert.deepStrictEqual({
@@ -1120,11 +1120,11 @@ suite('WebPubSubRelayTransport', () => {
 			assert.ok(publishes.length > 1);
 			for (const [index, frame] of Array.from(publishes.entries()).reverse()) {
 				fake.emit(index === 0
-					? { type: 'ack', ackId: frame['ackId'], success: false, error: { name: rejected ? 'InternalServerError' : 'Duplicate' } }
-					: { type: 'ack', ackId: frame['ackId'], success: true });
+					? { type: 'ack', ackId: frame.ackId, success: false, error: { name: rejected ? 'InternalServerError' : 'Duplicate' } }
+					: { type: 'ack', ackId: frame.ackId, success: true });
 			}
 			for (const frame of publishes) {
-				fake.emit({ type: 'ack', ackId: frame['ackId'], success: false, error: { name: 'Forbidden' } });
+				fake.emit({ type: 'ack', ackId: frame.ackId, success: false, error: { name: 'Forbidden' } });
 			}
 
 			assert.deepStrictEqual({
@@ -1147,10 +1147,10 @@ suite('WebPubSubRelayTransport', () => {
 		const connected = transport.connect();
 		fake.emit({ type: 'system', event: 'connected' });
 		transport.send({ jsonrpc: '2.0', id: 1, method: 'ping', params: {} });
-		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0]['ackId'], success: false, error: { name: 'Duplicate' } });
+		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0].ackId, success: false, error: { name: 'Duplicate' } });
 		assert.strictEqual(transport.isOpen, false);
 		for (const join of fake.sentOfType('joinGroup')) {
-			fake.emit({ type: 'ack', ackId: join['ackId'], success: true });
+			fake.emit({ type: 'ack', ackId: join.ackId, success: true });
 		}
 		await connected;
 		assert.strictEqual(transport.isOpen, true);
@@ -1163,9 +1163,9 @@ suite('WebPubSubRelayTransport', () => {
 		const connected = transport.connect();
 		fake.emit({ type: 'system', event: 'connected' });
 		transport.send({ jsonrpc: '2.0', id: 1, method: 'ping', params: {} });
-		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0]['ackId'], success: false });
+		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0].ackId, success: false });
 		for (const join of fake.sentOfType('joinGroup')) {
-			fake.emit({ type: 'ack', ackId: join['ackId'], success: true });
+			fake.emit({ type: 'ack', ackId: join.ackId, success: true });
 		}
 		await assert.rejects(connected, /WPS publish failed/);
 		assert.deepStrictEqual({ open: transport.isOpen, socketClosed: fake.closed, errors }, {
@@ -1185,7 +1185,7 @@ suite('WebPubSubRelayTransport', () => {
 		transport.send({ jsonrpc: '2.0', id: 1, method: 'ping', params: {} });
 		const publish = fake.sentApplicationPublishes()[0];
 		transport.dispose();
-		fake.emit({ type: 'ack', ackId: publish['ackId'], success: false });
+		fake.emit({ type: 'ack', ackId: publish.ackId, success: false });
 
 		assert.deepStrictEqual({ open: transport.isOpen, closes, errors }, { open: false, closes: 0, errors: [] });
 	});
@@ -1205,7 +1205,7 @@ suite('WebPubSubRelayTransport', () => {
 		await connectHandshake(transport, fake);
 		const message: JsonRpcRequest = { jsonrpc: '2.0', id: 1, method: 'ping', params: {} };
 		assert.throws(() => transport.send(message), /Socket write failed/);
-		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0]['ackId'], success: false });
+		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0].ackId, success: false });
 		await timeout(30_001);
 
 		const open = transport.isOpen;
@@ -1226,7 +1226,7 @@ suite('WebPubSubRelayTransport', () => {
 		for (const id of [2, 3]) {
 			await timeout(10_000);
 			transport.send({ jsonrpc: '2.0', id, method: 'ping', params: {} });
-			fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes().at(-1)!['ackId'], success: true });
+			fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes().at(-1)!.ackId, success: true });
 			fake.emitGroupMessage(id, { kind: 'message', data: { jsonrpc: '2.0', id, result: null } });
 		}
 		await timeout(9999);
@@ -1234,7 +1234,7 @@ suite('WebPubSubRelayTransport', () => {
 		const openBeforeDeadline = transport.isOpen;
 		await timeout(1);
 		const openAtDeadline = transport.isOpen;
-		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0].ackId, success: true });
 		fake.emitClose();
 		await timeout(30_000);
 		transport.dispose();
@@ -1265,7 +1265,7 @@ suite('WebPubSubRelayTransport', () => {
 		await timeout(10_000);
 		transport.send({ jsonrpc: '2.0', id: 2, method: 'ping', params: {} });
 		await timeout(15_000);
-		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0]['ackId'], success: true });
+		fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0].ackId, success: true });
 		await timeout(14_999);
 		const openBeforeDeadline = transport.isOpen;
 		await timeout(1);
@@ -1291,7 +1291,7 @@ suite('WebPubSubRelayTransport', () => {
 		transport.send({ jsonrpc: '2.0', id: 1, method: 'ping', params: {} });
 		await timeout(10_000);
 		for (const join of fake.sentOfType('joinGroup')) {
-			fake.emit({ type: 'ack', ackId: join['ackId'], success: true });
+			fake.emit({ type: 'ack', ackId: join.ackId, success: true });
 		}
 		await connected;
 		await timeout(19_999);
@@ -1320,7 +1320,7 @@ suite('WebPubSubRelayTransport', () => {
 			const missing = missingChunk === 'first' ? publishes[0] : publishes.at(-1)!;
 			for (const publish of publishes) {
 				if (publish !== missing) {
-					fake.emit({ type: 'ack', ackId: publish['ackId'], success: false, error: { name: 'Duplicate' } });
+					fake.emit({ type: 'ack', ackId: publish.ackId, success: false, error: { name: 'Duplicate' } });
 				}
 			}
 			await timeout(30_000);
@@ -1349,7 +1349,7 @@ suite('WebPubSubRelayTransport', () => {
 				switch (ending) {
 					case 'close': fake.emitClose(); break;
 					case 'error': fake.emitError(); break;
-					case 'rejection': fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0]['ackId'], success: false }); break;
+					case 'rejection': fake.emit({ type: 'ack', ackId: fake.sentApplicationPublishes()[0].ackId, success: false }); break;
 					case 'dispose': transport.dispose(); break;
 				}
 				await timeout(60_000);
@@ -1433,7 +1433,7 @@ suite('WebPubSubRelayTransport', () => {
 		fake.onmessage?.({ data: '{invalid' });
 		fake.emit({ type: 'system', event: 'connected' });
 		for (const join of fake.sentOfType('joinGroup')) {
-			fake.emit({ type: 'ack', ackId: join['ackId'], success: true });
+			fake.emit({ type: 'ack', ackId: join.ackId, success: true });
 		}
 		await connecting;
 		fake.emit({ type: 'ack', ackId: 99, success: true });

@@ -224,7 +224,7 @@ export class CodexProxyService extends LoopbackProxyServer<ICodexProxyState, str
 		}
 
 		// Codex CLI sends `Bearer <nonce>` — plain nonce, no sessionId suffix.
-		const authHeader = req.headers['authorization'];
+		const authHeader = req.headers.authorization;
 		const expected = `Bearer ${runtime.nonce}`;
 		if (typeof authHeader !== 'string' || authHeader !== expected) {
 			writeJsonError(res, 401, 'authentication_error', 'Invalid authentication');

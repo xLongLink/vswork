@@ -1040,7 +1040,7 @@ export function parseQuotas(entitlementsData: IEntitlementsData): IQuotas {
 			}
 		}
 
-		const overageSource = entitlementsData.quota_snapshots['premium_interactions'];
+		const overageSource = entitlementsData.quota_snapshots.premium_interactions;
 		quotas.additionalUsageEnabled = overageSource?.overage_permitted ?? false;
 		quotas.additionalUsageCount = overageSource?.overage_count ?? 0;
 		quotas.additionalUsageEntitlement = overageSource?.overage_entitlement ?? 0;

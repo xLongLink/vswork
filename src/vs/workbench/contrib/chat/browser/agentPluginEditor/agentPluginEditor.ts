@@ -384,7 +384,7 @@ export class AgentPluginEditor extends EditorPane {
 			let rawUrl = readmeUri.toString();
 			const githubBlobMatch = rawUrl.match(/^https:\/\/github\.com\/(?<owner>[^/]+)\/(?<repo>[^/]+)\/blob\/(?<rest>.+)$/);
 			if (githubBlobMatch?.groups) {
-				rawUrl = `https://raw.githubusercontent.com/${githubBlobMatch.groups['owner']}/${githubBlobMatch.groups['repo']}/${githubBlobMatch.groups['rest']}`;
+				rawUrl = `https://raw.githubusercontent.com/${githubBlobMatch.groups.owner}/${githubBlobMatch.groups.repo}/${githubBlobMatch.groups.rest}`;
 			}
 			try {
 				const context = await this.requestService.request({ type: 'GET', url: rawUrl, callSite: 'agentPluginEditor.fetchReadme' }, token);

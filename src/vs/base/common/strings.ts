@@ -1351,7 +1351,7 @@ export class AmbiguousCharacters {
 			languageSpecificMap = intersectMaps(languageSpecificMap, map);
 		}
 
-		const commonMap = arrayToMap(data['_common']);
+		const commonMap = arrayToMap(data._common);
 		const map = mergeMaps(commonMap, languageSpecificMap!);
 
 		return new AmbiguousCharacters(map);

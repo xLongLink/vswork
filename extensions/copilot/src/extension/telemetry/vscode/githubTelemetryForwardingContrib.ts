@@ -29,8 +29,8 @@ export class GithubTelemetryForwardingContrib extends Disposable implements IExt
 
 function translateToGithubProperties(data: Record<string, unknown>, githubRepo: GithubRepoId | undefined): Record<string, unknown> {
 	if (githubRepo) {
-		data['githubOrg'] = githubRepo.org;
-		data['githubRepo'] = githubRepo.repo;
+		data.githubOrg = githubRepo.org;
+		data.githubRepo = githubRepo.repo;
 	}
 	return data;
 }

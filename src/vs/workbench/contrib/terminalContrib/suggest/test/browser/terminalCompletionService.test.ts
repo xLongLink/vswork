@@ -87,7 +87,7 @@ const testEnv: IProcessEnvironment = {
 	USERPROFILE: '/home/user'
 };
 
-let homeDir = isWindows ? testEnv['USERPROFILE'] : testEnv['HOME'];
+let homeDir = isWindows ? testEnv.USERPROFILE : testEnv.HOME;
 if (!homeDir!.endsWith('/')) {
 	homeDir += '/';
 }

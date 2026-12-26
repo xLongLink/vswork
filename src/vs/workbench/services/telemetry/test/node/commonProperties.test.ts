@@ -64,8 +64,8 @@ suite('Telemetry - common properties', function () {
 		let value2 = props['common.sequence'];
 		assert.ok(value1 !== value2, 'seq');
 
-		value1 = props['timestamp'];
-		value2 = props['timestamp'];
+		value1 = props.timestamp;
+		value2 = props.timestamp;
 		assert.ok(value1 !== value2, 'timestamp');
 
 		value1 = props['common.timesincesessionstart'];

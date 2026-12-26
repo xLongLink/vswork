@@ -110,7 +110,7 @@ export class VscodePrompt extends PromptElement<VscodePromptProps, VscodePromptS
 		if (fetchReleaseNotes) {
 			// Determine which versions to fetch based on meta response
 			const rnMatch = fetchResult.type === ChatFetchResponseType.Success ? fetchResult.value.match(/release_notes(?:@(?<spec>[A-Za-z0-9._-]+))?/i) : undefined;
-			const spec = rnMatch?.groups?.['spec']?.toLowerCase();
+			const spec = rnMatch?.groups?.spec?.toLowerCase();
 
 			let versionsToFetch: string[];
 			if (spec === 'last3') {
@@ -489,7 +489,7 @@ function parseMetaPromptResponse(originalQuestion: string, response: string): st
 	if (!match?.groups) {
 		return originalQuestion.trim();
 	}
-	return match.groups['question'].trim();
+	return match.groups.question.trim();
 }
 
 function getLastNMinorVersions(current: string, n: number): string[] {

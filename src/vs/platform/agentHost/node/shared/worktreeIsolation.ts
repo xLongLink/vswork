@@ -2706,12 +2706,12 @@ async function readPersistedWorktreeNotice(source: WorktreeMetadataSource, sessi
 			return undefined;
 		}
 		const raw = failure as Record<string, unknown>;
-		if (raw['sessionId'] !== AgentSession.id(sessionUri)) {
+		if (raw.sessionId !== AgentSession.id(sessionUri)) {
 			return undefined;
 		}
 		return {
 			kind: 'failure',
-			diagnostic: typeof raw['diagnostic'] === 'string' ? normalizeWorktreeFailureDiagnostic(raw['diagnostic']) : undefined,
+			diagnostic: typeof raw.diagnostic === 'string' ? normalizeWorktreeFailureDiagnostic(raw.diagnostic) : undefined,
 		};
 	} finally {
 		opened.dispose();

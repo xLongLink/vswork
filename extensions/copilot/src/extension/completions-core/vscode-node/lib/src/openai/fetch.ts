@@ -410,7 +410,7 @@ export class LiveOpenAIFetcher extends OpenAIFetcher {
 			// The request ID we are passed in is sent in the request to the proxy, and included in our pre-request telemetry.
 			// We hope (but do not rely on) that the model will use the same ID in the response, allowing us to correlate
 			// the request and response.
-			telemetryData.properties['headerRequestId'] = ourRequestId;
+			telemetryData.properties.headerRequestId = ourRequestId;
 
 			this.instantiationService.invokeFunction(telemetry, 'request.sent', telemetryData);
 

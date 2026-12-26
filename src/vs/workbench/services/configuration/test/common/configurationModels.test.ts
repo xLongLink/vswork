@@ -58,9 +58,9 @@ suite('FolderSettingsModelParser', () => {
 		testObject.parse(JSON.stringify({ 'FolderSettingsModelParser.window': 'window', 'FolderSettingsModelParser.resource': 'resource', 'FolderSettingsModelParser.application': 'application', 'FolderSettingsModelParser.machine': 'executable' }), { scopes: [ConfigurationScope.RESOURCE, ConfigurationScope.WINDOW] });
 
 		const expected = Object.create(null);
-		expected['FolderSettingsModelParser'] = Object.create(null);
-		expected['FolderSettingsModelParser']['window'] = 'window';
-		expected['FolderSettingsModelParser']['resource'] = 'resource';
+		expected.FolderSettingsModelParser = Object.create(null);
+		expected.FolderSettingsModelParser.window = 'window';
+		expected.FolderSettingsModelParser.resource = 'resource';
 		assert.deepStrictEqual(testObject.configurationModel.contents, expected);
 	});
 
@@ -70,8 +70,8 @@ suite('FolderSettingsModelParser', () => {
 		testObject.parse(JSON.stringify({ 'FolderSettingsModelParser.window': 'window', 'FolderSettingsModelParser.resource': 'resource', 'FolderSettingsModelParser.application': 'application', 'FolderSettingsModelParser.machine': 'executable' }), { scopes: [ConfigurationScope.RESOURCE] });
 
 		const expected = Object.create(null);
-		expected['FolderSettingsModelParser'] = Object.create(null);
-		expected['FolderSettingsModelParser']['resource'] = 'resource';
+		expected.FolderSettingsModelParser = Object.create(null);
+		expected.FolderSettingsModelParser.resource = 'resource';
 		assert.deepStrictEqual(testObject.configurationModel.contents, expected);
 	});
 
@@ -81,9 +81,9 @@ suite('FolderSettingsModelParser', () => {
 		testObject.parse(JSON.stringify({ '[json]': { 'FolderSettingsModelParser.window': 'window', 'FolderSettingsModelParser.resource': 'resource', 'FolderSettingsModelParser.resourceLanguage': 'resourceLanguage', 'FolderSettingsModelParser.application': 'application', 'FolderSettingsModelParser.machine': 'executable' } }), { scopes: [ConfigurationScope.RESOURCE, ConfigurationScope.LANGUAGE_OVERRIDABLE] });
 
 		const expected = Object.create(null);
-		expected['FolderSettingsModelParser'] = Object.create(null);
-		expected['FolderSettingsModelParser']['resource'] = 'resource';
-		expected['FolderSettingsModelParser']['resourceLanguage'] = 'resourceLanguage';
+		expected.FolderSettingsModelParser = Object.create(null);
+		expected.FolderSettingsModelParser.resource = 'resource';
+		expected.FolderSettingsModelParser.resourceLanguage = 'resourceLanguage';
 		assert.deepStrictEqual(testObject.configurationModel.overrides, [{ 'contents': expected, 'identifiers': ['json'], 'keys': ['FolderSettingsModelParser.resource', 'FolderSettingsModelParser.resourceLanguage'] }]);
 	});
 
@@ -94,9 +94,9 @@ suite('FolderSettingsModelParser', () => {
 		testObject.parse(JSON.stringify({ 'FolderSettingsModelParser.resource': 'resource', 'FolderSettingsModelParser.anotherApplicationSetting': 'executable' }), parseOptions);
 
 		let expected = Object.create(null);
-		expected['FolderSettingsModelParser'] = Object.create(null);
-		expected['FolderSettingsModelParser']['resource'] = 'resource';
-		expected['FolderSettingsModelParser']['anotherApplicationSetting'] = 'executable';
+		expected.FolderSettingsModelParser = Object.create(null);
+		expected.FolderSettingsModelParser.resource = 'resource';
+		expected.FolderSettingsModelParser.anotherApplicationSetting = 'executable';
 		assert.deepStrictEqual(testObject.configurationModel.contents, expected);
 
 		const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
@@ -120,8 +120,8 @@ suite('FolderSettingsModelParser', () => {
 		testObject.reparse(parseOptions);
 
 		expected = Object.create(null);
-		expected['FolderSettingsModelParser'] = Object.create(null);
-		expected['FolderSettingsModelParser']['resource'] = 'resource';
+		expected.FolderSettingsModelParser = Object.create(null);
+		expected.FolderSettingsModelParser.resource = 'resource';
 		assert.deepStrictEqual(testObject.configurationModel.contents, expected);
 	});
 
@@ -137,9 +137,9 @@ suite('StandaloneConfigurationModelParser', () => {
 		testObject.parse(JSON.stringify({ 'version': '1.1.1', 'tasks': [] }));
 
 		const expected = Object.create(null);
-		expected['tasks'] = Object.create(null);
-		expected['tasks']['version'] = '1.1.1';
-		expected['tasks']['tasks'] = [];
+		expected.tasks = Object.create(null);
+		expected.tasks.version = '1.1.1';
+		expected.tasks.tasks = [];
 		assert.deepStrictEqual(testObject.configurationModel.contents, expected);
 	});
 
@@ -153,8 +153,8 @@ suite('StandaloneConfigurationModelParser', () => {
 			const merged = settings.configurationModel.merge(standalone.configurationModel);
 
 			assert.deepStrictEqual({
-				pollutedPrototype: (Object.prototype as Record<string, unknown>)['pollutedByStandaloneMerge'],
-				pollutedObject: ({} as Record<string, unknown>)['pollutedByStandaloneMerge'],
+				pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByStandaloneMerge,
+				pollutedObject: ({} as Record<string, unknown>).pollutedByStandaloneMerge,
 				mergedPrototype: Object.getPrototypeOf(merged.getValue('mcp')),
 				servers: merged.getValue('mcp.servers'),
 				container: merged.getValue('mcp.container'),
@@ -166,7 +166,7 @@ suite('StandaloneConfigurationModelParser', () => {
 				container: true,
 			});
 		} finally {
-			delete (Object.prototype as Record<string, unknown>)['pollutedByStandaloneMerge'];
+			delete (Object.prototype as Record<string, unknown>).pollutedByStandaloneMerge;
 		}
 	});
 

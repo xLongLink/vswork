@@ -553,15 +553,15 @@ export class CopilotCLITerminalLinkProvider implements TerminalLinkProvider<Copi
 
 			const beforeSuffix = line.slice(0, suffixStartIndex);
 			const pathMatch = beforeSuffix.match(PATH_BEFORE_SUFFIX_REGEX);
-			const pathText = pathMatch?.groups?.['path'];
+			const pathText = pathMatch?.groups?.path;
 			if (!pathText) {
 				continue;
 			}
 
 			const startIndex = suffixStartIndex - pathText.length;
 			const length = pathText.length + match[0].length;
-			const lineText = match.groups?.['line'] ?? match.groups?.['parenLine'];
-			const colText = match.groups?.['col'] ?? match.groups?.['parenCol'];
+			const lineText = match.groups?.line ?? match.groups?.parenLine;
+			const colText = match.groups?.col ?? match.groups?.parenCol;
 
 			candidates.push({
 				startIndex,
@@ -576,7 +576,7 @@ export class CopilotCLITerminalLinkProvider implements TerminalLinkProvider<Copi
 		const pathRegex = new RegExp(PATH_REGEX.source, PATH_REGEX.flags);
 		for (const match of line.matchAll(pathRegex)) {
 			const startIndex = match.index;
-			const pathText = match.groups?.['path'];
+			const pathText = match.groups?.path;
 			if (startIndex === undefined || !pathText) {
 				continue;
 			}

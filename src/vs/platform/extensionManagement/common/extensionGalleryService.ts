@@ -1559,8 +1559,8 @@ export abstract class AbstractExtensionGalleryService implements IExtensionGalle
 				return {
 					galleryExtensions,
 					total,
-					context: context.res.headers['activityid'] ? {
-						[SEARCH_ACTIVITY_HEADER_NAME]: context.res.headers['activityid']
+					context: context.res.headers.activityid ? {
+						[SEARCH_ACTIVITY_HEADER_NAME]: context.res.headers.activityid
 					} : {}
 				};
 			}

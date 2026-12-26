@@ -166,10 +166,10 @@ suite('copilotPluginConverters', () => {
 			}];
 
 			const result = toSdkMcpServers(defs);
-			assert.strictEqual(result['minimal'].type, 'stdio');
-			assert.deepStrictEqual((result['minimal'] as { args?: string[] }).args, []);
-			assert.strictEqual(Object.hasOwn(result['minimal'], 'env'), false);
-			assert.strictEqual(Object.hasOwn(result['minimal'], 'cwd'), false);
+			assert.strictEqual(result.minimal.type, 'stdio');
+			assert.deepStrictEqual((result.minimal as { args?: string[] }).args, []);
+			assert.strictEqual(Object.hasOwn(result.minimal, 'env'), false);
+			assert.strictEqual(Object.hasOwn(result.minimal, 'cwd'), false);
 		});
 
 		test('uses a URI default cwd without overriding explicit cwd', () => {
@@ -194,9 +194,9 @@ suite('copilotPluginConverters', () => {
 			}];
 
 			const result = toSdkMcpServers(defs);
-			assert.strictEqual((result['defaulted'] as { cwd?: string }).cwd, URI.file('/workspace').fsPath);
-			assert.strictEqual((result['explicit'] as { cwd?: string }).cwd, '/explicit');
-			assert.strictEqual((result['relative'] as { cwd?: string }).cwd, URI.file('/workspace/relative').fsPath);
+			assert.strictEqual((result.defaulted as { cwd?: string }).cwd, URI.file('/workspace').fsPath);
+			assert.strictEqual((result.explicit as { cwd?: string }).cwd, '/explicit');
+			assert.strictEqual((result.relative as { cwd?: string }).cwd, URI.file('/workspace/relative').fsPath);
 		});
 
 		test('filters null values from env', () => {

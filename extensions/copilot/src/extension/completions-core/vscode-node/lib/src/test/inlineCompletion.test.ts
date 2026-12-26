@@ -88,7 +88,7 @@ suite('getInlineCompletions()', function () {
 		assert.strictEqual(issuedTelemetry.length, 2, `Expected 2 issued events, got ${issuedTelemetry.length}`);
 
 		const speculativeTelemetry = reporter.eventsMatching(
-			event => event.name === 'ghostText.issued' && event.properties['reason'] === 'speculative'
+			event => event.name === 'ghostText.issued' && event.properties.reason === 'speculative'
 		);
 		assert.ok(speculativeTelemetry.length === 1, 'Expected one speculative request');
 	});
@@ -150,7 +150,7 @@ suite('getInlineCompletions()', function () {
 		const issuedTelemetry = reporter.eventsMatching(event => event.name === 'ghostText.issued');
 		assert.strictEqual(issuedTelemetry.length, 1, `Expected 1 issued events, got ${issuedTelemetry.length}`);
 		const speculativeTelemetry = reporter.eventsMatching(
-			event => event.name === 'ghostText.issued' && event.properties['reason'] === 'speculative'
+			event => event.name === 'ghostText.issued' && event.properties.reason === 'speculative'
 		);
 		assert.ok(speculativeTelemetry.length === 0, 'Expected no speculative request');
 	});
@@ -190,7 +190,7 @@ suite('getInlineCompletions()', function () {
 		const shownTelemetry = reporter.eventsMatching(event => event.name === 'ghostText.shown');
 		assert.strictEqual(shownTelemetry.length, 1, 'Expected one shown telemetry event');
 		const speculativeTelemetry = reporter.eventsMatching(
-			event => event.name === 'ghostText.issued' && event.properties['reason'] === 'speculative'
+			event => event.name === 'ghostText.issued' && event.properties.reason === 'speculative'
 		);
 		assert.ok(speculativeTelemetry.length === 1, 'Expected one speculative request');
 	});

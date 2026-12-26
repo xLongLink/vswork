@@ -1194,7 +1194,7 @@ export namespace Schemas {
 
 	export const NamedProblemPattern: IJSONSchema = Objects.deepClone(ProblemPattern);
 	NamedProblemPattern.properties = Objects.deepClone(NamedProblemPattern.properties) || {};
-	NamedProblemPattern.properties['name'] = {
+	NamedProblemPattern.properties.name = {
 		type: 'string',
 		description: localize('NamedProblemPatternSchema.name', 'The name of the problem pattern.')
 	};
@@ -1404,12 +1404,12 @@ export namespace Schemas {
 
 	export const LegacyProblemMatcher: IJSONSchema = Objects.deepClone(ProblemMatcher);
 	LegacyProblemMatcher.properties = Objects.deepClone(LegacyProblemMatcher.properties) || {};
-	LegacyProblemMatcher.properties['watchedTaskBeginsRegExp'] = {
+	LegacyProblemMatcher.properties.watchedTaskBeginsRegExp = {
 		type: 'string',
 		deprecationMessage: localize('LegacyProblemMatcherSchema.watchedBegin.deprecated', 'This property is deprecated. Use the watching property instead.'),
 		description: localize('LegacyProblemMatcherSchema.watchedBegin', 'A regular expression signaling that a watched tasks begins executing triggered through file watching.')
 	};
-	LegacyProblemMatcher.properties['watchedTaskEndsRegExp'] = {
+	LegacyProblemMatcher.properties.watchedTaskEndsRegExp = {
 		type: 'string',
 		deprecationMessage: localize('LegacyProblemMatcherSchema.watchedEnd.deprecated', 'This property is deprecated. Use the watching property instead.'),
 		description: localize('LegacyProblemMatcherSchema.watchedEnd', 'A regular expression signaling that a watched tasks ends executing.')

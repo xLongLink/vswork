@@ -83,7 +83,7 @@ function collectRegionHeaders(model: ISectionHeaderFinderTarget, options: FindSe
 		if (match) {
 			// The label is the marker's `label` group if it has one, e.g. in `<!-- #region Label -->`,
 			// otherwise the text after the marker, e.g. in `// #region Label`
-			const labelIndices = match.indices?.groups?.['label'];
+			const labelIndices = match.indices?.groups?.label;
 			const [labelStart, labelEnd] = labelIndices ?? [match.index + match[0].length, lineContent.length];
 			const range = { startLineNumber: lineNumber, startColumn: labelStart + 1, endLineNumber: lineNumber, endColumn: labelEnd + 1 };
 			if (range.endColumn > range.startColumn) {
@@ -162,14 +162,14 @@ export function collectMarkHeaders(model: ISectionHeaderFinderTarget, options: F
 				endColumn
 			};
 
-			let label = (match.groups ?? {})['label'] ?? '';
-			let separator = (match.groups ?? {})['separator'] ?? '';
+			let label = (match.groups ?? {}).label ?? '';
+			let separator = (match.groups ?? {}).separator ?? '';
 			const { blockCommentStartToken, blockCommentEndToken } = options;
 			if (blockCommentStartToken && blockCommentEndToken) {
 				// The comment context is determined right before the captured text, because a custom
 				// regex may consume the comment start token itself, e.g. `^<!--\s*MARK:\s*(?<label>.*)$`
-				const separatorIndices = match.indices?.groups?.['separator'];
-				const labelIndices = match.indices?.groups?.['label'];
+				const separatorIndices = match.indices?.groups?.separator;
+				const labelIndices = match.indices?.groups?.label;
 				const capturesStart = Math.min(separatorIndices?.[0] ?? Number.MAX_SAFE_INTEGER, labelIndices?.[0] ?? Number.MAX_SAFE_INTEGER, match.index + match[0].length);
 				const capturesLineStart = capturesStart === 0 ? 0 : text.lastIndexOf('\n', capturesStart - 1) + 1;
 				if (isInsideBlockComment(text.substring(capturesLineStart, capturesStart), blockCommentStartToken, blockCommentEndToken)) {

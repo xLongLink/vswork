@@ -1348,9 +1348,9 @@ export class McpTool implements IMcpTool {
 			// Propagate W3C trace context to the MCP server (MCP SEP-414) so server-side
 			// spans can be correlated with the client trace.
 			if (context?.traceparent) {
-				meta['traceparent'] = context.traceparent;
+				meta.traceparent = context.traceparent;
 				if (context.tracestate) {
-					meta['tracestate'] = context.tracestate;
+					meta.tracestate = context.tracestate;
 				}
 			}
 

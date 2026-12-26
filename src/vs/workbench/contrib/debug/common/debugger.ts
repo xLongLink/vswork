@@ -256,7 +256,7 @@ export class Debugger implements IDebugger, IDebuggerMetadata {
 				attributes.properties = {};
 			}
 			const properties = attributes.properties;
-			properties['type'] = {
+			properties.type = {
 				enum: [this.type],
 				enumDescriptions: [this.label],
 				description: nls.localize('debugType', "Type of configuration."),
@@ -266,11 +266,11 @@ export class Debugger implements IDebugger, IDebuggerMetadata {
 				errorMessage: nls.localize('debugTypeNotRecognised', "The debug type is not recognized. Make sure that you have a corresponding debug extension installed and that it is enabled."),
 				patternErrorMessage: nls.localize('node2NotSupported', "\"node2\" is no longer supported, use \"node\" instead and set the \"protocol\" attribute to \"inspector\".")
 			};
-			properties['request'] = {
+			properties.request = {
 				enum: [request],
 				description: nls.localize('debugRequest', "Request type of configuration. Can be \"launch\" or \"attach\"."),
 			};
-			for (const prop in definitions['common'].properties) {
+			for (const prop in definitions.common.properties) {
 				properties[prop] = {
 					$ref: `#/definitions/common/properties/${prop}`
 				};

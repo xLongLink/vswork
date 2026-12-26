@@ -288,9 +288,9 @@ export class ChatHookService implements IChatHookService {
 
 				// Extract common fields (continue, stopReason, systemMessage)
 				const resultObj = commandResult.result as Record<string, unknown>;
-				const stopReason = typeof resultObj['stopReason'] === 'string' ? resultObj['stopReason'] : undefined;
-				const continueFlag = resultObj['continue'];
-				const systemMessage = typeof resultObj['systemMessage'] === 'string' ? resultObj['systemMessage'] : undefined;
+				const stopReason = typeof resultObj.stopReason === 'string' ? resultObj.stopReason : undefined;
+				const continueFlag = resultObj.continue;
+				const systemMessage = typeof resultObj.systemMessage === 'string' ? resultObj.systemMessage : undefined;
 
 				// Handle continue field: when false, stopReason is effective
 				let effectiveStopReason = stopReason;
@@ -299,7 +299,7 @@ export class ChatHookService implements IChatHookService {
 				}
 
 				// Check hookEventName at top level — if present and mismatched, skip this result
-				const topLevelHookEventName = resultObj['hookEventName'];
+				const topLevelHookEventName = resultObj.hookEventName;
 				if (typeof topLevelHookEventName === 'string' && !isCompatibleHookEventName(topLevelHookEventName, hookType)) {
 					this._logService.trace(`[ChatHookService] Ignoring result with mismatched hookEventName '${topLevelHookEventName}' (expected '${hookType}')`);
 					return {
@@ -310,9 +310,9 @@ export class ChatHookService implements IChatHookService {
 
 				// Check hookEventName inside hookSpecificOutput — if mismatched, strip hookSpecificOutput but keep the rest
 				let stripHookSpecificOutput = false;
-				const hookSpecificOutput = resultObj['hookSpecificOutput'];
+				const hookSpecificOutput = resultObj.hookSpecificOutput;
 				if (typeof hookSpecificOutput === 'object' && hookSpecificOutput !== null) {
-					const nestedHookEventName = (hookSpecificOutput as Record<string, unknown>)['hookEventName'];
+					const nestedHookEventName = (hookSpecificOutput as Record<string, unknown>).hookEventName;
 					if (typeof nestedHookEventName === 'string' && !isCompatibleHookEventName(nestedHookEventName, hookType)) {
 						this._logService.trace(`[ChatHookService] Stripping hookSpecificOutput with mismatched hookEventName '${nestedHookEventName}' (expected '${hookType}')`);
 						stripHookSpecificOutput = true;

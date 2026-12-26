@@ -43,9 +43,9 @@ function parseInputRecord(record: Record<string, string>, rowIndex: number): IIn
 		}
 	}
 
-	const alternativeAction = JSON.parse(record['action']) as IAlternativeAction;
-	const prompt = JSON.parse(record['input']) as unknown[];
-	const postProcessingOutcome = JSON.parse(record['outcome']) as {
+	const alternativeAction = JSON.parse(record.action) as IAlternativeAction;
+	const prompt = JSON.parse(record.input) as unknown[];
+	const postProcessingOutcome = JSON.parse(record.outcome) as {
 		suggestedEdit: string;
 		isInlineCompletion: boolean;
 	};
@@ -62,12 +62,12 @@ function parseInputRecord(record: Record<string, string>, rowIndex: number): IIn
 
 	return {
 		originalRowIndex: rowIndex,
-		suggestionStatus: record['status'],
+		suggestionStatus: record.status,
 		alternativeAction,
 		prompt,
-		modelResponse: record['response'],
+		modelResponse: record.response,
 		postProcessingOutcome,
-		activeDocumentLanguageId: record['language'],
+		activeDocumentLanguageId: record.language,
 	};
 }
 

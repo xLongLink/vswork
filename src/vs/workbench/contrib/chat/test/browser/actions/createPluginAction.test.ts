@@ -200,18 +200,18 @@ suite('CreatePluginAction helpers', () => {
 
 		test('omits empty env', () => {
 			const result = serializeHookCommand({ type: 'command', command: 'test', env: {} });
-			assert.strictEqual(result['env'], undefined);
+			assert.strictEqual(result.env, undefined);
 		});
 
 		test('converts URI-like cwd to string', () => {
 			const cwd = URI.file('/workspace');
 			const result = serializeHookCommand({ type: 'command', command: 'test', cwd });
-			assert.strictEqual(typeof result['cwd'], 'string');
+			assert.strictEqual(typeof result.cwd, 'string');
 		});
 
 		test('preserves timeout of 0', () => {
 			const result = serializeHookCommand({ type: 'command', command: 'test', timeout: 0 });
-			assert.strictEqual(result['timeout'], 0);
+			assert.strictEqual(result.timeout, 0);
 		});
 	});
 

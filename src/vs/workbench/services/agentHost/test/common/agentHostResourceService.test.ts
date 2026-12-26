@@ -479,7 +479,7 @@ suite('AgentHostResourceService', () => {
 
 		assert.strictEqual(config.lastUpdate?.key, AgentHostLocalFilePermissionsSettingId);
 		const value = config.lastUpdate.value as AgentHostPermissionsSetting;
-		assert.strictEqual(value['host'][URI.file('/etc/foo').toString()], AgentHostAccessMode.Read);
+		assert.strictEqual(value.host[URI.file('/etc/foo').toString()], AgentHostAccessMode.Read);
 	});
 
 	test('allowAlways covers immediate retry without waiting for the settings write', async () => {
@@ -510,7 +510,7 @@ suite('AgentHostResourceService', () => {
 		await promise;
 
 		const value = config.lastUpdate?.value as AgentHostPermissionsSetting;
-		assert.strictEqual(value['host'][URI.file('/etc/foo').toString()], AgentHostAccessMode.ReadWrite);
+		assert.strictEqual(value.host[URI.file('/etc/foo').toString()], AgentHostAccessMode.ReadWrite);
 	});
 
 	test('allowAlways skips persistence when covered by parent grant', async () => {

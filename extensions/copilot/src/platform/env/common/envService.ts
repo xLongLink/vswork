@@ -104,7 +104,7 @@ export abstract class AbstractEnvService implements IEnvService {
 	}
 
 	isSimulation(): boolean {
-		return env['SIMULATION'] === '1';
+		return env.SIMULATION === '1';
 	}
 
 	getBuildType(): 'prod' | 'dev' {
@@ -155,4 +155,4 @@ export function getEditorVersionHeaders(envService: IEnvService): { [key: string
 
 // FIXME: This needs to be used in locations where the EnvService is not yet available, so it's
 //        not part of the env service itself.
-export const isScenarioAutomation = env['IS_SCENARIO_AUTOMATION'] === '1';
+export const isScenarioAutomation = env.IS_SCENARIO_AUTOMATION === '1';

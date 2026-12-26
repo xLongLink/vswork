@@ -135,8 +135,8 @@ describe('emitToolCallEvent', () => {
 		expect(body).toContain('readFile');
 		expect(attrs['event.name']).toBe('copilot_chat.tool.call');
 		expect(attrs[GenAiAttr.TOOL_NAME]).toBe('readFile');
-		expect(attrs['duration_ms']).toBe(150);
-		expect(attrs['success']).toBe(true);
+		expect(attrs.duration_ms).toBe(150);
+		expect(attrs.success).toBe(true);
 		expect(attrs).not.toHaveProperty(StdAttr.ERROR_TYPE);
 	});
 
@@ -145,7 +145,7 @@ describe('emitToolCallEvent', () => {
 		emitToolCallEvent(otel, 'runCommand', 5000, false, 'TimeoutError');
 
 		const attrs = otel.emitLogRecord.mock.calls[0][1];
-		expect(attrs['success']).toBe(false);
+		expect(attrs.success).toBe(false);
 		expect(attrs[StdAttr.ERROR_TYPE]).toBe('TimeoutError');
 	});
 });
@@ -161,7 +161,7 @@ describe('emitAgentTurnEvent', () => {
 		expect(attrs['turn.index']).toBe(3);
 		expect(attrs[GenAiAttr.USAGE_INPUT_TOKENS]).toBe(500);
 		expect(attrs[GenAiAttr.USAGE_OUTPUT_TOKENS]).toBe(200);
-		expect(attrs['tool_call_count']).toBe(2);
+		expect(attrs.tool_call_count).toBe(2);
 	});
 });
 
@@ -193,7 +193,7 @@ describe('emitEditSurvivalEvent', () => {
 
 		const attrs = otel.emitLogRecord.mock.calls[0][1];
 		expect(attrs['event.name']).toBe('copilot_chat.edit.survival');
-		expect(attrs['survival_rate_four_gram']).toBe(0.95);
+		expect(attrs.survival_rate_four_gram).toBe(0.95);
 		expect(attrs[CopilotChatAttr.REPO_HEAD_BRANCH_NAME]).toBe('feature/x');
 		expect(attrs[CopilotChatAttr.REPO_HEAD_COMMIT_HASH]).toBe('deadbeef');
 	});

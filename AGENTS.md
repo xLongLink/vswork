@@ -1,33 +1,28 @@
-# VSWork agent instructions
+# VSWork
 
-VSWork extends Visual Studio Code to bring code, documents, spreadsheets, presentations, design, and media into one editor.
-The goal is to work on all these files side by side, with the same Explorer, tabs, shortcuts, and save commands.
+VSWork extends Code - OSS into a unified workspace for code, documents,
+spreadsheets, presentations, design, and media, with native support
+for multiple AI agents.
 
 ## Modernize the codebase
 
-- DO simplify the code you change in small, reviewable steps.
-- PREFER existing platform services over new dependencies or abstractions.
-- DO preserve extension compatibility and familiar editor behavior during refactors.
-- DO follow existing architecture and coding conventions and run relevant checks.
-- PREFER `CancellationToken` and `CancellationTokenSource` internally. Adapt `AbortSignal` only at native or third-party API boundaries.
+- DO simplify existing code and remove obsolete dependencies.
+- DO preserve extension compatibility and native editor behavior.
+- PREFER existing platform services over new abstractions.
+
+## Support multiple AI agents
+
+- DO integrate agents through the native Agent Host.
+- DO keep shared features provider-independent.
+- DON'T make Copilot a requirement for other agents.
 
 ## Integrate ArtCraft editors
 
-ArtCraft uses Rust engines compiled to WebAssembly. Each engine handles document rendering, editing, and file formats.
-VSWork manages files, tabs, commands, and unsaved changes.
+VSWork owns the files. ArtCraft provides the editing experience.
 
-- DO load each engine only when its editor opens.
-- DO isolate document state across tabs and editor groups.
-- DO run `bash build/artcraft/install.sh .` after compiling locally to populate `out/vs/artcraft`.
-- DO preserve the ArtCraft engine patches against pinned upstream versions.
-- DON'T overwrite an import-only file. Offer Save As in a writable format.
-- DO use native file and working copy services for local and remote resources.
-- DO implement shared editor panes and inputs in `src/vs/workbench/contrib/artcraft/`.
-- DO register the contribution in `src/vs/workbench/workbench.common.main.ts` for desktop and web.
-- DO verify editing, saving, reopening, and recovery with two documents open in the same engine.
-
-## Sync upstream releases
-
-- DON'T merge `microsoft/vscode` history into `main`.
-- DO implement VSWork workbench changes directly in the source tree.
-- DO use the [stable release workflow](.github/workflows/sync.yml) to advance the version in [package.json](package.json) one release at a time.
+- DO use ArtCraft for rendering, editing, and format conversion.
+- DO let VSWork manage files, tabs, commands, saving, and recovery.
+- DO follow native VS Code editor conventions.
+- DON'T duplicate existing workbench functionality.
+- DON'T access the filesystem directly from ArtCraft.
+- DON'T overwrite import-only files. Use Save As.

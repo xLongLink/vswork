@@ -301,7 +301,7 @@ suite('AgentHostSettingsFileSystemProvider (ambient editor-window adapter)', () 
 
 			const refreshed = schemaRegistry.getSchemaContributions().schemas[schemaId];
 			assert.notStrictEqual(refreshed, initial);
-			assert.ok(refreshed.properties?.['mode'], 'refreshed schema should include the newly added property');
+			assert.ok(refreshed.properties?.mode, 'refreshed schema should include the newly added property');
 		});
 	});
 });

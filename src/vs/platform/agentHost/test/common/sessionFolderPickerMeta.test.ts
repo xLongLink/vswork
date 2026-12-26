@@ -39,7 +39,7 @@ suite('Session folder-picker meta', () => {
 
 		assert.deepStrictEqual({
 			decision: readSessionFolderPickerDecision(tagged),
-			otherSlotPreserved: tagged?.['github'],
+			otherSlotPreserved: tagged?.github,
 			cleared: withSessionFolderPickerDecision(tagged, undefined)?.[SESSION_META_FOLDER_PICKER_KEY],
 			collapsesToUndefined: withSessionFolderPickerDecision({ [SESSION_META_FOLDER_PICKER_KEY]: { hidden: true } }, undefined),
 		}, {

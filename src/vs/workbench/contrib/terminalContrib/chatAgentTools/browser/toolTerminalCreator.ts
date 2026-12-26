@@ -180,7 +180,7 @@ export class ToolTerminalCreator {
 				isFish(shellPath, os) ||
 				isPowerShell(shellPath, os)
 			) {
-				env['VSCODE_PREVENT_SHELL_HISTORY'] = '1';
+				env.VSCODE_PREVENT_SHELL_HISTORY = '1';
 			}
 		}
 
@@ -188,7 +188,7 @@ export class ToolTerminalCreator {
 		// expansion (prevents ! in double quotes from hanging on dquote>)
 		// and enable inline # comments (lets the agent annotate commands).
 		if (isZsh(shellPath, os)) {
-			env['VSCODE_AGENT_ZSH_FIXUPS'] = '1';
+			env.VSCODE_AGENT_ZSH_FIXUPS = '1';
 		}
 
 		const config: IShellLaunchConfig = {

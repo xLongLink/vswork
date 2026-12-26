@@ -32,8 +32,8 @@ async function main() {
 		return;
 	}
 
-	const HOST = args['host'] ?? 'localhost';
-	const PORT = parseInt(args['port'] ?? '8081', 10);
+	const HOST = args.host ?? 'localhost';
+	const PORT = parseInt(args.port ?? '8081', 10);
 
 	const server = http.createServer((req, res) => {
 		const url = new URL(req.url, `http://${HOST}:${PORT}`);
@@ -43,7 +43,7 @@ async function main() {
 			// Refresh the import map on each page load to include newly compiled stylesheets.
 			const cssModules = collectCssFiles(path.join(APP_ROOT, 'out'), '');
 			res.writeHead(200, { 'Content-Type': 'text/html' });
-			res.end(getSessionsHTML(HOST, PORT, cssModules, args['mock'], args['mobile']));
+			res.end(getSessionsHTML(HOST, PORT, cssModules, args.mock, args.mobile));
 			return;
 		}
 
@@ -77,7 +77,7 @@ async function main() {
 	});
 
 	server.listen(PORT, HOST, () => {
-		console.log(`\n  Sessions Web${args['mobile'] ? ' (mobile)' : ''} running at: http://${HOST}:${PORT}/\n`);
+		console.log(`\n  Sessions Web${args.mobile ? ' (mobile)' : ''} running at: http://${HOST}:${PORT}/\n`);
 		if (!args['no-open'] && args.open !== false) {
 			const query = args['skip-welcome'] ? '?skip-sessions-welcome' : '';
 			open.default(`http://${HOST}:${PORT}/${query}`);

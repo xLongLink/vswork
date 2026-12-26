@@ -366,7 +366,7 @@ export class UserDataSyncStoreClient extends Disposable {
 		}
 
 		if (userData === null) {
-			const ref = context.res.headers['etag'];
+			const ref = context.res.headers.etag;
 			if (!ref) {
 				throw new UserDataSyncStoreError('Server did not return the ref', url, UserDataSyncErrorCode.NoRef, context.res.statusCode, context.res.headers[HEADER_OPERATION_ID]);
 			}
@@ -396,7 +396,7 @@ export class UserDataSyncStoreClient extends Disposable {
 
 		const context = await this.request(url, { type: 'POST', data, headers, callSite: 'userDataSync.writeResource' }, [], CancellationToken.None);
 
-		const newRef = context.res.headers['etag'];
+		const newRef = context.res.headers.etag;
 		if (!newRef) {
 			throw new UserDataSyncStoreError('Server did not return the ref', url, UserDataSyncErrorCode.NoRef, context.res.statusCode, context.res.headers[HEADER_OPERATION_ID]);
 		}
@@ -425,7 +425,7 @@ export class UserDataSyncStoreClient extends Disposable {
 		}
 
 		if (!manifest) {
-			const ref = context.res.headers['etag'];
+			const ref = context.res.headers.etag;
 			if (!ref) {
 				throw new UserDataSyncStoreError('Server did not return the ref', url, UserDataSyncErrorCode.NoRef, context.res.statusCode, context.res.headers[HEADER_OPERATION_ID]);
 			}

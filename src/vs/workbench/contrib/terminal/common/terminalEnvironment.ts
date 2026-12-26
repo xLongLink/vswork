@@ -62,14 +62,14 @@ function _mergeEnvironmentValue(env: ITerminalEnvironment, key: string, value: s
 }
 
 export function addTerminalEnvironmentKeys(env: IProcessEnvironment, version: string | undefined, locale: string | undefined, detectLocale: 'auto' | 'off' | 'on'): void {
-	env['TERM_PROGRAM'] = 'vscode';
+	env.TERM_PROGRAM = 'vscode';
 	if (version) {
-		env['TERM_PROGRAM_VERSION'] = version;
+		env.TERM_PROGRAM_VERSION = version;
 	}
 	if (shouldSetLangEnvVariable(env, detectLocale)) {
-		env['LANG'] = getLangEnvVariable(locale);
+		env.LANG = getLangEnvVariable(locale);
 	}
-	env['COLORTERM'] = 'truecolor';
+	env.COLORTERM = 'truecolor';
 }
 
 function mergeNonNullKeys(env: IProcessEnvironment, other: ITerminalEnvironment | undefined) {
@@ -103,7 +103,7 @@ export function shouldSetLangEnvVariable(env: IProcessEnvironment, detectLocale:
 		return true;
 	}
 	if (detectLocale === 'auto') {
-		const lang = env['LANG'];
+		const lang = env.LANG;
 		return !lang || (lang.search(/\.UTF\-8$/) === -1 && lang.search(/\.utf8$/) === -1 && lang.search(/\.euc.+/) === -1);
 	}
 	return false; // 'off'
@@ -280,15 +280,15 @@ export async function createTerminalEnvironment(
 		// since this only affects integrated terminal and not the application itself.
 		if (isMacintosh) {
 			// Restore NODE_OPTIONS if it was set
-			if (env['VSCODE_NODE_OPTIONS']) {
-				env['NODE_OPTIONS'] = env['VSCODE_NODE_OPTIONS'];
-				delete env['VSCODE_NODE_OPTIONS'];
+			if (env.VSCODE_NODE_OPTIONS) {
+				env.NODE_OPTIONS = env.VSCODE_NODE_OPTIONS;
+				delete env.VSCODE_NODE_OPTIONS;
 			}
 
 			// Restore NODE_REPL_EXTERNAL_MODULE if it was set
-			if (env['VSCODE_NODE_REPL_EXTERNAL_MODULE']) {
-				env['NODE_REPL_EXTERNAL_MODULE'] = env['VSCODE_NODE_REPL_EXTERNAL_MODULE'];
-				delete env['VSCODE_NODE_REPL_EXTERNAL_MODULE'];
+			if (env.VSCODE_NODE_REPL_EXTERNAL_MODULE) {
+				env.NODE_REPL_EXTERNAL_MODULE = env.VSCODE_NODE_REPL_EXTERNAL_MODULE;
+				delete env.VSCODE_NODE_REPL_EXTERNAL_MODULE;
 			}
 		}
 

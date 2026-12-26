@@ -27,7 +27,7 @@ export const OPENAI_FETCHER_CACHE_SALT: { getByUrl: (url: string) => string } = 
 		if (url in this._cacheSaltByUrl) {
 			return this._cacheSaltByUrl[url];
 		} else {
-			return this._cacheSaltByUrl['DEFAULT'];
+			return this._cacheSaltByUrl.DEFAULT;
 		}
 	}
 };

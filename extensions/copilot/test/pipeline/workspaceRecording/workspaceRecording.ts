@@ -307,7 +307,7 @@ export function materializeWorkspaceRecordingSample(
 
 function parseLogEntry(value: unknown, lineNumber: number): LogEntry {
 	const record = requireRecord(value, lineNumber, 'entry');
-	const kind = requireString(record['kind'], lineNumber, 'kind');
+	const kind = requireString(record.kind, lineNumber, 'kind');
 
 	switch (kind) {
 		case 'header':
@@ -315,29 +315,29 @@ function parseLogEntry(value: unknown, lineNumber: number): LogEntry {
 		case 'applicationStart':
 			return {
 				kind,
-				time: requireFiniteNumber(record['time'], lineNumber, 'time'),
-				commitHash: optionalString(record['commitHash'], lineNumber, 'commitHash'),
+				time: requireFiniteNumber(record.time, lineNumber, 'time'),
+				commitHash: optionalString(record.commitHash, lineNumber, 'commitHash'),
 			};
 		case 'documentEncountered':
 			return {
 				kind,
 				...parseDocumentCoordinates(record, lineNumber),
-				relativePath: normalizeRelativePath(requireString(record['relativePath'], lineNumber, 'relativePath'), lineNumber),
+				relativePath: normalizeRelativePath(requireString(record.relativePath, lineNumber, 'relativePath'), lineNumber),
 			};
 		case 'setContent':
 			return {
 				kind,
 				...parseDocumentCoordinates(record, lineNumber),
-				content: requireString(record['content'], lineNumber, 'content'),
-				v: optionalVersion(record['v'], lineNumber),
+				content: requireString(record.content, lineNumber, 'content'),
+				v: optionalVersion(record.v, lineNumber),
 			};
 		case 'storeContent':
 		case 'restoreContent':
 			return {
 				kind,
 				...parseDocumentCoordinates(record, lineNumber),
-				contentId: requireString(record['contentId'], lineNumber, 'contentId'),
-				v: optionalVersion(record['v'], lineNumber),
+				contentId: requireString(record.contentId, lineNumber, 'contentId'),
+				v: optionalVersion(record.v, lineNumber),
 			};
 		case 'opened':
 		case 'closed':
@@ -347,50 +347,50 @@ function parseLogEntry(value: unknown, lineNumber: number): LogEntry {
 			return {
 				kind,
 				...parseDocumentCoordinates(record, lineNumber),
-				edit: parseEdit(record['edit'], lineNumber),
-				v: requireNonNegativeInteger(record['v'], lineNumber, 'v'),
-				metadata: optionalRecord(record['metadata'], lineNumber, 'metadata'),
+				edit: parseEdit(record.edit, lineNumber),
+				v: requireNonNegativeInteger(record.v, lineNumber, 'v'),
+				metadata: optionalRecord(record.metadata, lineNumber, 'metadata'),
 			};
 		case 'selectionChanged':
 			return {
 				kind,
 				...parseDocumentCoordinates(record, lineNumber),
-				selection: parseSelection(record['selection'], lineNumber),
+				selection: parseSelection(record.selection, lineNumber),
 			};
 		case 'documentEvent':
-			return { kind, ...parseDocumentCoordinates(record, lineNumber), data: record['data'] };
+			return { kind, ...parseDocumentCoordinates(record, lineNumber), data: record.data };
 		case 'event':
-			return { kind, time: requireFiniteNumber(record['time'], lineNumber, 'time'), data: record['data'] };
+			return { kind, time: requireFiniteNumber(record.time, lineNumber, 'time'), data: record.data };
 		case 'meta':
-			return { kind, data: record['data'] };
+			return { kind, data: record.data };
 		case 'bookmark':
-			return { kind, time: requireFiniteNumber(record['time'], lineNumber, 'time') };
+			return { kind, time: requireFiniteNumber(record.time, lineNumber, 'time') };
 		default:
 			throw recordingError(lineNumber, `unsupported entry kind '${kind}'`);
 	}
 }
 
 function parseHeader(record: Record<string, unknown>, lineNumber: number): HeaderLogEntry {
-	const documentType = requireString(record['documentType'], lineNumber, 'documentType');
+	const documentType = requireString(record.documentType, lineNumber, 'documentType');
 	if (documentType !== 'workspaceRecording@1.0') {
 		throw recordingError(lineNumber, `unsupported document type '${documentType}'`);
 	}
 
-	const revision = record['revision'] === undefined ? undefined : requireNonNegativeInteger(record['revision'], lineNumber, 'revision');
+	const revision = record.revision === undefined ? undefined : requireNonNegativeInteger(record.revision, lineNumber, 'revision');
 	return {
 		kind: 'header',
 		documentType,
-		repoRootUri: requireString(record['repoRootUri'], lineNumber, 'repoRootUri'),
-		time: requireFiniteNumber(record['time'], lineNumber, 'time'),
-		uuid: requireString(record['uuid'], lineNumber, 'uuid'),
+		repoRootUri: requireString(record.repoRootUri, lineNumber, 'repoRootUri'),
+		time: requireFiniteNumber(record.time, lineNumber, 'time'),
+		uuid: requireString(record.uuid, lineNumber, 'uuid'),
 		revision,
 	};
 }
 
 function parseDocumentCoordinates(record: Record<string, unknown>, lineNumber: number): { id: number; time: number } {
 	return {
-		id: requireNonNegativeInteger(record['id'], lineNumber, 'id'),
-		time: requireFiniteNumber(record['time'], lineNumber, 'time'),
+		id: requireNonNegativeInteger(record.id, lineNumber, 'id'),
+		time: requireFiniteNumber(record.time, lineNumber, 'time'),
 	};
 }
 
@@ -533,12 +533,12 @@ function classifyMetadata(metadata: Record<string, unknown> | undefined): EditCl
 	if (!metadata) {
 		return undefined;
 	}
-	const source = metadata['source'];
+	const source = metadata.source;
 	if (typeof source !== 'string') {
 		return 'ambiguous';
 	}
 	if (source === 'cursor') {
-		const kind = metadata['kind'];
+		const kind = metadata.kind;
 		return typeof kind === 'string' && userCursorKinds.has(kind) ? 'user' : 'ambiguous';
 	}
 	return classifyNonCursorSource(source);
@@ -560,11 +560,11 @@ function collectLegacyClassifications(entries: readonly LogEntry[]): ReadonlyMap
 		if (entry.kind !== 'documentEvent' || !isRecord(entry.data)) {
 			continue;
 		}
-		if (entry.data['sourceId'] !== 'TextModel.setChangeReason') {
+		if (entry.data.sourceId !== 'TextModel.setChangeReason') {
 			continue;
 		}
-		const version = entry.data['v'];
-		const source = entry.data['source'];
+		const version = entry.data.v;
+		const source = entry.data.source;
 		if (typeof version !== 'number' || !Number.isInteger(version) || typeof source !== 'string') {
 			continue;
 		}

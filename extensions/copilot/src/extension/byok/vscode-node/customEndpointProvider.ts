@@ -250,7 +250,7 @@ export class CustomEndpointOAIEndpoint extends OpenAIEndpoint {
 			if (customEndpointUsesAzureApiKey(this._modelUrl)) {
 				headers['api-key'] = this._apiKey;
 			} else {
-				headers['Authorization'] = `Bearer ${this._apiKey}`;
+				headers.Authorization = `Bearer ${this._apiKey}`;
 			}
 		}
 		for (const [key, value] of Object.entries(this._customHeaders)) {

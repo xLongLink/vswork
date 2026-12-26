@@ -32,7 +32,7 @@ export class Context implements IContext {
 		this._id = id;
 		this._parent = parent;
 		this._value = Object.create(null);
-		this._value['_contextId'] = id;
+		this._value._contextId = id;
 	}
 
 	public get value(): Record<string, any> {
@@ -118,7 +118,7 @@ export class Context implements IContext {
 	public collectAllValues(): Record<string, any> {
 		let result = this._parent ? this._parent.collectAllValues() : Object.create(null);
 		result = { ...result, ...this._value };
-		delete result['_contextId'];
+		delete result._contextId;
 		return result;
 	}
 

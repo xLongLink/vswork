@@ -71,12 +71,12 @@ class TestRunInTerminalTool extends RunInTerminalTool {
 	get sessionTerminalAssociations() { return this._sessionTerminalAssociations; }
 	get sessionTerminalInstances() { return this._sessionTerminalInstances; }
 	get profileFetcher() { return this._profileFetcher; }
-	get commandLinePresenters(): ICommandLinePresenter[] { return (this as unknown as Record<string, ICommandLinePresenter[]>)['_commandLinePresenters']; }
+	get commandLinePresenters(): ICommandLinePresenter[] { return (this as unknown as Record<string, ICommandLinePresenter[]>)._commandLinePresenters; }
 	getBubblewrapHostRestrictedResult(): IToolResult {
-		return (this as unknown as Record<string, () => IToolResult>)['_getBubblewrapHostRestrictedResult']();
+		return (this as unknown as Record<string, () => IToolResult>)._getBubblewrapHostRestrictedResult();
 	}
 	disableProcessIdAssociation(): void {
-		(this as unknown as Record<string, () => Promise<void>>)['_setupProcessIdAssociation'] = async () => { };
+		(this as unknown as Record<string, () => Promise<void>>)._setupProcessIdAssociation = async () => { };
 	}
 
 	setBackendOs(os: OperatingSystem) {
@@ -407,7 +407,7 @@ suite('RunInTerminalTool', () => {
 	type AutomaticSandboxRetryKindForTest = 'unsandboxed' | 'allowNetwork';
 
 	function confirmAutomaticSandboxRetry(tool: RunInTerminalTool, retryKind: AutomaticSandboxRetryKindForTest, sessionResource: URI | undefined, command: string, shell: string, blockedDomains: string[] | undefined): Promise<boolean> {
-		return (tool as unknown as Record<string, (retryKind: AutomaticSandboxRetryKindForTest, sessionResource: URI | undefined, command: string, shell: string, blockedDomains: string[] | undefined, riskAssessment: { toolId: string; parameters: unknown } | undefined, token: CancellationToken) => Promise<boolean>>)['_confirmAutomaticSandboxRetry'](retryKind, sessionResource, command, shell, blockedDomains, undefined, CancellationToken.None);
+		return (tool as unknown as Record<string, (retryKind: AutomaticSandboxRetryKindForTest, sessionResource: URI | undefined, command: string, shell: string, blockedDomains: string[] | undefined, riskAssessment: { toolId: string; parameters: unknown } | undefined, token: CancellationToken) => Promise<boolean>>)._confirmAutomaticSandboxRetry(retryKind, sessionResource, command, shell, blockedDomains, undefined, CancellationToken.None);
 	}
 
 	function confirmAutomaticUnsandboxRetry(tool: RunInTerminalTool, sessionResource: URI | undefined, command: string, shell: string, blockedDomains: string[] | undefined): Promise<boolean> {
@@ -452,7 +452,7 @@ suite('RunInTerminalTool', () => {
 	}
 
 	function getAutomaticSandboxRetryTitle(tool: RunInTerminalTool, retryKind: AutomaticSandboxRetryKindForTest, shellType: string, blockedDomains: string[] | undefined): IMarkdownString {
-		return (tool as unknown as Record<string, (retryKind: AutomaticSandboxRetryKindForTest, shellType: string, blockedDomains: string[] | undefined) => IMarkdownString>)['_getAutomaticSandboxRetryTitle'](retryKind, shellType, blockedDomains);
+		return (tool as unknown as Record<string, (retryKind: AutomaticSandboxRetryKindForTest, shellType: string, blockedDomains: string[] | undefined) => IMarkdownString>)._getAutomaticSandboxRetryTitle(retryKind, shellType, blockedDomains);
 	}
 
 	function getAutomaticUnsandboxRetryTitle(tool: RunInTerminalTool, shellType: string, blockedDomains: string[] | undefined): IMarkdownString {
@@ -479,19 +479,19 @@ suite('RunInTerminalTool', () => {
 
 			const toolData = await instantiationService.invokeFunction(createRunInTerminalToolData);
 			const properties = toolData.inputSchema?.properties as Record<string, object> | undefined;
-			const requestUnsandboxedExecutionProperty = properties?.['requestUnsandboxedExecution'] as { description?: string } | undefined;
-			const requestUnsandboxedExecutionReasonProperty = properties?.['requestUnsandboxedExecutionReason'] as { description?: string } | undefined;
-			const requestAllowNetworkProperty = properties?.['requestAllowNetwork'] as { description?: string } | undefined;
-			const requestAllowNetworkReasonProperty = properties?.['requestAllowNetworkReason'] as { description?: string } | undefined;
-			const requestFileValidationCheckProperty = properties?.['requestFileValidationCheck'] as { description?: string; type?: string; items?: { type?: string } } | undefined;
-			const requestFileValidationCheckReasonProperty = properties?.['requestFileValidationCheckReason'] as { description?: string } | undefined;
+			const requestUnsandboxedExecutionProperty = properties?.requestUnsandboxedExecution as { description?: string } | undefined;
+			const requestUnsandboxedExecutionReasonProperty = properties?.requestUnsandboxedExecutionReason as { description?: string } | undefined;
+			const requestAllowNetworkProperty = properties?.requestAllowNetwork as { description?: string } | undefined;
+			const requestAllowNetworkReasonProperty = properties?.requestAllowNetworkReason as { description?: string } | undefined;
+			const requestFileValidationCheckProperty = properties?.requestFileValidationCheck as { description?: string; type?: string; items?: { type?: string } } | undefined;
+			const requestFileValidationCheckReasonProperty = properties?.requestFileValidationCheckReason as { description?: string } | undefined;
 
-			ok(properties?.['requestUnsandboxedExecution'], 'Expected requestUnsandboxedExecution in schema when sandbox is enabled');
-			ok(properties?.['requestUnsandboxedExecutionReason'], 'Expected requestUnsandboxedExecutionReason in schema when sandbox is enabled');
-			ok(properties?.['requestAllowNetwork'], 'Expected requestAllowNetwork in schema when sandbox is enabled');
-			ok(properties?.['requestAllowNetworkReason'], 'Expected requestAllowNetworkReason in schema when sandbox is enabled');
-			ok(properties?.['requestFileValidationCheck'], 'Expected requestFileValidationCheck in schema when sandbox is enabled');
-			ok(properties?.['requestFileValidationCheckReason'], 'Expected requestFileValidationCheckReason in schema when sandbox is enabled');
+			ok(properties?.requestUnsandboxedExecution, 'Expected requestUnsandboxedExecution in schema when sandbox is enabled');
+			ok(properties?.requestUnsandboxedExecutionReason, 'Expected requestUnsandboxedExecutionReason in schema when sandbox is enabled');
+			ok(properties?.requestAllowNetwork, 'Expected requestAllowNetwork in schema when sandbox is enabled');
+			ok(properties?.requestAllowNetworkReason, 'Expected requestAllowNetworkReason in schema when sandbox is enabled');
+			ok(properties?.requestFileValidationCheck, 'Expected requestFileValidationCheck in schema when sandbox is enabled');
+			ok(properties?.requestFileValidationCheckReason, 'Expected requestFileValidationCheckReason in schema when sandbox is enabled');
 			ok(requestUnsandboxedExecutionProperty?.description?.includes('Only set this when the command clearly needs unsandboxed access'), 'Expected schema description to require a clear need for unsandboxed access');
 			ok(requestUnsandboxedExecutionReasonProperty?.description?.includes('why this command must run outside the terminal sandbox'), 'Expected reason schema description to require concrete sandbox justification');
 			ok(requestAllowNetworkProperty?.description?.includes('remain in the terminal sandbox but run with unrestricted network access'), 'Expected network schema description to retain sandboxing');
@@ -510,10 +510,10 @@ suite('RunInTerminalTool', () => {
 			const toolData = await instantiationService.invokeFunction(createRunInTerminalToolData);
 			const properties = toolData.inputSchema?.properties as Record<string, object> | undefined;
 
-			ok(!properties?.['requestUnsandboxedExecution'], 'Expected no requestUnsandboxedExecution in schema when unsandboxed commands are disabled');
-			ok(!properties?.['requestUnsandboxedExecutionReason'], 'Expected no requestUnsandboxedExecutionReason in schema when unsandboxed commands are disabled');
-			ok(properties?.['requestAllowNetwork'], 'Expected requestAllowNetwork to remain in schema when per-command network access is enabled');
-			ok(properties?.['requestAllowNetworkReason'], 'Expected requestAllowNetworkReason to remain in schema when per-command network access is enabled');
+			ok(!properties?.requestUnsandboxedExecution, 'Expected no requestUnsandboxedExecution in schema when unsandboxed commands are disabled');
+			ok(!properties?.requestUnsandboxedExecutionReason, 'Expected no requestUnsandboxedExecutionReason in schema when unsandboxed commands are disabled');
+			ok(properties?.requestAllowNetwork, 'Expected requestAllowNetwork to remain in schema when per-command network access is enabled');
+			ok(properties?.requestAllowNetworkReason, 'Expected requestAllowNetworkReason to remain in schema when per-command network access is enabled');
 			ok(toolData.modelDescription?.includes('Running commands outside the sandbox is disabled'), 'Expected model description to explain that unsandboxed commands are disabled');
 		});
 
@@ -524,8 +524,8 @@ suite('RunInTerminalTool', () => {
 			const toolData = await instantiationService.invokeFunction(createRunInTerminalToolData);
 			const properties = toolData.inputSchema?.properties as Record<string, object> | undefined;
 
-			ok(!properties?.['requestAllowNetwork'], 'Expected no requestAllowNetwork in schema when per-command network access is disabled');
-			ok(!properties?.['requestAllowNetworkReason'], 'Expected no requestAllowNetworkReason in schema when per-command network access is disabled');
+			ok(!properties?.requestAllowNetwork, 'Expected no requestAllowNetwork in schema when per-command network access is disabled');
+			ok(!properties?.requestAllowNetworkReason, 'Expected no requestAllowNetworkReason in schema when per-command network access is disabled');
 			ok(!toolData.modelDescription?.includes('requestAllowNetwork=true'), 'Expected model description not to recommend allow-network requests when per-command network access is disabled');
 		});
 
@@ -535,13 +535,13 @@ suite('RunInTerminalTool', () => {
 			const toolData = await instantiationService.invokeFunction(createRunInTerminalToolData);
 			const properties = toolData.inputSchema?.properties as Record<string, object> | undefined;
 
-			ok(!properties?.['allowToRunUnsandboxedCommands'], 'Expected no allowToRunUnsandboxedCommands when sandbox is disabled');
-			ok(!properties?.['requestUnsandboxedExecution'], 'Expected no requestUnsandboxedExecution in schema when sandbox is disabled');
-			ok(!properties?.['requestUnsandboxedExecutionReason'], 'Expected no requestUnsandboxedExecutionReason in schema when sandbox is disabled');
-			ok(!properties?.['requestAllowNetwork'], 'Expected no requestAllowNetwork in schema when sandbox is disabled');
-			ok(!properties?.['requestAllowNetworkReason'], 'Expected no requestAllowNetworkReason in schema when sandbox is disabled');
-			ok(!properties?.['requestFileValidationCheck'], 'Expected no requestFileValidationCheck when sandbox is disabled');
-			ok(!properties?.['requestFileValidationCheckReason'], 'Expected no requestFileValidationCheckReason when sandbox is disabled');
+			ok(!properties?.allowToRunUnsandboxedCommands, 'Expected no allowToRunUnsandboxedCommands when sandbox is disabled');
+			ok(!properties?.requestUnsandboxedExecution, 'Expected no requestUnsandboxedExecution in schema when sandbox is disabled');
+			ok(!properties?.requestUnsandboxedExecutionReason, 'Expected no requestUnsandboxedExecutionReason in schema when sandbox is disabled');
+			ok(!properties?.requestAllowNetwork, 'Expected no requestAllowNetwork in schema when sandbox is disabled');
+			ok(!properties?.requestAllowNetworkReason, 'Expected no requestAllowNetworkReason in schema when sandbox is disabled');
+			ok(!properties?.requestFileValidationCheck, 'Expected no requestFileValidationCheck when sandbox is disabled');
+			ok(!properties?.requestFileValidationCheckReason, 'Expected no requestFileValidationCheckReason when sandbox is disabled');
 		});
 
 		test('should reflect sandbox setting changes in tool data', async () => {
@@ -549,7 +549,7 @@ suite('RunInTerminalTool', () => {
 
 			const toolDataBefore = await instantiationService.invokeFunction(createRunInTerminalToolData);
 			const propertiesBefore = toolDataBefore.inputSchema?.properties as Record<string, object> | undefined;
-			ok(!propertiesBefore?.['requestUnsandboxedExecution'], 'Expected no requestUnsandboxedExecution before enabling sandbox');
+			ok(!propertiesBefore?.requestUnsandboxedExecution, 'Expected no requestUnsandboxedExecution before enabling sandbox');
 
 			sandboxEnabled = true;
 			sandboxPrereqResult = {
@@ -560,7 +560,7 @@ suite('RunInTerminalTool', () => {
 
 			const toolDataAfter = await instantiationService.invokeFunction(createRunInTerminalToolData);
 			const propertiesAfter = toolDataAfter.inputSchema?.properties as Record<string, object> | undefined;
-			ok(propertiesAfter?.['requestUnsandboxedExecution'], 'Expected requestUnsandboxedExecution after enabling sandbox');
+			ok(propertiesAfter?.requestUnsandboxedExecution, 'Expected requestUnsandboxedExecution after enabling sandbox');
 			ok(toolDataAfter.modelDescription?.includes('Sandboxing:'), 'Expected sandbox instructions in description after enabling sandbox');
 		});
 
@@ -2642,7 +2642,7 @@ suite('RunInTerminalTool', () => {
 			runInTerminalTool.sessionTerminalInstances.set(sessionResource, new Set([mockTerminal1, mockTerminal2]));
 
 			// Initialize lazy archive listener before firing the archive event.
-			const ensureArchivedSessionListener = (runInTerminalTool as unknown as Record<string, () => void>)['_ensureArchivedSessionListener'];
+			const ensureArchivedSessionListener = (runInTerminalTool as unknown as Record<string, () => void>)._ensureArchivedSessionListener;
 			ensureArchivedSessionListener.call(runInTerminalTool);
 
 			chatSessionArchivedEmitter.fire({
@@ -2667,7 +2667,7 @@ suite('RunInTerminalTool', () => {
 			} as unknown as IAgentSessionsService);
 
 			const noModelAccessRunInTerminalTool = store.add(instantiationService.createInstance(TestRunInTerminalTool));
-			const ensureArchivedSessionListener = (noModelAccessRunInTerminalTool as unknown as Record<string, () => void>)['_ensureArchivedSessionListener'];
+			const ensureArchivedSessionListener = (noModelAccessRunInTerminalTool as unknown as Record<string, () => void>)._ensureArchivedSessionListener;
 			ensureArchivedSessionListener.call(noModelAccessRunInTerminalTool);
 
 			strictEqual(modelAccessed, false, 'Agent sessions model should not be accessed when initializing archive listener');
@@ -3707,7 +3707,7 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 		const toolDataBefore = registeredToolData.get(TerminalToolId.RunInTerminal);
 		ok(toolDataBefore, 'Expected run_in_terminal tool to be registered');
 		const propertiesBefore = toolDataBefore.inputSchema?.properties as Record<string, object> | undefined;
-		ok(!propertiesBefore?.['requestUnsandboxedExecution'], 'Expected no requestUnsandboxedExecution before enabling sandbox');
+		ok(!propertiesBefore?.requestUnsandboxedExecution, 'Expected no requestUnsandboxedExecution before enabling sandbox');
 
 		await waitForToolDataRegistration(() => {
 			// Enable sandbox and fire config change
@@ -3724,7 +3724,7 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 		const toolDataAfter = registeredToolData.get(TerminalToolId.RunInTerminal);
 		ok(toolDataAfter, 'Expected run_in_terminal tool to still be registered');
 		const propertiesAfter = toolDataAfter.inputSchema?.properties as Record<string, object> | undefined;
-		ok(propertiesAfter?.['requestUnsandboxedExecution'], 'Expected requestUnsandboxedExecution after enabling sandbox');
+		ok(propertiesAfter?.requestUnsandboxedExecution, 'Expected requestUnsandboxedExecution after enabling sandbox');
 	});
 
 	test('should refresh run_in_terminal tool data when unsandboxed command allowance changes', async () => {
@@ -3734,7 +3734,7 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 		const toolDataBefore = registeredToolData.get(TerminalToolId.RunInTerminal);
 		ok(toolDataBefore, 'Expected run_in_terminal tool to be registered');
 		const propertiesBefore = toolDataBefore.inputSchema?.properties as Record<string, object> | undefined;
-		ok(propertiesBefore?.['requestUnsandboxedExecution'], 'Expected requestUnsandboxedExecution before disabling unsandboxed commands');
+		ok(propertiesBefore?.requestUnsandboxedExecution, 'Expected requestUnsandboxedExecution before disabling unsandboxed commands');
 
 		await waitForToolDataRegistration(() => {
 			configurationService.setUserConfiguration(AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands, false);
@@ -3749,7 +3749,7 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 		const toolDataAfter = registeredToolData.get(TerminalToolId.RunInTerminal);
 		ok(toolDataAfter, 'Expected run_in_terminal tool to still be registered');
 		const propertiesAfter = toolDataAfter.inputSchema?.properties as Record<string, object> | undefined;
-		ok(!propertiesAfter?.['requestUnsandboxedExecution'], 'Expected requestUnsandboxedExecution to be removed after disabling unsandboxed commands');
+		ok(!propertiesAfter?.requestUnsandboxedExecution, 'Expected requestUnsandboxedExecution to be removed after disabling unsandboxed commands');
 	});
 
 	test('should refresh run_in_terminal tool data when sandbox network setting changes', async () => {

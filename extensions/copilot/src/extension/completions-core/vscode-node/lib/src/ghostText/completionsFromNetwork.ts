@@ -286,12 +286,12 @@ export class CompletionsFromNetwork {
 			// an acceptable trade-off as the transition should be relatively rare and truncating on the server is
 			// more efficient.
 			// Note that this also means we don't need to truncate when creating the GhostAPIChoice object below.
-			postOptions['stop'] = ['\n'];
+			postOptions.stop = ['\n'];
 		} else if (requestContext.stop) {
-			postOptions['stop'] = requestContext.stop;
+			postOptions.stop = requestContext.stop;
 		}
 		if (requestContext.maxTokens !== undefined) {
-			postOptions['max_tokens'] = requestContext.maxTokens;
+			postOptions.max_tokens = requestContext.maxTokens;
 		}
 
 		const requestStart = Date.now();
@@ -302,7 +302,7 @@ export class CompletionsFromNetwork {
 			uiKind: CopilotUiKind.GhostText,
 			temperature: JSON.stringify(temperature),
 			n: JSON.stringify(n),
-			stop: JSON.stringify(postOptions['stop']) ?? 'unset',
+			stop: JSON.stringify(postOptions.stop) ?? 'unset',
 			logit_bias: JSON.stringify(null),
 		};
 

@@ -662,7 +662,7 @@ export abstract class AbstractSynchroniser extends Disposable implements IUserDa
 	}
 
 	protected async updateLastSyncUserData(lastSyncRemoteUserData: IRemoteUserData, additionalProps: IStringDictionary<any> = {}): Promise<void> {
-		if (additionalProps['ref'] || additionalProps['version']) {
+		if (additionalProps.ref || additionalProps.version) {
 			throw new Error('Cannot have core properties as additional');
 		}
 
@@ -939,7 +939,7 @@ export abstract class AbstractInitializer implements IUserDataSyncResourceInitia
 	}
 
 	protected async updateLastSyncUserData(lastSyncRemoteUserData: IRemoteUserData, additionalProps: IStringDictionary<any> = {}): Promise<void> {
-		if (additionalProps['ref'] || additionalProps['version']) {
+		if (additionalProps.ref || additionalProps.version) {
 			throw new Error('Cannot have core properties as additional');
 		}
 

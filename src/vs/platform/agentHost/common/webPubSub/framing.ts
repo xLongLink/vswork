@@ -140,26 +140,26 @@ export function parseInbound(frame: unknown, options: ParseInboundOptions): Inbo
 	if (!isObject(frame)) {
 		return { kind: 'ignored' };
 	}
-	if (frame['type'] !== 'message' || frame['from'] !== 'group') {
+	if (frame.type !== 'message' || frame.from !== 'group') {
 		return { kind: 'ignored' };
 	}
-	if (frame['dataType'] !== 'json') {
-		throw new FramingError(`group-fanout frame has unsupported dataType '${String(frame['dataType'])}'`);
+	if (frame.dataType !== 'json') {
+		throw new FramingError(`group-fanout frame has unsupported dataType '${String(frame.dataType)}'`);
 	}
-	if (typeof frame['group'] !== 'string') {
+	if (typeof frame.group !== 'string') {
 		throw new FramingError(`group-fanout frame is missing a string 'group' field`);
 	}
-	if (!isObject(frame['data'])) {
+	if (!isObject(frame.data)) {
 		throw new FramingError(`group-fanout frame is missing a 'data' ChunkEnvelope`);
 	}
 
-	const group = parseGroupName(frame['group'], options.groupValidation);
-	const fields = frame['data'];
+	const group = parseGroupName(frame.group, options.groupValidation);
+	const fields = frame.data;
 	if (group.scope === 'env' && group.lane === 'clients') {
-		const notice = fields['kind'] === 'message' ? fields['data'] : fields;
-		if (isObject(notice) && notice['kind'] === 'host_offline') {
-			if (notice['environment_id'] !== group.eid || notice['status'] !== 'offline'
-				|| typeof notice['timestamp'] !== 'string' || !Number.isFinite(Date.parse(notice['timestamp']))) {
+		const notice = fields.kind === 'message' ? fields.data : fields;
+		if (isObject(notice) && notice.kind === 'host_offline') {
+			if (notice.environment_id !== group.eid || notice.status !== 'offline'
+				|| typeof notice.timestamp !== 'string' || !Number.isFinite(Date.parse(notice.timestamp))) {
 				throw new FramingError('Invalid Mission Control host-offline advisory');
 			}
 			return { kind: 'hostOffline', group };
@@ -168,23 +168,23 @@ export function parseInbound(frame: unknown, options: ParseInboundOptions): Inbo
 	if (group.scope === 'env' && group.lane === 'clients') {
 		return { kind: 'ignored' };
 	}
-	const generation = fields['generation'];
+	const generation = fields.generation;
 	if (generation !== undefined && (typeof generation !== 'number' || !Number.isSafeInteger(generation) || generation < 1)) {
 		throw new FramingError('Invalid host connection generation');
 	}
 	const identity = generation === undefined ? {} : { generation };
-	if (fields['kind'] === 'closed') {
+	if (fields.kind === 'closed') {
 		return { kind: 'closed', group, ...identity };
 	}
-	if (fields['kind'] === 'capabilities') {
-		const accepts = fields['accepts'];
+	if (fields.kind === 'capabilities') {
+		const accepts = fields.accepts;
 		if (!Array.isArray(accepts) || !accepts.every(value => typeof value === 'string') || accepts.length > 256) {
 			throw new FramingError('Invalid relay framing capabilities');
 		}
 		return { kind: 'capabilities', group, accepts };
 	}
-	if (fields['kind'] === 'batch') {
-		const items = fields['items'];
+	if (fields.kind === 'batch') {
+		const items = fields.items;
 		if (!Array.isArray(items) || items.length === 0 || items.length > 256 || new TextEncoder().encode(JSON.stringify(fields)).byteLength > DEFAULT_MAX_CHUNK_BYTES) {
 			throw new FramingError('Invalid relay batch');
 		}
