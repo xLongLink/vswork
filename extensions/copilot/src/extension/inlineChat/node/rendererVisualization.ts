@@ -3,121 +3,57 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { PromptRenderer } from '@vscode/prompt-tsx';
+import { HTMLTracer, ITraceData, Raw } from '@vscode/prompt-tsx';
 import { IDebugValueEditorGlobals } from '../../../util/common/debugValueEditorGlobals';
 
-export class RendererVisualizations {
-	public static getIfVisualizationTestIsRunning(): RendererVisualizations | undefined {
-		if (VisualizationTestRun.instance) {
-			return new RendererVisualizations();
-		}
-		return undefined;
+type PromptTree = ITraceData['renderedTree']['container'];
+interface RenderedNode {
+	label: string;
+	codicon: string;
+	range: [number, number] | undefined;
+	children: RenderedNode[];
+}
+
+export class VisualizationTracer extends HTMLTracer {
+	constructor(private readonly run: VisualizationTestRun, private readonly label: string) {
+		super();
 	}
 
-	/**
-	 * Exposes the rendering to the visualization extension.
-	 * Also overrides the render method so that we can show the tree once rendering is done.
-	*/
-	public decorateAndRegister<T extends PromptRenderer<any, any>>(renderer: T, label: string): T {
-		let first = false;
-		renderer.render = async function (this: unknown, ...args: any[]) {
-			const result = await Object.getPrototypeOf(renderer).render.apply(this, ...args);
-			if (!first) {
-				first = true;
-				new RendererVisualization(renderer, label);
-				VisualizationTestRun.instance?.reload();
-			}
-
-			return result;
-		} as any;
-		return renderer;
+	override didMaterializeTree(data: ITraceData): void {
+		super.didMaterializeTree(data);
+		const { container } = data.renderedTree;
+		this.run.addData('Prompt ' + this.label, () => visualize(container));
+		this.run.reload();
 	}
 }
 
-/**
- * Describes the visualization of a prompt renderer.
- * Only used for debugging.
-*/
-class RendererVisualization {
-	constructor(
-		private readonly _renderer: PromptRenderer<any, any>,
-		label: string,
-	) {
-		VisualizationTestRun.instance?.addData(`Prompt ${label}`, () => this.getData());
-	}
-
-	getData() {
-		class RenderedNode {
-			constructor(
-				public readonly label: string,
-				private readonly children: RenderedNode[],
-				private readonly range: [number, number] | undefined,
-			) {
-				if (!range) {
-					const childrenRanges = children.map(c => c.range).filter(r => !!r);
-					if (childrenRanges.length > 0) {
-						range = [Number.MAX_SAFE_INTEGER, 0];
-						for (const crange of childrenRanges) {
-							range[0] = Math.min(range[0], crange[0]);
-							range[1] = Math.max(range[1], crange[1]);
-						}
-						this.range = range;
-					}
-				}
+function visualize(tree: PromptTree) {
+	let source = '';
+	let offset = 0;
+	function walk(item: PromptTree | PromptTree['children'][number]): RenderedNode {
+		if ('children' in item) {
+			const label = 'role' in item ? Raw.ChatRole[item.role] + 'Message' : item.name ?? 'Prompt';
+			if ('role' in item) {
+				source += '\n======== ' + label + ' ========\n';
+				offset = source.length;
+				source += item.text.filter(chunk => typeof chunk === 'string').join('');
 			}
-
-			toObj(): unknown {
-				return {
-					label: this.label,
-					codicon: (this.label === 'Text' || this.label === 'LineBreak') ? 'text-size' : 'symbol-class',
-					range: this.range,
-					children: this.children.map(c => c.toObj()),
-				};
+			const children = item.children.map(walk).filter(child => child.label !== 'LineBreak');
+			const ranges = children.map(child => child.range).filter(range => !!range);
+			return { label, codicon: 'symbol-class', children, range: ranges.length ? [ranges[0][0], ranges[ranges.length - 1][1]] : undefined };
+		}
+		if ('text' in item) {
+			const start = source.indexOf(item.text, offset);
+			if (start >= 0) {
+				offset = start + item.text.length;
+				return { label: item.text === '\n' ? 'LineBreak' : 'Text', codicon: 'text-size', range: [start, offset], children: [] };
 			}
 		}
-
-		const data = this._renderer;
-		let promptResult = '';
-
-		function walk(item: /*PromptTreeElement |*/ any): RenderedNode {
-			if (item.kind === 0 /* Piece */) {
-				const messageClasses = [
-					'SystemMessage',
-					'UserMessage',
-					'AssistantMessage',
-				];
-				const ctorName = item['_obj'].constructor.name;
-
-				if (messageClasses.some(c => ctorName.indexOf(c) !== -1)) {
-					promptResult += `\n======== ${ctorName} ========\n`;
-				}
-
-				const children = (item['_children'] as any[]).map(c => walk(c)).filter(c => c.label !== 'LineBreak');
-
-				return new RenderedNode(ctorName, children, undefined);
-
-			} else if (item.kind === 1 /* Text */) {
-				const start = promptResult.length;
-				promptResult = promptResult + item.text;
-				return new RenderedNode('Text', [], [start, promptResult.length]);
-			} else if (item.kind === 2 /* LineBreak */) {
-				const start = promptResult.length;
-				promptResult = promptResult + '\n';
-				return new RenderedNode('LineBreak', [], [start, promptResult.length]);
-			}
-			throw new Error();
-		}
-
-		const n = walk(data['_root']);
-
-		const d = {
-			root: n.toObj(),
-			source: promptResult,
-			...{ $fileExtension: 'ast.w' },
-		};
-
-		return d;
+		return { label: item.constructor.name, codicon: 'symbol-class', range: undefined, children: [] };
 	}
+
+	const root = walk(tree);
+	return { root, source, $fileExtension: 'ast.w' };
 }
 
 export class VisualizationTestRun {
