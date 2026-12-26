@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { promiseWithResolvers } from '../../../../base/common/async.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
@@ -139,7 +138,7 @@ export class WebviewViewService extends Disposable implements IWebviewViewServic
 				return Promise.resolve();
 			}
 
-			const { promise, resolve } = promiseWithResolvers<void>();
+			const { promise, resolve } = Promise.withResolvers<void>();
 
 			// If the caller is cancelled (e.g. the view pane is torn down or re-activated)
 			// at any point before the pending entry is revived by a resolver, drop the

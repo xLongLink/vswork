@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancelablePromise, createCancelablePromise, ProcessTimeRunOnceScheduler, promiseWithResolvers } from '../../../base/common/async.js';
+import { CancelablePromise, createCancelablePromise, ProcessTimeRunOnceScheduler } from '../../../base/common/async.js';
 import { VSBuffer } from '../../../base/common/buffer.js';
 import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
 import { isCancellationError, onUnexpectedError } from '../../../base/common/errors.js';
@@ -116,7 +116,7 @@ class PromiseWithTimeout<T> {
 		this._state = 'pending';
 		this._disposables = new DisposableStore();
 
-		({ promise: this.promise, resolve: this._resolvePromise, reject: this._rejectPromise } = promiseWithResolvers<T>());
+		({ promise: this.promise, resolve: this._resolvePromise, reject: this._rejectPromise } = Promise.withResolvers<T>());
 
 		if (timeoutCancellationToken.isCancellationRequested) {
 			this._timeout();
