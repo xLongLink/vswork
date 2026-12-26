@@ -1,7 +1,6 @@
 # Existing accesses to private or protected members. Do not add new entries.
-# Prefer public APIs when refactoring these tests and the prompt visualizer.
+# Prefer public APIs when refactoring these tests.
 
-extensions/copilot/src/extension/inlineChat/node/rendererVisualization.ts
 src/vs/platform/agentHost/test/electron-browser/agentHostProtocolClient.test.ts
 src/vs/platform/agentHost/test/node/agentHostSessionTitleController.test.ts
 src/vs/platform/agentHost/test/node/agentSideEffects.test.ts
