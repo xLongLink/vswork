@@ -18,8 +18,10 @@ const icons = {
 	vectorcraft: ['vectorcraft']
 };
 
+export type Icon = { fontCharacter: string; fontColor?: string } | { iconPath: string };
+
 export function addVSWorkIcons(theme: {
-	iconDefinitions: Record<string, { iconPath: string }>;
+	iconDefinitions: Record<string, Icon>;
 	fileExtensions: Record<string, string>;
 }) {
 	for (const [name, extensions] of Object.entries(icons)) {

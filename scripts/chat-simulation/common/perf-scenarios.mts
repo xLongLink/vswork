@@ -3,36 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @ts-check
+import path from 'node:path';
+import server, { type MultiTurnScenario, type ScenarioTurn, type StreamChunk } from './mock-llm-server.ts';
 
-/**
- * Built-in scenario definitions for chat performance benchmarks and leak checks.
- *
- * Each test file imports this module and calls `registerScenario()` for the
- * scenarios it needs, keeping scenario ownership close to the test that uses it.
- */
+const { ScenarioBuilder, registerScenario } = server;
+const FIXTURES_DIR = path.join(import.meta.dirname, '..', 'fixtures');
 
-const path = require('path');
-const { ScenarioBuilder, registerScenario } = require('./mock-llm-server.ts');
-
-const FIXTURES_DIR = path.join(__dirname, '..', 'fixtures');
-
-/**
- * @typedef {{
- *   description: string,
- *   chunks: import('./mock-llm-server').StreamChunk[],
- * }} ContentScenarioDef
- *
- * @typedef {{
- *   description: string,
- *   scenario: import('./mock-llm-server').MultiTurnScenario,
- * }} MultiTurnScenarioDef
- */
+type ContentScenarioDef = { description: string; chunks: StreamChunk[] };
+type MultiTurnScenarioDef = { description: string; scenario: MultiTurnScenario };
 
 // -- Content-only scenarios ---------------------------------------------------
 
-/** @type {Record<string, ContentScenarioDef>} */
-const CONTENT_SCENARIOS = {
+export const CONTENT_SCENARIOS: Record<string, ContentScenarioDef> = {
 	'text-only': {
 		description: 'Plain text, 4 paragraphs',
 		chunks: new ScenarioBuilder()
@@ -268,11 +250,10 @@ const CONTENT_SCENARIOS = {
 
 // -- Tool call scenarios ------------------------------------------------------
 
-/** @type {Record<string, MultiTurnScenarioDef>} */
-const TOOL_CALL_SCENARIOS = {
+export const TOOL_CALL_SCENARIOS: Record<string, MultiTurnScenarioDef> = {
 	'tool-read-file': {
 		description: 'Read 8 files across 2 tool-call rounds',
-		scenario: /** @type {import('./mock-llm-server').MultiTurnScenario} */ ((() => {
+		scenario: ((): MultiTurnScenario => {
 			const filesToRead = [
 				'_chatperf_lifecycle.ts',
 				'_chatperf_event.ts',
@@ -332,12 +313,12 @@ const TOOL_CALL_SCENARIOS = {
 					},
 				],
 			};
-		})()),
+		})(),
 	},
 
 	'tool-edit-file': {
 		description: 'Read 3 files, edit 2 (read + write rounds)',
-		scenario: /** @type {import('./mock-llm-server').MultiTurnScenario} */ ((() => {
+		scenario: ((): MultiTurnScenario => {
 			const readFiles = [
 				'_chatperf_lifecycle.ts',
 				'_chatperf_event.ts',
@@ -397,12 +378,12 @@ const TOOL_CALL_SCENARIOS = {
 					},
 				],
 			};
-		})()),
+		})(),
 	},
 
 	'tool-terminal': {
 		description: 'Run commands, read output, fix + rerun',
-		scenario: /** @type {import('./mock-llm-server').MultiTurnScenario} */ ({
+		scenario: ({
 			type: 'multi-turn',
 			turns: [
 				// Round 1: run initial commands (install + build)
@@ -509,11 +490,10 @@ const TOOL_CALL_SCENARIOS = {
 
 // -- Multi-turn user conversation scenarios -----------------------------------
 
-/** @type {Record<string, MultiTurnScenarioDef>} */
-const MULTI_TURN_SCENARIOS = {
+export const MULTI_TURN_SCENARIOS: Record<string, MultiTurnScenarioDef> = {
 	'thinking-response': {
 		description: 'Thinking block before content response',
-		scenario: /** @type {import('./mock-llm-server').MultiTurnScenario} */ ({
+		scenario: ({
 			type: 'multi-turn',
 			turns: [
 				{
@@ -542,7 +522,7 @@ const MULTI_TURN_SCENARIOS = {
 
 	'multi-turn-user': {
 		description: '2 user follow-ups with thinking + code',
-		scenario: /** @type {import('./mock-llm-server').MultiTurnScenario} */ ({
+		scenario: ({
 			type: 'multi-turn',
 			turns: [
 				// Turn 1: Model reads a file
@@ -644,7 +624,7 @@ const MULTI_TURN_SCENARIOS = {
 	},
 	'long-conversation': {
 		description: '10 user turns, mixed content types',
-		scenario: /** @type {import('./mock-llm-server').MultiTurnScenario} */ ((() => {
+		scenario: ((): MultiTurnScenario => {
 			const topics = [
 				{ question: 'How does the Disposable pattern work?', heading: 'Disposable Pattern', content: 'The `Disposable` base class provides lifecycle management. Subclasses call `this._register()` to track child disposables that are cleaned up automatically when `dispose()` is called.' },
 				{ question: 'What about DisposableStore?', heading: 'DisposableStore', content: '`DisposableStore` aggregates multiple `IDisposable` instances and disposes them all at once. It tracks whether it has already been disposed and throws if you try to add after disposal.' },
@@ -658,8 +638,7 @@ const MULTI_TURN_SCENARIOS = {
 				{ question: 'How does the settings editor work?', heading: 'Settings Editor', content: 'Settings are declared in `package.json` contribution points. The settings editor reads the configuration registry, groups settings by category, and renders appropriate input controls for each type.' },
 			];
 
-			/** @type {import('./mock-llm-server').ScenarioTurn[]} */
-			const turns = [];
+			const turns: ScenarioTurn[] = [];
 
 			// Turn 1: Initial model response (no user turn needed before the first)
 			const firstTopic = topics[0];
@@ -760,41 +739,21 @@ const MULTI_TURN_SCENARIOS = {
 			}
 
 			return { type: 'multi-turn', turns };
-		})()),
+		})(),
 	},
 };
 
-// -- Registration helper ------------------------------------------------------
-
-/**
- * Get a brief description of a scenario by ID.
- * @param {string} id
- * @returns {string}
- */
-function getScenarioDescription(id) {
-	const content = CONTENT_SCENARIOS[id];
-	if (content) { return content.description; }
-	const tool = TOOL_CALL_SCENARIOS[id];
-	if (tool) { return tool.description; }
-	const multi = MULTI_TURN_SCENARIOS[id];
-	if (multi) { return multi.description; }
-	return '';
+export function getScenarioDescription(id: string) {
+	return CONTENT_SCENARIOS[id]?.description ?? TOOL_CALL_SCENARIOS[id]?.description ?? MULTI_TURN_SCENARIOS[id]?.description ?? '';
 }
 
-/**
- * Register all built-in perf scenarios into the mock LLM server.
- * Call this from your test file before starting the server.
- */
-function registerPerfScenarios() {
+export function registerPerfScenarios() {
 	for (const [id, def] of Object.entries(CONTENT_SCENARIOS)) {
 		registerScenario(id, def.chunks);
 	}
-	for (const [id, def] of Object.entries(TOOL_CALL_SCENARIOS)) {
-		registerScenario(id, def.scenario);
-	}
-	for (const [id, def] of Object.entries(MULTI_TURN_SCENARIOS)) {
-		registerScenario(id, def.scenario);
+	for (const scenarios of [TOOL_CALL_SCENARIOS, MULTI_TURN_SCENARIOS]) {
+		for (const [id, def] of Object.entries(scenarios)) {
+			registerScenario(id, def.scenario);
+		}
 	}
 }
-
-module.exports = { registerPerfScenarios, getScenarioDescription, CONTENT_SCENARIOS, TOOL_CALL_SCENARIOS, MULTI_TURN_SCENARIOS };

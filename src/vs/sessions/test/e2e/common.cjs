@@ -101,7 +101,7 @@ function startServer(port, { mock = false } = {}) {
 	const args = ['--no-open', '--port', String(port)];
 	if (mock) { args.push('--mock'); }
 	const server = cp.spawn(process.execPath, [
-		path.join(APP_ROOT, 'scripts', 'code-sessions-web.js'),
+		path.join(APP_ROOT, 'scripts', 'code-sessions-web.mts'),
 		...args,
 	], {
 		cwd: APP_ROOT,

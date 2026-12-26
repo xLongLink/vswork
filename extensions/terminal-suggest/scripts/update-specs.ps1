@@ -1,1 +1,1 @@
-node "$PSScriptRoot/update-specs.js"
+node "$PSScriptRoot/update-specs.mts"

@@ -3,15 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @ts-check
+import minimist from 'minimist';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import open from 'open';
 
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const open = require('open');
-const minimist = require('minimist');
-
-const APP_ROOT = path.join(__dirname, '..');
+const APP_ROOT = path.join(import.meta.dirname, '..');
 
 async function main() {
 	const args = minimist(process.argv.slice(2), {
@@ -36,7 +34,7 @@ async function main() {
 	const PORT = parseInt(args.port ?? '8081', 10);
 
 	const server = http.createServer((req, res) => {
-		const url = new URL(req.url, `http://${HOST}:${PORT}`);
+		const url = new URL(req.url ?? '/', `http://${HOST}:${PORT}`);
 
 		// Serve the sessions workbench HTML at the root
 		if (url.pathname === '/' || url.pathname === '/index.html') {
@@ -80,7 +78,7 @@ async function main() {
 		console.log(`\n  Sessions Web${args.mobile ? ' (mobile)' : ''} running at: http://${HOST}:${PORT}/\n`);
 		if (!args['no-open'] && args.open !== false) {
 			const query = args['skip-welcome'] ? '?skip-sessions-welcome' : '';
-			open.default(`http://${HOST}:${PORT}/${query}`);
+			open(`http://${HOST}:${PORT}/${query}`);
 		}
 	});
 
@@ -88,7 +86,7 @@ async function main() {
 	process.on('SIGTERM', () => { server.close(); process.exit(0); });
 }
 
-function getSessionsHTML(host, port, cssModules, useMock, useMobile) {
+function getSessionsHTML(host: string, port: number, cssModules: string[], useMock: boolean, useMobile: boolean) {
 	const baseUrl = `http://${host}:${port}`;
 	const fileRoot = `${baseUrl}/out`;
 
@@ -96,7 +94,7 @@ function getSessionsHTML(host, port, cssModules, useMock, useMobile) {
 	// data: URI containing a JS module that injects the stylesheet via
 	// a global helper function. This must be a static <script type="importmap">
 	// declared before any <script type="module"> tags.
-	const imports = {};
+	const imports: Record<string, string> = {};
 	for (const cssModule of cssModules) {
 		const cssUrl = `${fileRoot}/${cssModule}`;
 		const jsSrc = `globalThis._VSCODE_CSS_LOAD('${cssUrl}');\n`;
@@ -167,8 +165,8 @@ ${importMapJson}
 }
 
 /** Recursively collect *.css paths relative to `dir`. */
-function collectCssFiles(dir, prefix) {
-	let results = [];
+function collectCssFiles(dir: string, prefix: string): string[] {
+	let results: string[] = [];
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 		const rel = prefix ? prefix + '/' + entry.name : entry.name;
 		if (entry.isDirectory()) {
@@ -180,4 +178,4 @@ function collectCssFiles(dir, prefix) {
 	return results;
 }
 
-main();
+await main();

@@ -3,21 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @ts-check
+import { startServer } from './startServer.mts';
+import minimist from 'minimist';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import open from 'open';
 
-const testWebLocation = require.resolve('@vscode/test-web');
+const testWebLocation = createRequire(import.meta.url).resolve('@vscode/test-web');
 
-const fs = require('fs');
-const path = require('path');
-const cp = require('child_process');
-
-const minimist = require('minimist');
-const fancyLog = require('fancy-log');
-const ansiColors = require('ansi-colors');
-const open = require('open');
-const https = require('https');
-
-const APP_ROOT = path.join(__dirname, '..');
+const APP_ROOT = path.join(import.meta.dirname, '..');
 const WEB_DEV_EXTENSIONS_ROOT = path.join(APP_ROOT, '.build', 'builtInWebDevExtensions');
 
 const WEB_PLAYGROUND_VERSION = '0.0.13';
@@ -45,7 +40,7 @@ async function main() {
 			'  folderMountPath          Open local folder (eg: use `.` to open current directory)\n' +
 			'  --playground             Include the vscode-web-playground extension\n'
 		);
-		startServer(['--help']);
+		startServer(testWebLocation, ['--help']);
 		return;
 	}
 
@@ -78,79 +73,37 @@ async function main() {
 
 	serverArgs.push(...process.argv.slice(2).filter(v => !v.startsWith('--playground') && v !== '--no-playground'));
 
-	startServer(serverArgs);
+	startServer(testWebLocation, serverArgs);
 	if (openSystemBrowser) {
-		open.default(`http://${HOST}:${PORT}/`);
+		open(`http://${HOST}:${PORT}/`);
 	}
 }
 
-function startServer(runnerArguments) {
-	const env = { ...process.env };
-
-	console.log(`Starting @vscode/test-web: ${testWebLocation} ${runnerArguments.join(' ')}`);
-	const proc = cp.spawn(process.execPath, [testWebLocation, ...runnerArguments], { env, stdio: 'inherit' });
-
-	proc.on('exit', (code) => process.exit(code));
-
-	process.on('exit', () => proc.kill());
-	process.on('SIGINT', () => {
-		proc.kill();
-		process.exit(128 + 2); // https://nodejs.org/docs/v14.16.0/api/process.html#process_signal_events
-	});
-	process.on('SIGTERM', () => {
-		proc.kill();
-		process.exit(128 + 15); // https://nodejs.org/docs/v14.16.0/api/process.html#process_signal_events
-	});
-}
-
-async function directoryExists(path) {
-	try {
-		return (await fs.promises.stat(path)).isDirectory();
-	} catch {
-		return false;
+async function downloadPlaygroundFile(fileName: string, base: string, destinationRoot: string) {
+	const url = new URL(fileName, base);
+	const response = await fetch(url);
+	if (!response.ok) {
+		throw new Error(`Failed to download ${url}: ${response.status}`);
 	}
-}
-
-/** @return {Promise<void>} */
-async function downloadPlaygroundFile(fileName, httpsLocation, destinationRoot) {
 	const destination = path.join(destinationRoot, fileName);
 	await fs.promises.mkdir(path.dirname(destination), { recursive: true });
-	const fileStream = fs.createWriteStream(destination);
-	return (new Promise((resolve, reject) => {
-		const request = https.get(path.posix.join(httpsLocation, fileName), response => {
-			response.pipe(fileStream);
-			fileStream.on('finish', () => {
-				fileStream.close();
-				resolve();
-			});
-		});
-		request.on('error', reject);
-	}));
+	await fs.promises.writeFile(destination, new Uint8Array(await response.arrayBuffer()));
 }
 
-async function ensureWebDevExtensions(verbose) {
+async function ensureWebDevExtensions(verbose: boolean) {
 
 	// Playground (https://github.com/microsoft/vscode-web-playground)
 	const webDevPlaygroundRoot = path.join(WEB_DEV_EXTENSIONS_ROOT, 'vscode-web-playground');
-	const webDevPlaygroundExists = await directoryExists(webDevPlaygroundRoot);
-
-	let downloadPlayground = false;
-	if (webDevPlaygroundExists) {
-		try {
-			const webDevPlaygroundPackageJson = JSON.parse(((await fs.promises.readFile(path.join(webDevPlaygroundRoot, 'package.json'))).toString()));
-			if (webDevPlaygroundPackageJson.version !== WEB_PLAYGROUND_VERSION) {
-				downloadPlayground = true;
-			}
-		} catch (error) {
-			downloadPlayground = true;
-		}
-	} else {
-		downloadPlayground = true;
+	let installedVersion: string | undefined;
+	try {
+		installedVersion = JSON.parse(await fs.promises.readFile(path.join(webDevPlaygroundRoot, 'package.json'), 'utf8')).version;
+	} catch {
+		// Missing or invalid manifest: download the extension again.
 	}
 
-	if (downloadPlayground) {
+	if (installedVersion !== WEB_PLAYGROUND_VERSION) {
 		if (verbose) {
-			fancyLog(`${ansiColors.magenta('Web Development extensions')}: Downloading vscode-web-playground to ${webDevPlaygroundRoot}`);
+			console.log(`Web Development extensions: Downloading vscode-web-playground to ${webDevPlaygroundRoot}`);
 		}
 		const playgroundRepo = `https://raw.githubusercontent.com/microsoft/vscode-web-playground/main/`;
 		await Promise.all(['package.json', 'dist/extension.js', 'dist/extension.js.map'].map(
@@ -159,9 +112,9 @@ async function ensureWebDevExtensions(verbose) {
 
 	} else {
 		if (verbose) {
-			fancyLog(`${ansiColors.magenta('Web Development extensions')}: Using existing vscode-web-playground in ${webDevPlaygroundRoot}`);
+			console.log(`Web Development extensions: Using existing vscode-web-playground in ${webDevPlaygroundRoot}`);
 		}
 	}
 }
 
-main();
+await main();

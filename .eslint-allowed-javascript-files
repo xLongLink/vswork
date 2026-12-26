@@ -12,11 +12,6 @@
 build/.pnpmfile.mjs
 build/builtin/browser-main.js
 build/builtin/main.js
-build/codex/generate-protocol.mjs
-build/next/devTunnelsShims/buffer.js
-build/next/devTunnelsShims/empty.cjs
-build/next/devTunnelsShims/process.js
-build/next/devTunnelsShims/vscodeJsonrpc.cjs
 extensions/css-language-features/server/test/index.js
 extensions/css-language-features/server/test/pathCompletionFixtures/.foo.js
 extensions/css-language-features/server/test/pathCompletionFixtures/src/feature.js
@@ -28,8 +23,6 @@ extensions/html-language-features/server/test/index.js
 extensions/microsoft-authentication/packageMocks/dpapi/dpapi.js
 extensions/microsoft-authentication/packageMocks/keytar/index.js
 extensions/search-result/syntaxes/generateTMLanguage.js
-extensions/terminal-suggest/scripts/update-specs.js
-extensions/theme-seti/build/update-icon-theme.js
 extensions/typescript-language-features/test-workspace/foojs.js
 extensions/vscode-api-tests/testWorkspace/debug.js
 extensions/vscode-api-tests/testWorkspace/far.js
@@ -38,16 +31,7 @@ extensions/vscode-colorize-tests/test/colorize-fixtures/test.js
 extensions/vscode-colorize-tests/test/colorize-fixtures/test6916.js
 gulpfile.mjs
 remote/.pnpmfile.mjs
-scripts/chat-simulation/common/perf-scenarios.js
-scripts/chat-simulation/common/utils.js
-scripts/chat-simulation/merge-ci-summary.js
-scripts/chat-simulation/test-chat-mem-leaks.js
 scripts/chat-simulation/test-chat-perf-regression.js
-scripts/code-perf.js
-scripts/code-server.js
-scripts/code-sessions-web.js
-scripts/code-web.js
-scripts/xterm-update.js
 src/vs/base/browser/dompurify/dompurify.js
 src/vs/base/common/marked/marked.js
 src/vs/base/common/semver/semver.js

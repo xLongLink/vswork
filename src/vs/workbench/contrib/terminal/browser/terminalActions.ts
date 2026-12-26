@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { addDisposableListener, isKeyboardEvent, isMouseEvent, isPointerEvent, getActiveWindow, getActiveElement, isHTMLElement, getWindow } from '../../../../base/browser/dom.js';
-import { Action } from '../../../../base/common/actions.js';
+import { Action, toAction } from '../../../../base/common/actions.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Codicon } from '../../../../base/common/codicons.js';
 import { Iterable } from '../../../../base/common/iterator.js';
@@ -321,17 +321,12 @@ export async function getCwdForSplit(
 	}
 }
 
-export class TerminalLaunchHelpAction extends Action {
-
-	constructor(
-		@IOpenerService private readonly _openerService: IOpenerService
-	) {
-		super('workbench.action.terminal.launchHelp', localize('terminalLaunchHelp', "Open Help"));
-	}
-
-	override async run(): Promise<void> {
-		this._openerService.open('https://aka.ms/vscode-troubleshoot-terminal-launch');
-	}
+export function createTerminalLaunchHelpAction(openerService: IOpenerService) {
+	return toAction({
+		id: 'workbench.action.terminal.launchHelp',
+		label: localize('terminalLaunchHelp', "Open Help"),
+		run: () => openerService.open('https://aka.ms/vscode-troubleshoot-terminal-launch')
+	});
 }
 
 /**

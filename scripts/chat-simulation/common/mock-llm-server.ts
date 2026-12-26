@@ -2222,10 +2222,9 @@ export declare const getModelTurnCount: typeof _getModelTurnCount;
 
 // Allow running standalone for testing: node scripts/chat-simulation/common/mock-llm-server.ts
 if (require.main === module) {
-	const { registerPerfScenarios } = require('./perf-scenarios') as { registerPerfScenarios: () => void };
-	registerPerfScenarios();
-	const port = parseInt(process.argv[2] || '0', 10);
-	_startServer(port).then((handle: MockLlmServerHandle) => {
+	void import('./perf-scenarios.mts').then(async ({ registerPerfScenarios }) => {
+		registerPerfScenarios();
+		const handle = await _startServer(parseInt(process.argv[2] || '0', 10));
 		_log(`Mock LLM server listening at ${handle.url}`);
 		_log(`Scenarios: ${Object.keys(SCENARIOS).join(', ')}`);
 	});
