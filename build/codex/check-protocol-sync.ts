@@ -32,7 +32,7 @@ import {
 	readBinaryVersion,
 	readPinnedVersion,
 	generate,
-} from './generate-protocol.mjs';
+} from './generate-protocol.mts';
 
 const toPosix = (p: string): string => p.split(path.sep).join('/');
 const GENERATED_DIR_REL = toPosix(path.relative(REPO_ROOT, OUT_DIR));
@@ -40,7 +40,7 @@ const VERSION_FILE_REL = toPosix(path.relative(REPO_ROOT, VERSION_FILE));
 
 // A PR touching any of these paths must keep the generated client in sync. Entries ending
 // in '/' match by prefix (a directory); others match exactly. The generator itself
-// (generate-protocol.mjs) is intentionally excluded: output-preserving refactors of the
+// (generate-protocol.mts) is intentionally excluded: output-preserving refactors of the
 // generator should not force a regeneration; only changes to the generated output or the
 // version contract do.
 const CODEX_INPUT_PREFIXES: readonly string[] = [

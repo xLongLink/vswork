@@ -44,7 +44,7 @@ suite('codex protocol freshness check helpers', () => {
 			`${GENERATED_DIR}/nested/Thing.ts`,
 			`${GENERATED_DIR}/README.md`,
 			'build/codex/codex-version.txt',
-			'build/codex/generate-protocol.mjs',
+			'build/codex/generate-protocol.mts',
 			'build/codex/check-protocol-sync.ts',
 			'src/vs/platform/agentHost/node/codex/codexAgent.ts',
 			'package.json',

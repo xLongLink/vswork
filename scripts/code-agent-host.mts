@@ -3,13 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @ts-check
+import { startServer } from './startServer.mts';
+import minimist from 'minimist';
+import path from 'node:path';
 
-const cp = require('child_process');
-const path = require('path');
-const minimist = require('minimist');
-
-async function main() {
+function main() {
 	const args = minimist(process.argv.slice(2), {
 		boolean: ['help', 'enable-mock-agent', 'quiet', 'without-connection-token'],
 		string: ['port', 'host', 'log', 'connection-token', 'connection-token-file'],
@@ -33,9 +31,7 @@ async function main() {
 		return;
 	}
 
-	const port = args.port || process.env['VSCODE_AGENT_HOST_PORT'] || '8081';
-
-	/** @type {string[]} */
+	const port = args.port || process.env.VSCODE_AGENT_HOST_PORT || '8081';
 	const serverArgs = ['--port', String(port)];
 	if (args.host) {
 		serverArgs.push('--host', String(args.host));
@@ -59,55 +55,7 @@ async function main() {
 		serverArgs.push('--without-connection-token');
 	}
 
-	await startServer(serverArgs);
-}
-
-/**
- * @param {string[]} programArgs
- * @returns {Promise<void>}
- */
-function startServer(programArgs) {
-	return new Promise((resolve) => {
-		const env = { ...process.env };
-		const entryPoint = path.join(
-			__dirname,
-			'..',
-			'out',
-			'vs',
-			'platform',
-			'agentHost',
-			'node',
-			'agentHostServerMain.js',
-		);
-
-		console.log(
-			`Starting agent host server: ${entryPoint} ${programArgs.join(' ')}`,
-		);
-		const proc = cp.spawn(process.execPath, [entryPoint, ...programArgs], {
-			env,
-			stdio: [process.stdin, null, process.stderr],
-		});
-		proc.stdout.on('data', (data) => {
-			const text = data.toString();
-			process.stdout.write(text);
-			const m = text.match(/READY:(\d+)/);
-			if (m) {
-				resolve();
-			}
-		});
-
-		proc.on('exit', (code) => process.exit(code));
-
-		process.on('exit', () => proc.kill());
-		process.on('SIGINT', () => {
-			proc.kill();
-			process.exit(128 + 2);
-		});
-		process.on('SIGTERM', () => {
-			proc.kill();
-			process.exit(128 + 15);
-		});
-	});
+	startServer(path.join(import.meta.dirname, '../out/vs/platform/agentHost/node/agentHostServerMain.js'), serverArgs);
 }
 
 main();

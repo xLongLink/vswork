@@ -12,7 +12,6 @@
 build/.pnpmfile.mjs
 build/builtin/browser-main.js
 build/builtin/main.js
-build/codex/generate-protocol.mjs
 build/next/devTunnelsWebEntry.js
 build/next/devTunnelsShims/buffer.js
 build/next/devTunnelsShims/empty.cjs
@@ -47,12 +46,6 @@ extensions/vscode-colorize-tests/test/colorize-fixtures/test6916.js
 gulpfile.mjs
 remote/.pnpmfile.mjs
 scripts/chat-simulation/test-chat-perf-regression.js
-scripts/code-agent-host.js
-scripts/code-perf.js
-scripts/code-server.js
-scripts/code-sessions-web.js
-scripts/code-web.js
-scripts/xterm-update.js
 src/vs/base/browser/dompurify/dompurify.js
 src/vs/base/common/marked/marked.js
 src/vs/base/common/semver/semver.js

@@ -21,7 +21,7 @@ function code() {
 
 	NODE=$(node build/lib/node.ts)
 
-	$NODE ./scripts/code-sessions-web.js "$@"
+	$NODE ./scripts/code-sessions-web.mts "$@"
 }
 
 code "$@"
