@@ -1,0 +1,61 @@
+name: Prepare Linux test environment
+description: Restore an exact install or build it from frozen lockfiles.
+inputs:
+  seed:
+    description: Populate shared caches from main
+    required: true
+  token:
+    description: Read-only token for GitHub release downloads
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: inputs
+      shell: bash
+      run: |
+        # Hash tracked inputs before restoring any generated files.
+        deps=$(git ls-files -s -- .nvmrc '*package.json' '*pnpm-lock.yaml' '*pnpm-workspace.yaml' \
+          '*.npmrc' '*.pnpmfile.mjs' '*.patch' build/npm build/checksums build/lib/electron* \
+          extensions/copilot/script .github/actions/prepare-linux | git hash-object --stdin)
+        echo "key=installed-v1-ubuntu24-$RUNNER_ARCH-$deps" >> "$GITHUB_OUTPUT"
+        npm install -g "$(node -p 'require("./package.json").packageManager')"
+    - id: installed
+      uses: actions/cache/restore@v4
+      with:
+        key: ${{ steps.inputs.outputs.key }}
+        path: .build/installed.tar
+    - if: steps.installed.outputs.cache-hit == 'true'
+      shell: bash
+      run: |
+        tar -xf .build/installed.tar
+        rm .build/installed.tar
+    - if: steps.installed.outputs.cache-hit != 'true'
+      id: store
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/.local/share/pnpm/store
+        key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', '**/pnpm-lock.yaml') }}
+        restore-keys: pnpm-${{ runner.os }}-${{ runner.arch }}-
+    - if: steps.installed.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        sudo apt-get -o Acquire::Retries=3 update
+        sudo apt-get -o Acquire::Retries=3 install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev xvfb xauth
+        npm install -g node-gyp
+        export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
+        GITHUB_TOKEN="${{ inputs.token }}" PNPM_CONFIG_FROZEN_LOCKFILE=true pnpm install --frozen-lockfile
+    - if: inputs.seed == 'true' && steps.installed.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        # Preserve pnpm links without walking every package through the cache globber.
+        find . -name node_modules -prune -print0 | tar -cf .build/installed.tar .build/typings --null -T -
+    - if: inputs.seed == 'true' && steps.installed.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        key: ${{ steps.inputs.outputs.key }}
+        path: .build/installed.tar
+    - if: inputs.seed == 'true' && steps.installed.outputs.cache-hit != 'true' && steps.store.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        key: ${{ steps.store.outputs.cache-primary-key }}
+        path: ~/.local/share/pnpm/store
