@@ -1,6 +1,6 @@
 # Managed Code OSS launcher
 
-A standalone, dependency-free Node.js launcher for a local VS Code source checkout. It does not require an agent skill, dev-workspace, Hub, or an extension. Use the Node.js version selected by the checkout's `.nvmrc` (at least Node.js 22.18 for native TypeScript support).
+A standalone, dependency-free Node.js launcher for a local VS Code source checkout. It does not require an agent skill, dev-workspace, Hub, or an extension. Use a Node.js version that satisfies `engines.node` in the root `package.json`.
 
 From the VS Code repository root, in PowerShell:
 

@@ -21,10 +21,10 @@ runs:
       shell: bash
       run: |
         # Hash tracked inputs before restoring any generated files.
-        deps=$(git ls-files -s -- .nvmrc '*package.json' '*pnpm-lock.yaml' '*pnpm-workspace.yaml' \
+        deps=$(git ls-files -s -- '*package.json' '*pnpm-lock.yaml' '*pnpm-workspace.yaml' \
           '*.npmrc' '*.pnpmfile.mjs' '*.patch' build/npm build/checksums build/lib/electron* \
           extensions/copilot/script .github/actions/prepare-linux | git hash-object --stdin)
-        echo "key=installed-v1-ubuntu24-$RUNNER_ARCH-$deps" >> "$GITHUB_OUTPUT"
+        echo "key=installed-v1-ubuntu24-$RUNNER_ARCH-$(node -v)-$deps" >> "$GITHUB_OUTPUT"
         npm install -g "$(node -p 'require("./package.json").packageManager')"
     - id: installed
       if: inputs.artifact != 'true'
@@ -58,7 +58,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ~/.local/share/pnpm/store
-        key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.nvmrc', '**/pnpm-lock.yaml') }}
+        key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json', '**/pnpm-lock.yaml') }}
         restore-keys: pnpm-${{ runner.os }}-${{ runner.arch }}-
     - if: steps.validate.outcome == 'success'
       shell: bash

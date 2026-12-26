@@ -48,7 +48,6 @@
 		// by that field, but an update of either version also updates the archives and checksums
 		// listed in build/checksums/.
 		"runtime version": [
-			".nvmrc",
 			"build/checksums/electron.txt",
 			"build/checksums/nodejs.txt",
 			"build/lib/electron.ts"
