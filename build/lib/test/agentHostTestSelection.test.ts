@@ -8,6 +8,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { suite, test } from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { load } from 'js-yaml';
 import * as ts from 'typescript';
 
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
@@ -39,6 +40,69 @@ suite('Agent Host integration tests', () => {
 				`${e2eDirectory}/providers/copilotOtelAgentHostE2E.integrationTest.ts`,
 			],
 		});
+	});
+
+	test('every CI step that runs the integration tests is paired with an Agent Host E2E step', () => {
+		interface ICommandStep {
+			readonly command: string;
+			readonly environment: Record<string, unknown>;
+		}
+		// Finds steps in any GitHub Actions or Azure DevOps shape, including template parameters and expression branches.
+		// Steps that jobs share through a YAML alias are the same object, and count once. An expression branch that only
+		// chooses the command of a step runs with the environment of that step.
+		const commandSteps = (value: unknown, found: ICommandStep[] = [], visited = new Set<object>(), inheritedEnvironment?: unknown): ICommandStep[] => {
+			if (value && typeof value === 'object') {
+				if (visited.has(value)) {
+					return found;
+				}
+				visited.add(value);
+			}
+			if (Array.isArray(value)) {
+				value.forEach(item => commandSteps(item, found, visited));
+			} else if (value && typeof value === 'object') {
+				const record = value as Record<string, unknown>;
+				const command = ['run', 'script', 'powershell', 'pwsh', 'bash'].map(key => record[key]).find(entry => typeof entry === 'string');
+				if (typeof command === 'string') {
+					found.push({ command, environment: (record.env ?? inheritedEnvironment ?? {}) as Record<string, unknown> });
+				}
+				Object.entries(record).forEach(([key, child]) => commandSteps(child, found, visited, key.startsWith('${{') ? record.env : undefined));
+			}
+			return found;
+		};
+		const pipelineFiles = (directory: string): string[] => readdirSync(path.join(repositoryRoot, directory), { recursive: true, encoding: 'utf8' })
+			.filter(file => /\.ya?ml$/.test(file))
+			.map(file => path.posix.join(directory, file.split(path.sep).join('/')));
+		// The extension host tests do not run any Agent Host E2E entrypoints.
+		const unitRun = /test-(integration|agent-host-e2e)\.(sh|bat)\b(?![^\n]*--(run|runGlob|suite|only-extension-host-tests)\b)/;
+		const pairs = pipelineFiles('.github/workflows').sort().flatMap(file => {
+			const steps = commandSteps(load(readFileSync(path.join(repositoryRoot, file), 'utf8')));
+			const integration = steps.filter(step => unitRun.test(step.command) && step.command.includes('test-integration.'));
+			const agentHost = steps.filter(step => unitRun.test(step.command) && step.command.includes('test-agent-host-e2e.'));
+			if (integration.length === 0 && agentHost.length === 0) {
+				return [];
+			}
+			// The change-detection skip only applies to the Agent Host E2E step, and only Agent Host E2E runs in
+			// shards. Where the integration tests run in parts, the node.js part is the one that excludes the
+			// Agent Host E2E entrypoints. Only the test runs are compared, not the lookup of the packaged client
+			// before them: the Agent Host E2E runner runs out-build with .build/electron, so the CI jobs that don't
+			// build the client run it without the lookup.
+			const signature = (step: ICommandStep) => {
+				const command = step.command.replace('test-agent-host-e2e.', 'test-integration.').replace(' --only-node-tests', '').replace(/\$\{\{ env\.AGENT_HOST_E2E_SHARD_.*? \}\}/g, '');
+				return JSON.stringify({
+					command: /[.][\\/]scripts[\\/]test-integration\.[^\n]*/.exec(command)?.[0] ?? command,
+					environment: Object.fromEntries(Object.entries(step.environment).filter(([name]) => name !== 'VSCODE_SKIP_AGENT_HOST_E2E').sort()),
+				});
+			};
+			const signatures = (steps: ICommandStep[]) => JSON.stringify([...new Set(steps.map(signature))].sort());
+			return [{
+				file,
+				integrationSteps: integration.length,
+				pairedWithAgentHostE2E: signatures(integration) === signatures(agentHost),
+			}];
+		});
+		assert.deepStrictEqual(pairs, [
+			'.github/workflows/checks.yml',
+		].map(file => ({ file, integrationSteps: 1, pairedWithAgentHostE2E: true })));
 	});
 });
 
