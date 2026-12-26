@@ -36,7 +36,6 @@ src/vs/base/common/semver/semver.d.ts
 src/vs/workbench/contrib/debug/common/debugProtocol.d.ts
 **/src/vs/base/test/common/filters.perf.data.js
 **/test/unit/assert.js
-**/typings/**
 **/.build/**
 **/.vscode-test/**
 !.vscode

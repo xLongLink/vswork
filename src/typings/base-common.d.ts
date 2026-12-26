@@ -20,9 +20,10 @@ declare global {
 
 	// --- timeout / interval (available in all contexts, but different signatures in node.js vs web)
 
-	interface TimeoutHandle { readonly _: never; /* this is a trick that seems needed to prevent direct number assignment */ }
+	// Prevent direct number assignment.
+	interface TimeoutHandle { readonly _: never }
 	type Timeout = TimeoutHandle;
-	function setTimeout(handler: string | Function, timeout?: number, ...arguments: any[]): Timeout;
+	function setTimeout(handler: string | Function, timeout?: number, ...args: unknown[]): Timeout;
 	function clearTimeout(timeout: Timeout | undefined): void;
 
 	function setInterval(callback: (...args: unknown[]) => void, delay?: number, ...args: unknown[]): Timeout;
@@ -37,4 +38,4 @@ declare global {
 	}
 }
 
-export { }
+export { };

@@ -20,7 +20,7 @@ declare module '@vscode/internal-github' {
 		readonly gists: GitHubGists;
 		readonly repositories: GitHubRepositories;
 		readonly users: {
-			getAuthenticated(token?: vscode.CancellationToken): Thenable<{ readonly login: string }>
+			getAuthenticated(token?: vscode.CancellationToken): Thenable<{ readonly login: string }>;
 		};
 		readonly search: {
 			repositories(query: string, token?: vscode.CancellationToken): Thenable<readonly GitHubRepositorySearchItem[]>;
