@@ -40,7 +40,7 @@
     "build-fast-extensions": "pnpm run gulp copy-codicons compile-extensions compile-extension-media",
     "typecheck-client": "tsc --project ./src/tsconfig.json --noEmit --skipLibCheck",
     "typecheck-test-unit": "tsc --project test/unit/tsconfig.json",
-    "codex:gen-protocol": "node build/codex/generate-protocol.mjs",
+    "codex:gen-protocol": "node build/codex/generate-protocol.mts",
     "codex:check-protocol": "node build/codex/check-protocol-sync.ts",
     "agent-host:generate-copilot-meta": "node build/agentHost/generateCopilotMetadata.ts",
     "agent-host:check-copilot-meta": "node build/agentHost/generateCopilotMetadata.ts --check",
