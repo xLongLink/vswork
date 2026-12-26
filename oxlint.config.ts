@@ -2804,7 +2804,6 @@ const overrides: OxlintOverride[] = [
 			'extensions/copilot/src/vscodeTypes.ts',
 			'extensions/copilot/script/**',
 			'extensions/copilot/src/extension/*.d.ts',
-			'extensions/copilot/build/**',
 		],
 		rules: {
 			'copilot-local/no-unlayered-files': 'off',

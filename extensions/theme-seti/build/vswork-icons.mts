@@ -1,4 +1,7 @@
-'use strict';
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
 
 const icons = {
 	anicraft: ['anicraft'],
@@ -15,7 +18,10 @@ const icons = {
 	vectorcraft: ['vectorcraft']
 };
 
-module.exports = function addVSWorkIcons(theme) {
+export function addVSWorkIcons(theme: {
+	iconDefinitions: Record<string, { iconPath: string }>;
+	fileExtensions: Record<string, string>;
+}) {
 	for (const [name, extensions] of Object.entries(icons)) {
 		const id = `_${name}`;
 		theme.iconDefinitions[id] = { iconPath: `./artcraft/${name}.png` };
@@ -25,4 +31,4 @@ module.exports = function addVSWorkIcons(theme) {
 	}
 	theme.iconDefinitions._powerpoint = { iconPath: './powerpoint.svg' };
 	theme.fileExtensions.pptx = '_powerpoint';
-};
+}

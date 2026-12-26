@@ -31,8 +31,6 @@ extensions/css-language-features/server/test/index.js
 extensions/css-language-features/server/test/pathCompletionFixtures/.foo.js
 extensions/css-language-features/server/test/pathCompletionFixtures/src/feature.js
 extensions/css-language-features/server/test/pathCompletionFixtures/src/test.js
-extensions/git/build/update-emoji.js
-extensions/html-language-features/build/bundleTypeScriptLibraries.js
 extensions/html-language-features/server/src/test/pathCompletionFixtures/.foo.js
 extensions/html-language-features/server/src/test/pathCompletionFixtures/src/feature.js
 extensions/html-language-features/server/src/test/pathCompletionFixtures/src/test.js
