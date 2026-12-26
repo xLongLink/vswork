@@ -2,29 +2,6 @@
 [![Feature Requests](https://img.shields.io/github/issues/microsoft/vscode/feature-request.svg)](https://github.com/microsoft/vscode/issues?q=is%3Aopen+is%3Aissue+label%3Afeature-request+sort%3Areactions-%2B1-desc)
 [![Bugs](https://img.shields.io/github/issues/microsoft/vscode/bug.svg)](https://github.com/microsoft/vscode/issues?utf8=✓&q=is%3Aissue+is%3Aopen+label%3Abug)
 
-## Changes
-
-VSWork extends [Code - OSS](https://github.com/microsoft/vscode) so you can work on code, documents, and media in the same workspace.
-
-### Added
-
-* 16 built-in ArtCraft editors for documents, spreadsheets, presentations, design, and media.
-* A `New ArtCraft Document` command with starter templates.
-* Seti icons for native ArtCraft files, CAD drawings (`.dxf`, `.dwg`), and PowerPoint presentations (`.pptx`).
-* Linux server packages and a `ghcr.io/xlonglink/vswork` Docker image for AMD64 and ARM64.
-* A `work --stdin-to-clipboard` command for copying text from a remote terminal to the client clipboard.
-
-### Removed
-
-* Upstream GitHub Actions workflows for pull request testing, CodeQL analysis, issue triage, and repository maintenance.
-
-### Updated
-
-* Renamed the desktop application to VSWork and the command-line tools to `work` and `work-server`.
-* Gave VSWork its own settings and extension directories so it can run alongside VS Code.
-* Configured [Open VSX](https://open-vsx.org/) as the extension registry.
-* Changed upstream synchronization to [apply stable releases one at a time](.github/workflows/sync.yml), starting from the [recorded version](UPSTREAM_VERSION).
-
 ## The Repository
 
 This repository ("`Code - OSS`") is where we (Microsoft) develop the [Visual Studio Code](https://code.visualstudio.com) product together with the community. Not only do we work on code and issues here, but we also publish our [roadmap](https://github.com/microsoft/vscode/wiki/Roadmap), [monthly iteration plans](https://github.com/microsoft/vscode/wiki/Iteration-Plans), and our [endgame plans](https://github.com/microsoft/vscode/wiki/Running-the-Endgame). This source code is available to everyone under the standard [MIT license](https://github.com/microsoft/vscode/blob/main/LICENSE.txt).
