@@ -25,7 +25,7 @@ Custom rules are defined in the `.eslint-plugin-local` folder. Each rule is defi
 - `code-RULE-NAME.ts` — General rules that apply to the entire repo.
 - `vscode-dts-RULE-NAME.ts` — Rules that apply just to `vscode.d.ts`.
 
-These rules are then enabled in the `eslint.config.js` file. This is the main eslint configuration for our repo. It defines a set of file scopes which rules should apply to files in those scopes.
+Enable rules in the `overrides` array in [oxlint.config.ts](../oxlint.config.ts). Use `files` to select paths and `excludeFiles` to narrow the selection.
 
 For example, here's a configuration that enables the no `test.only` rule in all `*.test.ts` files in the VS Code repo:
 
@@ -35,10 +35,6 @@ For example, here's a configuration that enables the no `test.only` rule in all 
     files: [
         '**/*.test.ts'
     ],
-    languageOptions: { parser: tseslint.parser, },
-    plugins: {
-        'local': pluginLocal,
-    },
     rules: {
          // Enable the rule from .eslint-plugin-local/code-no-test-only.ts
         'local/code-no-test-only': 'error',
@@ -88,7 +84,7 @@ This walks through the steps to create a new lint rule (see [AGENTS.md](AGENTS.m
     - Add message entries for any errors you want to report
     - Update `SELECTOR` with the [ESTree selector](https://eslint.org/docs/latest/extend/selectors) needed to target the nodes you are interested in. Use the [TypeScript ESLint playground](https://typescript-eslint.io/play/#showAST=es) to figure out which nodes you need and debug selectors
 
-3. Register the rule in `eslint.config.js`
+3. Register the rule in `oxlint.config.ts`
 
     Generally this is just turning on the rule in the rule list like so:
 
@@ -100,7 +96,7 @@ This walks through the steps to create a new lint rule (see [AGENTS.md](AGENTS.m
     }
     ```
 
-Rules can also take custom arguments. For example, here's how we can pass arguments to a custom rule in the `eslint.config.js`:
+Pass arguments to a custom rule in `oxlint.config.ts`:
 
 ```
 rules: {
@@ -115,9 +111,9 @@ In these cases make sure to update the `meta.schema` property on your rule with 
 
 The rules run with [oxlint](https://oxc.rs/docs/guide/usage/linter.html): in CI, in the pre-commit hook, in the Copilot extension's `pnpm run lint`, in the editor with the recommended oxc extension (`oxc.oxc-vscode`), and in the rule tests, with oxlint's `RuleTester` (`oxlint/plugins-dev`). The rules use the ESLint-compatible plugin API of oxlint, with the types of `@oxlint/plugins` (import them with `import type`); no ESLint package is installed. `pnpm run oxlint` lints the full repository, the given files, or with `--changed-since <ref>` the files that changed since `ref`, and reports in ESLint's compact format.
 
-There is one configuration: [oxlint.config.ts](../oxlint.config.ts) converts `eslint.config.js`, which keeps ESLint's flat configuration format (blocks of `files`, `ignores` and `rules`), when oxlint loads it (see `build/lib/oxlintConfig.ts`). oxlint implements ESLint's core rules and the `@typescript-eslint` and `jsdoc` rules natively, and loads the other plugins as JS plugins, which run on one thread per process; `build/oxlint.ts` therefore splits a full run into several processes by folder, and lints the extensions that use type information in a separate process with `--type-aware`. To check which rules apply to a file, tests use `getRepositoryFileRules` from `build/lib/oxlintConfig.ts`.
+Oxlint implements the configured core, `@typescript-eslint` and `jsdoc` rules natively. Register other plugins in `jsPlugins`. They run on one thread per process, so `build/oxlint.ts` splits a full run by folder and checks extensions that need type information separately with `--type-aware`. Tests use `getRepositoryFileRules` from `build/lib/oxlintConfig.ts` to check which rules apply to a file.
 
-`compat/` has our implementations of the rules of third-party ESLint plugins that oxlint does not implement, under the names that `eslint.config.js` and the disable directives use. Each implements only the options that `eslint.config.js` uses, and reports what the original reported:
+`compat/` implements rules that Oxlint lacks, preserving their names in disable directives and the options used in `oxlint.config.ts`:
 
 - `eslint-js/*`: ESLint's `no-restricted-syntax` and `no-buffer-constructor`.
 - `ts-eslint-js/*`: typescript-eslint's `naming-convention` and `no-restricted-imports` (oxlint's own `no-restricted-imports` ignores the configured messages).
@@ -197,7 +193,7 @@ Only loops that do nothing but wait are reported: the body consists solely of aw
 
 The rule is opt-in. Enabling it checks class constructors and public methods by default, including parameter properties, optional and nullable callbacks, and inline function defaults. Public-method checks include implicit-public, static, abstract, and function-valued class properties, as well as interface/object-type method signatures. Private and protected methods are excluded. Use `['warn', { checkPublicMethods: false }]` to check only constructors.
 
-Enable it for a chosen area in `eslint.config.js`, or use an ESLint directive in an individual file:
+Enable it for a chosen area in `oxlint.config.ts`, or use an ESLint directive in an individual file:
 
 ```js
 {

@@ -30,7 +30,7 @@ export type CheckScope =
  * ending in `/` match a folder; other entries match a file.
  */
 const lintFullCheckPaths = [
-	// Read by eslint.config.js.
+	// Read by oxlint.config.ts.
 	'.eslint-ignore',
 	'.eslint-allowed-javascript-files',
 	'.eslint-allowed-bracket-notation-files',
@@ -45,17 +45,14 @@ const lintFullCheckPaths = [
 	'build/lib/i18n.resources.json',
 	'build/filters.ts',
 	'build/lib/changedFiles.ts',
-	// Convert eslint.config.js for oxlint, and run it.
-	'oxlint.config.ts',
-	'build/lib/oxlintConfig.ts',
+	// Run oxlint.
 	'build/oxlint.ts',
 ];
 
-/** ESLint uses the closest configuration file to each linted file. */
-const eslintConfigFile = /(^|\/)eslint\.config\.[cm]?[jt]s$/;
+const lintConfigFile = /(^|\/)(oxlint\.config\.[cm]?[jt]s|\.oxlintrc\.json)$/;
 
 /**
- * Extensions that eslint.config.js lints with type information (`parserOptions.project`). A change to one file can
+ * Extensions that oxlint checks with type information. A change to one file can
  * change the type-aware results in other files, so a change to these extensions lints all of their files.
  */
 export const typeAwareLintFolders = [
@@ -162,7 +159,7 @@ function listTrackedFiles(folders: readonly string[]): string[] {
  * results of unchanged files.
  */
 export function getLintScope(changes: readonly IChangedFile[], listFiles: (folders: readonly string[]) => readonly string[] = listTrackedFiles): CheckScope {
-	const fullCheckChange = changes.find(change => eslintConfigFile.test(change.path) || matchesAny(change.path, lintFullCheckPaths));
+	const fullCheckChange = changes.find(change => lintConfigFile.test(change.path) || matchesAny(change.path, lintFullCheckPaths));
 	if (fullCheckChange) {
 		return { kind: 'full', reason: `${fullCheckChange.path} changed` };
 	}

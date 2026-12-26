@@ -8,7 +8,7 @@ paths-ignore:
   - '.vscode/**'
   - 'build/**'
   - 'cli/build.rs'
-  - 'eslint.config.js'
+  - 'oxlint.config.ts'
   - 'extensions/**/.esbuild.*'
   - 'extensions/*/build/**'
   - 'extensions/*/esbuild*.mts'

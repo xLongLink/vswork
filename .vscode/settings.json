@@ -190,7 +190,7 @@
 	// --- Tools ---
 	"npm.exclude": "**/extensions/**",
 	"npm.packageManager": "pnpm",
-	// The oxc extension (oxc.oxc-vscode) runs the rules of eslint.config.js with oxlint, like CI does.
+	// The oxc extension uses the repository's oxlint.config.ts.
 	"eslint.enable": false,
 	"oxc.enable.oxfmt": false,
 	"emmet.excludeLanguages": [],
