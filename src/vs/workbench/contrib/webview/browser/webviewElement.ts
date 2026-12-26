@@ -8,7 +8,7 @@ import { addDisposableListener, EventType, getWindow, getWindowById } from '../.
 import { parentOriginHash } from '../../../../base/browser/iframe.js';
 import { IMouseWheelEvent } from '../../../../base/browser/mouseEvent.js';
 import { CodeWindow } from '../../../../base/browser/window.js';
-import { promiseWithResolvers, ThrottledDelayer } from '../../../../base/common/async.js';
+import { ThrottledDelayer } from '../../../../base/common/async.js';
 import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { Lazy } from '../../../../base/common/lazy.js';
@@ -419,7 +419,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 
 	private async _send<K extends keyof ToWebviewMessage>(channel: K, data: ToWebviewMessage[K], _createElement: Transferable[] = []): Promise<boolean> {
 		if (this._state.type === WebviewState.Type.Initializing) {
-			const { promise, resolve } = promiseWithResolvers<boolean>();
+			const { promise, resolve } = Promise.withResolvers<boolean>();
 			this._state.pendingMessages.push({ channel, data, transferable: _createElement, resolve });
 			return promise;
 		} else {
@@ -869,7 +869,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
 			return;
 		}
 
-		const { promise: streamDone, resolve: resolveStreamDone } = promiseWithResolvers<void>();
+		const { promise: streamDone, resolve: resolveStreamDone } = Promise.withResolvers<void>();
 		let closeStream: (() => void) | undefined;
 		const cts = new CancellationTokenSource();
 		const request = this._resourceLoadingDisposables.add(toDisposable(() => {

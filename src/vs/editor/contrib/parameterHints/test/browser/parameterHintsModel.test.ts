@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { promiseWithResolvers } from '../../../../../base/common/async.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -77,7 +76,7 @@ suite('ParameterHintsModel', () => {
 	}
 
 	test('Provider should get trigger character on type', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = promiseWithResolvers<void>();
+		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
 		const triggerChar = '(';
 
@@ -101,7 +100,7 @@ suite('ParameterHintsModel', () => {
 	}));
 
 	test('Provider should be retriggered if already active', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = promiseWithResolvers<void>();
+		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
 		const triggerChar = '(';
 
@@ -146,7 +145,7 @@ suite('ParameterHintsModel', () => {
 	}));
 
 	test('Provider should not be retriggered if previous help is canceled first', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = promiseWithResolvers<void>();
+		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
 		const triggerChar = '(';
 
@@ -191,7 +190,7 @@ suite('ParameterHintsModel', () => {
 	}));
 
 	test('Provider should get last trigger character when triggered multiple times and only be invoked once', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = promiseWithResolvers<void>();
+		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
 		const editor = createMockEditor('');
 		disposables.add(new ParameterHintsModel(editor, registry, 5));
@@ -231,7 +230,7 @@ suite('ParameterHintsModel', () => {
 	}));
 
 	test('Provider should be retriggered if already active', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = promiseWithResolvers<void>();
+		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
 		const editor = createMockEditor('');
 		disposables.add(new ParameterHintsModel(editor, registry, 5));
@@ -333,7 +332,7 @@ suite('ParameterHintsModel', () => {
 	}));
 
 	test('Provider should be retriggered by retrigger character', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = promiseWithResolvers<void>();
+		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
 		const triggerChar = 'a';
 		const retriggerChar = 'b';
@@ -496,7 +495,7 @@ suite('ParameterHintsModel', () => {
 	}));
 
 	test('Retrigger while a pending resolve is still going on should preserve last active signature #96702', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = promiseWithResolvers<void>();
+		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
 		const editor = createMockEditor('');
 		const model = disposables.add(new ParameterHintsModel(editor, registry, 50));

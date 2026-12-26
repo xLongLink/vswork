@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { promiseWithResolvers } from '../../../../../base/common/async.js';
 import { assertType } from '../../../../../base/common/types.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
@@ -59,7 +58,7 @@ suite('CodeActionModel', () => {
 
 	test('Oracle -> marker added', async () => {
 		await runWithFakedTimers({ useFakeTimers: true }, () => {
-			const { promise: donePromise, resolve: done } = promiseWithResolvers<void>();
+			const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
 			const reg = registry.register(languageId, testProvider);
 			store.add(reg);
@@ -128,7 +127,7 @@ suite('CodeActionModel', () => {
 
 	test('Oracle -> should only auto trigger once for cursor and marker update right after each other', async () => {
 		await runWithFakedTimers({ useFakeTimers: true }, () => {
-			const { promise: donePromise, resolve: done } = promiseWithResolvers<void>();
+			const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 			const reg = registry.register(languageId, testProvider);
 			store.add(reg);
 
@@ -183,7 +182,7 @@ suite('CodeActionModel', () => {
 
 		const contextKeys = new MockContextKeyService();
 		const codeActionModel = store.add(new CodeActionModel(editor, registry, markerService, contextKeys, undefined));
-		const { promise, resolve } = promiseWithResolvers<CodeActionsState.Triggered>();
+		const { promise, resolve } = Promise.withResolvers<CodeActionsState.Triggered>();
 		store.add(codeActionModel.onDidChangeState(state => {
 			if (state.type !== CodeActionsState.Type.Triggered || state.trigger.type !== languages.CodeActionTriggerType.Invoke) {
 				return;
@@ -202,7 +201,7 @@ suite('CodeActionModel', () => {
 	});
 
 	async function assertManualActionsSurviveCanceledAutomaticRequest(claimBeforeAutomaticResultCompletes: boolean): Promise<void> {
-		const { promise: automaticResult, resolve: resolveAutomaticResult } = promiseWithResolvers<languages.CodeActionList>();
+		const { promise: automaticResult, resolve: resolveAutomaticResult } = Promise.withResolvers<languages.CodeActionList>();
 		let provideCount = 0;
 		let manualDisposeCount = 0;
 		store.add(registry.register(languageId, {
@@ -227,7 +226,7 @@ suite('CodeActionModel', () => {
 		const contextKeys = new MockContextKeyService();
 		const configurationService = new TestConfigurationService({ 'editor.codeActionWidget.includeNearbyQuickFixes': true });
 		const codeActionModel = store.add(new CodeActionModel(editor, registry, markerService, contextKeys, undefined, configurationService));
-		const { promise, resolve } = promiseWithResolvers<CodeActionsState.Triggered>();
+		const { promise, resolve } = Promise.withResolvers<CodeActionsState.Triggered>();
 		store.add(codeActionModel.onDidChangeState(state => {
 			if (state.type === CodeActionsState.Type.Triggered && state.trigger.type === languages.CodeActionTriggerType.Invoke) {
 				resolve(state);
