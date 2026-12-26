@@ -100,8 +100,6 @@ src/vs/workbench/services/search/test/node/fixtures/examples/NullPoinderExceptio
 src/vs/workbench/services/search/test/node/fixtures/examples/company.js
 src/vs/workbench/services/search/test/node/fixtures/examples/employee.js
 src/vs/workbench/services/search/test/node/fixtures/examples/small.js
-test/automation/tools/copy-driver-definition.js
-test/automation/tools/copy-package-version.js
 test/integration/electron/testrunner.js
 test/monaco/core.js
 test/monaco/esm-check/esm-check.js

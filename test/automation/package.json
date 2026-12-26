@@ -12,9 +12,9 @@
     "compile": "pnpm run copy-driver-definition && node ../../node_modules/typescript/bin/tsc6",
     "watch": "npm-run-all2 -lp watch-driver-definition watch-tsc",
     "watch-tsc": "node ../../node_modules/typescript/bin/tsc6 --watch --preserveWatchOutput",
-    "copy-driver-definition": "node tools/copy-driver-definition.js",
-    "watch-driver-definition": "nodemon --watch ../../src/vs/workbench/services/driver/common/driver.ts tools/copy-driver-definition.js",
-    "copy-package-version": "node tools/copy-package-version.js",
+    "copy-driver-definition": "node tools/copy-driver-definition.mts",
+    "watch-driver-definition": "nodemon --watch ../../src/vs/workbench/services/driver/common/driver.ts --exec node tools/copy-driver-definition.mts",
+    "copy-package-version": "node tools/copy-package-version.mts",
     "prepublishOnly": "pnpm run copy-package-version"
   },
   "dependencies": {
