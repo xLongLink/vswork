@@ -6,75 +6,20 @@
 import duplexer from 'duplexer';
 import { through, type ThroughStream, merge, mapStreamSync, mapStream } from './streams.ts';
 import _debounce from 'debounce';
-import { filter as _filter, rename } from './gulp/facade.ts';
+import { filter as _filter } from './gulp/facade.ts';
 import path from 'path';
 import fs from 'fs';
 import VinylFile from 'vinyl';
 import sm from 'source-map';
 import { pathToFileURL } from 'url';
 import ternaryStream from 'ternary-stream';
-import { Readable, type Transform } from 'stream';
+import type { Transform } from 'stream';
 import * as tar from 'tar';
 
 const root = path.dirname(path.dirname(import.meta.dirname));
 
 export interface ICancellationToken {
 	isCancellationRequested(): boolean;
-}
-
-const NoCancellationToken: ICancellationToken = { isCancellationRequested: () => false };
-
-export interface IStreamProvider {
-	(cancellationToken?: ICancellationToken): NodeJS.ReadWriteStream;
-}
-
-export function incremental(streamProvider: IStreamProvider, initial: NodeJS.ReadWriteStream, supportsCancellation?: boolean): NodeJS.ReadWriteStream {
-	const input = through();
-	const output = through();
-	let state = 'idle';
-	let buffer = Object.create(null);
-
-	const token: ICancellationToken | undefined = !supportsCancellation ? undefined : { isCancellationRequested: () => Object.keys(buffer).length > 0 };
-
-	const run = (input: NodeJS.ReadableStream, isCancellable: boolean) => {
-		state = 'running';
-
-		const stream = !supportsCancellation ? streamProvider() : streamProvider(isCancellable ? token : NoCancellationToken);
-
-		input
-			.pipe(stream)
-			.pipe(through(undefined, () => {
-				state = 'idle';
-				eventuallyRun();
-			}))
-			.pipe(output);
-	};
-
-	if (initial) {
-		run(initial, false);
-	}
-
-	const eventuallyRun = _debounce(() => {
-		const paths = Object.keys(buffer);
-
-		if (paths.length === 0) {
-			return;
-		}
-
-		const data = paths.map(path => buffer[path]);
-		buffer = Object.create(null);
-		run(Readable.from(data), true);
-	}, 500);
-
-	input.on('data', (f: any) => {
-		buffer[f.path] = f;
-
-		if (state === 'idle') {
-			eventuallyRun();
-		}
-	});
-
-	return duplexer(input, output);
 }
 
 export function debounce(task: () => NodeJS.ReadWriteStream, duration = 500): NodeJS.ReadWriteStream {
@@ -296,38 +241,6 @@ export function rimraf(dir: string): () => Promise<void> {
 
 	result.taskName = `clean-${path.basename(dir).toLowerCase()}`;
 	return result;
-}
-
-function _rreaddir(dirPath: string, prepend: string, result: string[]): void {
-	const entries = fs.readdirSync(dirPath, { withFileTypes: true });
-	for (const entry of entries) {
-		if (entry.isDirectory()) {
-			_rreaddir(path.join(dirPath, entry.name), `${prepend}/${entry.name}`, result);
-		} else {
-			result.push(`${prepend}/${entry.name}`);
-		}
-	}
-}
-
-export function rreddir(dirPath: string): string[] {
-	const result: string[] = [];
-	_rreaddir(dirPath, '', result);
-	return result;
-}
-
-export function ensureDir(dirPath: string): void {
-	if (fs.existsSync(dirPath)) {
-		return;
-	}
-	ensureDir(path.dirname(dirPath));
-	fs.mkdirSync(dirPath);
-}
-
-export function rebase(count: number): NodeJS.ReadWriteStream {
-	return rename(f => {
-		const parts = f.dirname ? f.dirname.split(/[\/\\]/) : [];
-		f.dirname = parts.slice(count).join(path.sep);
-	});
 }
 
 export interface FilterStream extends NodeJS.ReadWriteStream {

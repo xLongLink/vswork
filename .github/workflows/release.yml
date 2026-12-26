@@ -44,12 +44,6 @@ jobs:
         run: |
           git fetch --depth=1 origin "$GITHUB_SHA"
           git restore --source=FETCH_HEAD build/win32/code.iss
-      - if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $tool = Get-Item "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
-          if (!$tool) { throw 'Windows SDK SignTool missing' }
-          $tool.DirectoryName >> $env:GITHUB_PATH
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
