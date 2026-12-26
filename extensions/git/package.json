@@ -62,7 +62,7 @@
   "scripts": {
     "compile": "gulp compile-extension:git",
     "watch": "gulp watch-extension:git",
-    "update-emoji": "node ./build/update-emoji.js",
+    "update-emoji": "node ./build/update-emoji.mts",
     "test": "node ../../node_modules/mocha/bin/mocha"
   },
   "capabilities": {
