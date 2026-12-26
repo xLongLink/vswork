@@ -6179,7 +6179,6 @@
     "watch:typecheck-simulation-workbench": "tsc --noEmit --watch --project test/simulation/workbench/tsconfig.json",
     "typecheck": "tsc --noEmit --project tsconfig.json && tsc --noEmit --project test/simulation/workbench/tsconfig.json && tsc --noEmit --project tsconfig.worker.json && tsc --noEmit --project src/extension/completions-core/vscode-node/extension/src/copilotPanel/webView/tsconfig.json",
     "lint": "node ../../build/oxlint.ts extensions/copilot",
-    "tsfmt": "pnpm dlx tsfmt -r --verify",
     "test": "npm-run-all test:*",
     "test:extension": "vscode-test",
     "test:sanity": "vscode-test --sanity",

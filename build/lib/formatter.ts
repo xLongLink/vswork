@@ -12,30 +12,16 @@ import url from 'url';
 const root = path.join(import.meta.dirname, '..', '..');
 
 /**
- * The formatting settings: these defaults, overridden by the root tsfmt.json.
+ * Language server defaults for options not set in the root tsfmt.json.
  */
 const defaults = {
 	baseIndentSize: 0,
-	indentSize: 4,
-	tabSize: 4,
 	indentStyle: 'smart',
 	newLineCharacter: '\n',
-	convertTabsToSpaces: false,
-	insertSpaceAfterCommaDelimiter: true,
-	insertSpaceAfterSemicolonInForStatements: true,
-	insertSpaceBeforeAndAfterBinaryOperators: true,
 	insertSpaceAfterConstructor: false,
-	insertSpaceAfterKeywordsInControlFlowStatements: true,
-	insertSpaceAfterFunctionKeywordForAnonymousFunctions: false,
-	insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis: false,
-	insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets: false,
 	insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces: true,
-	insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces: false,
 	insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces: false,
 	insertSpaceAfterTypeAssertion: false,
-	insertSpaceBeforeFunctionParenthesis: false,
-	placeOpenBraceOnNewLineForFunctions: false,
-	placeOpenBraceOnNewLineForControlBlocks: false,
 	insertSpaceBeforeTypeAnnotation: false,
 };
 

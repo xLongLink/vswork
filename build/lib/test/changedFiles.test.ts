@@ -153,13 +153,11 @@ suite('changedFiles', () => {
 				modified('build/hygiene.ts'),
 				modified('build/lib/stylelint/vscode-known-variables.json'),
 				modified('tsfmt.json'),
-				modified('extensions/copilot/tsfmt.json'),
 				deleted('pnpm-lock.yaml'),
 			].map(changes => getHygieneScope(changes)), [
 				{ kind: 'full', reason: 'build/hygiene.ts changed' },
 				{ kind: 'full', reason: 'build/lib/stylelint/vscode-known-variables.json changed' },
 				{ kind: 'full', reason: 'tsfmt.json changed' },
-				{ kind: 'full', reason: 'extensions/copilot/tsfmt.json changed' },
 				{ kind: 'full', reason: 'pnpm-lock.yaml changed' },
 			]);
 		});
