@@ -12,6 +12,9 @@ on:
       publish_tag:
         description: Rebuild and publish an existing release tag
         type: string
+      recover_run:
+        description: Reuse Linux and Windows artifacts from a tagged build after a macOS outage
+        type: string
 permissions:
   contents: read
 env:
@@ -21,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.windows_only && '["windows-2025"]' || '["ubuntu-24.04","windows-2025","macos-15"]') }}
+        os: ${{ fromJSON(inputs.windows_only && '["windows-2025"]' || inputs.recover_run && '["macos-26"]' || '["ubuntu-24.04","windows-2025","macos-26"]') }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -73,7 +76,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
   server:
-    if: ${{ !inputs.windows_only }}
+    if: ${{ !inputs.windows_only && !inputs.recover_run }}
     permissions:
       contents: read
       packages: write
@@ -119,12 +122,20 @@ jobs:
           docker push "$tag"
   publish:
     needs: [build, server]
-    if: github.event_name == 'push' || (inputs.publish_tag && !inputs.windows_only)
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.server.result == 'success' || inputs.recover_run) && (github.event_name == 'push' || (inputs.publish_tag && !inputs.windows_only)) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: write
+      actions: read
     steps:
+      - uses: actions/download-artifact@v4
+        if: inputs.recover_run
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.recover_run }}
+          path: dist
+          merge-multiple: true
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -133,10 +144,12 @@ jobs:
           GITHUB_REF_NAME="$RELEASE_TAG"
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker buildx imagetools create -t "$IMAGE:${GITHUB_REF_NAME#v}" -t "$IMAGE:latest" "$IMAGE:$GITHUB_RUN_ID-amd64" "$IMAGE:$GITHUB_RUN_ID-arm64"
+          for file in VSWork-linux-amd64.deb VSWork-win-x64.exe VSWork-mac-arm64.dmg VSWork-server-linux-{amd64,arm64}.{deb,tar.gz}; do test -s "dist/$file"; done
+          docker buildx imagetools create -t "$IMAGE:${GITHUB_REF_NAME#v}" -t "$IMAGE:latest" "$IMAGE:$IMAGE_RUN-amd64" "$IMAGE:$IMAGE_RUN-arm64"
           (cd dist && sha256sum VSWork-* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "VSWork $GITHUB_REF_NAME" --notes "Desktop: work. Windows and macOS packages are not publisher-signed. Linux: work-server --host 127.0.0.1 --port 8080. Container: docker run --rm -p 127.0.0.1:8080:8080 $IMAGE:${GITHUB_REF_NAME#v}. Open the private URL printed at startup. Use SSH forwarding for remote access."
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          IMAGE_RUN: ${{ inputs.recover_run || github.run_id }}
           RELEASE_TAG: ${{ inputs.publish_tag || github.ref_name }}
