@@ -3,8 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @ts-check
-
 /**
  * Chat memory leak checker — state-based approach.
  *
@@ -29,19 +27,14 @@
  *   pnpm run perf:chat-leak --build 1.115.0                # test a specific build
  */
 
-const fs = require('fs');
-const path = require('path');
-const {
-	DATA_DIR, loadConfig,
-	resolveBuild, buildEnv, buildArgs, prepareRunDir,
-	launchVSCode,
-} = require('./common/utils.mts');
-const {
-	CONTENT_SCENARIOS, TOOL_CALL_SCENARIOS, MULTI_TURN_SCENARIOS,
-} = require('./common/perf-scenarios.mts');
-const {
-	getUserTurns, getModelTurnCount,
-} = require('./common/mock-llm-server.ts');
+import fs from 'node:fs';
+import path from 'node:path';
+import type { CDPSession, Page } from '@playwright/test';
+import server, { type MockLlmServerHandle } from './common/mock-llm-server.ts';
+import { registerPerfScenarios } from './common/perf-scenarios.mts';
+import { DATA_DIR, loadConfig, resolveBuild, buildEnv, buildArgs, prepareRunDir, launchVSCode } from './common/utils.mts';
+
+const { getUserTurns, getModelTurnCount, getScenarioIds, startServer } = server;
 
 // -- Config (edit config.jsonc to change defaults) ---------------------------
 
@@ -51,16 +44,15 @@ const CONFIG = loadConfig('memLeaks');
 
 function parseArgs() {
 	const args = process.argv.slice(2);
+	const settingsOverrides: Record<string, unknown> = {};
 	const opts = {
 		iterations: CONFIG.iterations ?? 3,
 		messages: CONFIG.messages ?? 5,
 		verbose: false,
 		ci: false,
-		/** @type {string | undefined} */
-		build: undefined,
+		build: undefined as string | undefined,
 		leakThresholdMB: CONFIG.leakThresholdMB ?? 5,
-		/** @type {Record<string, any>} */
-		settingsOverrides: {},
+		settingsOverrides,
 	};
 	for (let i = 0; i < args.length; i++) {
 		switch (args[i]) {
@@ -99,24 +91,6 @@ function parseArgs() {
 	return opts;
 }
 
-// -- Scenario list -----------------------------------------------------------
-
-/**
- * Build a flat list of scenario IDs to cycle through during leak testing.
- * Includes all scenario types: content-only, tool-call, and multi-turn.
- *
- * Content scenarios exercise varied rendering (code blocks, markdown, etc.).
- * Tool-call scenarios exercise the agent loop (model → tool → model → ...).
- * Multi-turn scenarios exercise user follow-ups and thinking blocks.
- */
-function getScenarioIds() {
-	return [
-		...Object.keys(CONTENT_SCENARIOS),
-		...Object.keys(TOOL_CALL_SCENARIOS),
-		...Object.keys(MULTI_TURN_SCENARIOS),
-	];
-}
-
 // -- Helpers -----------------------------------------------------------------
 
 const CHAT_VIEW = 'div[id="workbench.panel.chat"]';
@@ -124,15 +98,13 @@ const CHAT_EDITOR_SEL = `${CHAT_VIEW} .interactive-input-part .monaco-editor[rol
 
 /**
  * Measure heap (MB) and DOM node count after forced GC.
- * @param {any} cdp
- * @param {import('@playwright/test').Page} page
  */
-async function measure(cdp, page) {
+async function measure(cdp: CDPSession, page: Page) {
 	await cdp.send('HeapProfiler.collectGarbage');
 	await new Promise(r => setTimeout(r, 500));
 	await cdp.send('HeapProfiler.collectGarbage');
 	await new Promise(r => setTimeout(r, 300));
-	const heapInfo = /** @type {any} */ (await cdp.send('Runtime.getHeapUsage'));
+	const heapInfo = await cdp.send('Runtime.getHeapUsage');
 	const heapMB = Math.round(heapInfo.usedSize / 1024 / 1024 * 100) / 100;
 	const domNodes = await page.evaluate(() => document.querySelectorAll('*').length);
 	return { heapMB, domNodes };
@@ -140,9 +112,8 @@ async function measure(cdp, page) {
 
 /**
  * Open a new chat session via the command palette.
- * @param {import('@playwright/test').Page} page
  */
-async function openNewChat(page) {
+async function openNewChat(page: Page) {
 	// Use keyboard shortcut to open a new chat (clears previous session)
 	const newChatShortcut = process.platform === 'darwin' ? 'Meta+KeyL' : 'Control+KeyL';
 	await page.keyboard.press(newChatShortcut);
@@ -162,12 +133,8 @@ async function openNewChat(page) {
  * For multi-turn scenarios where the model makes multiple tool-call rounds
  * before producing content, `modelTurns` controls how many completions to
  * wait for.
- * @param {import('@playwright/test').Page} page
- * @param {{ completionCount: () => number, waitForCompletion: (n: number, ms: number) => Promise<void> }} mockServer
- * @param {string} text
- * @param {number} [modelTurns=1] - number of model completions to wait for
  */
-async function sendMessage(page, mockServer, text, modelTurns = 1) {
+async function sendMessage(page: Page, mockServer: MockLlmServerHandle, text: string, modelTurns = 1) {
 	await page.click(CHAT_EDITOR_SEL);
 	await new Promise(r => setTimeout(r, 200));
 
@@ -219,12 +186,8 @@ async function sendMessage(page, mockServer, text, modelTurns = 1) {
  * - Multi-turn with user turns: send initial message, wait for response,
  *   then for each user turn send the follow-up message and wait again.
  *
- * @param {import('@playwright/test').Page} page
- * @param {{ completionCount: () => number, waitForCompletion: (n: number, ms: number) => Promise<void> }} mockServer
- * @param {string} scenarioId
- * @param {string} label - prefix for the message (e.g. "Warmup" or "Iteration 2")
  */
-async function runScenario(page, mockServer, scenarioId, label) {
+async function runScenario(page: Page, mockServer: MockLlmServerHandle, scenarioId: string, label: string) {
 	const userTurns = getUserTurns(scenarioId);
 	const totalModelTurns = getModelTurnCount(scenarioId);
 
@@ -255,12 +218,7 @@ async function runScenario(page, mockServer, scenarioId, label) {
 
 // -- Leak check --------------------------------------------------------------
 
-/**
- * @param {string} electronPath
- * @param {{ url: string, requestCount: () => number, waitForRequests: (n: number, ms: number) => Promise<void>, completionCount: () => number, waitForCompletion: (n: number, ms: number) => Promise<void> }} mockServer
- * @param {{ iterations: number, verbose: boolean, settingsOverrides?: Record<string, any> }}  opts
- */
-async function runLeakCheck(electronPath, mockServer, opts) {
+async function runLeakCheck(electronPath: string, mockServer: MockLlmServerHandle, opts: ReturnType<typeof parseArgs>) {
 	const { iterations, verbose } = opts;
 	const { userDataDir, extDir, logsDir } = prepareRunDir('leak-check', mockServer, opts.settingsOverrides);
 	const isDevBuild = !electronPath.includes('.vscode-test');
@@ -301,7 +259,6 @@ async function runLeakCheck(electronPath, mockServer, opts) {
 			console.log(`  [leak] Baseline: heap=${baseline.heapMB}MB, domNodes=${baseline.domNodes}`);
 		}
 
-		/** @type {{ beforeHeapMB: number, afterHeapMB: number, deltaHeapMB: number, beforeDomNodes: number, afterDomNodes: number, deltaDomNodes: number }[]} */
 		const iterationResults = [];
 
 		for (let iter = 0; iter < iterations; iter++) {
@@ -385,8 +342,6 @@ async function main() {
 		process.exit(1);
 	}
 
-	const { startServer } = require('./common/mock-llm-server.ts');
-	const { registerPerfScenarios } = require('./common/perf-scenarios.mts');
 	registerPerfScenarios();
 	const mockServer = await startServer(0);
 
@@ -394,7 +349,7 @@ async function main() {
 	console.log(`[chat-simulation] Build: ${electronPath}`);
 	console.log('');
 
-	const result = await runLeakCheck(electronPath, mockServer, opts);
+	const result = await runLeakCheck(electronPath, mockServer, opts).finally(() => mockServer.close());
 
 	console.log('[chat-simulation] =================== Leak Check Results ===================');
 	console.log('');
@@ -437,16 +392,13 @@ async function main() {
 		console.log(`[chat-simulation] CI summary written to ${summaryPath}`);
 	}
 
-	await mockServer.close();
 	process.exit(leaked ? 1 : 0);
 }
 
 /**
  * Generate a Markdown summary for CI, matching the perf script pattern.
- * @param {{ baseline: { heapMB: number, domNodes: number }, final: { heapMB: number, domNodes: number }, totalResidualMB: number, totalResidualNodes: number, steadyResidualMB: number, iterations: { beforeHeapMB: number, afterHeapMB: number, deltaHeapMB: number, beforeDomNodes: number, afterDomNodes: number, deltaDomNodes: number }[] }} result
- * @param {{ leakThresholdMB: number, iterations: number }} opts
  */
-function generateLeakCISummary(result, opts) {
+function generateLeakCISummary(result: Awaited<ReturnType<typeof runLeakCheck>>, opts: ReturnType<typeof parseArgs>) {
 	const leaked = result.steadyResidualMB > opts.leakThresholdMB;
 	const verdict = leaked ? '\u274C **LEAK DETECTED**' : '\u2705 **No leak detected**';
 	const lines = [];

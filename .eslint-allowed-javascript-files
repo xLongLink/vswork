@@ -48,7 +48,6 @@ extensions/vscode-colorize-tests/test/colorize-fixtures/test.js
 extensions/vscode-colorize-tests/test/colorize-fixtures/test6916.js
 gulpfile.mjs
 remote/.pnpmfile.mjs
-scripts/chat-simulation/test-chat-mem-leaks.js
 scripts/chat-simulation/test-chat-perf-regression.js
 scripts/code-agent-host.js
 scripts/code-perf.js
