@@ -85,7 +85,6 @@
     "define-class-fields-check": "tsc --project src/tsconfig.defineClassFields.json",
     "update-distro": "node build/npm/update-distro.ts",
     "export-policy-data": "node build/lib/policies/exportPolicyData.ts",
-    "web": "echo 'pnpm run web' is replaced by './scripts/code-server' or './scripts/code-web'",
     "compile-cli": "pnpm run gulp compile-cli",
     "compile-web": "pnpm run gulp compile-web",
     "serve-out-rspack": "cd build/rspack && pnpm exec rspack serve --config rspack.serve-out.config.mts",
