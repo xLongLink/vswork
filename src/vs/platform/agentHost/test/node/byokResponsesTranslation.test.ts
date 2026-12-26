@@ -4,6 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
+import sinon from 'sinon';
+import { toDisposable } from '../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import type { IByokLmChatRequest, IByokLmChatResult, IByokLmInputItem, IByokLmOutputItem, IByokLmStreamDeltaBody, IByokLmTool } from '../../common/agentHostByokLm.js';
 import {
@@ -21,7 +23,12 @@ import {
 
 suite('byokResponsesTranslation', () => {
 
-	ensureNoDisposablesAreLeakedInTestSuite();
+	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+
+	function freezeResponseTime() {
+		const now = sinon.stub(Date, 'now').returns(1_700_000_000_000);
+		disposables.add(toDisposable(() => now.restore()));
+	}
 
 	test('maps ordered Responses input, tools, continuation, reasoning and options', () => {
 		const body: IResponsesRequest = {
@@ -415,6 +422,7 @@ suite('byokResponsesTranslation', () => {
 	}
 
 	test('streams deltas into the frame sequence and output the buffered serializer produces', () => {
+		freezeResponseTime();
 		const result: IByokLmChatResult = {
 			responseId: 'resp_provider',
 			output: [
@@ -475,6 +483,7 @@ suite('byokResponsesTranslation', () => {
 	});
 
 	test('replays output the bridge never streamed', () => {
+		freezeResponseTime();
 		const result: IByokLmChatResult = { responseId: 'resp_provider', output: [{ type: 'message', content: [{ type: 'text', text: 'buffered' }] }] };
 		const emitter = createResponsesSseEmitter('gpt-5', 'resp_provider');
 		const buffered = parseFrames(bridgeResultToResponsesSseFrames(result, 'gpt-5'));
@@ -550,6 +559,7 @@ suite('byokResponsesTranslation', () => {
 	});
 
 	test('encodes a completed non-streaming Responses body', () => {
+		freezeResponseTime();
 		const body = JSON.parse(bridgeResultToResponsesBody({
 			responseId: 'resp_provider',
 			output: [
@@ -569,7 +579,7 @@ suite('byokResponsesTranslation', () => {
 		assert.deepStrictEqual(body, {
 			id: 'resp_provider',
 			object: 'response',
-			created_at: body.created_at,
+			created_at: 1_700_000_000,
 			status: 'completed',
 			error: null,
 			incomplete_details: null,
