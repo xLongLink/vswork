@@ -133,7 +133,7 @@ const overrides: OxlintOverride[] = [
 		},
 	},
 	{
-		files: ['build/ci/**/*.ts'],
+		files: ['build/ci/**/*.ts', 'src/vs/workbench/contrib/artcraft/**/*.ts'],
 		rules: { 'header/header': [2, 'block', [' SPDX-License-Identifier: MIT ']] }
 	},
 	{
