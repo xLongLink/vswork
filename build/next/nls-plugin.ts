@@ -396,12 +396,23 @@ function replaceInOutput(
 
 export function nlsPlugin(options: NLSPluginOptions): esbuild.Plugin {
 	const { collector } = options;
+	// Entry points in the same bundle can request a shared module concurrently.
+	const modules = new Map<string, Promise<esbuild.OnLoadResult | undefined>>();
 
 	return {
 		name: 'nls',
 		setup(build) {
 			// Transform TypeScript files to replace localize() calls with placeholders
-			build.onLoad({ filter: /\.ts$/ }, async (args) => {
+			build.onLoad({ filter: /\.ts$/ }, args => {
+				let result = modules.get(args.path);
+				if (!result) {
+					result = load(args);
+					modules.set(args.path, result);
+				}
+				return result;
+			});
+
+			async function load(args: esbuild.OnLoadArgs): Promise<esbuild.OnLoadResult | undefined> {
 				// Skip .d.ts files
 				if (args.path.endsWith('.d.ts')) {
 					return undefined;
@@ -424,6 +435,9 @@ export function nlsPlugin(options: NLSPluginOptions): esbuild.Plugin {
 				}
 
 				if (fileEntries.length > 0) {
+					if (!build.initialOptions.sourcemap) {
+						return { contents: code, loader: 'ts' };
+					}
 					// Generate a source map that maps from the NLS-transformed source
 					// back to the original. Embed it inline so esbuild composes it
 					// with its own bundle source map, making the final map point to
@@ -441,7 +455,7 @@ export function nlsPlugin(options: NLSPluginOptions): esbuild.Plugin {
 
 				// No NLS calls, return undefined to let esbuild handle normally
 				return undefined;
-			});
+			}
 		}
 	};
 }

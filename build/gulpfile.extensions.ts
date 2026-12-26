@@ -11,10 +11,8 @@ import duplexer from 'duplexer';
 import { through, merge } from './lib/streams.ts';
 import fancyLog from 'fancy-log';
 import * as fs from 'fs';
-import glob from 'glob';
 import { gulp, filter, plumber, sourcemaps } from './lib/gulp/facade.ts';
 import * as path from 'path';
-import * as nodeUtil from 'util';
 import * as ext from './lib/extensions.ts';
 import { getVersion } from './lib/getVersion.ts';
 import { createReporter } from './lib/reporter.ts';
@@ -37,11 +35,6 @@ const extensionCompilation = new BuildLifecycle(
 	() => fancyLog('Finished compilation'),
 );
 
-// To save 250ms for each gulp startup, we are caching the result here
-// const compilations = glob.sync('**/tsconfig.json', {
-// 	cwd: extensionsPath,
-// 	ignore: ['**/out/**', '**/node_modules/**']
-// });
 const compilations = [
 	'extensions/configuration-editing/tsconfig.json',
 	'extensions/css-language-features/client/tsconfig.json',
@@ -312,11 +305,11 @@ task.task(watchWebExtensionsTask);
 async function buildWebExtensions(isWatch: boolean): Promise<void> {
 	const extensionsPath = path.join(root, 'extensions');
 
-	// Find all esbuild.browser.mts files
-	const esbuildConfigLocations = await nodeUtil.promisify(glob)(
-		path.join(extensionsPath, '**', 'esbuild.browser.mts'),
-		{ ignore: ['**/node_modules'] }
-	);
+	const esbuildConfigLocations: string[] = [];
+	for await (const file of fs.promises.glob('**/esbuild.browser.mts', { cwd: extensionsPath, exclude: ['**/node_modules/**'] })) {
+		esbuildConfigLocations.push(path.join(extensionsPath, file));
+	}
+	esbuildConfigLocations.sort();
 
 	const promises: Promise<unknown>[] = [];
 
