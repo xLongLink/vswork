@@ -22,7 +22,7 @@ export default new class NoBadGDPRComment implements CreateRule {
 				additionalProperties: false
 			}
 		]
-	}
+	};
 	create(context: Context): Visitor {
 		const options = (context.options[0] || {}) as { className?: string; string?: string };
 		const className = options.className || 'GitHubPullRequestProviders';
