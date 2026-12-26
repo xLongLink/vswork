@@ -36,15 +36,9 @@ export function filterModelsForSession(
 	currentModeKind: ChatModeKind,
 	location: ChatAgentLocation,
 ): ILanguageModelChatMetadataAndIdentifier[] {
-	if (sessionType && sessionType !== 'local' && hasModelsTargetingSession(models, sessionType)) {
-		return models.filter(entry =>
-			entry.metadata?.targetChatSessionType === sessionType &&
-			entry.metadata?.isUserSelectable !== false
-		);
-	}
-
+	const targeted = sessionType && sessionType !== 'local' && hasModelsTargetingSession(models, sessionType);
 	return models.filter(entry =>
-		!entry.metadata?.targetChatSessionType &&
+		(targeted ? entry.metadata.targetChatSessionType === sessionType : !entry.metadata.targetChatSessionType) &&
 		entry.metadata?.isUserSelectable !== false &&
 		isModelSupportedForMode(entry, currentModeKind) &&
 		isModelSupportedForInlineChat(entry, location)
