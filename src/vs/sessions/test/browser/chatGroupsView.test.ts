@@ -39,7 +39,7 @@ import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/brows
 import { IChatSessionHistoryStatus } from '../../../platform/chat/common/chatSessionHistory.js';
 import { AbstractChatView, ChatViewKind, IChatViewOptions } from '../../../workbench/contrib/sessions/browser/parts/chatView.js';
 import { SESSION_ACTIVITY_BAR_COLUMN_WIDTH } from '../../../workbench/browser/parts/sessions/sessionActivityBarHost.js';
-import { ChatGroupsView } from '../../../workbench/contrib/sessions/browser/parts/chatGroupsView.js';
+import { ChatGroupsView, reconcileChatCatalog } from '../../../workbench/contrib/sessions/browser/parts/chatGroupsView.js';
 import { ChatGroupView } from '../../../workbench/contrib/sessions/browser/parts/chatGroupView.js';
 import { GRID_GAP_SASH_CLASS } from '../../../workbench/browser/parts/partGrid/partGridGap.js';
 import { SessionDropTarget } from '../../../workbench/contrib/sessions/browser/parts/sessionDropTarget.js';
@@ -64,7 +64,6 @@ import '../../browser/media/workbench.css';
 import '../../contrib/sessions/browser/sessionsActions.js';
 import { ISessionHost, ISessionHostService, SessionHostKind } from '../../../workbench/services/sessions/browser/sessionHost.js';
 import { stubSessionsHostLayout } from './sessionsHostLayoutTestUtils.js';
-import { ISessionPaneContent } from '../../../workbench/services/sessions/common/sessionPane.js';
 
 class TestChatView extends AbstractChatView {
 	private readonly _focusTarget = mainWindow.document.createElement('button');
@@ -72,6 +71,13 @@ class TestChatView extends AbstractChatView {
 	override readonly isLoadingTranscript = observableValue(this, false);
 	override readonly isInputBlocked = observableValue(this, false);
 	override readonly historyStatus = observableValue<IChatSessionHistoryStatus | undefined>(this, undefined);
+	actionsObserved = false;
+	private readonly actions = derived<readonly IAction[]>(reader => {
+		this.actionsObserved = true;
+		reader.store.add(toDisposable(() => this.actionsObserved = false));
+		return [toAction({ id: 'test.chatAction', label: 'Chat Action', run: () => { } })];
+	});
+	override get activityBarActions() { return this.actions; }
 	layoutCount = 0;
 	readonly layouts: { readonly width: number; readonly height: number }[] = [];
 	primary = false;
@@ -219,9 +225,6 @@ class TestActiveSession extends mock<ISession>() {
 }
 
 /** `session`, a session fake, as the content of the pane `view` shows: closed through the view's sessions service. */
-function paneContent(view: ChatGroupsView, session: LegacyFakePaneState): ISessionPaneContent {
-	return testPaneContentOf(session, () => (view['_sessionsService'] as ISessionsService).closeSession(session));
-}
 
 class TestSessionsService extends mock<ISessionsService>() {
 	override attachChat(): void { }
@@ -331,6 +334,8 @@ interface IChatGroupsHarness {
 	readonly configurationService: TestConfigurationService;
 	readonly chatHostOpenerService: ChatHostOpenerService;
 	readonly view: ChatGroupsView;
+	show(session: LegacyFakePaneState): void;
+	renderedGroups(): { element: HTMLElement; active: string; chats: string[]; pinned: string | undefined }[];
 	/** Whether the document of the view's window has focus, as opposed to another window's, such as a new chat window whose activation is not reported yet, or none, while the app is in the background. */
 	readonly focus: { viewWindow: boolean };
 }
@@ -388,7 +393,31 @@ function createHarness(disposables: Pick<DisposableStore, 'add'>, tabsReplaceHea
 	view.setSingleGroupTabsReplaceHeader(tabsReplaceHeader);
 	mainWindow.document.body.appendChild(view.element);
 	store.add(toDisposable(() => view.element.remove()));
-	return { instantiationService, sessionsService, sessionsProvidersService, commandService, chatViewFactory, configurationService, chatHostOpenerService, view, focus };
+	const show = (session: LegacyFakePaneState) => view.setSession(testPaneContentOf(session, () => sessionsService.closeSession(session)), {});
+	const renderedGroups = () => Array.from(view.element.querySelectorAll<HTMLElement>('.chat-group-view'), element => {
+		const context = instantiationService.get(IContextKeyService).getContext(element);
+		const active = context.getValue<string>(SessionActiveChatResourceContext.key)!;
+		const tabs = Array.from(element.querySelectorAll<HTMLElement>('.chat-composite-bar-tab'), tab => tab.dataset.chatResource!);
+		return { element, active, chats: tabs.length ? tabs : [active], pinned: context.getValue(SessionHeaderActiveChatIsPinnedContext.key) ? active : undefined };
+	});
+	return { show, renderedGroups, instantiationService, sessionsService, sessionsProvidersService, commandService, chatViewFactory, configurationService, chatHostOpenerService, view, focus };
+}
+
+async function dropChat(view: ChatGroupsView, session: TestActiveSession, chat: IChat, zone: 'left' | 'right' | 'bottom' | 'top' | 'center', index = 0): Promise<void> {
+	view.layout(1200, 600, 0, 0);
+	const group = view.element.querySelectorAll<HTMLElement>('.chat-group-view')[index];
+	const bounds = group.getBoundingClientRect();
+	const dataTransfer = new DataTransfer();
+	fillSessionChatDragData(new DragEvent('dragstart', { dataTransfer }), session.sessionId, chat.resource);
+	const clientX = zone === 'left' ? bounds.left + 1 : zone === 'right' ? bounds.right - 1 : bounds.left + bounds.width / 2;
+	const clientY = zone === 'top' ? bounds.top + 1 : zone === 'bottom' ? bounds.bottom - 1 : bounds.top + bounds.height / 2;
+	const event = (type: string) => new DragEvent(type, { bubbles: true, dataTransfer, clientX, clientY });
+	group.dispatchEvent(event('dragenter'));
+	const overlay = view.element.querySelector<HTMLElement>('#monaco-workbench-chat-group-drop-overlay');
+	assert.ok(overlay);
+	overlay.dispatchEvent(event('dragover'));
+	overlay.dispatchEvent(event('drop'));
+	await timeout(0);
 }
 
 function readBanner(view: ChatGroupsView): { readonly visible: boolean; readonly message: string | undefined; readonly action: string | undefined } {
@@ -424,10 +453,10 @@ suite('Sessions - ChatGroupsView', () => {
 	const options = {};
 
 	test('only activates the focused chat in the active session, including newly mounted views', async () => {
-		const { view, chatViewFactory } = createHarness(disposables);
+		const { view, chatViewFactory, show } = createHarness(disposables);
 		const main = createChat('main');
 		const peer = createChat('peer');
-		view.setSession(paneContent(view, new TestActiveSession([main, peer])), options);
+		show(new TestActiveSession([main, peer]));
 		view.layout(800, 600, 0, 0);
 		const liveChats = () => chatViewFactory.views.filter(chat => chat.element.isConnected);
 		const states = [liveChats().map(chat => chat.active)];
@@ -447,12 +476,12 @@ suite('Sessions - ChatGroupsView', () => {
 
 	test('a chat opened beside a reference chat is focused once open only while the document of the view\'s window still has focus, not once another window, such as a new one not reported active yet, or another application has it', async () => {
 		const focusedChatViews = async (viewWindowFocused: boolean) => {
-			const { view, sessionsService, focus } = createHarness(disposables);
+			const { view, sessionsService, focus, chatViewFactory, show } = createHarness(disposables);
 			const main = createChat('main');
 			const peer = createChat('peer');
 			const session = new TestActiveSession([main, peer]);
 			sessionsService.activeSession.set(session, undefined);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			view.layout(800, 600, 0, 0);
 			const opening = new DeferredPromise<void>();
 			sessionsService.openChatGate = opening.p;
@@ -460,14 +489,14 @@ suite('Sessions - ChatGroupsView', () => {
 			focus.viewWindow = viewWindowFocused;
 			opening.complete();
 			await opened;
-			return view['_groups'].map(group => (group.view.chatView.get() as TestChatView | undefined)?.focusCount ?? 0).reduce((sum, count) => sum + count, 0);
+			return chatViewFactory.views.filter(chat => chat.element.isConnected).reduce((sum, chat) => sum + chat.focusCount, 0);
 		};
 
 		assert.deepStrictEqual({ stays: await focusedChatViews(true), leaves: await focusedChatViews(false) }, { stays: 1, leaves: 0 });
 	});
 
 	test('a replaced session of a chat window keeps the groups it shows, with their active chats and the active group', async () => {
-		const { view } = createHarness(disposables);
+		const { view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const subagent = createChat('subagent', SessionStatus.Completed, main.resource, ChatOriginKind.Tool);
 		const windowSession = (active: IChat) => {
@@ -475,52 +504,65 @@ suite('Sessions - ChatGroupsView', () => {
 			session.activeChat.set(active, undefined);
 			return session;
 		};
-		view.setSession(paneContent(view, windowSession(main)), options);
+		show(windowSession(main));
 		view.layout(800, 600, 0, 0);
 		await view.openChatInNewGroup(subagent.resource, main.resource);
 		const read = () => ({
-			groups: view['_groups'].map(group => ({ chats: group.resourceIds.get().map(id => URI.parse(id).authority), active: URI.parse(group.activeResourceId.get()).authority })),
-			activeGroup: view['_groups'].indexOf(view['_activeGroup']!),
+			groups: renderedGroups().map(group => ({ chats: group.chats.map(id => URI.parse(id).authority), active: URI.parse(group.active).authority })),
+			activeGroup: renderedGroups().findIndex(group => group.element.classList.contains('active-group')),
 			groupCount: view.groupCount.get(),
 		});
 		const before = read();
 
-		view.setSession(paneContent(view, windowSession(subagent)), options);
+		show(windowSession(subagent));
 		view.layout(800, 600, 0, 0);
 
 		const split = { groups: [{ chats: ['main'], active: 'main' }, { chats: ['subagent'], active: 'subagent' }], activeGroup: 1, groupCount: 2 };
 		assert.deepStrictEqual({ before, after: read() }, { before: split, after: split });
 	});
 
-	test('releases the main chat resource observable when clearing the session', () => {
-		const { view } = createHarness(disposables);
-		view.setSession(paneContent(view, new TestActiveSession([createChat('main')])), options);
-		const before = view['_mainChatResource'] !== undefined;
-		view.setSession(undefined, options);
-		assert.deepStrictEqual([before, view['_mainChatResource']], [true, undefined]);
-	});
+	for (const dispose of [false, true]) {
+		test(`releases the main chat observation on ${dispose ? 'disposal' : 'session clear'}`, () => {
+			const { view, show } = createHarness(disposables);
+			const main = createChat('main');
+			let observed = false;
+			const session = new class extends TestActiveSession {
+				override readonly mainChat = derived(reader => {
+					observed = true;
+					reader.store.add(toDisposable(() => observed = false));
+					return main;
+				});
+			}([main]);
+			show(session);
+			assert.ok(observed);
+			if (dispose) {
+				view.dispose();
+			} else {
+				view.setSession(undefined, options);
+			}
+			assert.strictEqual(observed, false);
+		});
+	}
 
 	test('clearing a chat group releases its activity action observation', async () => {
-		const { instantiationService, configurationService } = createHarness(disposables, true, true);
+		const { instantiationService, chatViewFactory, configurationService } = createHarness(disposables, true, true);
 		await configurationService.setUserConfiguration(SESSION_ACTIVITY_BAR_SETTING, true);
 		const group = disposables.add(instantiationService.createInstance(ChatGroupView, undefined));
-		let observations = 0;
-		const actions = derived<readonly IAction[]>(reader => {
-			observations++;
-			reader.store.add(toDisposable(() => observations--));
-			return [toAction({ id: 'test.chatAction', label: 'Chat Action', run: () => { } })];
+		const main = createChat('main');
+		const session = new TestActiveSession([main]);
+		const resource = constObservable(main.resource.toString());
+		group.setContext({
+			session, isDetached: false, options, chats: session.chats,
+			activeChatResource: resource, mainChatResource: resource,
+			tabsVisible: constObservable(true), chatHeaderVisible: constObservable(false),
+			activeChatIsPinned: constObservable(false), showSessionActions: constObservable(true),
+			showParentContext: constObservable(false),
+			closePane() { }, activate() { }, openChat() { }, onTabDragStart() { }, onTabDragEnd() { },
 		});
-		group['_sessionActivityBar']!.setChatActions(actions);
-		const before = observations;
+		const chat = chatViewFactory.views.at(-1)!;
+		assert.ok(chat.actionsObserved);
 		group.setContext(undefined);
-		assert.deepStrictEqual({ before, after: observations }, { before: 1, after: 0 });
-	});
-
-	test('releases the main chat resource observable on disposal', () => {
-		const { view } = createHarness(disposables);
-		view.setSession(paneContent(view, new TestActiveSession([createChat('main')])), options);
-		view.dispose();
-		assert.strictEqual(view['_mainChatResource'], undefined);
+		assert.strictEqual(chat.actionsObserved, false);
 	});
 
 	test('aligns transcript context with full-width split chats', () => {
@@ -553,7 +595,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('renders vertically split chats as independent panels', async () => {
-		const { view } = createHarness(disposables);
+		const { view, show } = createHarness(disposables);
 		const workbench = $('.monaco-workbench.agent-sessions-workbench.mac.macos-tahoe.modern-ui-tabs.modern-ui-connected-editor-tabs.nopanel.noeditorpane.nosidebar');
 		workbench.style.cssText = '--vscode-agents-layout-floatingPanelGap: 4px; --agents-floating-panel-gap: 4px; --agents-part-corner-radius: 8px; --vscode-strokeThickness: 1px; --window-corner-radius: 16px; --modern-ui-connected-tab-border: #445566; --session-view-background: #112233; --vscode-inactiveSessionView-background: #112233;';
 		const card = $('.part.sessionspart.sessions-chat-surface.agents-part-card.agents-card-surface');
@@ -565,7 +607,7 @@ suite('Sessions - ChatGroupsView', () => {
 		disposables.add(toDisposable(() => workbench.remove()));
 		const main = createChat('main');
 		const secondary = createChat('secondary');
-		view.setSession(paneContent(view, new TestActiveSession([main, secondary])), options);
+		show(new TestActiveSession([main, secondary]));
 		view.layout(800, 600, 0, 0, 4);
 
 		view.splitActiveChat('bottom');
@@ -674,13 +716,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('uses independent gaps between every split chat in the session', async () => {
-		const { view } = createHarness(disposables);
+		const { view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const firstChild = createChat('firstChild', SessionStatus.Completed, main.resource);
 		const secondChild = createChat('secondChild', SessionStatus.Completed, main.resource);
 		const unrelated = createChat('unrelated');
 		const session = new TestActiveSession([main, firstChild, secondChild, unrelated]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.layout(1200, 600, 0, 0, 4);
 
 		view.splitChatToSide(firstChild.resource);
@@ -702,11 +744,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('a layout while a group is added or removed waits for the grid and lays out once', async () => {
-		const { view, chatViewFactory } = createHarness(disposables);
+		const { view, chatViewFactory, show } = createHarness(disposables);
 		const main = createChat('main');
 		const right = createChat('right', SessionStatus.Completed, main.resource);
 		const below = createChat('below', SessionStatus.Completed, main.resource);
-		view.setSession(paneContent(view, new TestActiveSession([main, right, below])), options);
+		const session = new TestActiveSession([main, right, below]);
+		show(session);
 		view.layout(1200, 600, 0, 0, 4);
 		await view.openChatInNewGroup(right.resource, main.resource);
 
@@ -739,10 +782,10 @@ suite('Sessions - ChatGroupsView', () => {
 
 		relayoutAsChatsLayOut(true);
 		// Below a chat beside another: the grid nests the two in a branch of their own
-		await view['_openChatInNewGroup'](below.resource, right.resource, 'bottom');
+		await dropChat(view, session, below, 'bottom', 1);
 		relayoutAsChatsLayOut(true); // also as the new chat lays out
 		const added = { groups: view.groupCount.get(), corners: corners() };
-		view['_removeGroups'](group => group.resourceIds.get().includes(below.resource.toString()));
+		session.visibleChatTabs.set([main, right], undefined);
 		relayoutAsChatsLayOut(false);
 
 		assert.deepStrictEqual({ errors, relayedOut: relayouts > 0, added, removed: { groups: view.groupCount.get(), corners: corners() } }, {
@@ -754,12 +797,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('uses independent gaps in a nested chat grid', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const child = createChat('child', SessionStatus.Completed, main.resource);
 		const unrelated = createChat('unrelated');
 		const session = new TestActiveSession([main, child, unrelated]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.layout(1000, 600, 0, 0, 4);
 
 		view.splitActiveChat('right');
@@ -782,7 +825,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('shows the session activity bar only in the active chat group of the active session, reserving room in every group', async () => {
-		const { view, configurationService } = createHarness(disposables, true, true);
+		const { view, configurationService, show } = createHarness(disposables, true, true);
 		configurationService.setUserConfiguration(SESSION_ACTIVITY_BAR_SETTING, true);
 		const main = createChat('main');
 		const child = createChat('child', SessionStatus.Completed, main.resource);
@@ -800,7 +843,7 @@ suite('Sessions - ChatGroupsView', () => {
 				}))
 				.sort((first, second) => first.left - second.left);
 		};
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.layout(1000, 600, 0, 0);
 
 		const single = activityBars();
@@ -821,7 +864,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('shows the session activity bar and reserves room for it in the new-chat view', () => {
-		const { view, configurationService } = createHarness(disposables, true, true);
+		const { view, configurationService, show } = createHarness(disposables, true, true);
 		configurationService.setUserConfiguration(SESSION_ACTIVITY_BAR_SETTING, true);
 		const main = createChat('main', SessionStatus.Untitled);
 		const session = new TestActiveSession([main]);
@@ -833,7 +876,7 @@ suite('Sessions - ChatGroupsView', () => {
 				chatWidth: group.querySelector<HTMLElement>('.chat-view')?.style.width,
 			};
 		};
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.layout(1000, 600, 0, 0);
 
 		const newChat = state();
@@ -850,7 +893,7 @@ suite('Sessions - ChatGroupsView', () => {
 		const results: Record<string, unknown> = {};
 		for (const density of ['default', 'compact'] as const) {
 			const store = disposables.add(new DisposableStore());
-			const { view, configurationService } = createHarness(store, true, true);
+			const { view, configurationService, show } = createHarness(store, true, true);
 			configurationService.setUserConfiguration(SESSION_ACTIVITY_BAR_SETTING, true);
 			const workbench = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench'));
 			store.add(toDisposable(() => workbench.remove()));
@@ -859,7 +902,7 @@ suite('Sessions - ChatGroupsView', () => {
 				workbench.style.setProperty(`--vscode-${token}`, value);
 			}
 			workbench.appendChild(view.element);
-			view.setSession(paneContent(view, new TestActiveSession([createChat('main')])), options);
+			show(new TestActiveSession([createChat('main')]));
 			view.layout(1000, 600, 0, 0);
 
 			const group = view.element.querySelector<HTMLElement>('.chat-group-view')!.getBoundingClientRect();
@@ -878,12 +921,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('keeps independent panels when the active chat changes', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const child = createChat('child', SessionStatus.Completed, main.resource);
 		const unrelated = createChat('unrelated');
 		const session = new TestActiveSession([main, child, unrelated]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.layout(800, 600, 0, 0, 4);
 
 		view.splitChatToSide(child.resource);
@@ -919,12 +962,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('each group of a split session gives its chat view its own chat', async () => {
-		const { sessionsService, view, chatViewFactory } = createHarness(disposables);
+		const { sessionsService, view, chatViewFactory, show } = createHarness(disposables);
 		const main = createChat('main');
 		const child = createChat('child', SessionStatus.Completed, main.resource);
 		const session = new TestActiveSession([main, child]);
 		sessionsService.activeSession.set(session, undefined);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.layout(800, 600, 0, 0);
 		view.splitChatToSide(child.resource);
 		await timeout(0);
@@ -935,21 +978,22 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('expands a collapsed group when its chat becomes active without taking focus', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
 		sessionsService.activeSession.set(session, undefined);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.layout(800, 600, 0, 0, 4);
 		view.splitChatToSide(secondary.resource);
 		await timeout(0);
 
-		const grid = view['_grid']!;
-		const [mainGroup, secondaryGroup] = view['_groups'].map(group => group.view);
-		const collapseTolerance = 8;
-		const isMainCollapsed = () => grid.getViewSize(mainGroup).width <= mainGroup.minimumWidth + collapseTolerance;
-		grid.resizeView(secondaryGroup, { width: 800, height: 600 });
+		const mainGroup = renderedGroups()[0].element;
+		const sash = view.element.querySelector<HTMLElement>('.monaco-sash.vertical')!;
+		const isMainCollapsed = () => mainGroup.getBoundingClientRect().width < 250;
+		sash.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 400 }));
+		mainWindow.dispatchEvent(new MouseEvent('mousemove', { clientX: 0, buttons: 1 }));
+		mainWindow.dispatchEvent(new MouseEvent('mouseup', { clientX: 0 }));
 		const collapsed = isMainCollapsed();
 		await sessionsService.openChat(session, main.resource);
 
@@ -957,10 +1001,10 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('uses split-chat gaps in both presentations and removes them at zero-gap density', async () => {
-		const { configurationService, view } = createHarness(disposables);
+		const { configurationService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
-		view.setSession(paneContent(view, new TestActiveSession([main, secondary])), options);
+		show(new TestActiveSession([main, secondary]));
 		view.layout(800, 600, 0, 0, 4);
 		view.splitChatToSide(secondary.resource);
 		await timeout(0);
@@ -1018,10 +1062,10 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('allocates horizontal gap insets outside each chat minimum width', async () => {
-		const { chatViewFactory, view } = createHarness(disposables);
+		const { chatViewFactory, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
-		view.setSession(paneContent(view, new TestActiveSession([main, secondary])), options);
+		show(new TestActiveSession([main, secondary]));
 		view.layout(404, 600, 0, 0, 4);
 
 		view.splitChatToSide(secondary.resource);
@@ -1037,14 +1081,14 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('opens a session with an active child chat after initial layout', () => {
-		const { view, chatViewFactory } = createHarness(disposables);
+		const { view, chatViewFactory, show } = createHarness(disposables);
 		const main = createChat('main');
 		const child = createChat('child', SessionStatus.Completed, main.resource);
 		const session = new TestActiveSession([main, child]);
 		session.activeChat.set(child, undefined);
 		view.layout(800, 600, 0, 0);
 
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.focus();
 
 		const renderedView = view.element.querySelector<HTMLElement>('.chat-view');
@@ -1070,12 +1114,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('updates chat tab presentation from configuration without changing visible tabs', async () => {
-		const { view, configurationService } = createHarness(disposables);
+		const { view, configurationService, show } = createHarness(disposables);
 		const main = createChat('main');
 		const child = createChat('child', SessionStatus.Completed, main.resource);
 		const session = new TestActiveSession([main, child]);
 		session.activeChat.set(child, undefined);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 
 		const tabBar = view.element.querySelector<HTMLElement>('.session-chat-tabs-bar')!;
 		const initialTabs = session.visibleChatTabs.get();
@@ -1131,13 +1175,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('shows each side-by-side chat as a session view in single mode', async () => {
-		const { instantiationService, view, configurationService } = createHarness(disposables);
+		const { instantiationService, view, configurationService, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		secondary.capabilities.set({ canRename: true, canArchive: true, canDelete: true }, undefined);
 		const sideChat = createChat('side', SessionStatus.Completed, main.resource, ChatOriginKind.SideChat);
 		const session = new TestActiveSession([main, secondary, sideChat], [main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 
 		const readGroups = () => Array.from(view.element.querySelectorAll<HTMLElement>('.chat-group-view')).map(group => ({
@@ -1211,11 +1255,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('closes the main chat group while keeping the main chat reopenable', async () => {
-		const { configurationService, view } = createHarness(disposables);
+		const { configurationService, view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 		await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Single);
 		configurationService.onDidChangeConfigurationEmitter.fire({
@@ -1230,8 +1274,8 @@ suite('Sessions - ChatGroupsView', () => {
 		assert.deepStrictEqual({
 			closed,
 			groupCount: view.groupCount.get(),
-			groupChats: view['_groups'][0].resourceIds.get(),
-			groupActiveChat: view['_groups'][0].activeResourceId.get(),
+			groupChats: renderedGroups()[0].chats,
+			groupActiveChat: renderedGroups()[0].active,
 			sessionActiveChat: session.activeChat.get().resource.toString(),
 			visibleChats: session.visibleChatTabs.get().map(chat => chat.resource.toString()),
 		}, {
@@ -1245,11 +1289,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('middle-clicking a chat header closes only that chat group', async () => {
-		const { commandService, configurationService, sessionsService, view } = createHarness(disposables);
+		const { commandService, configurationService, sessionsService, view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 		await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Single);
 		configurationService.onDidChangeConfigurationEmitter.fire({
@@ -1280,7 +1324,7 @@ suite('Sessions - ChatGroupsView', () => {
 			})),
 			groupCount: view.groupCount.get(),
 			closedChats: sessionsService.closedChats,
-			groupChats: view['_groups'][0].resourceIds.get(),
+			groupChats: renderedGroups()[0].chats,
 			visibleChats: session.visibleChatTabs.get().map(chat => chat.resource.toString()),
 		}, {
 			defaultPrevented: true,
@@ -1298,11 +1342,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('single mode replaces the current peer instead of stacking it behind the opened peer', async () => {
-		const { configurationService, sessionsService, view } = createHarness(disposables);
+		const { configurationService, sessionsService, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const peer = createChat('peer');
 		const session = new TestActiveSession([main, peer], [main]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Single);
 		configurationService.onDidChangeConfigurationEmitter.fire({
 			source: ConfigurationTarget.USER,
@@ -1313,9 +1357,9 @@ suite('Sessions - ChatGroupsView', () => {
 
 		await sessionsService.openChat(session, peer.resource);
 
-		assert.deepStrictEqual(view['_groups'].map(group => ({
-			chats: group.resourceIds.get(),
-			active: group.activeResourceId.get(),
+		assert.deepStrictEqual(renderedGroups().map(group => ({
+			chats: group.chats,
+			active: group.active,
 		})), [{
 			chats: [peer.resource.toString()],
 			active: peer.resource.toString(),
@@ -1323,11 +1367,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('closing the sole peer pane does not reveal the main chat', async () => {
-		const { configurationService, sessionsService, view } = createHarness(disposables);
+		const { configurationService, sessionsService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const peer = createChat('peer');
 		const session = new TestActiveSession([main, peer], [main]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Single);
 		configurationService.onDidChangeConfigurationEmitter.fire({
 			source: ConfigurationTarget.USER,
@@ -1355,11 +1399,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('single mode opens a peer to the side without replacing the reference chat', async () => {
-		const { configurationService, view } = createHarness(disposables);
+		const { configurationService, view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const peer = createChat('peer');
 		const session = new TestActiveSession([main, peer], [main]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Single);
 		configurationService.onDidChangeConfigurationEmitter.fire({
 			source: ConfigurationTarget.USER,
@@ -1370,9 +1414,9 @@ suite('Sessions - ChatGroupsView', () => {
 
 		await view.openChatInNewGroup(peer.resource, main.resource);
 
-		assert.deepStrictEqual(view['_groups'].map(group => ({
-			chats: group.resourceIds.get(),
-			active: group.activeResourceId.get(),
+		assert.deepStrictEqual(renderedGroups().map(group => ({
+			chats: group.chats,
+			active: group.active,
 		})), [{
 			chats: [main.resource.toString()],
 			active: main.resource.toString(),
@@ -1384,12 +1428,12 @@ suite('Sessions - ChatGroupsView', () => {
 
 	for (const zone of ['left', 'right'] as const) {
 		test(`single mode opens a hidden peer dropped on the ${zone} edge beside the visible peer`, async () => {
-			const { configurationService, sessionsService, view } = createHarness(disposables);
+			const { configurationService, sessionsService, view, show, renderedGroups } = createHarness(disposables);
 			const main = createChat('main');
 			const visiblePeer = createChat('visible-peer');
 			const draggedPeer = createChat('dragged-peer');
 			const session = new TestActiveSession([main, visiblePeer, draggedPeer], [main, visiblePeer]);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Single);
 			configurationService.onDidChangeConfigurationEmitter.fire({
 				source: ConfigurationTarget.USER,
@@ -1399,10 +1443,10 @@ suite('Sessions - ChatGroupsView', () => {
 			});
 			await sessionsService.openChat(session, visiblePeer.resource);
 
-			await view['_onChatDrop'](view['_groups'][0].id, zone, { sessionId: session.sessionId, resource: draggedPeer.resource.toString() });
+			await dropChat(view, session, draggedPeer, zone);
 
 			assert.deepStrictEqual({
-				groups: view['_groups'].map(group => group.activeResourceId.get()),
+				groups: renderedGroups().map(group => group.active),
 				activeChat: session.activeChat.get().resource.toString(),
 			}, {
 				groups: zone === 'left'
@@ -1416,11 +1460,11 @@ suite('Sessions - ChatGroupsView', () => {
 	for (const mode of [SessionsChatTabsMode.Single, SessionsChatTabsMode.Multiple]) {
 		for (const vetoed of [false, true]) {
 			test(`a chat of the session that a chat window shows, dropped beside its main chat in ${mode} mode, leaves its window and opens beside it, not revealed in its window; while its close is vetoed, it stays there (vetoed: ${vetoed})`, async () => {
-				const { configurationService, instantiationService, chatHostOpenerService, view } = createHarness(disposables);
+				const { configurationService, instantiationService, chatHostOpenerService, view, show, renderedGroups } = createHarness(disposables);
 				const main = createChat('main');
 				const peer = createChat('peer');
 				const session = new TestActiveSession([main, peer], [main]);
-				view.setSession(paneContent(view, session), options);
+				show(session);
 				await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, mode);
 				configurationService.onDidChangeConfigurationEmitter.fire({
 					source: ConfigurationTarget.USER,
@@ -1466,7 +1510,7 @@ suite('Sessions - ChatGroupsView', () => {
 
 				assert.deepStrictEqual({
 					calls,
-					groups: view['_groups'].map(group => group.activeResourceId.get()),
+					groups: renderedGroups().map(group => group.active),
 				}, {
 					calls: [`close ${peer.resource.path}`],
 					groups: vetoed ? [main.resource.toString()] : [main.resource.toString(), peer.resource.toString()],
@@ -1477,11 +1521,11 @@ suite('Sessions - ChatGroupsView', () => {
 
 	for (const mode of [SessionsChatTabsMode.Single, SessionsChatTabsMode.Multiple]) {
 		test(`dropping the main session row in ${mode} mode opens its main chat beside the peer`, async () => {
-			const { configurationService, instantiationService, sessionsService, view } = createHarness(disposables);
+			const { configurationService, instantiationService, sessionsService, view, show, renderedGroups } = createHarness(disposables);
 			const main = createChat('main');
 			const peer = createChat('peer');
 			const session = new TestActiveSession([main, peer], [main]);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, mode);
 			configurationService.onDidChangeConfigurationEmitter.fire({
 				source: ConfigurationTarget.USER,
@@ -1519,7 +1563,7 @@ suite('Sessions - ChatGroupsView', () => {
 			assert.deepStrictEqual({
 				chatOverlayShown: !!chatOverlay,
 				sessionOverlayShown: !!sessionOverlay,
-				groups: view['_groups'].map(group => group.activeResourceId.get()),
+				groups: renderedGroups().map(group => group.active),
 				activeChat: session.activeChat.get().resource.toString(),
 			}, {
 				chatOverlayShown: true,
@@ -1532,10 +1576,10 @@ suite('Sessions - ChatGroupsView', () => {
 
 	for (const mode of [SessionsChatTabsMode.Single, SessionsChatTabsMode.Multiple]) {
 		test(`dropping a single-chat session onto itself in ${mode} mode does not create a group`, async () => {
-			const { configurationService, view } = createHarness(disposables);
+			const { configurationService, view, show, renderedGroups } = createHarness(disposables);
 			const main = createChat('main');
 			const session = new TestActiveSession([main]);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, mode);
 			configurationService.onDidChangeConfigurationEmitter.fire({
 				source: ConfigurationTarget.USER,
@@ -1544,11 +1588,11 @@ suite('Sessions - ChatGroupsView', () => {
 				affectsConfiguration: key => key === SESSIONS_CHAT_TABS_SETTING,
 			});
 
-			await view['_onChatDrop'](view['_groups'][0].id, 'right', { sessionId: session.sessionId, resource: main.resource.toString() });
+			await dropChat(view, session, main, 'right');
 
 			assert.deepStrictEqual({
 				groupCount: view.groupCount.get(),
-				groups: view['_groups'].map(group => group.activeResourceId.get()),
+				groups: renderedGroups().map(group => group.active),
 			}, {
 				groupCount: 1,
 				groups: [main.resource.toString()],
@@ -1558,11 +1602,11 @@ suite('Sessions - ChatGroupsView', () => {
 
 	for (const mode of [SessionsChatTabsMode.Single, SessionsChatTabsMode.Multiple]) {
 		test(`split child panes show parent context and only multiple mode can merge them (${mode})`, async () => {
-			const { configurationService, view } = createHarness(disposables);
+			const { configurationService, view, show, renderedGroups } = createHarness(disposables);
 			const main = createChat('main');
 			const child = createChat('child', SessionStatus.Completed, main.resource, ChatOriginKind.SideChat);
 			const session = new TestActiveSession([main, child]);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, mode);
 			configurationService.onDidChangeConfigurationEmitter.fire({
 				source: ConfigurationTarget.USER,
@@ -1571,17 +1615,16 @@ suite('Sessions - ChatGroupsView', () => {
 				affectsConfiguration: key => key === SESSIONS_CHAT_TABS_SETTING,
 			});
 			await view.openChatInNewGroup(child.resource, main.resource);
-			const childGroup = view['_groups'].find(group => group.activeResourceId.get() === child.resource.toString())!;
+			const childGroup = renderedGroups().find(group => group.active === child.resource.toString())!;
 			const childLabel = mode === SessionsChatTabsMode.Single
-				? childGroup.view.element.querySelector<HTMLElement>('.session-header-bar .chat-composite-bar-session-title')!
-				: childGroup.view.element.querySelector<HTMLElement>('.chat-composite-bar-tab')!;
+				? childGroup.element.querySelector<HTMLElement>('.session-header-bar .chat-composite-bar-session-title')!
+				: childGroup.element.querySelector<HTMLElement>('.chat-composite-bar-tab')!;
 			const split = {
 				title: childLabel.querySelector('.label-name')?.textContent,
 				parent: childLabel.querySelector('.label-description')?.textContent,
 				hasDot: childLabel.classList.contains('has-description'),
 			};
-			const parentGroup = view['_groups'].find(group => group.activeResourceId.get() === main.resource.toString())!;
-			await view['_onChatDrop'](parentGroup.id, 'center', { sessionId: session.sessionId, resource: child.resource.toString() });
+			await dropChat(view, session, child, 'center');
 			assert.deepStrictEqual({
 				split,
 				groupsAfterMerge: view.groupCount.get(),
@@ -1597,11 +1640,11 @@ suite('Sessions - ChatGroupsView', () => {
 	}
 
 	test('dragging a sub-session header repositions only that chat through the group drop target', async () => {
-		const { configurationService, instantiationService, sessionsService, view } = createHarness(disposables);
+		const { configurationService, instantiationService, sessionsService, view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const child = createChat('child', SessionStatus.Completed, main.resource, ChatOriginKind.SideChat);
 		const session = new TestActiveSession([main, child]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Single);
 		configurationService.onDidChangeConfigurationEmitter.fire({
 			source: ConfigurationTarget.USER,
@@ -1619,13 +1662,13 @@ suite('Sessions - ChatGroupsView', () => {
 		disposables.add(instantiationService.createInstance(SessionDropTarget, container, {
 			findTargetView: element => container.contains(element) ? { sessionId: session.sessionId, element: container } : undefined,
 		}));
-		const groups = view['_groups'];
-		const childHeader = groups[1].view.element.querySelector<HTMLElement>('.session-header-bar')!;
+		const targets = renderedGroups();
+		const childHeader = targets[1].element.querySelector<HTMLElement>('.session-header-bar')!;
 		const dataTransfer = new DataTransfer();
 		const headerBounds = childHeader.getBoundingClientRect();
 		childHeader.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: headerBounds.left + 20, clientY: headerBounds.top + 16 }));
 		childHeader.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer }));
-		groups[0].view.element.dispatchEvent(new DragEvent('dragenter', { bubbles: true, dataTransfer }));
+		targets[0].element.dispatchEvent(new DragEvent('dragenter', { bubbles: true, dataTransfer }));
 		const overlay = view.element.querySelector<HTMLElement>('#monaco-workbench-chat-group-drop-overlay');
 		assert.ok(overlay);
 		const sessionOverlayShown = !!container.querySelector('#monaco-workbench-session-drop-overlay');
@@ -1636,7 +1679,7 @@ suite('Sessions - ChatGroupsView', () => {
 
 		assert.deepStrictEqual({
 			sessionOverlayShown,
-			groups: view['_groups'].map(group => group.activeResourceId.get()),
+			groups: renderedGroups().map(group => group.active),
 			parent: child.origin?.parentChat?.toString(),
 			activeChat: session.activeChat.get().resource.toString(),
 			closedSessions: sessionsService.closedSessions,
@@ -1650,21 +1693,23 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('keeps a pinned chat visible while reusing an unpinned group', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const next = createChat('next');
 		const session = new TestActiveSession([main, secondary, next], [main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
-		view['_toggleActiveChatPin'](view['_groups'][0]);
+		view.focusAdjacentGroup('previous');
+		view.toggleActiveChatPin();
+		view.focusAdjacentGroup('next');
 
 		await sessionsService.openChat(session, next.resource);
 
-		assert.deepStrictEqual(view['_groups'].map(group => ({
-			chats: group.resourceIds.get(),
-			active: group.activeResourceId.get(),
-			pinned: group.pinnedResourceId.get(),
+		assert.deepStrictEqual(renderedGroups().map(group => ({
+			chats: group.chats,
+			active: group.active,
+			pinned: group.pinned,
 		})), [{
 			chats: [main.resource.toString()],
 			active: main.resource.toString(),
@@ -1677,22 +1722,23 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('opens a new group when every visible chat group is pinned', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const next = createChat('next');
 		const session = new TestActiveSession([main, secondary, next], [main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
-		for (const group of view['_groups']) {
-			view['_toggleActiveChatPin'](group);
-		}
+		view.toggleActiveChatPin();
+		view.focusAdjacentGroup('previous');
+		view.toggleActiveChatPin();
+		view.focusAdjacentGroup('next');
 
 		await sessionsService.openChat(session, next.resource);
 
-		assert.deepStrictEqual(view['_groups'].map(group => ({
-			active: group.activeResourceId.get(),
-			pinned: group.pinnedResourceId.get(),
+		assert.deepStrictEqual(renderedGroups().map(group => ({
+			active: group.active,
+			pinned: group.pinned,
 		})), [{
 			active: main.resource.toString(),
 			pinned: main.resource.toString(),
@@ -1706,18 +1752,20 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('restores chat-group pins with the persisted layout', async () => {
-		const { instantiationService, sessionsService, view, configurationService } = createHarness(disposables);
+		const { instantiationService, sessionsService, view, configurationService, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const next = createChat('next');
 		const session = new TestActiveSession([main, secondary, next], [main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
-		view['_toggleActiveChatPin'](view['_groups'][0]);
+		view.focusAdjacentGroup('previous');
+		view.toggleActiveChatPin();
+		view.focusAdjacentGroup('next');
 		view.setSession(undefined, options);
 
 		const restored = new TestActiveSession([main, secondary, next], [main, secondary]);
-		view.setSession(paneContent(view, restored), options);
+		show(restored);
 		await configurationService.setUserConfiguration(SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode.Single);
 		configurationService.onDidChangeConfigurationEmitter.fire({
 			source: ConfigurationTarget.USER,
@@ -1732,9 +1780,9 @@ suite('Sessions - ChatGroupsView', () => {
 
 		assert.deepStrictEqual({
 			restoredPinContexts,
-			groupsAfterOpen: view['_groups'].map(group => ({
-				active: group.activeResourceId.get(),
-				pinned: group.pinnedResourceId.get(),
+			groupsAfterOpen: renderedGroups().map(group => ({
+				active: group.active,
+				pinned: group.pinned,
 			})),
 		}, {
 			restoredPinContexts: [true, false],
@@ -1749,8 +1797,8 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('does not lay out chat views while the session is hidden', () => {
-		const { view, chatViewFactory } = createHarness(disposables);
-		view.setSession(paneContent(view, new TestActiveSession([createChat('main')])), options);
+		const { view, chatViewFactory, show } = createHarness(disposables);
+		show(new TestActiveSession([createChat('main')]));
 		const chatView = chatViewFactory.views.find(candidate => candidate.kind === 'chat')!;
 
 		view.layout(800, 600, 0, 0);
@@ -1773,12 +1821,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('focusing another group updates the session active chat', () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
 		sessionsService.activeSession.set(session, undefined);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 
 		view.focusAdjacentGroup('previous');
@@ -1793,12 +1841,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('focused group publishes its rename target before the session active chat updates', async () => {
-		const { instantiationService, sessionsService, view } = createHarness(disposables);
+		const { instantiationService, sessionsService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
 		sessionsService.activeSession.set(session, undefined);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 		view.focusAdjacentGroup('previous');
 
@@ -1831,12 +1879,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('focused DOM group remains the rename target when session reconciliation promotes another group', async () => {
-		const { instantiationService, sessionsService, view } = createHarness(disposables);
+		const { instantiationService, sessionsService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
 		sessionsService.activeSession.set(session, undefined);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 		view.focusAdjacentGroup('previous');
 
@@ -1856,16 +1904,16 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('restoration settles when an already-loaded catalog no longer contains a saved chat', () => {
-		const { view } = createHarness(disposables);
+		const { view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 		view.setSession(undefined, options);
 
 		const restoredSession = new TestActiveSession([main]);
-		view.setSession(paneContent(view, restoredSession), options);
+		show(restoredSession);
 
 		assert.deepStrictEqual({
 			groupCount: view.groupCount.get(),
@@ -1877,21 +1925,23 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('forgets removed chat models after catalog and visible tabs converge', () => {
-		const { view } = createHarness(disposables);
 		const main = createChat('main');
 		const visibleFirst = createChat('visible-first');
 		const catalogFirst = createChat('catalog-first');
-		const session = new TestActiveSession([main, visibleFirst, catalogFirst]);
-		view.setSession(paneContent(view, session), options);
-		const knownChats = Reflect.get(view, '_knownChatsByResource') as Map<string, IChat>;
+		const knownChats = new Map<string, IChat>();
+		const reconcile = (catalog: IChat[], visible: IChat[], active?: IChat) =>
+			reconcileChatCatalog(knownChats, catalog, new Set(visible.map(chat => chat.resource.toString())), active?.resource.toString());
+		const all = [main, visibleFirst, catalogFirst];
+		const remaining = [main, catalogFirst];
+		reconcile(all, all);
 
-		session.visibleChatTabs.set([main, catalogFirst], undefined);
+		reconcile(all, remaining);
 		const afterVisibleRemoval = [...knownChats.keys()];
-		session.allChats.set([main, catalogFirst], undefined);
+		reconcile(remaining, remaining);
 		const afterVisibleAndCatalogRemoval = [...knownChats.keys()];
-		session.allChats.set([main], undefined);
+		reconcile([main], remaining);
 		const afterCatalogRemoval = [...knownChats.keys()];
-		session.visibleChatTabs.set([main], undefined);
+		assert.strictEqual(reconcile([main], [main], catalogFirst), catalogFirst);
 
 		assert.deepStrictEqual({
 			afterVisibleRemoval,
@@ -1907,24 +1957,24 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('restores subagent groups, tab order, and active chat', async () => {
-		const { view } = createHarness(disposables);
+		const { view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const peer = createChat('peer');
 		const firstSubagent = createChat('subagent-1', SessionStatus.Completed, main.resource);
 		const secondSubagent = createChat('subagent-2', SessionStatus.Completed, main.resource);
 		const session = new TestActiveSession([main, peer, firstSubagent, secondSubagent]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(peer.resource);
 		await view.openChatInNewGroup(firstSubagent.resource);
 		await view.openChatInNewGroup(secondSubagent.resource);
-		view['_openChat'](view['_groups'][2], firstSubagent.resource);
+		renderedGroups()[2].element.querySelector<HTMLElement>('.chat-composite-bar-tab')!.click();
 		const beforeReload = Array.from(view.element.querySelectorAll('.chat-group-view')).map(group =>
 			Array.from(group.querySelectorAll<HTMLElement>('.chat-composite-bar-tab')).map(tab => tab.dataset.chatResource));
 		view.setSession(undefined, options);
 
 		const restored = new TestActiveSession([main, peer, firstSubagent, secondSubagent]);
 		restored.activeChat.set(firstSubagent, undefined);
-		view.setSession(paneContent(view, restored), options);
+		show(restored);
 
 		const groups = Array.from(view.element.querySelectorAll('.chat-group-view'));
 		assert.deepStrictEqual({
@@ -1944,16 +1994,16 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('keeps saved subagent groups until delayed chat discovery completes', async () => {
-		const { view } = createHarness(disposables);
+		const { view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const subagent = createChat('subagent', SessionStatus.Completed, main.resource);
 		const session = new TestActiveSession([main, subagent]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		await view.openChatInNewGroup(subagent.resource);
 		view.setSession(undefined, options);
 
 		const restored = new TestActiveSession([main], [main], true, 'test', undefined, true);
-		view.setSession(paneContent(view, restored), options);
+		show(restored);
 		const beforeDiscovery = view.groupCount.get();
 
 		transaction(tx => {
@@ -1976,16 +2026,16 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('new session drafts do not restore a persisted chat grid', () => {
-		const { view } = createHarness(disposables);
+		const { view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 		view.setSession(undefined, options);
 
 		const draft = new TestActiveSession([createChat('draft', SessionStatus.Untitled)], undefined, false);
-		view.setSession(paneContent(view, draft), options);
+		show(draft);
 
 		assert.deepStrictEqual({
 			groupCount: view.groupCount.get(),
@@ -1997,10 +2047,10 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('a read-only draft uses the transcript view and returns to the composer when available', () => {
-		const { view } = createHarness(disposables);
+		const { view, show } = createHarness(disposables);
 		const chat = createChat('draft', SessionStatus.Untitled);
 		const draft = new TestActiveSession([chat], undefined, false);
-		view.setSession(paneContent(view, draft), options);
+		show(draft);
 		const kinds = [view.element.querySelector<HTMLElement>('.chat-view')?.dataset.kind];
 		chat.interactivity.set(ChatInteractivity.ReadOnly, undefined);
 		kinds.push(view.element.querySelector<HTMLElement>('.chat-view')?.dataset.kind);
@@ -2010,9 +2060,9 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('new session request activity switches the draft to the chat view', () => {
-		const { view } = createHarness(disposables);
+		const { view, show } = createHarness(disposables);
 		const draft = new TestActiveSession([createChat('draft', SessionStatus.Untitled)], undefined, false);
-		view.setSession(paneContent(view, draft), options);
+		show(draft);
 		const viewKinds = () => Array.from(view.element.querySelectorAll<HTMLElement>('.chat-view')).map(element => element.dataset.kind);
 
 		const before = viewKinds();
@@ -2029,11 +2079,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('opening a hidden chat to the side removes its temporary active-group assignment', async () => {
-		const { view } = createHarness(disposables);
+		const { view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const hidden = createChat('hidden');
 		const session = new TestActiveSession([main, hidden], [main]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 
 		await view.openChatInNewGroup(hidden.resource);
 
@@ -2050,11 +2100,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('opening an existing main-group tab to the side moves it into its own group', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 
 		const gate = new DeferredPromise<void>();
 		sessionsService.openChatGate = gate.p;
@@ -2082,10 +2132,10 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('opening an existing tab to the side propagates open failures', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
-		view.setSession(paneContent(view, new TestActiveSession([main, secondary])), options);
+		show(new TestActiveSession([main, secondary]));
 		sessionsService.openChatError = new Error('open failed');
 
 		await assert.rejects(view.openChatInNewGroup(secondary.resource), /open failed/);
@@ -2093,13 +2143,13 @@ suite('Sessions - ChatGroupsView', () => {
 
 	for (const alreadyVisible of [false, true]) {
 		test(`opens a ${alreadyVisible ? 'visible' : 'hidden'} fork beside its source rather than the active group`, async () => {
-			const { sessionsService, view } = createHarness(disposables);
+			const { sessionsService, view, show, renderedGroups } = createHarness(disposables);
 			const main = createChat('main');
 			const source = createChat('source');
 			const neighbor = createChat('neighbor');
 			const fork = createChat('fork');
 			const session = new TestActiveSession([main, source, neighbor, fork], [main, source, neighbor]);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			view.layout(1200, 600, 0, 0);
 			await sessionsService.openChat(session, source.resource);
 			await view.openChatInNewGroup(neighbor.resource);
@@ -2108,16 +2158,16 @@ suite('Sessions - ChatGroupsView', () => {
 			}
 
 			await view.openChatInNewGroup(fork.resource, source.resource);
-			const readGroups = () => view['_groups'].map(group => ({
-				chats: group.resourceIds.get(),
-				active: group.activeResourceId.get(),
+			const readGroups = () => renderedGroups().map(group => ({
+				chats: group.chats,
+				active: group.active,
 			}));
 			const afterOpen = readGroups();
 			const focusedAfterOpen = view.getFocusedChat()?.resource.toString();
 			await view.openChatInNewGroup(fork.resource, source.resource);
 			const afterRepeatedOpen = readGroups();
 			view.setSession(undefined, options);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 
 			const expected = [
 				{ chats: [main.resource.toString(), source.resource.toString()], active: source.resource.toString() },
@@ -2141,19 +2191,19 @@ suite('Sessions - ChatGroupsView', () => {
 	}
 
 	test('keeps the source peer visible when a fork was activated before being split', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const source = createChat('source');
 		const fork = createChat('fork');
 		const session = new TestActiveSession([main, source, fork]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		await sessionsService.openChat(session, fork.resource);
 
 		await view.openChatInNewGroup(fork.resource, source.resource);
 
-		assert.deepStrictEqual(view['_groups'].map(group => ({
-			chats: group.resourceIds.get(),
-			active: group.activeResourceId.get(),
+		assert.deepStrictEqual(renderedGroups().map(group => ({
+			chats: group.chats,
+			active: group.active,
 		})), [
 			{ chats: [main.resource.toString(), source.resource.toString()], active: source.resource.toString() },
 			{ chats: [fork.resource.toString()], active: fork.resource.toString() },
@@ -2162,12 +2212,12 @@ suite('Sessions - ChatGroupsView', () => {
 
 	for (const closeSource of [false, true]) {
 		test(`handles ${closeSource ? 'closing' : 'leaving'} the source group while opening a fork`, async () => {
-			const { sessionsService, view } = createHarness(disposables);
+			const { sessionsService, view, show, renderedGroups } = createHarness(disposables);
 			const main = createChat('main');
 			const source = createChat('source');
 			const fork = createChat('fork');
 			const session = new TestActiveSession([main, source, fork], [main, source]);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			await view.openChatInNewGroup(source.resource);
 			const gate = new DeferredPromise<void>();
 			sessionsService.openChatGate = gate.p;
@@ -2182,7 +2232,7 @@ suite('Sessions - ChatGroupsView', () => {
 			await opening;
 
 			assert.deepStrictEqual({
-				groups: view['_groups'].map(group => group.activeResourceId.get()),
+				groups: renderedGroups().map(group => group.active),
 				active: session.activeChat.get().resource.toString(),
 				focused: view.getFocusedChat()?.resource.toString(),
 			}, {
@@ -2194,28 +2244,28 @@ suite('Sessions - ChatGroupsView', () => {
 	}
 
 	test('does not create a group when opening a hidden fork fails', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show, renderedGroups } = createHarness(disposables);
 		const source = createChat('source');
 		const fork = createChat('fork');
 		const session = new TestActiveSession([source, fork], [source]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		sessionsService.openChatError = new Error('open failed');
 
 		await assert.rejects(view.openChatInNewGroup(fork.resource, source.resource), /open failed/);
-		assert.deepStrictEqual(view['_groups'].map(group => ({
-			chats: group.resourceIds.get(),
-			active: group.activeResourceId.get(),
+		assert.deepStrictEqual(renderedGroups().map(group => ({
+			chats: group.chats,
+			active: group.active,
 		})), [{ chats: [source.resource.toString()], active: source.resource.toString() }]);
 	});
 
 	test('falls back to the active group when the source tab closes but its group remains', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const source = createChat('source');
 		const neighbor = createChat('neighbor');
 		const fork = createChat('fork');
 		const session = new TestActiveSession([main, source, neighbor, fork], [main, source, neighbor]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		await view.openChatInNewGroup(neighbor.resource);
 		const gate = new DeferredPromise<void>();
 		sessionsService.openChatGate = gate.p;
@@ -2224,9 +2274,9 @@ suite('Sessions - ChatGroupsView', () => {
 		gate.complete();
 		await opening;
 
-		assert.deepStrictEqual(view['_groups'].map(group => ({
-			chats: group.resourceIds.get(),
-			active: group.activeResourceId.get(),
+		assert.deepStrictEqual(renderedGroups().map(group => ({
+			chats: group.chats,
+			active: group.active,
 		})), [
 			{ chats: [main.resource.toString()], active: main.resource.toString() },
 			{ chats: [neighbor.resource.toString()], active: neighbor.resource.toString() },
@@ -2235,13 +2285,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('dropping a hidden subagent on an edge opens it in a new group', async () => {
-		const { view } = createHarness(disposables);
+		const { view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const subagent = createChat('subagent', SessionStatus.Completed, main.resource);
 		const session = new TestActiveSession([main, subagent], [main]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 
-		await view['_onChatDrop'](view['_groups'][0].id, 'right', { sessionId: session.sessionId, resource: subagent.resource.toString() });
+		await dropChat(view, session, subagent, 'right');
 
 		const groups = Array.from(view.element.querySelectorAll('.chat-group-view'));
 		assert.deepStrictEqual({
@@ -2256,12 +2306,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('opening a subagent through the sessions service uses the group adjacent to its parent', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const subagent = createChat('subagent', SessionStatus.Completed, main.resource);
 		const session = new TestActiveSession([main, secondary, subagent], [main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 
 		await sessionsService.openChat(session, subagent.resource);
@@ -2280,12 +2330,12 @@ suite('Sessions - ChatGroupsView', () => {
 
 	for (const originKind of [ChatOriginKind.SideChat, ChatOriginKind.Tool]) {
 		test(`restores the owning chat after closing a same-group ${originKind}`, async () => {
-			const { sessionsService, view } = createHarness(disposables);
+			const { sessionsService, view, show } = createHarness(disposables);
 			const main = createChat('main');
 			const child = createChat('child', SessionStatus.Completed, main.resource, originKind);
 			const separate = createChat('separate');
 			const session = new TestActiveSession([main, child, separate]);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			view.splitChatToSide(separate.resource);
 			await sessionsService.openChat(session, child.resource);
 
@@ -2297,7 +2347,7 @@ suite('Sessions - ChatGroupsView', () => {
 
 			assert.deepStrictEqual({
 				sessionActiveChat: session.activeChat.get().resource.toString(),
-				groupActiveChat: view['_activeGroup']?.activeResourceId.get(),
+				groupActiveChat: view.getActiveChat()?.resource.toString(),
 			}, {
 				sessionActiveChat: main.resource.toString(),
 				groupActiveChat: main.resource.toString(),
@@ -2305,12 +2355,12 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test(`does not restore the owning chat after closing a separately grouped ${originKind}`, async () => {
-			const { sessionsService, view } = createHarness(disposables);
+			const { sessionsService, view, show } = createHarness(disposables);
 			const main = createChat('main');
 			const child = createChat('child', SessionStatus.Completed, main.resource, originKind);
 			const separate = createChat('separate');
 			const session = new TestActiveSession([main, child, separate]);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			view.splitChatToSide(separate.resource);
 			await sessionsService.openChat(session, child.resource);
 			await view.openChatInNewGroup(child.resource);
@@ -2323,7 +2373,7 @@ suite('Sessions - ChatGroupsView', () => {
 
 			assert.deepStrictEqual({
 				sessionActiveChat: session.activeChat.get().resource.toString(),
-				groupActiveChat: view['_activeGroup']?.activeResourceId.get(),
+				groupActiveChat: view.getActiveChat()?.resource.toString(),
 			}, {
 				sessionActiveChat: separate.resource.toString(),
 				groupActiveChat: separate.resource.toString(),
@@ -2331,18 +2381,18 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test(`opens the main chat when it is selected while a same-group ${originKind} is active`, async () => {
-			const { sessionsService, view } = createHarness(disposables);
+			const { sessionsService, show, renderedGroups } = createHarness(disposables);
 			const main = createChat('main');
 			const child = createChat('child', SessionStatus.Completed, main.resource, originKind);
 			const session = new TestActiveSession([main, child]);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			await sessionsService.openChat(session, child.resource);
 
 			await sessionsService.openChat(session, main.resource);
 
 			assert.deepStrictEqual({
 				sessionActiveChat: session.activeChat.get().resource.toString(),
-				groupActiveChat: view['_groups'][0].activeResourceId.get(),
+				groupActiveChat: renderedGroups()[0].active,
 			}, {
 				sessionActiveChat: main.resource.toString(),
 				groupActiveChat: main.resource.toString(),
@@ -2350,12 +2400,12 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test(`Close Others keeps the chat of the tab selected instead of restoring the owning chat of the closed active ${originKind}`, async () => {
-			const { instantiationService, sessionsService, view } = createHarness(disposables);
+			const { instantiationService, sessionsService, view, show } = createHarness(disposables);
 			const main = createChat('main');
 			const child = createChat('child', SessionStatus.Completed, main.resource, originKind);
 			const kept = createChat('kept');
 			const session = new TestActiveSession([main, child, kept]);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			await sessionsService.openChat(session, child.resource);
 			const host = instantiationService.get(ISessionHost);
 			instantiationService.stub(ISessionHostService, upcastPartial<ISessionHostService>({ getHost: id => id === host.id ? host : undefined }));
@@ -2366,7 +2416,7 @@ suite('Sessions - ChatGroupsView', () => {
 			assert.deepStrictEqual({
 				closedChats: sessionsService.closedChats,
 				sessionActiveChat: session.activeChat.get().resource.toString(),
-				groupActiveChat: view['_activeGroup']?.activeResourceId.get(),
+				groupActiveChat: view.getActiveChat()?.resource.toString(),
 			}, {
 				closedChats: [main.resource.toString(), child.resource.toString()],
 				sessionActiveChat: kept.resource.toString(),
@@ -2376,12 +2426,12 @@ suite('Sessions - ChatGroupsView', () => {
 	}
 
 	test('reopening a manually moved subagent preserves its group', async () => {
-		const { sessionsService, view } = createHarness(disposables);
+		const { sessionsService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const subagent = createChat('subagent', SessionStatus.Completed, main.resource);
 		const session = new TestActiveSession([main, secondary, subagent], [main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 		await sessionsService.openChat(session, subagent.resource);
 		view.moveActiveChatToAdjacentGroup('previous');
@@ -2397,13 +2447,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('left split updates logical and accessible group order', async () => {
-		const { view, chatViewFactory } = createHarness(disposables);
+		const { view, chatViewFactory, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 
-		await view['_onChatDrop'](view['_groups'][0].id, 'left', { sessionId: session.sessionId, resource: secondary.resource.toString() });
+		await dropChat(view, session, secondary, 'left');
 
 		const groups = Array.from(view.element.querySelectorAll<HTMLElement>('.chat-group-view'));
 		const labelByChat = Object.fromEntries(groups.map(group => [
@@ -2421,11 +2471,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('removing the focused group transfers focus to the remaining group', () => {
-		const { view } = createHarness(disposables);
+		const { view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 		view.focusAdjacentGroup('next');
 
@@ -2444,11 +2494,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('removing an empty split group does not create a transient new chat view', () => {
-		const { chatViewFactory, view } = createHarness(disposables);
+		const { chatViewFactory, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 		const viewCountBeforeClose = chatViewFactory.views.length;
 
@@ -2464,12 +2514,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('atomically replacing the active split chat preserves its group', () => {
-		const { view } = createHarness(disposables);
+		const { view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const tertiary = createChat('tertiary');
 		const session = new TestActiveSession([main, secondary, tertiary], [main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		view.splitChatToSide(secondary.resource);
 
 		transaction(tx => {
@@ -2490,11 +2540,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('keeps session actions available in every tab row replacing the shared header', () => {
-		const { instantiationService, view } = createHarness(disposables);
+		const { instantiationService, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
 		const session = new TestActiveSession([main, secondary]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 
 		const singleGroupActions = view.element.querySelector<HTMLElement>('.session-chat-tabs-actions');
 		const singleGroupHidden = singleGroupActions?.classList.contains('hidden');
@@ -2526,14 +2576,14 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('a child sharing its parent tab strip stays title-only when another child has a split pane', async () => {
-		const { view } = createHarness(disposables);
+		const { view, show, renderedGroups } = createHarness(disposables);
 		const main = createChat('main');
 		const sharedChild = createChat('shared-child', SessionStatus.Completed, main.resource, ChatOriginKind.SideChat);
 		const splitChild = createChat('split-child', SessionStatus.Completed, main.resource, ChatOriginKind.SideChat);
 		const session = new TestActiveSession([main, sharedChild, splitChild]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		await view.openChatInNewGroup(splitChild.resource, main.resource);
-		const descriptions = view['_groups'].map(group => [...group.view.element.querySelectorAll('.chat-composite-bar-tab')].map(tab => ({
+		const descriptions = renderedGroups().map(group => [...group.element.querySelectorAll('.chat-composite-bar-tab')].map(tab => ({
 			title: tab.querySelector('.label-name')?.textContent,
 			parent: tab.querySelector('.label-description')?.textContent ?? '',
 			dot: tab.classList.contains('has-description'),
@@ -2547,20 +2597,20 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('hides session actions when tabs do not replace the header', () => {
-		const { view } = createHarness(disposables, false);
+		const { view, show } = createHarness(disposables, false);
 		const main = createChat('main');
 		const secondary = createChat('secondary');
-		view.setSession(paneContent(view, new TestActiveSession([main, secondary])), options);
+		show(new TestActiveSession([main, secondary]));
 
 		assert.strictEqual(view.element.querySelector<HTMLElement>('.session-chat-tabs-actions')?.classList.contains('hidden'), true);
 	});
 
 	test('uses the input restriction explanation without duplicating the generic read-only banner', () => {
-		const { chatViewFactory, view } = createHarness(disposables);
+		const { chatViewFactory, view, show } = createHarness(disposables);
 		const chat = createChat('main');
 		chat.interactivity.set(ChatInteractivity.ReadOnly, undefined);
 		const session = new TestActiveSession([chat]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const current = chatViewFactory.views[chatViewFactory.views.length - 1];
 		const readOnly = readBanner(view).visible;
 		current.isInputBlocked.set(true, undefined);
@@ -2572,23 +2622,23 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('shows an actionless policy history explanation on first read-only open', () => {
-		const { chatViewFactory, view } = createHarness(disposables);
+		const { chatViewFactory, view, show } = createHarness(disposables);
 		const chat = createChat('main');
 		chat.interactivity.set(ChatInteractivity.ReadOnly, undefined);
-		view.setSession(paneContent(view, new TestActiveSession([chat])), options);
+		show(new TestActiveSession([chat]));
 		const current = chatViewFactory.views.at(-1)!;
 		current.historyStatus.set({ kind: 'history', message: 'Your organization has disabled this agent.' }, undefined);
 		assert.deepStrictEqual(readBanner(view), { visible: true, message: 'Your organization has disabled this agent.', action: undefined });
 	});
 
 	test('shows Refresh only for failed history and prioritizes connection feedback after input', async () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		const chat = createChat('main');
 		chat.interactivity.set(ChatInteractivity.DraftOnly, undefined);
 		const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning });
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const current = chatViewFactory.views.at(-1)!;
 		current.hasVisibleTranscriptContent.set(true, undefined);
 		const quiet = readBanner(view).visible;
@@ -2625,12 +2675,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('cached history status preserves archive restrictions and disappears when a draft becomes live', () => {
-		const { chatViewFactory, view } = createHarness(disposables);
+		const { chatViewFactory, view, show } = createHarness(disposables);
 		const chat = createChat('main');
 		chat.interactivity.set(ChatInteractivity.ReadOnly, undefined);
 		const session = new TestActiveSession([chat]);
 		session.isArchived.set(true, undefined);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const current = chatViewFactory.views.at(-1)!;
 		const archived = readBanner(view);
 		current.historyStatus.set({
@@ -2658,13 +2708,13 @@ suite('Sessions - ChatGroupsView', () => {
 
 	for (const interactivity of [ChatInteractivity.DraftOnly, ChatInteractivity.Full]) {
 		test(`a failed live snapshot reveals recovery on input and keeps progress visible through retries (${interactivity})`, async () => {
-			const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+			const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 			const provider = new TestAgentHostProvider();
 			sessionsProvidersService.provider = provider;
 			const chat = createChat('main');
 			chat.interactivity.set(interactivity, undefined);
 			const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'connected' });
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			const current = chatViewFactory.views.at(-1)!;
 			current.hasVisibleTranscriptContent.set(true, undefined);
 			current.isInputBlocked.set(true, undefined);
@@ -2725,12 +2775,12 @@ suite('Sessions - ChatGroupsView', () => {
 	}
 
 	test('remembers composition on a connected blocked chat before its live load status arrives', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		const chat = createChat('main');
 		const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'connected' });
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const current = chatViewFactory.views.at(-1)!;
 		current.hasVisibleTranscriptContent.set(true, undefined);
 		current.isInputBlocked.set(true, undefined);
@@ -2749,13 +2799,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('connection feedback hands off to conversation recovery after connecting', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		const chat = createChat('main');
 		chat.interactivity.set(ChatInteractivity.DraftOnly, undefined);
 		const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'connecting' });
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const current = chatViewFactory.views.at(-1)!;
 		current.hasVisibleTranscriptContent.set(true, undefined);
 		current.isInputBlocked.set(true, undefined);
@@ -2777,11 +2827,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('does not show a transient read-only banner while a peer transcript loads', () => {
-		const { chatViewFactory, view } = createHarness(disposables);
+		const { chatViewFactory, view, show } = createHarness(disposables);
 		const main = createChat('main');
 		const peer = createChat('peer');
 		const session = new TestActiveSession([main, peer]);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const current = chatViewFactory.views[chatViewFactory.views.length - 1];
 		current.isLoadingTranscript.set(true, undefined);
 		peer.interactivity.set(ChatInteractivity.ReadOnly, undefined);
@@ -2804,11 +2854,11 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('hides the remote host banner when connected or when no remote host backs the session', () => {
-		const { view } = createHarness(disposables);
-		view.setSession(paneContent(view, new TestActiveSession([createChat('main')])), options);
+		const { view, show } = createHarness(disposables);
+		show(new TestActiveSession([createChat('main')]));
 		const withoutRemoteHost = readBanner(view);
 
-		view.setSession(paneContent(view, new TestActiveSession([createChat('connected')], undefined, true, 'agenthost-test', { kind: 'connected' })), options);
+		show(new TestActiveSession([createChat('connected')], undefined, true, 'agenthost-test', { kind: 'connected' }));
 
 		assert.deepStrictEqual({ withoutRemoteHost, connected: readBanner(view) }, {
 			withoutRemoteHost: { visible: false, message: 'This chat is read-only', action: undefined },
@@ -2817,13 +2867,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('presents host-not-running and unknown remote host disconnections distinctly', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning });
 		const remoteConnectionStatus = session.remoteConnectionStatus;
 		assert.ok(remoteConnectionStatus);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		chatViewFactory.views[chatViewFactory.views.length - 1].hasVisibleTranscriptContent.set(true, undefined);
 		const hostNotRunning = readBanner(view);
 
@@ -2842,7 +2892,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('uses a centered recovery state for an unloaded remote session and a banner for a chat transcript', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		// Cached metadata produces an existing chat tab, but no chat model or
@@ -2850,7 +2900,7 @@ suite('Sessions - ChatGroupsView', () => {
 		const unloaded = new TestActiveSession([createChat('cached')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning });
 		const status = unloaded.remoteConnectionStatus;
 		assert.ok(status);
-		view.setSession(paneContent(view, unloaded), options);
+		show(unloaded);
 		const hostNotRunning = {
 			state: readRemoteHostUnavailableState(view),
 			banner: readBanner(view).visible,
@@ -2866,7 +2916,7 @@ suite('Sessions - ChatGroupsView', () => {
 		const existing = new TestActiveSession([createChat('existing')], undefined, true, provider.id, { kind: 'connected' });
 		const existingStatus = existing.remoteConnectionStatus;
 		assert.ok(existingStatus);
-		view.setSession(paneContent(view, existing), options);
+		show(existing);
 		// Model a transcript already rendered before the transport drops. The
 		// second session creates its own view, so target the current one rather
 		// than the view left over from the unloaded session above.
@@ -2924,7 +2974,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('offers a plain connect before the first attempt and a retry once one has failed', async () => {
-		const { sessionsProvidersService, view } = createHarness(disposables);
+		const { sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		const connect = new DeferredPromise<void>();
 		provider.connectGate = connect.p;
@@ -2934,7 +2984,7 @@ suite('Sessions - ChatGroupsView', () => {
 		const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.Unknown });
 		const status = session.remoteConnectionStatus;
 		assert.ok(status);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const beforeAnyAttempt = readRemoteHostUnavailableState(view).action;
 
 		view.element.querySelector<HTMLElement>('.remote-host-unavailable-empty-state-action .monaco-button')?.click();
@@ -2964,7 +3014,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('shows the connecting state for a connection the view did not start itself', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		// Nothing in this view asked for the connect, so there is no attempt to hang progress on.
@@ -2972,12 +3022,12 @@ suite('Sessions - ChatGroupsView', () => {
 		const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'connecting' });
 		const status = session.remoteConnectionStatus;
 		assert.ok(status);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const emptyTranscript = readRemoteHostUnavailableState(view);
 		const detailHidden = view.element.querySelector<HTMLElement>('.remote-host-unavailable-empty-state-detail')?.hidden;
 
 		const withTranscript = new TestActiveSession([createChat('existing')], undefined, true, provider.id, { kind: 'connecting' });
-		view.setSession(paneContent(view, withTranscript), options);
+		show(withTranscript);
 		chatViewFactory.views[chatViewFactory.views.length - 1].hasVisibleTranscriptContent.set(true, undefined);
 
 		assert.deepStrictEqual({
@@ -2994,7 +3044,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('offers the provider connection log while connecting and preserves its keyboard focus', () => {
-		const { sessionsProvidersService, view } = createHarness(disposables);
+		const { sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		let showLogCalls = 0;
 		provider.showConnectionLog = async () => { showLogCalls++; };
@@ -3002,7 +3052,7 @@ suite('Sessions - ChatGroupsView', () => {
 		const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'connecting' });
 		const status = session.remoteConnectionStatus;
 		assert.ok(status);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const detail = view.element.querySelector<HTMLElement>('.remote-host-unavailable-empty-state-detail');
 		const link = detail?.querySelector<HTMLAnchorElement>('a');
 		assert.ok(detail && link);
@@ -3030,7 +3080,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('explains a read-only chat by its connection state rather than the generic notice', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		// A host that cannot queue work offline reports its sessions read-only *because* it is
@@ -3038,7 +3088,7 @@ suite('Sessions - ChatGroupsView', () => {
 		const chat = createChat('main');
 		chat.interactivity.set(ChatInteractivity.ReadOnly, undefined);
 		const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.Unknown });
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		chatViewFactory.views[chatViewFactory.views.length - 1].hasVisibleTranscriptContent.set(true, undefined);
 		const disconnected = readBanner(view);
 
@@ -3052,14 +3102,14 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('prefers the banner over the centered state while the transcript is still loading', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		// A session whose history is still in flight reports no transcript yet, which is not the
 		// same as having none. Committing to the full-pane state here would flash it and then
 		// collapse to the banner the moment the history lands.
 		const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.Unknown });
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const currentView = () => chatViewFactory.views[chatViewFactory.views.length - 1];
 		currentView().isLoadingTranscript.set(true, undefined);
 		const whileLoading = { state: readRemoteHostUnavailableState(view).visible, banner: readBanner(view) };
@@ -3082,7 +3132,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('draft-only chats connect once on input if no background connection was started', async () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		const gate = new DeferredPromise<void>();
 		provider.connectGate = gate.p;
@@ -3090,7 +3140,7 @@ suite('Sessions - ChatGroupsView', () => {
 		const chat = createChat('main');
 		chat.interactivity.set(ChatInteractivity.DraftOnly, undefined);
 		const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.Unknown });
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const currentView = chatViewFactory.views[chatViewFactory.views.length - 1];
 		const opened = {
 			connects: provider.connectCalls,
@@ -3119,7 +3169,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('failed draft resume keeps the banner and requires Retry rather than another keystroke', async () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		const gate = new DeferredPromise<void>();
 		provider.connectGate = gate.p;
@@ -3127,7 +3177,7 @@ suite('Sessions - ChatGroupsView', () => {
 		const chat = createChat('main');
 		chat.interactivity.set(ChatInteractivity.DraftOnly, undefined);
 		const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.Unknown });
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const currentView = chatViewFactory.views[chatViewFactory.views.length - 1];
 		currentView.onInput?.();
 		const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
@@ -3156,13 +3206,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('draft-only chats reveal background connection progress only on input without starting another connection', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		const chat = createChat('main');
 		chat.interactivity.set(ChatInteractivity.DraftOnly, undefined);
 		const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'connecting' });
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const currentView = chatViewFactory.views[chatViewFactory.views.length - 1];
 		const beforeInput = { banner: readBanner(view).visible, recovery: readRemoteHostUnavailableState(view).visible };
 		currentView.onInput?.();
@@ -3180,13 +3230,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('draft-only chats stay quiet when background waking and preparation finish before input', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		const chat = createChat('main');
 		chat.interactivity.set(ChatInteractivity.DraftOnly, undefined);
 		const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'connecting' });
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const connecting = readBanner(view).visible;
 		session.remoteConnectionStatus?.set({ kind: 'connected' }, undefined);
 		const preparing = readBanner(view).visible;
@@ -3199,13 +3249,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('draft-only chats reveal a background wake failure on input without retrying on every keystroke', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		const chat = createChat('main');
 		chat.interactivity.set(ChatInteractivity.DraftOnly, undefined);
 		const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'connecting' });
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const connecting = readBanner(view).visible;
 		session.remoteConnectionStatus?.set({ kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.Unknown }, undefined);
 		const failed = readBanner(view).visible;
@@ -3225,13 +3275,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('draft-only chats retain their composer and banner while the connected host finishes preparing', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		const chat = createChat('main', SessionStatus.Untitled);
 		chat.interactivity.set(ChatInteractivity.DraftOnly, undefined);
 		const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.Unknown });
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const originalView = chatViewFactory.views[chatViewFactory.views.length - 1];
 		session.remoteConnectionStatus?.set({ kind: 'connected' }, undefined);
 		originalView.onInput?.();
@@ -3254,7 +3304,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('uses provider connection labels for recovery states and banners', () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		provider.connectionLabels = {
 			unavailableTitle: 'Environment Offline',
@@ -3270,7 +3320,7 @@ suite('Sessions - ChatGroupsView', () => {
 		const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.Unknown });
 		const status = session.remoteConnectionStatus;
 		assert.ok(status);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const offlineState = readRemoteHostUnavailableState(view);
 
 		status.set({ kind: 'connecting' }, undefined);
@@ -3316,14 +3366,14 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('automatically starts the host again when it drops after an earlier automatic start', async () => {
-		const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+		const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		provider.autoConnect.setEnabled(true);
 		sessionsProvidersService.provider = provider;
 		const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning });
 		const status = session.remoteConnectionStatus;
 		assert.ok(status);
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		await Promise.resolve();
 		await Promise.resolve();
 
@@ -3350,13 +3400,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('automatically starts a stopped host without exposing the recovery action', () => {
-		const { sessionsProvidersService, view } = createHarness(disposables);
+		const { sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		const connect = new DeferredPromise<void>();
 		provider.connectGate = connect.p;
 		provider.autoConnect.setEnabled(true);
 		sessionsProvidersService.provider = provider;
-		view.setSession(paneContent(view, new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning })), options);
+		show(new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning }));
 
 		assert.deepStrictEqual({
 			connectCalls: provider.connectCalls,
@@ -3378,10 +3428,10 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('shows the recovery action without starting a stopped host when auto-connect is disabled', () => {
-		const { sessionsProvidersService, view } = createHarness(disposables);
+		const { sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
-		view.setSession(paneContent(view, new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning })), options);
+		show(new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning }));
 
 		assert.deepStrictEqual({
 			connectCalls: provider.connectCalls,
@@ -3403,12 +3453,12 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('toggles auto-connect exactly once when its checkbox is clicked', () => {
-		const { sessionsProvidersService, view } = createHarness(disposables);
+		const { sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		const connect = new DeferredPromise<void>();
 		provider.connectGate = connect.p;
 		sessionsProvidersService.provider = provider;
-		view.setSession(paneContent(view, new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning })), options);
+		show(new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning }));
 
 		const checkbox = view.element.querySelector<HTMLElement>('.remote-host-unavailable-empty-state-auto-connect .monaco-checkbox');
 		assert.ok(checkbox);
@@ -3436,14 +3486,14 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('does not retrigger an automatic start when the connect resolves without reaching the host', async () => {
-		const { sessionsProvidersService, view } = createHarness(disposables);
+		const { sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		provider.autoConnect.setEnabled(true);
 		sessionsProvidersService.provider = provider;
 		// The provider resolves without the host coming up, so the status stays
 		// stopped. The automatic start is latched per session rather than on the
 		// attempt, which a resolved attempt clears — otherwise this would spin.
-		view.setSession(paneContent(view, new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning })), options);
+		show(new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning }));
 		await Promise.resolve();
 		await Promise.resolve();
 
@@ -3467,13 +3517,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('offers the recovery action after an automatic connection attempt fails', async () => {
-		const { sessionsProvidersService, view } = createHarness(disposables);
+		const { sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		const connect = new DeferredPromise<void>();
 		provider.connectGate = connect.p;
 		provider.autoConnect.setEnabled(true);
 		sessionsProvidersService.provider = provider;
-		view.setSession(paneContent(view, new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning })), options);
+		show(new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning }));
 
 		const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
 		setUnexpectedErrorHandler(() => { });
@@ -3505,13 +3555,13 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('shows only its host connection progress and disposes listeners with its session and view', async () => {
-		const { sessionsProvidersService, view } = createHarness(disposables);
+		const { sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		const firstConnect = new DeferredPromise<void>();
 		provider.connectGate = firstConnect.p;
 		sessionsProvidersService.provider = provider;
 		const firstSession = new TestActiveSession([createChat('first')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning });
-		view.setSession(paneContent(view, firstSession), options);
+		show(firstSession);
 
 		view.element.querySelector<HTMLElement>('.remote-host-unavailable-empty-state-action .monaco-button')?.click();
 		provider.reportConnectProgress('wsl:Debian', 'Downloading server (24%)');
@@ -3528,7 +3578,7 @@ suite('Sessions - ChatGroupsView', () => {
 		provider.connectGate = secondConnect.p;
 		view.element.querySelector<HTMLElement>('.remote-host-unavailable-empty-state-action .monaco-button')?.click();
 		const secondSession = new TestActiveSession([createChat('second')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning });
-		view.setSession(paneContent(view, secondSession), options);
+		show(secondSession);
 		const listenerAfterSessionChange = provider.hasProgressListener;
 		view.element.querySelector<HTMLElement>('.remote-host-unavailable-empty-state-action .monaco-button')?.click();
 		const listenerBeforeDispose = provider.hasProgressListener;
@@ -3591,7 +3641,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('shows the archived banner for an archived nested chat and restores only that chat', () => {
-		const { instantiationService, sessionsProvidersService, view } = createHarness(disposables);
+		const { instantiationService, sessionsProvidersService, view, show } = createHarness(disposables);
 		const commands: { readonly id: string; readonly args: unknown[] }[] = [];
 		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() {
 			override async executeCommand<R>(id: string, ...args: unknown[]): Promise<R | undefined> {
@@ -3606,7 +3656,7 @@ suite('Sessions - ChatGroupsView', () => {
 		peer.interactivity.set(ChatInteractivity.ReadOnly, undefined);
 		const session = new TestActiveSession([main, peer], [peer]);
 
-		view.setSession(paneContent(view, session), options);
+		show(session);
 		const banner = readBanner(view);
 		view.element.querySelector<HTMLElement>('.chat-readonly-banner-action .monaco-link')?.click();
 
@@ -3617,7 +3667,7 @@ suite('Sessions - ChatGroupsView', () => {
 	});
 
 	test('preserves the archived-session banner when its remote host is unavailable', () => {
-		const { sessionsProvidersService, view } = createHarness(disposables);
+		const { sessionsProvidersService, view, show } = createHarness(disposables);
 		const provider = new TestAgentHostProvider();
 		sessionsProvidersService.provider = provider;
 		const chat = createChat('main');
@@ -3625,7 +3675,7 @@ suite('Sessions - ChatGroupsView', () => {
 		const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning });
 		session.isArchived.set(true, undefined);
 
-		view.setSession(paneContent(view, session), options);
+		show(session);
 
 		assert.deepStrictEqual(readBanner(view), {
 			visible: true,
@@ -3636,13 +3686,13 @@ suite('Sessions - ChatGroupsView', () => {
 
 	test('does not show a reconnecting banner when the connection settles before its delay', async () => {
 		await runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { sessionsProvidersService, view } = createHarness(disposables);
+			const { sessionsProvidersService, view, show } = createHarness(disposables);
 			const provider = new TestAgentHostProvider();
 			sessionsProvidersService.provider = provider;
 			const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'connected' });
 			const remoteConnectionStatus = session.remoteConnectionStatus;
 			assert.ok(remoteConnectionStatus);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 
 			remoteConnectionStatus.set({ kind: 'reconnecting' }, undefined);
 			remoteConnectionStatus.set({ kind: 'connected' }, undefined);
@@ -3656,13 +3706,13 @@ suite('Sessions - ChatGroupsView', () => {
 
 	test('draft-only chats preserve the reconnecting banner delay after input', async () => {
 		await runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+			const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 			const provider = new TestAgentHostProvider();
 			sessionsProvidersService.provider = provider;
 			const chat = createChat('main');
 			chat.interactivity.set(ChatInteractivity.DraftOnly, undefined);
 			const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'reconnecting' });
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			chatViewFactory.views[chatViewFactory.views.length - 1].onInput?.();
 			const initiallyVisible = readBanner(view).visible;
 			await timeout(4_999);
@@ -3679,12 +3729,12 @@ suite('Sessions - ChatGroupsView', () => {
 
 	test('shows the reconnecting banner after its delay despite unrelated observable updates', async () => {
 		await runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { sessionsProvidersService, view } = createHarness(disposables);
+			const { sessionsProvidersService, view, show } = createHarness(disposables);
 			const provider = new TestAgentHostProvider();
 			sessionsProvidersService.provider = provider;
 			const chat = createChat('main');
 			const session = new TestActiveSession([chat], undefined, true, provider.id, { kind: 'reconnecting' });
-			view.setSession(paneContent(view, session), options);
+			show(session);
 
 			await timeout(3_000);
 			chat.status.set(SessionStatus.Error, undefined);
@@ -3700,11 +3750,11 @@ suite('Sessions - ChatGroupsView', () => {
 
 	test('shows a reconnect countdown and retries immediately on demand', async () => {
 		await runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+			const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 			const provider = new TestAgentHostProvider();
 			sessionsProvidersService.provider = provider;
 			const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'reconnecting', nextAttemptAt: Date.now() + 12_000 });
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			chatViewFactory.views[chatViewFactory.views.length - 1].hasVisibleTranscriptContent.set(true, undefined);
 
 			await timeout(5_500);
@@ -3720,11 +3770,11 @@ suite('Sessions - ChatGroupsView', () => {
 
 	test('updates the reconnect countdown every second', async () => {
 		await runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+			const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 			const provider = new TestAgentHostProvider();
 			sessionsProvidersService.provider = provider;
 			const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'reconnecting', nextAttemptAt: Date.now() + 13_000 });
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			chatViewFactory.views[chatViewFactory.views.length - 1].hasVisibleTranscriptContent.set(true, undefined);
 
 			await timeout(5_500);
@@ -3740,13 +3790,13 @@ suite('Sessions - ChatGroupsView', () => {
 
 	test('stays quiet while a flapping transport keeps healing itself', async () => {
 		await runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+			const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 			const provider = new TestAgentHostProvider();
 			sessionsProvidersService.provider = provider;
 			const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'connected' });
 			const remoteConnectionStatus = session.remoteConnectionStatus;
 			assert.ok(remoteConnectionStatus);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			chatViewFactory.views[chatViewFactory.views.length - 1].hasVisibleTranscriptContent.set(true, undefined);
 
 			// Every outage heals well inside the delay, so none is worth a banner.
@@ -3766,11 +3816,11 @@ suite('Sessions - ChatGroupsView', () => {
 
 	test('shows a plain reconnecting banner while a reconnect attempt is in flight', async () => {
 		await runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { chatViewFactory, sessionsProvidersService, view } = createHarness(disposables);
+			const { chatViewFactory, sessionsProvidersService, view, show } = createHarness(disposables);
 			const provider = new TestAgentHostProvider();
 			sessionsProvidersService.provider = provider;
 			const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'reconnecting' });
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			chatViewFactory.views[chatViewFactory.views.length - 1].hasVisibleTranscriptContent.set(true, undefined);
 
 			await timeout(6_000);
@@ -3785,14 +3835,14 @@ suite('Sessions - ChatGroupsView', () => {
 
 	test('shows the reconnecting banner after a failed connect attempt', async () => {
 		await runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { sessionsProvidersService, view } = createHarness(disposables);
+			const { sessionsProvidersService, view, show } = createHarness(disposables);
 			const provider = new TestAgentHostProvider();
 			const failedConnect = new DeferredPromise<void>();
 			provider.connectGate = failedConnect.p;
 			sessionsProvidersService.provider = provider;
 			const session = new TestActiveSession([createChat('main')], undefined, true, provider.id, { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning });
 			const remoteConnectionStatus = session.remoteConnectionStatus!;
-			view.setSession(paneContent(view, session), options);
+			show(session);
 
 			const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
 			setUnexpectedErrorHandler(() => { });
@@ -3823,12 +3873,12 @@ suite('Sessions - ChatGroupsView', () => {
 		}
 
 		test('reuses the chat view when switching between single-group sessions', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
+			const { chatViewFactory, show } = createHarness(disposables);
 			const first = new TestActiveSession([createChat('a')]);
 			const second = new OtherTestActiveSession([createChat('b')]);
 
-			view.setSession(paneContent(view, first), options);
-			view.setSession(paneContent(view, second), options);
+			show(first);
+			show(second);
 
 			assert.deepStrictEqual({
 				created: chatViewFactory.views.map(v => v.kind),
@@ -3848,10 +3898,10 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test('keeps a reused chat view attached to the document while it binds the next chat', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
-			view.setSession(paneContent(view, new TestActiveSession([createChat('a')])), options);
+			const { chatViewFactory, show } = createHarness(disposables);
+			show(new TestActiveSession([createChat('a')]));
 			const chatView = chatViewFactory.views[1];
-			view.setSession(paneContent(view, new OtherTestActiveSession([createChat('b')])), options);
+			show(new OtherTestActiveSession([createChat('b')]));
 
 			assert.deepStrictEqual({
 				reused: chatViewFactory.views.length === 2 && !chatView.isDisposed,
@@ -3865,14 +3915,14 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test('does not leak per-session group state across a reused view', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
+			const { view, chatViewFactory, show } = createHarness(disposables);
 			const first = new TestActiveSession([createChat('a'), createChat('a2')]);
 			const second = new OtherTestActiveSession([createChat('b')]);
-			view.setSession(paneContent(view, first), options);
+			show(first);
 			const chatView = chatViewFactory.views[1];
 			chatView.onInput = () => { };
 
-			view.setSession(paneContent(view, second), options);
+			show(second);
 
 			assert.deepStrictEqual({
 				onInput: chatView.onInput,
@@ -3884,11 +3934,11 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test('stops tracking the previous session after a switch', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
+			const { chatViewFactory, show } = createHarness(disposables);
 			const first = new TestActiveSession([createChat('a')]);
 			const second = new OtherTestActiveSession([createChat('b')]);
-			view.setSession(paneContent(view, first), options);
-			view.setSession(paneContent(view, second), options);
+			show(first);
+			show(second);
 			const chatView = chatViewFactory.views[1];
 			const bindCount = chatView.boundChats.length;
 
@@ -3899,13 +3949,13 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test('keeps the composer, and so its typed draft and attachments, when its unsent chat is replaced by one of another harness', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
+			const { chatViewFactory, show } = createHarness(disposables);
 			const main = createChat('main');
 			const draft = createChat('draft', SessionStatus.Untitled);
 			const replacement = createChat('replacement', SessionStatus.Untitled);
 			const session = new TestActiveSession([main, draft], [main, draft]);
 			session.activeChat.set(draft, undefined);
-			view.setSession(paneContent(view, session), options);
+			show(session);
 			const composer = chatViewFactory.views.at(-1);
 
 			// The harness picker opens the replacement draft, then deletes the one it replaces.
@@ -3931,9 +3981,9 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test('recreates the chat view when the next session shows a composer', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
-			view.setSession(paneContent(view, new TestActiveSession([createChat('a')])), options);
-			view.setSession(paneContent(view, new OtherTestActiveSession([createChat('b', SessionStatus.Untitled)])), options);
+			const { chatViewFactory, show } = createHarness(disposables);
+			show(new TestActiveSession([createChat('a')]));
+			show(new OtherTestActiveSession([createChat('b', SessionStatus.Untitled)]));
 
 			assert.deepStrictEqual({
 				created: chatViewFactory.views.map(v => v.kind),
@@ -3945,15 +3995,15 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test('recreates the chat view when the next layout has several groups', () => {
-			const { view } = createHarness(disposables);
+			const { view, show } = createHarness(disposables);
 			const main = createChat('main');
 			const secondary = createChat('secondary');
 			const split = new OtherTestActiveSession([main, secondary]);
-			view.setSession(paneContent(view, split), options);
+			show(split);
 			view.layout(800, 600, 0, 0);
 			view.splitActiveChat('bottom');
-			view.setSession(paneContent(view, new TestActiveSession([createChat('a')])), options);
-			view.setSession(paneContent(view, split), options);
+			show(new TestActiveSession([createChat('a')]));
+			show(split);
 
 			assert.deepStrictEqual({
 				groupCount: view.groupCount.get(),
@@ -3965,25 +4015,25 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test('disposes the reused view when the session is cleared', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
-			view.setSession(paneContent(view, new TestActiveSession([createChat('a')])), options);
-			view.setSession(paneContent(view, new OtherTestActiveSession([createChat('b')])), options);
+			const { view, chatViewFactory, show } = createHarness(disposables);
+			show(new TestActiveSession([createChat('a')]));
+			show(new OtherTestActiveSession([createChat('b')]));
 			view.setSession(undefined, options);
 
 			assert.deepStrictEqual(chatViewFactory.views.map(v => v.isDisposed), [true, true]);
 		});
 
 		test('disposes the unused reusable view when the next session restores a multi-group layout', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
+			const { view, chatViewFactory, show } = createHarness(disposables);
 			const split = new OtherTestActiveSession([createChat('main'), createChat('secondary')]);
-			view.setSession(paneContent(view, split), options);
+			show(split);
 			view.layout(800, 600, 0, 0);
 			view.splitActiveChat('bottom');
-			view.setSession(paneContent(view, new TestActiveSession([createChat('a')])), options);
+			show(new TestActiveSession([createChat('a')]));
 			const lone = chatViewFactory.views.filter(v => !v.isDisposed && v.kind === 'chat');
 			assert.strictEqual(lone.length, 1);
 
-			view.setSession(paneContent(view, split), options);
+			show(split);
 
 			assert.deepStrictEqual({
 				loneViewDisposed: lone[0].isDisposed,
@@ -3995,7 +4045,7 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test('does not orphan the reusable view when creating the group entry throws', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
+			const { view, chatViewFactory, show } = createHarness(disposables);
 			class ThrowingSession extends OtherTestActiveSession {
 				fail = false;
 				constructor() {
@@ -4013,12 +4063,12 @@ suite('Sessions - ChatGroupsView', () => {
 					});
 				}
 			}
-			view.setSession(paneContent(view, new TestActiveSession([createChat('a')])), options);
+			show(new TestActiveSession([createChat('a')]));
 			const reused = chatViewFactory.views[1];
 			const next = new ThrowingSession();
 			next.fail = true;
 
-			assert.throws(() => view.setSession(paneContent(view, next), options), /boom/);
+			assert.throws(() => show(next), /boom/);
 			const disposedAfterThrow = reused.isDisposed;
 			view.setSession(undefined, options);
 
@@ -4029,13 +4079,13 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test('leaves the seeded group assignment untouched by the first reconcile after reuse', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
+			const { view, chatViewFactory, show } = createHarness(disposables);
 			const second = createChat('b2');
 			const secondSession = new OtherTestActiveSession([createChat('b'), second], [createChat('b'), second]);
 			secondSession.activeChat.set(second, undefined);
-			view.setSession(paneContent(view, new TestActiveSession([createChat('a')])), options);
+			show(new TestActiveSession([createChat('a')]));
 
-			view.setSession(paneContent(view, secondSession), options);
+			show(secondSession);
 
 			assert.deepStrictEqual({
 				created: chatViewFactory.views.length,
@@ -4049,7 +4099,7 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test('reuses the view across session providers and resets per-chat state', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
+			const { chatViewFactory, show } = createHarness(disposables);
 			const sessions = ['local', 'remote-agent-host', 'cloud'].map((providerId, i) => {
 				const session = new TestActiveSession([createChat(`chat${i}`)], undefined, true, providerId);
 				Object.assign(session, { sessionId: `${providerId}-session` });
@@ -4059,7 +4109,7 @@ suite('Sessions - ChatGroupsView', () => {
 			const inputsAfterEachSwitch: (boolean)[] = [];
 
 			for (const session of sessions) {
-				view.setSession(paneContent(view, session), options);
+				show(session);
 				inputsAfterEachSwitch.push(reused().onInput !== undefined);
 				reused().onInput = () => { };
 			}
@@ -4082,12 +4132,12 @@ suite('Sessions - ChatGroupsView', () => {
 		});
 
 		test('keeps a single view across rapid A to B to A switches', () => {
-			const { view, chatViewFactory } = createHarness(disposables);
+			const { chatViewFactory, show } = createHarness(disposables);
 			const first = new TestActiveSession([createChat('a')]);
 			const second = new OtherTestActiveSession([createChat('b')]);
-			view.setSession(paneContent(view, first), options);
-			view.setSession(paneContent(view, second), options);
-			view.setSession(paneContent(view, first), options);
+			show(first);
+			show(second);
+			show(first);
 
 			assert.deepStrictEqual({
 				created: chatViewFactory.views.length,

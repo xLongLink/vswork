@@ -1,6 +1,5 @@
 # Existing accesses to private or protected members. Do not add new entries.
 # Prefer public APIs when refactoring these tests.
 
-src/vs/sessions/test/browser/chatGroupsView.test.ts
 src/vs/workbench/contrib/chat/test/browser/voiceClient/voiceSessionController.test.ts
 src/vs/workbench/services/accounts/test/browser/defaultAccount.test.ts
