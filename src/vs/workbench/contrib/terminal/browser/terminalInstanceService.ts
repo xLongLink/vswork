@@ -15,7 +15,6 @@ import { Emitter, Event } from '../../../../base/common/event.js';
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { promiseWithResolvers } from '../../../../base/common/async.js';
 import { hasKey } from '../../../../base/common/types.js';
 
 export class TerminalInstanceService extends Disposable implements ITerminalInstanceService {
@@ -38,7 +37,7 @@ export class TerminalInstanceService extends Disposable implements ITerminalInst
 		this._terminalShellTypeContextKey = TerminalContextKeys.shellType.bindTo(this._contextKeyService);
 
 		for (const remoteAuthority of [undefined, environmentService.remoteAuthority]) {
-			const { promise, resolve } = promiseWithResolvers<void>();
+			const { promise, resolve } = Promise.withResolvers<void>();
 			this._backendRegistration.set(remoteAuthority, { promise, resolve });
 		}
 	}
