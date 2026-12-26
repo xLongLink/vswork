@@ -13,11 +13,12 @@ The goal is to work on all these files side by side, with the same Explorer, tab
 
 ## Integrate ArtCraft editors
 
-The planned ArtCraft integration uses Rust engines compiled to WebAssembly. Each engine handles document rendering, editing, and file formats.
+ArtCraft uses Rust engines compiled to WebAssembly. Each engine handles document rendering, editing, and file formats.
 VSWork manages files, tabs, commands, and unsaved changes.
 
 - DO load each engine only when its editor opens.
 - DO isolate document state across tabs and editor groups.
+- DO run `bash build/artcraft/install.sh .` after compiling locally to populate `out/vs/artcraft`.
 - DO preserve the ArtCraft engine patches against pinned upstream versions.
 - DON'T overwrite an import-only file. Offer Save As in a writable format.
 - DO use native file and working copy services for local and remote resources.
