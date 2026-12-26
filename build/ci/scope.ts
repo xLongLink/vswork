@@ -12,7 +12,7 @@ const changed = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z'
 const docs = /^(?:[^/]+\.md|docs\/.*\.(?:md|png|svg|jpg)|dev\/readme\/.*\.(?:png|svg|jpg)|\.github\/(?:ISSUE_TEMPLATE\/.*|pull_request_template\.md))$/i;
 const workflow = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const lightweight = changed.length > 0 && changed.every(file => docs.test(file) || (workflow.test(file) && file !== '.github/workflows/checks.yml'));
-const nonAllowlistChanges = changed.filter(file => file !== '.eslint-allowed-bracket-notation-files' && file !== '.eslint-allowed-javascript-files');
+const nonAllowlistChanges = changed.filter(file => file !== '.eslint-allowed-bracket-notation-files');
 const build = nonAllowlistChanges.some(file => /^(?:build\/|scripts\/|\.eslint-plugin-local\/|\.github\/workflows\/|[^/]+$)/.test(file));
 const extensions = changed.some(file => file.startsWith('extensions/'));
 const extensionSuites = new Set<string>();

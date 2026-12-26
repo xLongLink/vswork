@@ -13,6 +13,7 @@ import path from 'path';
 import VinylFile from 'vinyl';
 import vfs from 'vinyl-fs';
 import { all, copyrightFilter, indentationFilter, lintFilter, stylelintFilter, tsFormattingFilter, unicodeFilter } from './filters.ts';
+import { checkNoNewJavaScriptFiles } from './lib/changedFiles.ts';
 import { Formatter } from './lib/formatter.ts';
 import { oxlint } from './oxlint.ts';
 import gulpstylelint from './stylelint.ts';
@@ -26,41 +27,6 @@ const copyrightHeaderLines = [
 
 interface VinylFileWithLines extends VinylFile {
 	__lines: string[];
-}
-
-/**
- * Checks that every tracked .js/.cjs/.mjs file in the repo is listed in
- * `.eslint-allowed-javascript-files`. This complements the
- * `local/code-no-new-javascript-files` lint rule by also covering files
- * that are excluded via `.eslint-ignore`.
- *
- * Returns an error message if there are unknown JS files, or undefined if OK.
- */
-export function checkNoNewJavaScriptFiles(repoRoot: string): string | undefined {
-	const allowlistPath = path.join(repoRoot, '.eslint-allowed-javascript-files');
-	const allowed = new Set(
-		fs.readFileSync(allowlistPath, 'utf8')
-			.split(/\r\n|\n/)
-			.map(line => line.trim())
-			.filter(line => line && !line.startsWith('#'))
-	);
-
-	// `git ls-files` lists tracked files relative to repo root using forward slashes.
-	const out = cp.execSync('git ls-files "*.js" "*.cjs" "*.mjs"', {
-		cwd: repoRoot,
-		encoding: 'utf8',
-		maxBuffer: 10 * 1024 * 1024,
-	});
-	const tracked = out.split(/\r?\n/).filter(line => !!line);
-
-	const unknown = tracked.filter(file => !allowed.has(file));
-	if (unknown.length > 0) {
-		return [
-			'New JavaScript files are not allowed. Use TypeScript (.ts) instead.',
-			...unknown.map(f => `  ${f}`),
-		].join('\n');
-	}
-	return undefined;
 }
 
 /**
@@ -336,6 +302,7 @@ if (import.meta.main) {
 			process.exit(1);
 		});
 	} else {
+		checkNoNewJavaScriptFiles();
 		cp.exec(
 			'git diff --cached --name-only',
 			{ maxBuffer: 2000 * 1024 },
@@ -349,15 +316,6 @@ if (import.meta.main) {
 				const some = out.split(/\r?\n/).filter((l) => !!l);
 
 				if (some.length > 0) {
-					// Check that no new .js/.cjs/.mjs files are being added outside of the allowlist
-					if (some.some(f => /\.(js|cjs|mjs)$/.test(f) || f === '.eslint-allowed-javascript-files')) {
-						const jsAllowlistError = checkNoNewJavaScriptFiles(process.cwd());
-						if (jsAllowlistError) {
-							console.error(jsAllowlistError);
-							process.exit(1);
-						}
-					}
-
 					console.log(`Reading ${some.length} git index version${some.length === 1 ? '' : 's'}...`);
 
 					// oxlint lints the files on disk rather than their staged versions

@@ -31,8 +31,6 @@ export type CheckScope =
  */
 const lintFullCheckPaths = [
 	// Read by oxlint.config.ts.
-	'.eslint-ignore',
-	'.eslint-allowed-javascript-files',
 	'.eslint-allowed-bracket-notation-files',
 	'.eslint-plugin-local/',
 	// The plugin and parser versions. local/code-amd-node-module also reads package.json.
@@ -113,6 +111,16 @@ function createGlobFilter(globs: readonly string[]): (file: string) => boolean {
 }
 
 const isLintTarget = createGlobFilter(lintFilter);
+
+export function checkNoNewJavaScriptFiles(base?: string): void {
+	const patterns = ['*.js', '*.cjs', '*.mjs'];
+	const added = git(['diff', '--no-renames', '--diff-filter=A', '--name-only', '-z', ...(base ? [base, 'HEAD'] : ['--cached', 'HEAD']), '--', ...patterns]);
+	const untracked = base ? '' : git(['ls-files', '--others', '--exclude-standard', '-z', '--', ...patterns]);
+	const files = (added + untracked).split('\0').filter(Boolean);
+	if (files.length) {
+		throw new Error(`New JavaScript files are not allowed. Use TypeScript instead:\n${files.join('\n')}`);
+	}
+}
 
 function git(args: readonly string[]): string {
 	const result = cp.spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });

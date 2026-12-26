@@ -9,7 +9,7 @@ import { createRequire } from 'module';
 import { availableParallelism } from 'os';
 import path from 'path';
 import { parseArgs } from 'util';
-import { getChangedFilesScope, getLintScope, typeAwareLintFolders } from './lib/changedFiles.ts';
+import { checkNoNewJavaScriptFiles, getChangedFilesScope, getLintScope, typeAwareLintFolders } from './lib/changedFiles.ts';
 
 // Runs oxlint and reports in ESLint's compact format, with
 // ESLint's rule names, which the editor and disable directives use. oxlint runs JS plugin rules on one thread per
@@ -205,6 +205,7 @@ export async function oxlint(args: readonly string[]): Promise<number> {
 	if (changedSince !== undefined && positionals.length > 0) {
 		throw new Error('Pass either files to lint or --changed-since, not both.');
 	}
+	checkNoNewJavaScriptFiles(changedSince);
 	const maxProcesses = values.processes ? Number(values.processes) : Math.min(8, availableParallelism());
 	if (!Number.isInteger(maxProcesses) || maxProcesses < 1) {
 		throw new Error('--processes requires a positive number.');

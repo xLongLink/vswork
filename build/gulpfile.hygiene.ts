@@ -11,8 +11,8 @@ import fs from 'fs';
 import vfs from 'vinyl-fs';
 import * as task from './lib/gulp/task.ts';
 import { all } from './filters.ts';
-import { checkNoNewJavaScriptFiles, hygiene } from './hygiene.ts';
-import { getChangedFilesScope, getHygieneScope } from './lib/changedFiles.ts';
+import { hygiene } from './hygiene.ts';
+import { checkNoNewJavaScriptFiles, getChangedFilesScope, getHygieneScope } from './lib/changedFiles.ts';
 
 const dirName = path.dirname(new URL(import.meta.url).pathname);
 
@@ -52,11 +52,7 @@ const checkPackageJSONTask = task.define('check-package-json', () => {
 			// The build scripts use glob 7 (and its types); the root's test runners still use glob 5.
 			checkPackageJSON.call(this, 'build/package.json', ['glob']);
 
-			const repoRoot = path.join(dirName, '..');
-			const jsAllowlistError = checkNoNewJavaScriptFiles(repoRoot);
-			if (jsAllowlistError) {
-				this.emit('error', jsAllowlistError);
-			}
+			checkNoNewJavaScriptFiles(minimist(process.argv.slice(2), { string: ['changed-since'] })['changed-since']);
 		})
 	);
 });

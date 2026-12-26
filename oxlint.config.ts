@@ -5,20 +5,9 @@
 
 import fs from 'fs';
 import { defineConfig, type OxlintOverride } from 'oxlint';
-import path from 'path';
+import { lintExcludedSources } from './build/filters.ts';
 
-const ignores = fs.readFileSync(path.join(import.meta.dirname, '.eslint-ignore'), 'utf8')
-	.toString()
-	.split(/\r\n|\n/)
-	.filter(line => line && !line.startsWith('#'));
-
-const allowedJavaScriptFiles = fs.readFileSync(path.join(import.meta.dirname, '.eslint-allowed-javascript-files'), 'utf8')
-	.toString()
-	.split(/\r\n|\n/)
-	.map(line => line.trim())
-	.filter(line => line && !line.startsWith('#'));
-
-const allowedBracketNotationFiles = fs.readFileSync(path.join(import.meta.dirname, '.eslint-allowed-bracket-notation-files'), 'utf8')
+const allowedBracketNotationFiles = fs.readFileSync(new URL('./.eslint-allowed-bracket-notation-files', import.meta.url), 'utf8')
 	.toString()
 	.split(/\r\n|\n/)
 	.map(line => line.trim())
@@ -2703,25 +2692,13 @@ const overrides: OxlintOverride[] = [
 			],
 		}
 	},
-	// Forbid new JavaScript files - use TypeScript instead.
-	{
-		files: [
-			'**/*.js',
-			'**/*.cjs',
-			'**/*.mjs',
-		],
-		excludeFiles: allowedJavaScriptFiles,
-		rules: {
-			'local/code-no-new-javascript-files': 'error',
-		},
-	},
 ];
 
 export default defineConfig({
 	plugins: ['eslint', 'typescript', 'jsdoc'],
 	categories: { correctness: 'off' },
 	options: { reportUnusedDisableDirectives: 'warn' },
-	ignorePatterns: [...ignores, '!**/.eslint-plugin-local/**/*'],
+	ignorePatterns: lintExcludedSources,
 	jsPlugins: [
 		{ name: '@stylistic', specifier: './.eslint-plugin-local/compat/stylistic.ts' },
 		{ name: 'eslint-js', specifier: './.eslint-plugin-local/compat/eslintJs.ts' },
