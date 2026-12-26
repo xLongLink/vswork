@@ -28,9 +28,9 @@ const {
 	resolveBuild, isVersionString, buildEnv, buildArgs, prepareRunDir,
 	robustStats, welchTTest, summarize, markDuration, launchVSCode,
 	getNextExtHostInspectPort, connectToExtHostInspector, getRepoRoot,
-} = require('./common/utils');
+} = require('./common/utils.mts');
 const { getUserTurns, getScenarioIds } = require('./common/mock-llm-server.ts');
-const { registerPerfScenarios, getScenarioDescription } = require('./common/perf-scenarios');
+const { registerPerfScenarios, getScenarioDescription } = require('./common/perf-scenarios.mts');
 
 // -- Config (edit config.jsonc to change defaults) ---------------------------
 
