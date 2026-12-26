@@ -49,7 +49,7 @@ suite('changedFiles', () => {
 				...modified(
 					'src/vs/base/common/strings.ts',
 					'src/vs/base/common/arrays.ts',
-					'.github/actions/detect-changes/detect.ts',
+					'.github/workflows/workspace_image/image.ts',
 					'README.md',
 					'src/vs/base/browser/ui/button/button.css',
 					// Excluded by .eslint-ignore.
@@ -59,7 +59,7 @@ suite('changedFiles', () => {
 			], noFiles), {
 				kind: 'files',
 				files: [
-					'.github/actions/detect-changes/detect.ts',
+					'.github/workflows/workspace_image/image.ts',
 					'src/vs/base/common/arrays.ts',
 					'src/vs/base/common/strings.ts',
 				],
