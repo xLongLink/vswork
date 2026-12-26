@@ -56,11 +56,8 @@ import { ILanguageModelToolsService } from '../../common/tools/languageModelTool
 import { IChatModel } from '../../common/model/chatModel.js';
 import { ICustomizationHarnessService } from '../../common/customizationHarnessService.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
-import { AGENT_HOST_ENABLED_CONTEXT_KEY } from '../../../../../platform/agentHost/common/agentHostEnablementService.js';
 import { isRemoteAgentHostSessionType } from '../../../../../platform/agentHost/common/agentHostSessionType.js';
-import { AgentHostCodexAgentEnabledSettingId, CodexPreferAgentHostEditorSettingId } from '../../../../../platform/agentHost/common/agentService.js';
 import { IsSessionsWindowContext } from '../../../../common/contextkeys.js';
-import { LegacyCopilotSandboxMigration } from './legacyCopilotSandboxMigration.js';
 
 const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatSessionsExtensionPoint[]>({
 	extensionPoint: 'chatSessions',
@@ -258,27 +255,6 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatSessionsEx
 	}
 });
 
-const codexExtensionHostAvailableWhen = ContextKeyExpr.and(
-	IsSessionsWindowContext.negate(),
-	ContextKeyExpr.or(
-		AGENT_HOST_ENABLED_CONTEXT_KEY.negate(),
-		ContextKeyExpr.not(`config.${AgentHostCodexAgentEnabledSettingId}`),
-		ContextKeyExpr.not(`config.${CodexPreferAgentHostEditorSettingId}`),
-	),
-)!;
-
-export function applyCodexAgentHostPreference(contribution: IChatSessionsExtensionPoint): IChatSessionsExtensionPoint {
-	if (contribution.type !== SessionType.Codex) {
-		return contribution;
-	}
-
-	const contributedWhen = contribution.when ? ContextKeyExpr.deserialize(contribution.when) : undefined;
-	return {
-		...contribution,
-		when: ContextKeyExpr.and(contributedWhen, codexExtensionHostAvailableWhen)?.serialize(),
-	};
-}
-
 class ContributedChatSessionData extends Disposable {
 
 	private readonly _optionsCache: ChatSessionOptionsMap;
@@ -315,7 +291,6 @@ interface IPendingSessionResolution {
 	readonly providerAttempt: MutableDisposable<CancellationTokenSource>;
 	waiterCount: number;
 }
-
 
 export class ChatSessionsService extends Disposable implements IChatSessionsService {
 	readonly _serviceBrand: undefined;
@@ -548,7 +523,10 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 	}
 
 	private registerContribution(contribution: IChatSessionsExtensionPoint, ext: IRelaxedExtensionDescription): IDisposable {
-		contribution = applyCodexAgentHostPreference(contribution);
+		if (contribution.type === SessionType.Codex) {
+			const when = contribution.when ? ContextKeyExpr.deserialize(contribution.when) : undefined;
+			contribution = { ...contribution, when: ContextKeyExpr.and(when, IsSessionsWindowContext.negate())?.serialize() };
+		}
 		this._logService.trace(`[ChatSessionsService] registerContribution called for type='${contribution.type}', canDelegate=${contribution.canDelegate}, when='${contribution.when}', extension='${ext.identifier.value}'`);
 		if (this._contributions.has(contribution.type)) {
 			this._logService.trace(`[ChatSessionsService] registerContribution: type='${contribution.type}' already registered, skipping`);
@@ -967,7 +945,6 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		}
 	}
 
-
 	registerChatSessionContribution(contribution: IChatSessionsExtensionPoint): IDisposable {
 		if (this._contributions.has(contribution.type)) {
 			return { dispose: () => { } };
@@ -1079,17 +1056,6 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 
 		await this._extensionService.activateByEvent(`onChatSession:${sessionType}`);
 		return this._contentProviders.has(sessionType);
-	}
-
-	private legacySandboxMigration?: LegacyCopilotSandboxMigration;
-
-	confirmLegacySandboxMigration(sessionResource: URI): Promise<boolean> | undefined {
-		const type = getChatSessionType(sessionResource);
-		if ((this._resolveToPrimaryType(type) || type) !== SessionType.AgentHostCopilot) {
-			return undefined;
-		}
-		this.legacySandboxMigration ??= this._instantiationService.createInstance(LegacyCopilotSandboxMigration);
-		return this.legacySandboxMigration.checkBeforeSend();
 	}
 
 	async provideChatInputCompletions(sessionResource: URI, params: IChatInputCompletionsParams, token: CancellationToken): Promise<IChatInputCompletionsResult | undefined> {
@@ -1211,7 +1177,6 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 
 	registerChatSessionItemController(chatSessionType: string, controller: IChatSessionItemController): IDisposable {
 		const disposables = new DisposableStore();
-
 
 		// Register and trigger an initial refresh to populate the provider's items
 		const initialRefreshCts = disposables.add(new CancellationTokenSource());
@@ -1772,12 +1737,6 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 			?? this._sessions.get(this._resolveResource(sessionResource));
 		if (!session?.session.forkSession) {
 			throw new Error(`Session ${sessionResource.toString()} does not support forking`);
-		}
-		if (options?.initialMessage) {
-			const decision = this.confirmLegacySandboxMigration(sessionResource);
-			if (decision && !await raceCancellation(decision, token)) {
-				throw new CancellationError();
-			}
 		}
 		return session.session.forkSession(request, token, options);
 	}

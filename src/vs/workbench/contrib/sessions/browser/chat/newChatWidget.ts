@@ -11,7 +11,7 @@ import { Action, toAction } from '../../../../../base/common/actions.js';
 import { disposableTimeout, raceTimeout } from '../../../../../base/common/async.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { isErrorWithActions, toErrorMessage } from '../../../../../base/common/errorMessage.js';
-import { CancellationError, isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
+import { isCancellationError, onUnexpectedError } from '../../../../../base/common/errors.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { autorun, constObservable, derived, derivedObservableWithCache, IObservable, IReader, observableFromEvent, observableSignal, observableSignalFromEvent, observableValue, waitForState } from '../../../../../base/common/observable.js';
@@ -49,9 +49,6 @@ import { IAquariumService, IMountedToggleHandle } from '../aquarium.js';
 import { IWorkspacePickerNewWorktreeOption, IWorkspacePickerNoWorkspaceOption, IWorkspacePickerTrigger, WorkspacePicker } from './sessionWorkspacePicker.js';
 import { NewWorktreeChoice } from './newWorktreeChoice.js';
 import { NewWorktreeCheckbox } from './newWorktreeCheckbox.js';
-import { INewSessionWorktreeSendChoiceProvider, INewSessionWorktreeSendChoiceService, NewSessionWorktreeSendChoice } from './newSessionWorktreeSendChoice.js';
-import { WorktreeSendChoiceTarget } from '../../../chat/browser/agentSessions/worktreeSendChoiceTarget.js';
-import { IChatSubmitRequest, IChatSubmitRequestHandlerService } from '../../../chat/browser/chatSubmitRequestHandlerService.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { WebWorkspacePicker } from './webWorkspacePicker.js';
 import { SessionFolderPills } from './sessionFolderPills.js';
@@ -318,10 +315,6 @@ export class NewChatWidget extends Disposable {
 	private _workspaceSelectionCleared = false;
 
 	private _workspacePickerRow: HTMLElement | undefined;
-	/** The New Worktree checkbox beside the workspace picker, once rendered. */
-	private _newWorktreeCheckbox: NewWorktreeCheckbox | undefined;
-	/** The drafts whose first request waits while the user is asked where it works. */
-	private readonly _askingWorktreeOnSend = new Set<string>();
 	/** Whether the composer is in an editor window ({@link _inEditorWindow} tells whether it composes as one). */
 	private readonly _inEditorWindowHost: boolean;
 	/** Whether it composes as the Agents window's composer does, while in an editor window: see {@link composesForAllSessions}. */
@@ -393,7 +386,6 @@ export class NewChatWidget extends Disposable {
 		@IStorageService private readonly storageService: IStorageService,
 		@INewSessionComposerService private readonly newSessionComposerService: INewSessionComposerService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IChatSubmitRequestHandlerService chatSubmitRequestHandlerService: IChatSubmitRequestHandlerService,
 		@ICommandService private readonly commandService: ICommandService,
 		@ISessionComparisonService private readonly sessionComparisonService: ISessionComparisonService,
 		@INotificationService private readonly notificationService: INotificationService,
@@ -401,7 +393,6 @@ export class NewChatWidget extends Disposable {
 		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
 		@ISessionDraftsService private readonly sessionDraftsService: ISessionDraftsService,
 		@IScheduledChatsService private readonly scheduledChatsService: IScheduledChatsService,
-		@INewSessionWorktreeSendChoiceService private readonly worktreeSendChoiceService: INewSessionWorktreeSendChoiceService,
 		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
 		@IChatContextPickService private readonly chatContextPickService: IChatContextPickService,
 		@IAgentsModeService private readonly agentsModeService: IAgentsModeService,
@@ -524,13 +515,6 @@ export class NewChatWidget extends Disposable {
 		this._newWorktreeCheckboxVisible = this._createNewWorktreeCheckboxVisible(this._newWorktree, newWorktreeFolders);
 		this._register(bindNewSessionFolderPickerOffersNewWorktree(this.contextKeyService, newWorktreeFolders));
 		const newWorktree = this._newWorktree;
-		if (newWorktree) {
-			// As its first request is sent in its folder, the draft can be asked to work in a new worktree instead
-			this._register(chatSubmitRequestHandlerService.register({
-				id: 'newSession.worktreeSendChoice',
-				tryHandle: request => this._handleWorktreeSendChoice(request),
-			}));
-		}
 		const PickerCtor = isWeb ? WebWorkspacePicker : WorkspacePicker;
 		this._workspacePicker = this._register(this.instantiationService.createInstance(PickerCtor, {
 			searchWorkspaceTargetDirectly: this.options.newSessionPresentation.searchWorkspaceTargetDirectly,
@@ -1932,108 +1916,6 @@ export class NewChatWidget extends Disposable {
 		}
 	}
 
-	private _warnNewWorktreeUnavailable(): void {
-		this.notificationService.warn(localize('newChatWidget.newWorktreeUnavailable', "This agent cannot start a session in a new worktree. The new chat works in the folder."));
-	}
-
-	/**
-	 * As the first request of the draft is sent and it would work in its folder, asks the registered provider whether it
-	 * works in a new worktree instead ({@link INewSessionWorktreeSendChoiceService}), while the send waits, and applies the
-	 * answer; the send then goes out once, where chosen. Never where the user chose for the draft, nor with AI features off.
-	 * Returns whether it took the request in place of the send: only one sent again while it asks, as the first is sent.
-	 */
-	private async _handleWorktreeSendChoice(request: IChatSubmitRequest): Promise<boolean> {
-		const session = this._session.get();
-		if (!session || !isEqual(request.sessionResource, session.resource) || !isOnInAgentsMode(ChatConfiguration.EditorWindowEnableWorktree, this.configurationService, this.agentsModeService)) {
-			return false;
-		}
-		if (this._askingWorktreeOnSend.has(session.sessionId)) {
-			return true;
-		}
-		const provider = this.worktreeSendChoiceService.provider.get();
-		const newWorktree = this._newWorktree;
-		const folder = session.workspace.get()?.folders[0]?.root;
-		// Without a control of its own, there is nothing that the provider's question could anchor on
-		if (!provider || !newWorktree || !folder || !this._getWorktreeSendChoiceControl() || isSessionCreated(session) || session.isQuickChat?.get()
-			|| !this.contextKeyService.contextMatchesRules(ChatContextKeys.enabled)
-			|| this._pendingWorktreePlacement.get()
-			|| !newWorktree.isAvailable() || newWorktree.isSelected() || newWorktree.isUserChosen()
-			|| !this._isRecentChatInFolder(provider, folder, session.resource)) {
-			return false;
-		}
-		// Held from the question to the answer applied: the send then goes out once, from the composer.
-		this._askingWorktreeOnSend.add(session.sessionId);
-		try {
-			let choice: NewSessionWorktreeSendChoice | undefined;
-			try {
-				// `undefined` is no answer, such as where the question could not be shown: the request is sent in the folder.
-				choice = await provider.requestSendChoice(session.resource);
-			} catch (error) {
-				// Nothing changed yet: the request is sent in the folder, as it would have been
-				onUnexpectedError(error);
-				return false;
-			}
-			// Only to the draft it asked for: one the user switched from or closed meanwhile is not sent by the composer.
-			const isSourceDraft = () => !this._store.isDisposed && this._session.get()?.sessionId === session.sessionId;
-			if (choice !== 'worktree' || !isSourceDraft()) {
-				return false;
-			}
-			// As the draft is once its agent settled the write, not as the write tells: an agent can take the write without
-			// New Worktree, or reject it after it showed New Worktree. Read as it is, also where it can no longer change.
-			const applied = newWorktree.isAvailable() && await newWorktree.setSelected(true) && newWorktree.getIsolation() === 'worktree';
-			if (applied || !isSourceDraft()) {
-				return false;
-			}
-			if (newWorktree.getIsolation() !== 'folder') {
-				await newWorktree.setSelected(false);
-			}
-			if (!isSourceDraft()) {
-				return false;
-			}
-			// Only in its folder, as its agent tells, is it sent there
-			if (newWorktree.getIsolation() !== 'folder') {
-				// Neither in a new worktree as chosen, nor in its folder: not sent, and the draft is kept for the user.
-				this.notificationService.error(localize('newChatWidget.worktreeSendChoiceFailed', "The request was not sent because the new chat could not be set up to work in a new worktree or in its folder. Your draft was kept."));
-				throw new CancellationError();
-			}
-			this._warnNewWorktreeUnavailable();
-		} finally {
-			this._askingWorktreeOnSend.delete(session.sessionId);
-		}
-		return false;
-	}
-
-	/** Never at the cost of the request: where the provider fails to tell, there is no choice. */
-	private _isRecentChatInFolder(provider: INewSessionWorktreeSendChoiceProvider, folder: URI, draft: URI): boolean {
-		try {
-			return provider.isRecentChatInFolder(folder, draft);
-		} catch (error) {
-			onUnexpectedError(error);
-			return false;
-		}
-	}
-
-	/**
-	 * Marks `element` as the target of the registered provider's callout while the provider asks about the composer's draft
-	 * and `element` is where the composer offers New Worktree now ({@link WorktreeSendChoiceTarget}).
-	 */
-	private _markWorktreeSendChoiceTarget(element: HTMLElement): IDisposable {
-		const draft = derived(this, reader => this._session.read(reader)?.resource);
-		return autorun(reader => {
-			const provider = this.worktreeSendChoiceService.provider.read(reader);
-			if (provider) {
-				reader.store.add(this.instantiationService.createInstance(WorktreeSendChoiceTarget, element, provider, draft, () => this._getWorktreeSendChoiceControl() === element));
-			}
-		});
-	}
-
-	/** Where the composer offers New Worktree: its checkbox while shown, else its workspace picker. */
-	private _getWorktreeSendChoiceControl(): HTMLElement | undefined {
-		const checkbox = this._newWorktreeCheckboxVisible.get() ? this._newWorktreeCheckbox?.element : undefined;
-		const control = checkbox ?? this._workspacePickerRow;
-		return control?.isConnected ? control : undefined;
-	}
-
 	/** Whether `session` works in `folderUri`. */
 	private _isDraftOfFolder(session: ISession, folderUri: URI): boolean {
 		return !!session.workspace.get()?.folders.some(folder => this.uriIdentityService.extUri.isEqual(folder.root, folderUri) || this.uriIdentityService.extUri.isEqual(folder.workingDirectory, folderUri));
@@ -3058,11 +2940,10 @@ export class NewChatWidget extends Disposable {
 		], undefined, this._newChatInput.pickerHoverDelegate);
 		const newWorktreeChoice = this._newWorktree;
 		if (newWorktreeChoice) {
-			this._newWorktreeCheckbox = store.add(new NewWorktreeCheckbox(row, { isSelected: () => newWorktreeChoice.isSelected(), setSelected: selected => this._setNewWorktreeByUser(newWorktreeChoice, selected) }, this._newWorktreeCheckboxVisible, reader => {
+			store.add(new NewWorktreeCheckbox(row, { isSelected: () => newWorktreeChoice.isSelected(), setSelected: selected => this._setNewWorktreeByUser(newWorktreeChoice, selected) }, this._newWorktreeCheckboxVisible, reader => {
 				this._environmentWorkspaceChanged.read(reader);
 				this._session.read(reader);
 			}, this.hoverService, this._newChatInput.pickerHoverDelegate));
-			store.add(this._markWorktreeSendChoiceTarget(this._newWorktreeCheckbox.element));
 		}
 		store.add(autorun(reader => {
 			if (canOptOut.read(reader)) {
@@ -3078,7 +2959,6 @@ export class NewChatWidget extends Disposable {
 		const environmentPicker = store.add(new MutableDisposable<ReturnType<SessionEnvironmentPicker['render']>>());
 		const repositoryControlsHost = presentation.repositoryControlsHost;
 		this._workspacePickerRow = row;
-		store.add(this._markWorktreeSendChoiceTarget(row));
 		this._workspaceRepositoryControlsHost = repositoryControlsHost;
 		this._workspaceSessionOptionsHost = sessionOptions;
 		this._renderSessionTypePicker(sessionOptions, false);
