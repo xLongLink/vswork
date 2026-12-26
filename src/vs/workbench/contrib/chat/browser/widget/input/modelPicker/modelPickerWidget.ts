@@ -205,7 +205,6 @@ export class ModelPickerWidget extends Disposable {
 		private readonly _delegate: IModelPickerDelegate,
 		@ICommandService private readonly _commandService: ICommandService,
 		@IOpenerService private readonly _openerService: IOpenerService,
-		@IAgentHostConnectionsService private readonly _agentHostConnectionsService: IAgentHostConnectionsService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService,
 		@IProductService private readonly _productService: IProductService,
@@ -829,7 +828,9 @@ export class ModelPickerWidget extends Disposable {
 		}
 
 		const resource = this._delegate.getSessionResource?.();
-		const sessionIds = resource ? getChatSessionTelemetryIds(resource, this._agentHostConnectionsService) : {};
+		const sessionIds = resource
+			? this._instantiationService.invokeFunction(accessor => getChatSessionTelemetryIds(resource, accessor.get(IAgentHostConnectionsService)))
+			: {};
 		const telemetrySession = new ModelPickerTelemetrySession(this._telemetryService, this._languageModelsService, trigger, this._selectedModel, sessionIds, this._delegate.getProvider ? this._delegate.getProvider() : 'unknown');
 
 		const localModels = this._getLocalModels();
