@@ -39,7 +39,6 @@
     "@types/minimist": "^1.2.1",
     "@types/node": "24.x",
     "@types/p-all": "^1.0.0",
-    "@types/rimraf": "^2.0.4",
     "@types/svgo": "2.6.4",
     "@types/through": "^0.0.29",
     "@types/through2": "^2.0.36",
