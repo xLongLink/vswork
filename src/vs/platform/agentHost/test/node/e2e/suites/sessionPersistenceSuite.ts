@@ -111,9 +111,7 @@ export function defineSessionPersistenceTests(context: IAgentHostE2ETestContext)
 
 	test('session metadata history and provider context survive a host restart', async function () {
 		this.timeout(240_000);
-		const workspace = createTestDirectory(`${tmpdir()}/ahp-persistence-`);
-		tempDirs.push(workspace);
-		const sessionUri = await createRealSession(context.client, config, `persistence-${config.provider}`, createdSessions, URI.file(workspace));
+		const { workspace, sessionUri } = await createPersistenceSession('persistence');
 		await driveTurnToCompletion(context.client, sessionUri, 'turn-persistence-rename', '/rename Persisted Session', 1, { expectUnread: false });
 		await driveTurnToCompletion(context.client, sessionUri, 'turn-persistence-memory', 'Remember the exact code word VIOLET_REHYDRATE. Reply exactly "READY".', 10);
 
@@ -150,10 +148,8 @@ export function defineSessionPersistenceTests(context: IAgentHostE2ETestContext)
 	if (config.provider === 'codex') {
 		test('Codex image attachments remain readable after a host restart', async function () {
 			this.timeout(240_000);
-			const workspace = createTestDirectory(join(tmpdir(), 'ahp-codex-image-restore-'));
-			tempDirs.push(workspace);
+			const { workspace, sessionUri } = await createPersistenceSession('codex-image-restore', 'codex-image-restore');
 			const imageData = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAF0lEQVR4nGP4z8BAEiJN9aiGUQ1DSgMAkPn/Afnh+ngAAAAASUVORK5CYII=';
-			const sessionUri = await createRealSession(context.client, config, 'codex-image-restore', createdSessions, URI.file(workspace));
 			const prompt = 'An image is attached. Reply exactly "IMAGE_READY".';
 			await driveTurnWithAttachmentsToCompletion(context.client, sessionUri, 'turn-image-restore', prompt, [{
 				type: MessageAttachmentKind.EmbeddedResource,
@@ -259,9 +255,7 @@ export function defineSessionPersistenceTests(context: IAgentHostE2ETestContext)
 
 	test('archiving a never-restored session survives a host restart', async function () {
 		this.timeout(240_000);
-		const workspace = createTestDirectory(`${tmpdir()}/ahp-archive-unrestored-`);
-		tempDirs.push(workspace);
-		const sessionUri = await createRealSession(context.client, config, `archive-unrestored-${config.provider}`, createdSessions, URI.file(workspace));
+		const { workspace, sessionUri } = await createPersistenceSession('archive-unrestored');
 		await driveTurnToCompletion(context.client, sessionUri, 'turn-archive-unrestored-seed', 'Reply exactly "READY".', 1);
 		await restartAndInitialize(`archive-unrestored-reconnect-${config.provider}`, workspace);
 		await context.client.call<SubscribeResult>('subscribe', { channel: ROOT_STATE_URI });
@@ -319,9 +313,7 @@ export function defineSessionPersistenceTests(context: IAgentHostE2ETestContext)
 		&& (!(context.isWindows && config.provider === 'copilotcli') || context.runKnownIssueTests);
 	(peerChatPersistenceEnabled ? test : test.skip)('peer chat catalog and transcript survive a host restart', async function () {
 		this.timeout(240_000);
-		const workspace = createTestDirectory(`${tmpdir()}/ahp-peer-persistence-`);
-		tempDirs.push(workspace);
-		const sessionUri = await createRealSession(context.client, config, `peer-persistence-${config.provider}`, createdSessions, URI.file(workspace));
+		const { workspace, sessionUri } = await createPersistenceSession('peer-persistence');
 		await driveTurnToCompletion(context.client, sessionUri, 'turn-peer-persistence-seed', 'Reply exactly "READY".', 1);
 		const peerUri = newTestChatUri();
 		await context.client.call('createChat', { channel: sessionUri, chat: peerUri, title: 'Persisted Peer' }, 30_000);
@@ -375,11 +367,11 @@ export function defineSessionPersistenceTests(context: IAgentHostE2ETestContext)
 		});
 	});
 
-	async function createPersistenceSession(prefix: string): Promise<{ sessionUri: string; chatUri: string; workspace: string }> {
+	async function createPersistenceSession(prefix: string, clientId = `${prefix}-${config.provider}`): Promise<{ sessionUri: string; chatUri: string; workspace: string }> {
 		const workspace = createTestDirectory(join(tmpdir(), `ahp-history-${prefix}-`));
 		tempDirs.push(workspace);
 		ownCodexProtectedDirectories(workspace, config.provider, context.isLinux);
-		const sessionUri = await createRealSession(context.client, config, `${prefix}-${config.provider}`, createdSessions, URI.file(workspace));
+		const sessionUri = await createRealSession(context.client, config, clientId, createdSessions, URI.file(workspace));
 		return { sessionUri, chatUri: defaultChatChannel(sessionUri), workspace };
 	}
 
