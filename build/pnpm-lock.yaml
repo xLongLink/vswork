@@ -226,9 +226,6 @@ importers:
       '@types/gulp-flatmap':
         specifier: ^1.0.0
         version: 1.0.0
-      '@types/gulp-gzip':
-        specifier: ^0.0.31
-        version: 0.0.31
       '@types/gulp-json-editor':
         specifier: ^2.2.31
         version: 2.2.31
@@ -1157,9 +1154,6 @@ packages:
 
   '@types/gulp-flatmap@1.0.0':
     resolution: {integrity: sha512-GTv0a9BxhbWYkxaPDCqnZFI13pXUUpJ90hBWkhGOQQ76qDDtHWugr0+IEiTEc0KYS0bOs80YszZE7WFNA5ndfg==}
-
-  '@types/gulp-gzip@0.0.31':
-    resolution: {integrity: sha512-KQjHz1FTqLse8/EiktfhN/vo33vamX4gVAQhMTp55STDBA7UToW5CJqYyP7iRorkHK9/aJ2nL2hLkNZkY4M8+w==}
 
   '@types/gulp-json-editor@2.2.31':
     resolution: {integrity: sha512-piis0ImYAy0dt18R4EtTbAY+RV8jwTq5VisnUV6OfP8kD4743aHGkAdAd08No4NY3rFa5mD6ytIu8L0YU7nL9w==}
@@ -3160,10 +3154,6 @@ snapshots:
     dependencies:
       '@types/node': 24.12.4
       '@types/vinyl': 2.0.12
-
-  '@types/gulp-gzip@0.0.31':
-    dependencies:
-      '@types/node': 24.12.4
 
   '@types/gulp-json-editor@2.2.31':
     dependencies:
