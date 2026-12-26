@@ -693,7 +693,7 @@ function markDuration(marks: Array<{ name: string; startTime: number }>, from: s
 	return -1;
 }
 
-const METRIC_DEFS: [string, string, string][] = [
+const METRIC_DEFS = [
 	['timeToFirstToken', 'timing', 'ms'],
 	['timeToComplete', 'timing', 'ms'],
 	['timeToRenderComplete', 'timing', 'ms'],
@@ -717,7 +717,7 @@ const METRIC_DEFS: [string, string, string][] = [
 	['extHostHeapUsedAfter', 'extHost', 'MB'],
 	['extHostHeapDelta', 'extHost', 'MB'],
 	['extHostHeapDeltaPostGC', 'extHost', 'MB'],
-];
+] as const;
 
 export {
 	ROOT,
