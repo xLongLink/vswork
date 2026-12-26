@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { CancellationToken } from '../../../common/cancellation.js';
-import { setUnexpectedErrorHandler } from '../../../common/errors.js';
+import { errorHandler, setUnexpectedErrorHandler } from '../../../common/errors.js';
 import { Emitter, Event } from '../../../common/event.js';
 import { DisposableStore, toDisposable } from '../../../common/lifecycle.js';
 import { IDerivedReader, IObservableWithChange, autorun, autorunHandleChanges, autorunPerKeyedItem, autorunWithStoreHandleChanges, derived, derivedDisposable, IObservable, IObserver, ISettableObservable, ITransaction, keepObserved, observableFromEvent, observableSignal, observableValue, recordChanges, transaction, waitForState, derivedHandleChanges, runOnChange, DebugLocation } from '../../../common/observable.js';
@@ -17,6 +17,12 @@ import { BaseObservable } from '../../../common/observableInternal/observables/b
 
 suite('observables', () => {
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
+
+	function captureErrors(log: Log): void {
+		const previous = errorHandler.getUnexpectedErrorHandler();
+		ds.add(toDisposable(() => setUnexpectedErrorHandler(previous)));
+		setUnexpectedErrorHandler(e => log.log(`error: ${e.message}`));
+	}
 
 	/**
 	 * Reads these tests to understand how to use observables.
@@ -1392,9 +1398,7 @@ suite('observables', () => {
 		test('immediate throw', () => {
 			const log = new Log();
 
-			setUnexpectedErrorHandler(e => {
-				log.log(`error: ${e.message}`);
-			});
+			captureErrors(log);
 
 			const myObservable = new LoggingObservableValue('myObservable', 0, log);
 
@@ -1423,9 +1427,7 @@ suite('observables', () => {
 		test('late throw', () => {
 			const log = new Log();
 
-			setUnexpectedErrorHandler(e => {
-				log.log(`error: ${e.message}`);
-			});
+			captureErrors(log);
 
 			const myObservable = new LoggingObservableValue('myObservable', 0, log);
 
@@ -1549,14 +1551,35 @@ suite('observables', () => {
 			});
 		});
 
-		test.skip('catches cyclic dependencies', () => {
-			const log = new Log();
-
-			setUnexpectedErrorHandler((e) => {
-				log.log(e.toString());
+		test('a reentrant read without a dependency back to the reader can use the previous value', () => {
+			const source = observableValue('source', 1);
+			const previous: number[] = [];
+			const snapshot: IObservable<number> = derived(reader => value.read(reader));
+			const value: IObservable<number> = derived(reader => {
+				const next = source.read(reader);
+				if (next > 1) {
+					previous.push(snapshot.read(undefined));
+				}
+				return next;
 			});
+			ds.add(autorun(reader => value.read(reader)));
+			source.set(2, undefined);
+			assert.deepStrictEqual(previous, [1]);
+			assert.strictEqual(value.get(), 2);
+		});
 
-			const obs = observableValue('obs', 0);
+		test('a failed unobserved self-read releases earlier dependencies', () => {
+			const log = new Log();
+			const source = new LoggingObservableValue('source', 1, log);
+			const value: IObservable<number> = derived(reader => source.read(reader) + value.read(reader));
+			assert.throws(() => value.get(), /Cyclic derived dependency/);
+			assert.deepStrictEqual(log.getAndClearEntries(), ['source.firstObserverAdded', 'source.get', 'source.lastObserverRemoved']);
+		});
+
+		test('rejects cyclic dependencies without retaining observers', () => {
+			const log = new Log();
+			captureErrors(log);
+			const obs = new LoggingObservableValue('obs', 0, log);
 			const d1 = derived(reader => {
 				log.log('d1.computed start');
 				const x = obs.read(reader) + d2.read(reader);
@@ -1570,23 +1593,24 @@ suite('observables', () => {
 				return 0;
 			});
 
-			const disp = autorun(reader => {
+			const disp = ds.add(autorun(reader => {
 				log.log('autorun start');
 				d1.read(reader);
 				log.log('autorun end');
-				return 0;
-			});
+			}));
+			disp.dispose();
 
-			assert.deepStrictEqual(log.getAndClearEntries(), ([
+			assert.deepStrictEqual(log.getAndClearEntries(), [
 				'autorun start',
 				'd1.computed start',
+				'obs.firstObserverAdded',
+				'obs.get',
 				'd2.computed start',
-				'Error: Cyclic deriveds are not supported yet!',
+				'error: Cyclic derived dependency',
 				'd1.computed end',
-				'autorun end'
-			]));
-
-			disp.dispose();
+				'autorun end',
+				'obs.lastObserverRemoved',
+			]);
 		});
 	});
 
