@@ -47,7 +47,8 @@ $runLog     = Join-Path $OutDir 'run.log'
 
 # --- sanity checks ---------------------------------------------------------
 if (-not (Test-Path $ossDir))     { throw "OSS scripts not found at $ossDir" }
-if (-not (Test-Path $cglicenses)) { throw "cglicenses.json not found at $cglicenses" }
+node (Join-Path $RepoRoot 'build/lib/licenses.ts')
+if ($LASTEXITCODE -ne 0) { throw "Failed to extract Component Governance files from LICENSE.txt" }
 if (-not (Test-Path (Join-Path $RepoRoot 'node_modules'))) {
     Write-Warning "No node_modules at $RepoRoot - run 'pnpm install' there first or the presence index will be empty."
 }

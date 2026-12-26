@@ -7,7 +7,7 @@ import { spawnSync } from 'child_process';
 import { createHash } from 'crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import path from 'path';
-import manifests from '../../cgmanifest.json' with { type: 'json' };
+import { componentVersion } from './licenses.ts';
 
 export type HttpGetResult = { readonly ok: true; readonly body: Buffer } | { readonly ok: false; readonly error: string };
 export type HttpGet = (url: string, headers: readonly string[]) => HttpGetResult;
@@ -35,13 +35,7 @@ export const CHROMIUM_BUILD_FILES: readonly string[] = ['tools/clang/scripts/upd
 const DEFAULT_CACHE_DIR = path.join(import.meta.dirname, '..', '..', '.build', 'chromium-files');
 
 export function getChromiumVersion(): string {
-	const chromiumManifest = manifests.registrations.find(registration => {
-		return registration.component.type === 'git' && registration.component.git!.name === 'chromium';
-	});
-	if (!chromiumManifest?.version) {
-		throw new Error('Cannot find the chromium registration version in cgmanifest.json');
-	}
-	return chromiumManifest.version;
+	return componentVersion('cgmanifest.json', 'chromium');
 }
 
 function getChromiumFileChecksum(version: string, filePath: string): string {

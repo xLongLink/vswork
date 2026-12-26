@@ -2,7 +2,6 @@ src/**
 preview-src/**
 scripts/**
 esbuild.*
-cgmanifest.json
 package-lock.json
 tsconfig*.json
 **/*.tsbuildinfo
