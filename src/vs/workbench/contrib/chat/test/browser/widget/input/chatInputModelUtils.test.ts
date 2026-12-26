@@ -272,18 +272,14 @@ suite('ChatInputModelUtils', () => {
 			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt-4o']);
 		});
 
-		test.skip('filters by mode for session-targeted models', () => {
+		test('filters session-targeted models by mode and location without falling back to general models', () => {
 			const cloudNoTools = createSessionModel('cloud-basic', 'Cloud Basic', 'cloud', {
 				capabilities: { toolCalling: false, agentMode: false },
 			});
-			const result = filterModelsForSession(
-				[gpt4o, cloudModel, cloudNoTools],
-				'cloud',
-				ChatModeKind.Agent,
-				ChatAgentLocation.Chat,
-			);
-			// Session-type filtering also checks mode and inline chat support
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['cloud-gpt']);
+			const models = [gpt4o, cloudModel, cloudNoTools];
+			assert.deepStrictEqual(filterModelsForSession(models, 'cloud', ChatModeKind.Agent, ChatAgentLocation.Chat), [cloudModel]);
+			assert.deepStrictEqual(filterModelsForSession(models, 'cloud', ChatModeKind.Ask, ChatAgentLocation.Chat), [cloudModel, cloudNoTools]);
+			assert.deepStrictEqual(filterModelsForSession([gpt4o, cloudNoTools], 'cloud', ChatModeKind.Ask, ChatAgentLocation.EditorInline), []);
 		});
 
 		test('excludes non-selectable models from session-targeted results', () => {

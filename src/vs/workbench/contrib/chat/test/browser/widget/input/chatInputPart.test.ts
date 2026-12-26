@@ -687,7 +687,7 @@ suite('ChatInputPart', () => {
 	}
 
 	function targetedModel(sessionType: string, id: string): ILanguageModelChatMetadataAndIdentifier {
-		return { identifier: `${sessionType}:${id}`, metadata: upcastPartial<ILanguageModelChatMetadata>({ id, name: id, targetChatSessionType: sessionType, isUserSelectable: true }) };
+		return { identifier: `${sessionType}:${id}`, metadata: upcastPartial<ILanguageModelChatMetadata>({ id, name: id, targetChatSessionType: sessionType, isUserSelectable: true, capabilities: { toolCalling: true, agentMode: true } }) };
 	}
 
 	test('required agents filter the model pool and reject stale manual choices before persisting them', () => {
