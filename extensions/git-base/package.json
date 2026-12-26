@@ -20,7 +20,7 @@
   "scripts": {
     "compile": "gulp compile-extension:git-base",
     "watch": "gulp watch-extension:git-base",
-    "update-grammar": "node ./build/update-grammars.js"
+    "update-grammar": "node ../update-grammar.mts"
   },
   "capabilities": {
     "virtualWorkspaces": true,

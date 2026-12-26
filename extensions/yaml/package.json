@@ -9,7 +9,7 @@
     "vscode": "*"
   },
   "scripts": {
-    "update-grammar": "node ./build/update-grammar.js"
+    "update-grammar": "node ../update-grammar.mts"
   },
   "categories": ["Programming Languages"],
   "contributes": {
