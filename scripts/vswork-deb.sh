@@ -8,7 +8,7 @@ cp resources/linux/code.png "$root/usr/share/pixmaps/vswork.png"
 sed -e 's/@@NAME_LONG@@/VSWork/g;s/@@NAME@@/work/g;s|@@EXEC@@|/opt/vswork/work|g;s/@@ICON@@/vswork/g;s/@@DESKTOP_NAME@@/io.github.sau1707.vswork/g' resources/linux/code.desktop > "$root/usr/share/applications/io.github.sau1707.vswork.desktop"
 cat > "$root/DEBIAN/control" <<EOF
 Package: vswork
-Version: $(node -p 'require("./package.json").version')
+Version: $(node -p 'require("./package.json").version')-${VSWORK_VERSION:-0}
 Architecture: amd64
 Maintainer: Sau1707 <83017316+Sau1707@users.noreply.github.com>
 Depends: libgtk-3-0, libnss3, libasound2 | libasound2t64, libgbm1, libxkbfile1, libsecret-1-0, libxss1, libxshmfence1, libnotify4, xdg-utils

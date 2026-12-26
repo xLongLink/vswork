@@ -62,9 +62,14 @@ jobs:
           pnpm run gulp vscode-min
           mkdir dist
       - if: runner.os == 'Linux'
-        run: bash scripts/vswork-deb.sh
+        run: |
+          bash build/artcraft/install.sh ../VSCode-linux-x64/resources/app
+          VSWORK_VERSION="${RELEASE_TAG#v}" bash scripts/vswork-deb.sh
+        env:
+          RELEASE_TAG: ${{ inputs.publish_tag || (github.ref_type == 'tag' && github.ref_name) || '0' }}
       - if: runner.os == 'Windows'
         run: |
+          bash build/artcraft/install.sh ../VSCode-win32-x64/resources/app
           pnpm run gulp vscode-win32-x64-inno-updater
           pnpm run gulp vscode-win32-x64-user-setup
           cp .build/win32-x64/user-setup/*.exe dist/VSWork-win-x64.exe
@@ -72,6 +77,7 @@ jobs:
         run: |
           mkdir dmg
           mv ../VSCode-darwin-arm64/VSWork.app dmg/
+          bash build/artcraft/install.sh dmg/VSWork.app/Contents/Resources/app
           codesign --force --deep --sign - dmg/VSWork.app
           ln -s /Applications dmg/Applications
           hdiutil create -volname VSWork -srcfolder dmg dist/VSWork-mac-arm64.dmg
@@ -104,6 +110,7 @@ jobs:
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
           pnpm install --frozen-lockfile
           pnpm run gulp "vscode-reh-web-linux-$(node -p process.arch)-min"
+          bash build/artcraft/install.sh "../vscode-reh-web-linux-$(node -p process.arch)"
           GITHUB_REF_NAME="$RELEASE_TAG" bash scripts/vswork-server.sh
           sudo dpkg -i dist/*.deb
           work-server --version
