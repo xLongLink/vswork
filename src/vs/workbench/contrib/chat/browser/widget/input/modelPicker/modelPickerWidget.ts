@@ -18,6 +18,8 @@ import { KeyCode } from '../../../../../../../base/common/keyCodes.js';
 import { Disposable, DisposableStore, MutableDisposable } from '../../../../../../../base/common/lifecycle.js';
 import { disposableTimeout } from '../../../../../../../base/common/async.js';
 import { autorun, IObservable } from '../../../../../../../base/common/observable.js';
+import { IAgentHostConnectionsService } from '../../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
+import { getChatSessionTelemetryIds } from '../../../../common/chatService/chatServiceTelemetry.js';
 import { URI } from '../../../../../../../base/common/uri.js';
 import { localize } from '../../../../../../../nls.js';
 import { IActionListHeaderLink } from '../../../../../../../platform/actionWidget/browser/actionList.js';
@@ -203,6 +205,7 @@ export class ModelPickerWidget extends Disposable {
 		private readonly _delegate: IModelPickerDelegate,
 		@ICommandService private readonly _commandService: ICommandService,
 		@IOpenerService private readonly _openerService: IOpenerService,
+		@IAgentHostConnectionsService private readonly _agentHostConnectionsService: IAgentHostConnectionsService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService,
 		@IProductService private readonly _productService: IProductService,
@@ -825,10 +828,9 @@ export class ModelPickerWidget extends Disposable {
 			return;
 		}
 
-		const telemetrySession = new ModelPickerTelemetrySession(this._telemetryService, this._languageModelsService, trigger, this._selectedModel, {
-			chatSessionId: this._delegate.getChatSessionId?.(),
-			agentSessionId: this._delegate.getAgentSessionId?.(),
-		}, this._delegate.getProvider ? this._delegate.getProvider() : 'unknown');
+		const resource = this._delegate.getSessionResource?.();
+		const sessionIds = resource ? getChatSessionTelemetryIds(resource, this._agentHostConnectionsService) : {};
+		const telemetrySession = new ModelPickerTelemetrySession(this._telemetryService, this._languageModelsService, trigger, this._selectedModel, sessionIds, this._delegate.getProvider ? this._delegate.getProvider() : 'unknown');
 
 		const localModels = this._getLocalModels();
 		const applySelection = (model: ILanguageModelChatMetadataAndIdentifier) => {

@@ -21,6 +21,7 @@
 import { Emitter } from '../../../../../../base/common/event.js';
 import { Disposable, IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
 import { IObservable, observableValue } from '../../../../../../base/common/observable.js';
+import { resolveAgentModelPreference, resolveAgentReasoningEffort } from '../../../common/promptSyntax/languageProviders/promptModelResolver.js';
 import { ILanguageModelChatMetadataAndIdentifier } from '../../../common/languageModels.js';
 import { IIntendedModelHolder } from '../../../common/model/chatModel.js';
 import { IIntendedModelSelection, InitialModelSelectionResult, isInConversationModelChoice, isRestoredModelReason, ModelSelectionReason, resolveConfiguredModel, resolveInitialModelSelection, resolveModelIdentifier, RestoredModelReason } from '../../../common/modelSelection.js';
@@ -167,6 +168,26 @@ export class ChatInputModelSelectionController extends Disposable {
 		const selectedModel = this._currentModel.get();
 		if (previousModel && selectedModel && previousModel.identifier !== selectedModel.identifier) {
 			this._onDidChangeUserSelectedModel.fire({ fromModelId: previousModel.identifier, toModelId: selectedModel.identifier });
+		}
+	}
+
+	applyAgentModelPreference(names: readonly string[], models: readonly ILanguageModelChatMetadataAndIdentifier[], effort: string | undefined): boolean {
+		const model = resolveAgentModelPreference(names, models);
+		if (!model) {
+			return false;
+		}
+		this.applyAgentReasoningEffort(model, effort);
+		this.applyProgrammaticSelection(model);
+		return true;
+	}
+
+	applyAgentReasoningEffort(model: ILanguageModelChatMetadataAndIdentifier | undefined, effort: string | undefined): void {
+		if (!model) {
+			return;
+		}
+		const configuration = resolveAgentReasoningEffort(effort, model.metadata);
+		if (configuration) {
+			this._runtime.restoreModelConfiguration?.(model.identifier, configuration, false);
 		}
 	}
 

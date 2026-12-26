@@ -42,6 +42,7 @@ import { IWorkbenchEnvironmentService } from '../../../../../../services/environ
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { getSimpleEditorOptions } from '../../../../../codeEditor/browser/simpleEditorOptions.js';
 import { ChatLayoutService } from '../../../../browser/widget/chatLayoutService.js';
+import { ChatInputModelSelectionController, IChatInputModelSelectionRuntime } from '../../../../browser/widget/input/chatInputModelSelectionController.js';
 import { ChatInputPart, getChatInputEditorMetrics, IChatInputPartOptions } from '../../../../browser/widget/input/chatInputPart.js';
 import { ChatQueuePickerActionItem } from '../../../../browser/widget/input/chatQueuePickerActionItem.js';
 import { ChatQueueMessageAction } from '../../../../browser/actions/chatQueueActions.js';
@@ -704,6 +705,14 @@ suite('ChatInputPart', () => {
 		assert.strictEqual(inputPart.switchModelByIdentifier(other.identifier), false);
 	});
 
+	function createAgentSelectionController(applied: string[], restoreModelConfiguration?: IChatInputModelSelectionRuntime['restoreModelConfiguration']) {
+		return store.add(new ChatInputModelSelectionController(upcastPartial<IChatInputModelSelectionRuntime>({
+			getIntentHolder: () => ({ intendedModel: undefined, setIntendedModel() { } }),
+			applyModel: model => applied.push(model.identifier),
+			restoreModelConfiguration,
+		})));
+	}
+
 	test('agent preferences resolve IDs and ordered aliases and apply effort only to this input', () => {
 		const base = targetedModel('agent-host-copilotcli', 'sonnet');
 		const model: ILanguageModelChatMetadataAndIdentifier = {
@@ -715,11 +724,7 @@ suite('ChatInputPart', () => {
 		const warnings: string[] = [];
 		Object.assign(inputPart, {
 			options: {},
-			_modelSelectionController: { applyProgrammaticSelection: (selected: ILanguageModelChatMetadataAndIdentifier) => applied.push(selected.identifier) },
-			_modelConfigStore: {
-				getModelConfiguration: () => ({ contextSize: 200000 }),
-				restoreModelConfiguration: (id: string, configuration: object, persist: boolean) => configurations.push({ id, configuration, persist }),
-			},
+			_modelSelectionController: createAgentSelectionController(applied, (id, configuration, persist) => configurations.push({ id, configuration, persist })),
 			logService: { warn: (message: string) => warnings.push(message) },
 		});
 		const selected = [
@@ -744,7 +749,7 @@ suite('ChatInputPart', () => {
 		const warnings: string[] = [];
 		Object.assign(inputPart, {
 			options: {},
-			_modelSelectionController: { applyProgrammaticSelection: (model: ILanguageModelChatMetadataAndIdentifier) => applied.push(model.identifier) },
+			_modelSelectionController: createAgentSelectionController(applied),
 			logService: { warn: (message: string) => warnings.push(message) },
 		});
 		const selected = [

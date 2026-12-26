@@ -15,6 +15,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../ba
 import { NullLogService } from '../../../../../../../platform/log/common/log.js';
 import { IManagedSettingsService, ManagedSettingsData, NullManagedSettingsService } from '../../../../../../../platform/policy/common/copilotManagedSettings.js';
 import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../../../platform/storage/common/storage.js';
+import { ChatInputModelSelectionController, IChatInputModelSelectionRuntime } from '../../../../browser/widget/input/chatInputModelSelectionController.js';
 import { ChatInputPart } from '../../../../browser/widget/input/chatInputPart.js';
 import { extractSchemaDefaults, filterConfigurationToSchema } from '../../../../browser/widget/input/chatModelConfigurationLogic.js';
 import { ChatModelConfigurationStore } from '../../../../browser/widget/input/chatModelConfigurationStore.js';
@@ -23,8 +24,6 @@ import { resolveContextWindowInputTokens } from '../../../../browser/widgetHosts
 import { ILanguageModelChatMetadata, ILanguageModelConfigurationSchema, ILanguageModelsService } from '../../../../common/languageModels.js';
 import { IChatModelInputState, IInputModel } from '../../../../common/model/chatModel.js';
 import { ChatModeKind } from '../../../../common/constants.js';
-import { IAgentHostConnectionsService } from '../../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
-import { TestInstantiationService } from '../../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { modelConfigurationSourceKey } from '../../../../../../../platform/agentHost/common/agentModelConfiguration.js';
 import { inheritAutoTierConfiguration } from '../../../../../../../platform/agentHost/common/autoModeTiers.js';
 
@@ -55,24 +54,6 @@ function createStubService(global?: IStringDictionary<unknown>): ILanguageModels
 
 suite('ChatModelConfigurationStore', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
-
-	test('the production input delegate supplies the active chat and resolved owner to the picker', () => {
-		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IAgentHostConnectionsService, {
-			resolveSessionResourceIdentity: () => ({ connectionAuthority: 'local', backendSession: URI.parse('copilotcli:/owner') }),
-		});
-		const widget = { viewModel: { sessionResource: URI.parse('agent-host-copilotcli:/owner#peer-one') } };
-		const input: ChatInputPart = Object.assign(Object.create(ChatInputPart.prototype), {
-			agentHostConnectionsService: instantiationService.get(IAgentHostConnectionsService),
-			_widget: widget,
-		});
-		const delegate = input['_createModelPickerDelegate']();
-		assert.deepStrictEqual([delegate.getChatSessionId?.(), delegate.getAgentSessionId?.()], ['agent-host-copilotcli:/owner#peer-one', 'owner']);
-		widget.viewModel.sessionResource = URI.parse('agent-host-copilotcli:/owner#peer-two');
-		assert.deepStrictEqual([delegate.getChatSessionId?.(), delegate.getAgentSessionId?.()], ['agent-host-copilotcli:/owner#peer-two', 'owner']);
-		widget.viewModel.sessionResource = URI.parse('agent-host-copilotcli:/untitled-draft');
-		assert.strictEqual(delegate.getAgentSessionId?.(), undefined);
-	});
 
 	function createStore(storage: InMemoryStorageService, service: ILanguageModelsService, isEmpty = () => true, managedSettings: IManagedSettingsService = new NullManagedSettingsService(), useAgentHostManagedDefault = false): ChatModelConfigurationStore {
 		return store.add(new ChatModelConfigurationStore(() => KEY, isEmpty, constObservable(useAgentHostManagedDefault), service, storage, managedSettings, new NullLogService()));
@@ -138,17 +119,22 @@ suite('ChatModelConfigurationStore', () => {
 			const configuration = createStore(storage, control.service);
 			const selected = { identifier: MODEL, metadata: { ...control.service.lookupLanguageModel(MODEL)!, id: 'shared-id', name: 'Shared', vendor: 'byok' } };
 			const other = { identifier: 'other/model', metadata: { ...selected.metadata, vendor: 'other' } };
-			const currentModel = observableValue('test.currentModel', selected);
-			const input: ChatInputPart = Object.assign(Object.create(ChatInputPart.prototype), {
-				options: {},
-				_modelConfigStore: configuration,
-				_currentLanguageModel: currentModel,
-				getModels: () => [other, selected],
-				_modelSelectionController: { applyProgrammaticSelection: (model: typeof selected) => currentModel.set(model, undefined) },
-			});
-			input['applyModeModelPreference'](authoredModel ? ['Shared (byok)'] : undefined, 'low');
+			const controller = store.add(new ChatInputModelSelectionController(upcastPartial<IChatInputModelSelectionRuntime>({
+				getIntentHolder: () => ({ intendedModel: undefined, setIntendedModel() { } }),
+				applyModel() { },
+				restoreModelConfiguration: (id, values, persist) => {
+					assert.ok(values);
+					configuration.restoreModelConfiguration(id, values, persist);
+				},
+			})));
+			controller.applyProgrammaticSelection(authoredModel ? other : selected);
+			if (authoredModel) {
+				controller.applyAgentModelPreference(['Shared (byok)'], [other, selected], 'low');
+			} else {
+				controller.applyAgentReasoningEffort(controller.currentModel.get(), 'low');
+			}
 			assert.deepStrictEqual({
-				model: currentModel.get().identifier,
+				model: controller.currentModel.get()?.identifier,
 				configuration: configuration.getModelConfiguration(MODEL),
 				shared: createStore(storage, control.service).getModelConfiguration(MODEL),
 			}, {
@@ -1385,7 +1371,7 @@ suite('ChatModelConfigurationStore', () => {
 		// The legitimate entry still resolves.
 		assert.deepStrictEqual(editor.getModelConfiguration(MODEL), { thinkingEffort: 'high' });
 		// Object.prototype is untouched.
-		assert.strictEqual(({} as IStringDictionary<unknown>)['polluted'], undefined);
+		assert.strictEqual(Object.hasOwn(Object.prototype, 'polluted'), false);
 	});
 
 	test('re-selecting the current value does not rewrite the profile-global configuration', () => {

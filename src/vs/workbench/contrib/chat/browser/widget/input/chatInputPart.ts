@@ -192,14 +192,12 @@ import { IChatPetService } from '../../chatPetService.js';
 import { DelegationSessionPickerActionItem } from './delegationSessionPickerActionItem.js';
 import { ModelPickerActionItem, IModelPickerDelegate, IModelPickerPresentationOptions } from './modelPicker/modelPickerActionItem.js';
 import { withoutFusionEffortLevel } from './modelPicker/modelPickerModelConfig.js';
-import { getChatSessionTelemetryContext, getChatSessionTelemetryIds } from '../../../common/chatService/chatServiceTelemetry.js';
-import { IAgentHostConnectionsService } from '../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { createAgentPickerInAttachContext, IModePickerDelegate, ModePickerActionItem } from './modePickerActionItem.js';
 import { IPermissionPickerDelegate, PermissionPickerActionItem } from './permissionPickerActionItem.js';
 import { SessionTypePickerActionItem } from './sessionTargetPickerActionItem.js';
 import { ChatContextUsageWidget } from '../../widgetHosts/viewPane/chatContextUsageWidget.js';
 import { Target } from '../../../common/promptSyntax/promptTypes.js';
-import { getAgentModelPolicyError, IAgentModelPreferences, resolveAgentModelPreference, resolveAgentModelPreferences, resolveAgentReasoningEffort } from '../../../common/promptSyntax/languageProviders/promptModelResolver.js';
+import { getAgentModelPolicyError, IAgentModelPreferences, resolveAgentModelPreference, resolveAgentModelPreferences } from '../../../common/promptSyntax/languageProviders/promptModelResolver.js';
 import { matchesSessionType } from '../../../common/promptSyntax/service/promptsService.js';
 import { ConfigureToolsAction } from '../../actions/chatToolActions.js';
 import { InlineCompletionsController } from '../../../../../../editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
@@ -1233,7 +1231,6 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 		@IActionViewItemService private readonly actionViewItemService: IActionViewItemService,
 		@IAccountPolicyGateService private readonly accountPolicyGateService: IAccountPolicyGateService,
 		@IRemoteAgentService remoteAgentService: IRemoteAgentService,
-		@IAgentHostConnectionsService private readonly agentHostConnectionsService: IAgentHostConnectionsService,
 		@IMenuService private readonly menuService: IMenuService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IActionWidgetService private readonly actionWidgetService: IActionWidgetService,
@@ -1569,7 +1566,11 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 			}
 			const models = mode.model?.read(r);
 			const effort = mode.reasoningEffort?.read(r);
-			this.applyModeModelPreference(models, effort);
+			if (models) {
+				this.switchModelByQualifiedName(models, effort);
+			} else if (effort) {
+				this._modelSelectionController.applyAgentReasoningEffort(this._currentLanguageModel.read(undefined), effort);
+			}
 		}));
 		this._register(autorun(reader => {
 			languageModelListChanged.read(reader);
@@ -1581,7 +1582,7 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 					const preferred = resolveAgentModelPreference(preferences.models, models);
 					if (preferred) {
 						this.setCurrentLanguageModel(preferred, true, false);
-						this.applyAgentReasoningEffort(preferred, this._currentModeObservable.read(reader).reasoningEffort?.read(reader));
+						this._modelSelectionController.applyAgentReasoningEffort(preferred, this._currentModeObservable.read(reader).reasoningEffort?.read(reader));
 					}
 				}
 			}
@@ -1668,32 +1669,11 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 	}
 
 	public switchModelByQualifiedName(qualifiedModelNames: readonly string[], reasoningEffort?: string): boolean {
-		const model = resolveAgentModelPreference(qualifiedModelNames, this.getModels());
-		if (model) {
-			this.applyAgentReasoningEffort(model, reasoningEffort);
-			this._applyProgrammaticLanguageModel(model);
+		if (this._modelSelectionController.applyAgentModelPreference(qualifiedModelNames, this.getModels(), reasoningEffort)) {
 			return true;
 		}
 		this.logService.warn(`[chat] None of the models "${qualifiedModelNames.join(', ')}" found. Use a model ID or "<name> (<vendor>)", e.g. "GPT-4o (copilot)".`);
 		return false;
-	}
-
-	private applyModeModelPreference(models: readonly string[] | undefined, effort: string | undefined): void {
-		if (models) {
-			this.switchModelByQualifiedName(models, effort);
-		} else if (effort) {
-			const model = this._currentLanguageModel.read(undefined);
-			if (model) {
-				this.applyAgentReasoningEffort(model, effort);
-			}
-		}
-	}
-
-	private applyAgentReasoningEffort(model: ILanguageModelChatMetadataAndIdentifier, effort: string | undefined): void {
-		const configuration = resolveAgentReasoningEffort(effort, model.metadata);
-		if (configuration) {
-			this.restoreModelConfiguration(model.identifier, configuration, false);
-		}
 	}
 
 	public requestModelByIdentifier(identifier: string, configuration?: IStringDictionary<unknown>): Promise<boolean> {
@@ -1828,14 +1808,7 @@ export class ChatInputPart extends Disposable implements IHistoryNavigationWidge
 			},
 			getModels: () => this.getModels(),
 			getAgentModelPreferences: () => this.getAgentModelPreferences(),
-			getChatSessionId: () => {
-				const resource = this._widget?.viewModel?.sessionResource;
-				return resource ? getChatSessionTelemetryContext(resource).chatSessionId : undefined;
-			},
-			getAgentSessionId: () => {
-				const resource = this._widget?.viewModel?.sessionResource;
-				return resource ? getChatSessionTelemetryIds(resource, this.agentHostConnectionsService).agentSessionId : undefined;
-			},
+			getSessionResource: () => this._widget?.viewModel?.sessionResource,
 			getProvider: () => getAgentHostProviderForTelemetry(this.getCurrentSessionType(), this.chatSessionsService),
 			getSessionType: () => this.modelTargetSessionType,
 			isCacheWarm: () => (this._widget?.viewModel?.model.getRequests().length ?? 0) > 0,
