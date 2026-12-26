@@ -1,6 +1,6 @@
 # Allowlist of pre-existing JavaScript files (.js, .cjs, .mjs).
 #
-# This file is consumed by eslint.config.js and gates the
+# This file is consumed by oxlint.config.ts and gates the
 # `local/code-no-new-javascript-files` lint rule.
 #
 # DO NOT ADD NEW ENTRIES. Write new files in TypeScript instead.
@@ -22,7 +22,6 @@ build/next/devTunnelsShims/buffer.js
 build/next/devTunnelsShims/empty.cjs
 build/next/devTunnelsShims/process.js
 build/next/devTunnelsShims/vscodeJsonrpc.cjs
-eslint.config.js
 extensions/copilot/.mocha-multi-reporters.js
 extensions/copilot/.mocharc.js
 extensions/copilot/.vscode-test.mjs

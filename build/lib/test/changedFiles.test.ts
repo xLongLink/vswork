@@ -4,12 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import path from 'path';
 import { suite, test } from 'node:test';
-import { pathToFileURL } from 'url';
+import config from '../../../oxlint.config.ts';
 import { getChangedFiles, getChangedFilesScope, getLintScope, getHygieneScope, parseNameStatus, typeAwareLintFolders, type IChangedFile } from '../changedFiles.ts';
-
-const repositoryRoot = path.join(import.meta.dirname, '../../..');
 
 function modified(...paths: string[]): IChangedFile[] {
 	return paths.map(path => ({ path, deleted: false }));
@@ -42,7 +39,7 @@ suite('changedFiles', () => {
 		assert.deepStrictEqual({ kind: scope.kind, reason: scope.reason.startsWith('the files changed since refs/heads/does-not-exist could not be listed') }, { kind: 'full', reason: true });
 	});
 
-	suite('ESLint', () => {
+	suite('Oxlint', () => {
 
 		test('lints the changed files that the full lint covers', () => {
 			assert.deepStrictEqual(getLintScope([
@@ -69,8 +66,8 @@ suite('changedFiles', () => {
 
 		test('lints every file when a change can affect unchanged files', () => {
 			assert.deepStrictEqual([
-				modified('eslint.config.js'),
-				modified('extensions/git/eslint.config.mjs'),
+				modified('oxlint.config.ts'),
+				modified('extensions/git/.oxlintrc.json'),
 				modified('.eslint-ignore'),
 				modified('.eslint-allowed-bracket-notation-files'),
 				modified('.eslint-plugin-local/code-no-any-casts.ts'),
@@ -81,8 +78,8 @@ suite('changedFiles', () => {
 				modified('build/lib/i18n.resources.json'),
 				modified('src/vs/base/common/arrays.ts', 'build/filters.ts'),
 			].map(changes => getLintScope(changes, noFiles)), [
-				{ kind: 'full', reason: 'eslint.config.js changed' },
-				{ kind: 'full', reason: 'extensions/git/eslint.config.mjs changed' },
+				{ kind: 'full', reason: 'oxlint.config.ts changed' },
+				{ kind: 'full', reason: 'extensions/git/.oxlintrc.json changed' },
 				{ kind: 'full', reason: '.eslint-ignore changed' },
 				{ kind: 'full', reason: '.eslint-allowed-bracket-notation-files changed' },
 				{ kind: 'full', reason: '.eslint-plugin-local/code-no-any-casts.ts changed' },
@@ -126,11 +123,9 @@ suite('changedFiles', () => {
 			});
 		});
 
-		test('knows every extension that eslint.config.js lints with type information', async () => {
-			const { default: config } = await import(pathToFileURL(path.join(repositoryRoot, 'eslint.config.js')).href) as { default: { files?: string[]; rules?: Record<string, unknown> }[] };
-			// The rules of eslint.config.js that need type information
+		test('knows every extension that oxlint checks with type information', () => {
 			const typeAwareRules = ['@typescript-eslint/prefer-optional-chain', '@typescript-eslint/prefer-readonly'];
-			const typeAwarePaths = config
+			const typeAwarePaths = (config.overrides ?? [])
 				.filter(entry => typeAwareRules.some(rule => entry.rules?.[rule] !== undefined && entry.rules[rule] !== 'off'))
 				.flatMap(entry => entry.files ?? ['**']);
 			assert.deepStrictEqual({

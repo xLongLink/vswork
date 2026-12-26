@@ -11,7 +11,7 @@ import path from 'path';
 import { parseArgs } from 'util';
 import { getChangedFilesScope, getLintScope, typeAwareLintFolders } from './lib/changedFiles.ts';
 
-// Runs oxlint with the rules of eslint.config.js (see oxlint.config.ts) and reports in ESLint's compact format, with
+// Runs oxlint and reports in ESLint's compact format, with
 // ESLint's rule names, which the editor and disable directives use. oxlint runs JS plugin rules on one thread per
 // process, so a large run is split into processes by folder. The extensions that use rules with type information run
 // in a separate process with `--type-aware`, so that only that process builds TypeScript programs.

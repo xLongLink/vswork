@@ -132,7 +132,7 @@ Shared code and Agent Host harness code do not use Local-only services. When an 
 
 Plugins that a harness's runtime installed, such as those of the Copilot runtime, belong to that harness. The Local plugin service also lists them, but they are never forwarded to another harness's sessions.
 
-`local/code-no-restricted-path-imports` in `eslint.config.js` enforces these rules for `agentSessions/agentHost/`, `remoteAgentHost/`, and `common/customizationHarness/`. Its `ignores` list the files that still violate them; remove an entry when its file is fixed.
+`local/code-no-restricted-path-imports` in `oxlint.config.ts` enforces these rules for `agentSessions/agentHost/`, `remoteAgentHost/`, and `common/customizationHarness/`. Its `ignores` list the files that still violate them; remove an entry when its file is fixed.
 
 ### Customization sources
 

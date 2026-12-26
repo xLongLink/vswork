@@ -12,7 +12,7 @@ RuleTester.it = test;
 
 const ruleTester = new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } });
 
-// The options of the terminal folders in eslint.config.js.
+// The options of the terminal folders in oxlint.config.ts.
 const namingOptions = [
 	{ selector: 'variable', format: ['camelCase', 'UPPER_CASE', 'PascalCase'] },
 	{ selector: 'variable', filter: '^I.+Service$', format: ['PascalCase'], prefix: ['I'] },
@@ -105,7 +105,7 @@ ruleTester.run('naming-convention', plugin.rules['naming-convention'], {
 	],
 });
 
-// The options of the extensions/git folder in eslint.config.js.
+// The options of the extensions/git folder in oxlint.config.ts.
 const gitMessage = 'Use \'import type\' for types from git.d.ts and import runtime const enum values from git.constants instead';
 const importOptions = [{ patterns: [{ group: ['*/api/git'], allowTypeImports: true, message: gitMessage }] }];
 const importError = (importSource: string, column = 0) => ({ message: `'${importSource}' import is restricted from being used by a pattern. ${gitMessage}`, column });

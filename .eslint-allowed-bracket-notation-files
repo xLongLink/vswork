@@ -1,6 +1,6 @@
 # Allowlist of files containing pre-existing bracket notation for identifier properties.
 #
-# This file is consumed by eslint.config.js and gates the
+# This file is consumed by oxlint.config.ts and gates the
 # `local/code-no-bracket-notation-for-identifiers` lint rule.
 #
 # DO NOT ADD NEW ENTRIES. Use dot notation for identifier properties instead.
