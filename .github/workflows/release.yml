@@ -9,6 +9,9 @@ on:
         default: false
       source:
         type: string
+      publish_tag:
+        description: Rebuild and publish an existing release tag
+        type: string
 permissions:
   contents: read
 env:
@@ -26,7 +29,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source || github.sha }}
+          ref: ${{ inputs.publish_tag && format('refs/tags/{0}', inputs.publish_tag) || inputs.source || github.sha }}
+      - if: runner.os == 'Windows' && inputs.publish_tag
+        run: |
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git restore --source=FETCH_HEAD build/win32/code.iss
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -78,7 +85,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source || github.sha }}
+          ref: ${{ inputs.publish_tag && format('refs/tags/{0}', inputs.publish_tag) || inputs.source || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -89,27 +96,30 @@ jobs:
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
           pnpm install --frozen-lockfile
           pnpm run gulp "vscode-reh-web-linux-$(node -p process.arch)-min"
-          bash scripts/vswork-server.sh
+          GITHUB_REF_NAME="$RELEASE_TAG" bash scripts/vswork-server.sh
           sudo dpkg -i dist/*.deb
           work-server --version
           docker build -f docker/Dockerfile -t vswork:test dist
+          docker run --rm --entrypoint /opt/vswork-server/node vswork:test -e 'require("/opt/vswork-server/node_modules/node-pty").spawn("/bin/true", []).onExit(e => process.exitCode = e.exitCode)'
           docker run -d --name server -p 127.0.0.1:8080:8080 vswork:test --connection-token smoke-test
           curl --retry 12 --retry-delay 2 --retry-all-errors -fsSL -c cookies 'http://127.0.0.1:8080/?tkn=smoke-test' -o editor.html
           grep -q 'vscode-workbench' editor.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" = 403
+        env:
+          RELEASE_TAG: ${{ inputs.publish_tag || github.ref_name }}
       - uses: actions/upload-artifact@v4
         with:
           name: server-${{ runner.arch }}
           path: dist/*
-      - if: github.event_name == 'push'
+      - if: github.event_name == 'push' || (inputs.publish_tag && !inputs.windows_only)
         run: |
           echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          tag="$IMAGE:$GITHUB_SHA-$(dpkg --print-architecture)"
+          tag="$IMAGE:$GITHUB_RUN_ID-$(dpkg --print-architecture)"
           docker tag vswork:test "$tag"
           docker push "$tag"
   publish:
     needs: [build, server]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' || (inputs.publish_tag && !inputs.windows_only)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -120,10 +130,13 @@ jobs:
           path: dist
           merge-multiple: true
       - run: |
+          GITHUB_REF_NAME="$RELEASE_TAG"
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker buildx imagetools create -t "$IMAGE:${GITHUB_REF_NAME#v}" -t "$IMAGE:latest" "$IMAGE:$GITHUB_SHA-amd64" "$IMAGE:$GITHUB_SHA-arm64"
+          docker buildx imagetools create -t "$IMAGE:${GITHUB_REF_NAME#v}" -t "$IMAGE:latest" "$IMAGE:$GITHUB_RUN_ID-amd64" "$IMAGE:$GITHUB_RUN_ID-arm64"
           (cd dist && sha256sum VSWork-* > SHA256SUMS)
           gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "VSWork $GITHUB_REF_NAME" --notes "Desktop: work. Windows and macOS packages are not publisher-signed. Linux: work-server --host 127.0.0.1 --port 8080. Container: docker run --rm -p 127.0.0.1:8080:8080 $IMAGE:${GITHUB_REF_NAME#v}. Open the private URL printed at startup. Use SSH forwarding for remote access."
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.publish_tag || github.ref_name }}
