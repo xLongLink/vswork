@@ -23,8 +23,6 @@ const DEFAULT_RETRY_DELAYS_MS = [10_000, 30_000, 60_000];
 
 /**
  * The Chromium files that the build downloads. Their basenames must be unique in the checksum list.
- * On a cache miss, every job that restores the cache prefetches all of them
- * (build/azure-pipelines/linux/steps/restore-chromium-build-files.yml), so that the cache any job saves serves every job.
  */
 export const CHROMIUM_BUILD_FILES: readonly string[] = ['tools/clang/scripts/update.py', 'third_party/dpkg-shlibdeps/dpkg-shlibdeps.pl'];
 

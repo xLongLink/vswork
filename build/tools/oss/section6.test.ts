@@ -21,8 +21,8 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { osAllows, isOsGatedShippedElsewhere, getSection6SeedReason, NPM_SHIPPED_OS } from './scan-licenses.js';
-import { readPnpmSkippedPackages } from './pnpm-lockfile.js';
+import { osAllows, isOsGatedShippedElsewhere, getSection6SeedReason, NPM_SHIPPED_OS } from './scan-licenses.ts';
+import { readPnpmSkippedPackages } from './pnpm-lockfile.ts';
 
 let passed = 0;
 let failed = 0;

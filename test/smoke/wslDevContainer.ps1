@@ -25,7 +25,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $scriptStartTime = [DateTime]::UtcNow
-Import-Module (Join-Path $PSScriptRoot '..\..\build\azure-pipelines\common\wsl.psm1') -Force
+Import-Module (Join-Path $PSScriptRoot '..\..\build\win32\wsl.psm1') -Force
 $wsl = Join-Path $env:SystemRoot 'System32\wsl.exe'
 $workspace = if ($CI -eq 'AzureDevOps') { $env:BUILD_SOURCESDIRECTORY } else { $env:GITHUB_WORKSPACE }
 $runId = if ($CI -eq 'AzureDevOps') { $env:BUILD_BUILDID } else { $env:GITHUB_RUN_ID }

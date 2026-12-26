@@ -68,8 +68,7 @@ function updateExtensionPackageJSON(input: Stream, update: (data: any) => any): 
  */
 const esbuildScriptsByExtension: Record<string, { readonly script: string; readonly args: readonly string[]; readonly typeCheckAfterBuild?: boolean }> = {
 	// Builds the bundles that ship, without the test bundles that would make the integration tests run
-	// the extension tests too. The source maps go to `dist-sourcemaps`, which the product build uploads
-	// (see `build/azure-pipelines/copilot/upload-sourcemaps-steps.yml`). The script ends with Copilot's
+	// the extension tests too. The source maps go to `dist-sourcemaps`. The script ends with Copilot's
 	// postinstall.
 	'copilot': { script: '.esbuild.mts', args: ['--sourcemaps', '--shipped-bundles-only'], typeCheckAfterBuild: true },
 };
@@ -591,8 +590,7 @@ export function getSharedExtensionDependencyStream(folder: string, destination: 
 
 /**
  * Packages the built-in Copilot extension like the other local extensions (see
- * {@link doPackageLocalExtensionsStream}), on its own because the platform Compile jobs build it
- * after preparing it (see `build/azure-pipelines/copilot/builtin-steps.yml`). Its packaged
+ * {@link doPackageLocalExtensionsStream}). Its packaged
  * dependencies hold the parts of `node_modules` that Copilot loads at runtime.
  */
 export function packageCopilotExtensionStream(): Stream {

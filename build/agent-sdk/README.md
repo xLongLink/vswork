@@ -4,18 +4,9 @@ Per-platform agent SDK production. Each VS Code build (`darwin-arm64`, `linux-x6
 
 The runtime side (`src/vs/platform/agentHost/`) verifies the archive before extracting it into a fresh directory and atomically publishing it with a versioned `.complete` receipt containing the expected archive hash. Cache hits require a receipt matching the current target pin and a `node_modules` directory; legacy or mismatched receipts trigger a fresh verified download. Cache hits do not rehash installed files, so local modifications after publication are outside the download integrity guarantee. Missing or mismatched archive integrity data fails the download; the explicit local SDK override remains available for development. See `IAgentSdkProductConfig` in `src/vs/base/common/product.ts` for the contract.
 
-## How the pipeline uses this
+## Package the SDKs
 
-The platform packaging jobs (Linux, macOS, Windows, Alpine) each include the shared template `build/azure-pipelines/common/agent-sdk-produce.yml` before the existing `gulp vscode-<platform>-<arch>-min-ci` step:
-
-```yaml
-- template: ../../common/agent-sdk-produce.yml@self
-  parameters:
-    vscodePlatform: linux
-```
-
-The template runs `node build/agent-sdk/produce.ts --vscode-platform=<x>
---arch=$(VSCODE_ARCH)`, which iterates the SDKs (`SDKS = ['claude',
+Before packaging, run `node build/agent-sdk/produce.ts --vscode-platform=<platform> --arch=<arch>`. The script iterates the SDKs (`SDKS = ['claude',
 'codex']`), figures out the matching `sdkTarget` for `(vscode-platform,
 arch, sdk)` via `getSdkTargetForBuild`, runs `buildOne` for each in parallel, and drops the tarballs in `$(Build.SourcesDirectory)/.build/agent-sdk/tarballs/`.
 
@@ -23,7 +14,7 @@ arch, sdk)` via `getSdkTargetForBuild`, runs `buildOne` for each in parallel, an
 
 `produce.ts` reads the pipeline variable `VSCODE_PUBLISH` from env (Azure auto-injects all non-secret pipeline variables) to decide whether to hit the CDN:
 
-- **`VSCODE_PUBLISH=true` (real release builds)** — the AzureCLI@2 step inside the template fetches CDN credentials, `produce.ts` calls `uploadOne` for every tarball (HEAD-then-decide idempotent), writes the per-target archive hashes to the results JSON, and emits `##vso[task.setvariable variable=AGENT_SDK_RESULTS_FILE]<path>`. The downstream gulp packaging step then stamps `product.agentSdks` via `readAgentSdkResults()`.
+- **`VSCODE_PUBLISH=true` (real release builds)** — provide CDN credentials before running the script. `produce.ts` calls `uploadOne` for every tarball (HEAD-then-decide idempotent), writes the per-target archive hashes to the results JSON, and emits `##vso[task.setvariable variable=AGENT_SDK_RESULTS_FILE]<path>`. The downstream gulp packaging step then stamps `product.agentSdks` via `readAgentSdkResults()`.
 
 - **`VSCODE_PUBLISH` unset or not `'true'`** (PR runs, CI runs, manual test runs with the publish toggle off) — the AzureCLI credential step is skipped, the upload is skipped, no results file is written, and `task.setvariable` is not emitted. The tarballs are still produced and published as a pipeline artifact named `agent_sdk_<vscodePlatform>_<arch>_tarballs` so you can download and inspect them. product.json ships without `agentSdks` — same shape as a local dev build, so the runtime falls back to the per-provider env-var override.
 

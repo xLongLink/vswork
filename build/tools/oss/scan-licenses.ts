@@ -27,10 +27,10 @@
 import fs from 'fs';
 import path from 'path';
 import https from 'https';
-import { fetchUriText } from './apply-overrides.js';
-import { parseNoticeFile } from './parse-notices.js';
-import { parseArgs } from './utils.js';
-import { readPnpmLockfileImporters, readPnpmSkippedPackages, type PnpmLockfilePackageEntry } from './pnpm-lockfile.js';
+import { fetchUriText } from './apply-overrides.ts';
+import { parseNoticeFile } from './parse-notices.ts';
+import { parseArgs } from './utils.ts';
+import { readPnpmLockfileImporters, readPnpmSkippedPackages, type PnpmLockfilePackageEntry } from './pnpm-lockfile.ts';
 
 interface LicenseEntry {
 	name: string;
@@ -672,8 +672,7 @@ export function isArchPackageName(name: string): boolean {
  * Platforms and architectures VS Code actually ships. Used by Section 5 to
  * skip arch packages for platforms we don't target (android, freebsd, etc.).
  *
- * Source of truth: build/azure-pipelines/product-build.yml build matrix +
- * build/agent-sdk/common.ts (KNOWN_VSCODE_PLATFORMS / VscodeBuildArch).
+ * See build/agent-sdk/common.ts (KNOWN_VSCODE_PLATFORMS / VscodeBuildArch).
  * "alpine" in build config = "linuxmusl" in npm package names.
  */
 const VSCODE_SHIPPED_PLATFORMS = new Set(['darwin', 'linux', 'linuxmusl', 'win32']);

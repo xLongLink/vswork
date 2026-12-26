@@ -96,7 +96,7 @@ function Install-Wsl {
 		[switch] $DownloadOnly
 	)
 
-	$checksumFile = Join-Path $PSScriptRoot '..\..\checksums\wsl.txt'
+	$checksumFile = Join-Path $PSScriptRoot '..\checksums\wsl.txt'
 	$pin = Get-Content -LiteralPath $checksumFile | Where-Object { $_.Trim() } | Select-Object -First 1
 	if ($pin -notmatch '^(?<hash>[0-9a-f]{64})\s+\*?(?<file>wsl\.(?<release>\d+\.\d+\.\d+)\.\d+\.x64\.msi)\s*$') {
 		throw "Unexpected WSL installer pin in ${checksumFile}: $pin"

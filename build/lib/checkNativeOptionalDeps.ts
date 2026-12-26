@@ -16,11 +16,6 @@ import path from 'path';
 // missing (see https://github.com/microsoft/vscode/pull/323881).
 //
 // `findMissingNativeOptionalDep` is the reusable primitive that detects this.
-// It is used from two places:
-//   - Azure build jobs run the CLI after `pnpm install` to reject incomplete installs.
-//   - The agent-SDK producer (build/agent-sdk/package.ts) runs it after its
-//     scratch `npm ci` so a binary-less tarball is never built and uploaded to
-//     the CDN.
 
 /**
  * Returns the name of the required per-platform package that is missing from
@@ -55,58 +50,3 @@ export function findMissingNativeOptionalDep(nodeModulesDir: string, basePackage
 	];
 	return candidates.some(candidate => fs.existsSync(candidate)) ? undefined : platformPackage;
 }
-
-// #region CLI entry point
-
-// Base packages whose per-platform package (`<base>-<platform>-<arch>`) is
-// required whenever the base package itself is installed.
-const NATIVE_OPTIONAL_DEP_BASE_PACKAGES = [
-	'@openai/codex',
-	'@anthropic-ai/claude-agent-sdk',
-];
-
-// Platform/arch combinations these packages publish a per-platform package for.
-const SUPPORTED_PLATFORMS = new Set(['linux', 'darwin', 'win32']);
-const SUPPORTED_ARCHS = new Set(['x64', 'arm64']);
-
-function isCliInvocation(): boolean {
-	// `import.meta.filename` is already a real filesystem path; comparing it
-	// directly to `process.argv[1]` works on Windows too. Matches the pattern
-	// in `build/agent-sdk/package.ts` and `build/agent-sdk/upload.ts`.
-	return import.meta.filename === process.argv[1];
-}
-
-function main(): void {
-	const { platform, arch } = process;
-	if (!SUPPORTED_PLATFORMS.has(platform) || !SUPPORTED_ARCHS.has(arch)) {
-		console.log(`Skipping native optional-dependency check on unsupported ${platform}-${arch}.`);
-		return;
-	}
-
-	const nodeModulesDir = path.join(import.meta.dirname, '../../../', 'node_modules');
-	const target = `${platform}-${arch}`;
-	const errors: string[] = [];
-	for (const basePackage of NATIVE_OPTIONAL_DEP_BASE_PACKAGES) {
-		const missing = findMissingNativeOptionalDep(nodeModulesDir, basePackage, target);
-		if (missing) {
-			errors.push(`${basePackage}: required per-platform package '${missing}' is missing from node_modules — the optional dependency was silently skipped during install`);
-		}
-	}
-
-	if (errors.length > 0) {
-		console.error('\x1b[1;31m*** Missing native optional-dependency packages — refusing to save a poisoned node_modules cache ***\x1b[0m');
-		for (const err of errors) {
-			console.error(`  - ${err}`);
-		}
-		console.error('\nThe package manager does not fail when an optional dependency cannot be installed, so this tree would poison the shared node_modules cache. Re-run a fresh `pnpm install --frozen-lockfile` (e.g. after bumping build/.cachesalt) to restore the package before the cache is saved.');
-		process.exit(1);
-	}
-
-	console.log(`Verified native optional-dependency packages for ${platform}-${arch}.`);
-}
-
-if (isCliInvocation()) {
-	main();
-}
-
-// #endregion

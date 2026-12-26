@@ -17,9 +17,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import fs from 'fs';
-import { applyOverrides, readCglicenses } from './apply-overrides.js';
-import { isPackageHeader } from './parse-notices.js';
-import { parseArgs } from './utils.js';
+import { applyOverrides, readCglicenses } from './apply-overrides.ts';
+import { isPackageHeader } from './parse-notices.ts';
+import { parseArgs } from './utils.ts';
 
 interface NoticeEntry {
 	name: string;

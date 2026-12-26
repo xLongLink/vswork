@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import cp from 'node:child_process';
 import { suite, test } from 'node:test';
-import { EsrpProgress, getEsrpStallTimeoutMs, main, runWithEsrpStallGuard } from '../../azure-pipelines/common/sign.ts';
+import { EsrpProgress, getEsrpStallTimeoutMs, main, runWithEsrpStallGuard } from '../../lib/signing/sign.ts';
 
 function fakeEsrp(script: string): string[] {
 	return ['-e', script];

@@ -278,9 +278,7 @@ task.task(compileNativeExtensionsBuildTask);
 
 /**
  * Compiles the built-in Copilot extension for the build, with the files that its `.vscodeignore`
- * selects (see {@link ext.packageCopilotExtensionStream}). The platform Compile jobs run it on its own (see
- * `build/azure-pipelines/copilot/builtin-steps.yml`), and the local builds with the other built-in
- * extensions.
+ * selects (see {@link ext.packageCopilotExtensionStream}). Local builds include it with the other built-in extensions.
  */
 export const compileCopilotExtensionBuildTask = task.define('compile-copilot-extension-build', task.series(
 	util.rimraf('.build/extensions/copilot'),
