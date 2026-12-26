@@ -48,6 +48,7 @@ export interface IAgentHostE2ETestContext {
 	/** Whether explicitly requested model-free known-issue reproductions should run in strict replay. */
 	readonly runHostOnlyKnownIssueTests: boolean;
 	readonly registerNoModelTrafficTest: (title: string) => void;
+	readonly homeDir: string;
 	readonly observedModelRequestBodies: readonly string[];
 	/** Overrides the next matching model response while recording a fault-injection scenario. */
 	readonly setRecordingModelResponse: (response: ICapiReplayResponse, path?: string) => void;

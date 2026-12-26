@@ -74,6 +74,7 @@ function defineSuite(config: IAgentHostE2EProviderConfig, options: IDefineOption
 			runKnownIssueTests: RUN_KNOWN_ISSUE_TESTS,
 			runHostOnlyKnownIssueTests: RUN_HOST_ONLY_KNOWN_ISSUE_TESTS,
 			registerNoModelTrafficTest: title => noModelTrafficTestTitles.add(title),
+			get homeDir() { return lease!.homeDir; },
 			get observedModelRequestBodies() { return lease?.observedModelRequestBodies ?? []; },
 			setRecordingModelResponse: (response, path) => {
 				if (!lease) {
