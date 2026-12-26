@@ -19,7 +19,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { setTimeout as timeout } from 'node:timers/promises';
 
-const root = path.resolve(import.meta.dirname, '..', '..', '..', '..');
+const root = path.resolve(import.meta.dirname, '..');
 const options = parseArgs(process.argv.slice(2));
 const phaseNames = ['resize', 'class-mutations', 'open-tabs', 'switch-tabs', 'close-tabs', 'toggle-parts'] as const;
 
