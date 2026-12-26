@@ -26,7 +26,7 @@ import { AuxiliaryWindowMode, IAuxiliaryWindowService } from '../../../services/
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IWorkbenchGitHubService } from '../../../services/github/common/githubService.js';
 import { IIssueFormService, IIssueSubmissionHost, ISimilarIssue, IssueReporterAttachment, IssueReporterData, IssueSource } from '../common/issue.js';
-import { getIssueReporterUrlWithTitle, resolveIssueReporterTarget } from '../common/issueReporterTarget.js';
+import { getIssueReporterUrlWithTitle, isPublicVSCodeIssueUrl, resolveIssueReporterTarget } from '../common/issueReporterTarget.js';
 import BaseHtml from './issueReporterPage.js';
 import { IssueWebReporter } from './issueReporterService.js';
 import { IGitHubUploadService } from './githubUploadService.js';
@@ -467,8 +467,8 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 		url.searchParams.set('body', body);
 		const owner = gitHubDetails?.owner.toLowerCase();
 		const repositoryName = gitHubDetails?.repositoryName.toLowerCase();
-		const needsTemplate = owner === 'microsoft' && (repositoryName === 'vscode'
-			|| (repositoryName === 'vscode-internalbacklog' && (issueSource === IssueSource.VSCode || issueSource === IssueSource.AgentsWindow)));
+		const needsTemplate = isPublicVSCodeIssueUrl(baseUrl)
+			|| (owner === 'microsoft' && repositoryName === 'vscode-internalbacklog' && (issueSource === IssueSource.VSCode || issueSource === IssueSource.AgentsWindow));
 		if (needsTemplate && !url.searchParams.has('template')) {
 			url.searchParams.set('template', 'bug_report.md');
 		}
