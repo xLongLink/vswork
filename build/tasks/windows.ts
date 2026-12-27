@@ -3,8 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import * as cp from 'child_process';
-import { once } from 'node:events';
 import * as fs from 'fs';
 import * as path from 'path';
 import { updateExecutableIcon } from '../lib/win32Resources.ts';
@@ -46,8 +44,7 @@ async function packageInnoSetup(iss: string, definitions: Record<string, unknown
 		`/sesrp=bun $q${signWin32Path}$q $f`
 	];
 
-	const child = cp.spawn(innoSetupPath, args, { stdio: ['ignore', 'inherit', 'inherit'] });
-	const [code] = await once(child, 'exit');
+	const code = await Bun.spawn([innoSetupPath, ...args], { stdio: ['ignore', 'inherit', 'inherit'] }).exited;
 	if (code !== 0) {
 		throw new Error(`InnoSetup returned exit code: ${code}`);
 	}
