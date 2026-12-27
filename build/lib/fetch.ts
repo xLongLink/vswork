@@ -5,7 +5,7 @@
 
 import { mapStream } from './streams.ts';
 import { BuildFile } from './buildFiles.ts';
-import log from 'fancy-log';
+import log from './log.ts';
 import ansiColors from 'ansi-colors';
 import crypto from 'crypto';
 import { Readable, type Duplex } from 'stream';

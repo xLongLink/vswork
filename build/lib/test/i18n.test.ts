@@ -9,7 +9,7 @@ import { afterEach, beforeEach, suite, test } from 'node:test';
 import { tmpdir } from 'os';
 import { basename, join } from 'path';
 import { runInNewContext } from 'vm';
-import fancyLog from 'fancy-log';
+import log from '../log.ts';
 import { BuildFile as File } from '../buildFiles.ts';
 import * as i18n from '../i18n.ts';
 import { collectStream } from './collectStream.ts';
@@ -121,7 +121,7 @@ suite('Monaco NLS bundles', () => {
 	});
 
 	test('warns with the case-sensitive path and preserves fallback slots when translations are missing', async t => {
-		const warn = t.mock.method(fancyLog, 'warn');
+		const warn = t.mock.method(log, 'warn');
 		const bundle = await generatePortugueseBundle();
 		const expectedFile = join(languageDirectory, 'vscode-language-pack-pt-BR', 'translations', 'main.i18n.json');
 

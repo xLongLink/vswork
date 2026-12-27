@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import extract from 'extract-zip';
 import { fetchGithub, fetchUrl } from './fetch.ts';
 import { getCurrentExtensionTarget, getPlatformSpecificAssetName } from './extensionTarget.ts';
-import fancyLog from 'fancy-log';
+import buildLog from './log.ts';
 import ansiColors from 'ansi-colors';
 
 export interface IExtensionDefinition {
@@ -47,7 +47,7 @@ const ENABLE_LOGGING = !process.env['VSCODE_BUILD_BUILTIN_EXTENSIONS_SILENCE_PLE
 
 function log(...messages: string[]): void {
 	if (ENABLE_LOGGING) {
-		fancyLog(...messages);
+		buildLog(...messages);
 	}
 }
 

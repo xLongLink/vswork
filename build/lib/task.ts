@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { once } from 'node:events';
-import fancyLog from 'fancy-log';
+import log from './log.ts';
 import ansiColors from 'ansi-colors';
 
 export interface Task {
@@ -62,7 +62,7 @@ export function define(name: string, action: Task): Task {
 async function execute(action: Task) {
 	const name = action.taskName;
 	if (name) {
-		fancyLog('Starting', ansiColors.cyan(name), '...');
+		log('Starting', ansiColors.cyan(name), '...');
 	}
 	const start = performance.now();
 	const result = action();
@@ -74,6 +74,6 @@ async function execute(action: Task) {
 		await end;
 	}
 	if (name) {
-		fancyLog('Finished', ansiColors.cyan(name), 'after', ansiColors.magenta(`${Math.round(performance.now() - start)} ms`));
+		log('Finished', ansiColors.cyan(name), 'after', ansiColors.magenta(`${Math.round(performance.now() - start)} ms`));
 	}
 }

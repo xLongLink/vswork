@@ -5,7 +5,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import fancyLog from 'fancy-log';
+import log from './log.ts';
 import ansiColors from 'ansi-colors';
 import * as monacodts from './monaco-api.ts';
 
@@ -72,7 +72,7 @@ export class MonacoGenerator {
 	}
 
 	private _log(message: string, ...rest: unknown[]): void {
-		fancyLog(ansiColors.cyan('[monaco.d.ts]'), message, ...rest);
+		log(ansiColors.cyan('[monaco.d.ts]'), message, ...rest);
 	}
 
 	public execute(): void {

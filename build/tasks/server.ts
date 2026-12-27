@@ -25,7 +25,7 @@ import { compileApiProposalNamesTask, copyCodiconsTask } from '../lib/compilatio
 import { cleanExtensionsBuildTask, compileNonNativeExtensionsBuildTask, compileNativeExtensionsBuildTask, compileExtensionMediaBuildTask } from './extensions.ts';
 import * as cp from 'child_process';
 import crypto from 'crypto';
-import log from 'fancy-log';
+import log from '../lib/log.ts';
 import { runBundle } from '../bundle/run.ts';
 import { bundleDirectory, getBootstrapEntryPointsForTarget } from '../bundle/targets.ts';
 import { fetchUrls } from '../lib/fetch.ts';

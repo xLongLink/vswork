@@ -6,7 +6,7 @@
 import { spawn } from 'bun';
 import { globSync } from 'node:fs';
 import path from 'path';
-import fancyLog from 'fancy-log';
+import log from './log.ts';
 import ansiColors from 'ansi-colors';
 import { spawnTsgo } from './tsgo.ts';
 import { watchBuild } from './watchBuild.ts';
@@ -52,7 +52,7 @@ export async function esbuildExtensions(taskName: string, isWatch: boolean, scri
 		}
 		const proc = spawn(args, { cwd, stderr: 'inherit' });
 		for await (const text of proc.stdout.pipeThrough(new TextDecoderStream())) {
-			fancyLog(`${ansiColors.green(taskName)}: ${text}`);
+			log(`${ansiColors.green(taskName)}: ${text}`);
 		}
 		const code = await proc.exited;
 		if (code !== 0) {
@@ -67,9 +67,9 @@ export async function esbuildExtensions(taskName: string, isWatch: boolean, scri
 
 	await Promise.all(tasks);
 	if (scripts.length === 1) {
-		fancyLog(`${taskName}: ${slowest} (${elapsed}ms)`);
+		log(`${taskName}: ${slowest} (${elapsed}ms)`);
 	} else if (slowest) {
-		fancyLog(`${taskName}: ${scripts.length} scripts, slowest: ${slowest} (${elapsed}ms)`);
+		log(`${taskName}: ${scripts.length} scripts, slowest: ${slowest} (${elapsed}ms)`);
 	}
 }
 
