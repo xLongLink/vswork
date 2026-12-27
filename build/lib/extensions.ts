@@ -10,7 +10,7 @@ import { licenseSections } from './licenses.ts';
 import { getProductionDependencies, moduleIgnorePatterns } from './dependencies.ts';
 import { type IExtensionDefinition, ensureBuiltInExtension } from './builtInExtensions.ts';
 import { createGlobFilter } from './changedFiles.ts';
-import { spawnTsgo } from './tsgo.ts';
+import { runTypeScript } from './typescript.ts';
 import { esbuildExtensions, getBuildRootsForExtension } from './extensionMedia.ts';
 export { esbuildExtensions, buildExtensionMedia } from './extensionMedia.ts';
 
@@ -122,7 +122,7 @@ async function packageLocalExtension(folder: string, output: string, forWeb: boo
 		const config = forWeb ? 'tsconfig.browser.json' : 'tsconfig.json';
 		await Promise.all([
 			esbuildExtensions('bundling extension', false, [{ script, cwd: folder }]),
-			...getBuildRootsForExtension(folder).map(dir => spawnTsgo(path.join(dir, config), { taskName: 'typechecking extension', noEmit: true }))
+			...getBuildRootsForExtension(folder).map(dir => runTypeScript(path.join(dir, config), 'typechecking extension'))
 		]);
 	} else {
 		const manifest = require(path.join(folder, 'package.json'));

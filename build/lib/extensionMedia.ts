@@ -7,7 +7,7 @@ import { spawn } from 'bun';
 import { globSync } from 'node:fs';
 import path from 'path';
 import log, { style } from './log.ts';
-import { spawnTsgo } from './tsgo.ts';
+import { runTypeScript } from './typescript.ts';
 import { watchBuild } from './watchBuild.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
@@ -26,7 +26,7 @@ export async function buildWebExtensions(watch: boolean) {
 	const roots = scripts.flatMap(({ script }) => getBuildRootsForExtension(path.dirname(script)));
 	await Promise.all([
 		esbuildExtensions('packaging web extension (esbuild)', watch, scripts),
-		...roots.map(dir => spawnTsgo(path.join(dir, 'tsconfig.browser.json'), { taskName: 'typechecking extension', noEmit: true }))
+		...roots.map(dir => runTypeScript(path.join(dir, 'tsconfig.browser.json'), 'typechecking extension'))
 	]);
 }
 
@@ -94,11 +94,11 @@ export function buildExtensionMedia(isWatch: boolean, outputRoot?: string): Prom
 
 	const typeCheckTasks = esbuildMediaScripts.map(({ tsconfig }) => {
 		const tsconfigPath = path.join(extensionsPath, tsconfig);
-		const config = { taskName: 'typechecking extension media', noEmit: true, quiet: !isWatch };
+		const check = () => runTypeScript(tsconfigPath, 'typechecking extension media', { quiet: !isWatch });
 		if (!isWatch) {
-			return spawnTsgo(tsconfigPath, config);
+			return check();
 		} else {
-			return watchBuild(path.dirname(tsconfigPath), () => spawnTsgo(tsconfigPath, config),
+			return watchBuild(path.dirname(tsconfigPath), check,
 				file => file === tsconfigPath || (/\.tsx?$/.test(file) && !/[\\/](node_modules|out|dist)[\\/]/.test(path.relative(path.dirname(tsconfigPath), file))));
 		}
 	});
