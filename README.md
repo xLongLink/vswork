@@ -4,7 +4,7 @@
 
 <h1>VSWork</h1>
 
-VSWork extends Code - OSS with 16 ArtCraft editors. Edit code, documents, spreadsheets, presentations, designs, and media side by side on your desktop or in a browser.
+A cleaned version of VSCode - Made ready for ArtCraft apps.
 
 [![Latest release](https://img.shields.io/github/v/release/xLongLink/vswork)](https://github.com/xLongLink/vswork/releases/latest)
 [![Checks](https://github.com/xLongLink/vswork/actions/workflows/checks.yml/badge.svg)](https://github.com/xLongLink/vswork/actions/workflows/checks.yml)
@@ -65,8 +65,14 @@ VSWork extends Code - OSS with 16 ArtCraft editors. Edit code, documents, spread
 <br >
 
 ## TODO
+
 - Native multi AI client, not only copilot
 
+### Codebase cleanup
+
+- Prioritize removing entire obsolete subsystems, duplicate implementations, and the dependencies they require.
+- Keep code easy to follow. Avoid adding layers of utility functions or wrappers.
+- Defer isolated performance tweaks and small refactors until the larger removals are complete.
 
 <br >
 
@@ -75,7 +81,7 @@ VSWork extends Code - OSS with 16 ArtCraft editors. Edit code, documents, spread
 <div align="center">
 LongLink 2026
 
-[License](./LICENSE.txt) &nbsp; - &nbsp; [Contributing](./CONTRIBUTING.md) &nbsp; - &nbsp; [Contact](mailto:info@longlink.dev)
+[License](./LICENSE.txt) &nbsp; - &nbsp; [Contact](mailto:info@longlink.dev)
 
 </div>
 
