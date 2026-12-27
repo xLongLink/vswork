@@ -319,10 +319,14 @@ async function ensureStableCode(): Promise<void> {
 		const current = parseVersion(version!);
 		const versionsReq = await measureAndLog(() => fetchFromUpdateServer('https://update.code.visualstudio.com/api/releases/stable', { log: message => logger.log(message) }), 'versionReq', logger);
 		if (!versionsReq.ok) {
+			await versionsReq.body?.cancel();
 			throw new Error(`Could not fetch releases from update server: HTTP ${versionsReq.status}`);
 		}
 
-		const versions: string[] = await measureAndLog(() => versionsReq.json(), 'versionReq.json()', logger);
+		const versions = await measureAndLog(() => versionsReq.json(), 'versionReq.json()', logger);
+		if (!Array.isArray(versions) || !versions.every(version => typeof version === 'string')) {
+			throw new Error('Invalid release list from update server');
+		}
 		const stableVersion = versions.find(raw => {
 			const version = parseVersion(raw);
 			return version.major < current.major || (version.major === current.major && version.minor < current.minor);
