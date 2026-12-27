@@ -24,7 +24,10 @@ export async function activate(context: vscode.ExtensionContext) {
 		})
 	);
 
-	const githubEnterpriseAuthProvider = new GitHubEnterpriseAuthenticationProvider(context, uriHandler);
+	const githubEnterpriseAuthProvider = new GitHubEnterpriseAuthenticationProvider(
+		context,
+		(uri, storageKey) => new GitHubSessionEngine(context, uriHandler, uri, storageKey)
+	);
 	context.subscriptions.push(githubEnterpriseAuthProvider);
 	const updateEnterpriseConfiguration = async () => {
 		const configuration = vscode.workspace.getConfiguration();

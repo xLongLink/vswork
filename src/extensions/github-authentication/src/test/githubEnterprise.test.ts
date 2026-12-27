@@ -13,12 +13,10 @@ import { TestMemento } from './testMemento';
 import { TestSecretStorage } from './testSecretStorage';
 import { createTestExtensionContext } from './testExtensionContext';
 
-const EngineConstructor = github.GitHubSessionEngine;
-
 class TestSessionEngine {
 	readonly changes = new vscode.EventEmitter<vscode.AuthenticationProviderAuthenticationSessionsChangeEvent>();
 	readonly onDidChangeSessions = this.changes.event;
-	readonly instance = sinon.createStubInstance(EngineConstructor);
+	readonly instance = sinon.createStubInstance(github.GitHubSessionEngine);
 	readonly reads: { scopes: readonly string[] | undefined; options: vscode.AuthenticationProviderSessionOptions | undefined }[] = [];
 	readonly creations: { scopes: readonly string[]; options: vscode.AuthenticationProviderSessionOptions | undefined }[] = [];
 	readonly removals: string[] = [];
@@ -92,19 +90,8 @@ suite('GitHub Enterprise multi-host provider', () => {
 	let registration: sinon.SinonStub;
 	let picker: sinon.SinonStub;
 	const disposables: vscode.Disposable[] = [];
-	const constructions = new Map<vscode.ExtensionContext, { engines: TestSessionEngine[]; secrets: TestSecretStorage; storedOnly: boolean; failFor?: string }>();
 
 	setup(() => {
-		sinon.stub(github, 'GitHubSessionEngine').callsFake((context, _uriHandler, uri, storageKey) => {
-			const construction = constructions.get(context);
-			assert.ok(construction && uri && storageKey);
-			if (uri.authority === construction.failFor) {
-				throw new Error('Engine initialization failed');
-			}
-			const engine = new TestSessionEngine(uri, storageKey, construction.secrets, construction.storedOnly);
-			construction.engines.push(engine);
-			return engine.instance;
-		});
 		registration = sinon.stub(vscode.authentication, 'registerAuthenticationProvider').callsFake((_id, _label, provider) => provider.onDidChangeSessions(() => { }));
 		picker = sinon.stub(vscode.window, 'showQuickPick').rejects(new Error('Unexpected host picker'));
 		const logLevels = new vscode.EventEmitter<vscode.LogLevel>();
@@ -130,21 +117,25 @@ suite('GitHub Enterprise multi-host provider', () => {
 
 	teardown(() => {
 		disposables.splice(0).reverse().forEach(disposable => disposable.dispose());
-		constructions.clear();
 		sinon.restore();
 	});
 
 	async function create(uris: readonly vscode.Uri[] = [a, b], state = new TestMemento(), secrets = new TestSecretStorage(), storedOnly = false) {
 		disposables.push(secrets);
-		const factory: { engines: TestSessionEngine[]; secrets: TestSecretStorage; storedOnly: boolean; failFor?: string } = { engines: [], secrets, storedOnly };
+		const engines: TestSessionEngine[] = [];
+		const factory: { failFor?: string } = {};
 		const context = createTestExtensionContext(disposables, secrets, state);
-		constructions.set(context, factory);
-		const uriHandler = new github.UriEventHandler();
-		disposables.push(uriHandler);
-		const provider = new GitHubEnterpriseAuthenticationProvider(context, uriHandler);
+		const provider = new GitHubEnterpriseAuthenticationProvider(context, (uri, storageKey) => {
+			if (uri.authority === factory.failFor) {
+				throw new Error('Engine initialization failed');
+			}
+			const engine = new TestSessionEngine(uri, storageKey, secrets, storedOnly);
+			engines.push(engine);
+			return engine.instance;
+		});
 		disposables.push(provider);
 		await provider.update(uris);
-		return { provider, engines: factory.engines, state, secrets, factory };
+		return { provider, engines, state, secrets, factory };
 	}
 
 	test('one provider returns native identities and all eligible sessions without a picker', async () => {

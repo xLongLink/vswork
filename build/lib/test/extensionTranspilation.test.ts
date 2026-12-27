@@ -86,6 +86,26 @@ suite('extension transpilation pipeline', () => {
 		}
 	});
 
+	test('classic CommonJS resolves extensionless dynamic imports lazily during transpilation', async t => {
+		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-extension-import-'));
+		t.after(() => fs.rm(root, { recursive: true, force: true }));
+		const extension = path.join(root, 'src/extensions/lazy');
+		await fs.mkdir(path.join(extension, 'src'), { recursive: true });
+		await fs.writeFile(path.join(extension, 'tsconfig.json'), JSON.stringify({
+			compilerOptions: { module: 'commonjs', target: 'es2024', rootDir: './src' },
+			include: ['src/**/*'],
+		}));
+		await fs.writeFile(path.join(extension, 'src/entry.ts'), `export const load = () => import(/* lazy */ './feature');`);
+		await fs.writeFile(path.join(extension, 'src/feature.ts'), 'export const value: number = 42;');
+		const tasks = createExtensionTasks('src/extensions/lazy/tsconfig.json', root);
+		await task.series(tasks.transpileTask)();
+		const require = createRequire(path.join(extension, 'package.json'));
+		const { load } = require('./out/entry.js');
+		assert.equal(require.cache[require.resolve('./out/feature.js')], undefined);
+		assert.equal((await load()).value, 42);
+		assert.ok(require.cache[require.resolve('./out/feature.js')]);
+	});
+
 	test('emits loadable modules for ts, mts and cts without copying sources or declarations', async () => {
 		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-extension-pipeline-'));
 		try {
@@ -109,7 +129,7 @@ suite('extension transpilation pipeline', () => {
 			const esm = await import(pathToFileURL(path.join(out, 'entry.mjs')).href);
 			const code = await fs.readFile(path.join(out, 'entry.mjs'), 'utf8');
 			const map = JSON.parse(Buffer.from(code.split('base64,').at(-1)!, 'base64').toString());
-			assert.equal(path.normalize(map.sources[0]), path.join(source, 'entry.mts'));
+			assert.equal(path.resolve(out, map.sources[0]), path.join(source, 'entry.mts'));
 			assert.deepStrictEqual(map.sourcesContent, ['export const value: number = 42;']);
 			assert.deepStrictEqual({
 				files: (await fs.readdir(out)).sort(),

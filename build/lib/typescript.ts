@@ -10,12 +10,26 @@ import * as path from 'path';
 const root = path.dirname(path.dirname(import.meta.dirname));
 const timestampRegex = /^\[\d{2}:\d{2}:\d{2}\]\s*/;
 
-export async function runTypeScript(projectPath: string, taskName: string, { emit = false, quiet = false } = {}): Promise<void> {
+interface CompilerOptions {
+	emit?: 'compile' | 'transpile';
+	outDir?: string;
+	quiet?: boolean;
+}
+
+export async function runTypeScript(projectPath: string, taskName: string, { emit, outDir, quiet }: CompilerOptions = {}): Promise<void> {
 	const start = Date.now();
 	const args = emit
-		? [path.resolve(require.resolve('@typescript/native/package.json'), '../bin/tsc'), '--pretty', 'false', '--sourceMap', '--inlineSources']
-		: ['check', '--no-script', '--no-pretty'];
-	const result = await $`${process.execPath} ${args} --project ${projectPath} --incremental`.cwd(root).quiet().nothrow();
+		? [path.resolve(require.resolve('@typescript/native/package.json'), '../bin/tsc'), '--pretty', 'false', '--inlineSources']
+		: ['check', '--no-script', '--no-pretty', '--incremental'];
+	if (emit === 'transpile') {
+		args.push('--noCheck', '--sourceMap', 'false', '--inlineSourceMap', '--declaration', 'false');
+	} else if (emit === 'compile') {
+		args.push('--sourceMap', '--incremental');
+	}
+	if (outDir) {
+		args.push('--outDir', outDir);
+	}
+	const result = await $`${process.execPath} ${args} --project ${projectPath}`.cwd(root).quiet().nothrow();
 	const lines = stripANSI(`${result.stdout}\n${result.stderr}`).split(/\r?\n/)
 		.map(line => line.trim().replace(timestampRegex, ''))
 		.filter(line => line && !line.startsWith('✓ No type errors'));
@@ -27,6 +41,6 @@ export async function runTypeScript(projectPath: string, taskName: string, { emi
 		}
 	}
 	if (result.exitCode !== 0) {
-		throw new Error(`${emit ? 'tsgo' : 'bun check'} exited with code ${result.exitCode} for ${projectPath}`);
+		throw new Error(`${emit ? 'tsgo' : 'bun check'} exited with code ${result.exitCode} for ${projectPath}\n${lines.join('\n')}`);
 	}
 }

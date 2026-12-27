@@ -34,7 +34,7 @@ suite('TypeScript projects', () => {
 		await runTypeScript(project, 'test');
 		assert.equal(await fs.readFile(cache, 'utf8'), 'existing cache');
 		await assert.rejects(fs.access(path.join(root, 'entry.js')), { code: 'ENOENT' });
-		await runTypeScript(project, 'test', { emit: true });
+		await runTypeScript(project, 'test', { emit: 'compile' });
 		assert.notEqual(await fs.readFile(cache, 'utf8'), 'existing cache');
 		assert.match(await fs.readFile(path.join(root, 'entry.js'), 'utf8'), /sourceMappingURL=entry\.js\.map/);
 		const map = JSON.parse(await fs.readFile(path.join(root, 'entry.js.map'), 'utf8'));
