@@ -215,15 +215,6 @@ const overrides: OxlintOverride[] = [
 			'local/code-no-parameter-property-before-init': 'warn',
 		}
 	},
-	// Force all gulp imports under build/ to go through the gulp facade
-	{
-		files: [
-			'build/**/*.ts',
-		],
-		rules: {
-			'local/code-no-direct-gulp-import': 'warn',
-		}
-	},
 	// Disallow 'in' operator except in type predicates
 	{
 		files: [

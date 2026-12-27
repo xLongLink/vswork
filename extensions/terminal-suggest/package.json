@@ -34,8 +34,8 @@
     }
   },
   "scripts": {
-    "compile": "gulp compile-extension:terminal-suggest",
-    "watch": "gulp watch-extension:terminal-suggest",
+    "compile": "bun run --cwd ../.. task compile-extension:terminal-suggest",
+    "watch": "bun run --cwd ../.. task watch-extension:terminal-suggest",
     "pull-zshbuiltins": "node ./scripts/pullZshBuiltins.ts",
     "pull-fishbuiltins": "node ./scripts/pullFishBuiltins.ts"
   },

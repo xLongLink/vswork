@@ -42,8 +42,8 @@
 		]
 	},
 	"scripts": {
-		"compile": "gulp compile-extension:notebook-renderers && bun run build-notebook",
-		"watch": "gulp compile-watch:notebook-renderers",
+		"compile": "bun run --cwd ../.. task compile-extension:notebook-renderers && bun run build-notebook",
+		"watch": "bun run --cwd ../.. task watch-extension:notebook-renderers",
 		"build-notebook": "node ./esbuild.notebook.mts"
 	},
 	"devDependencies": {

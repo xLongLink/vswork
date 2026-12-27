@@ -6,7 +6,7 @@
 import path from 'path';
 import fs from 'fs';
 import { through, type ThroughStream, merge, mapStream } from './streams.ts';
-import { mergeJson, gulp } from './gulp/facade.ts';
+import vfs from 'vinyl-fs';
 import File from 'vinyl';
 import xml2js from 'xml2js';
 import fancyLog from 'fancy-log';
@@ -486,7 +486,8 @@ export function createXlfFilesForCoreBundle(): ThroughStream {
 
 function createL10nBundleForExtension(extensionFolderName: string, prefixWithBuildFolder: boolean): NodeJS.ReadWriteStream {
 	const prefix = prefixWithBuildFolder ? '.build/' : '';
-	return gulp
+	const messages: l10nJsonFormat = Object.create(null);
+	return vfs
 		.src([
 			// For source code of extensions
 			`${prefix}extensions/${extensionFolderName}/{src,client,server}/**/*.{ts,tsx}`,
@@ -541,10 +542,22 @@ function createL10nBundleForExtension(extensionFolderName: string, prefixWithBui
 
 			callback(undefined, file);
 		}))
-		.pipe(mergeJson({
-			fileName: `extensions/${extensionFolderName}/bundle.l10n.json`,
-			jsonSpace: '',
-			concatArrays: true
+		.pipe(through(function (file: File.BufferFile) {
+			const bundle: l10nJsonFormat = JSON.parse(file.contents.toString());
+			for (const [key, value] of Object.entries(bundle)) {
+				const previous = messages[key];
+				messages[key] = typeof previous === 'object' && typeof value === 'object'
+					? { ...value, comment: previous.comment.concat(value.comment) }
+					: value;
+			}
+		}, function () {
+			if (Object.keys(messages).length) {
+				this.push(new File({
+					path: `extensions/${extensionFolderName}/bundle.l10n.json`,
+					contents: Buffer.from(JSON.stringify(messages))
+				}));
+			}
+			this.push(null);
 		}));
 }
 
@@ -582,7 +595,7 @@ export function createXlfFilesForExtensions(): ThroughStream {
 			return _l10nMap;
 		}
 		merge(
-			gulp.src([`.build/extensions/${extensionFolderName}/package.nls.json`, `.build/extensions/${extensionFolderName}/**/nls.metadata.json`], { allowEmpty: true }),
+			vfs.src([`.build/extensions/${extensionFolderName}/package.nls.json`, `.build/extensions/${extensionFolderName}/**/nls.metadata.json`], { allowEmpty: true }),
 			createL10nBundleForExtension(extensionFolderName, EXTERNAL_EXTENSIONS.includes(extensionId))
 		).pipe(through(function (file: File) {
 			if (file.isBuffer()) {

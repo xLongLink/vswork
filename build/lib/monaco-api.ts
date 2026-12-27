@@ -471,9 +471,9 @@ function generateDeclarationFile(ts: typeof import('typescript'), recipe: string
 
 	if (version !== dtsv) {
 		if (!version) {
-			logErr(`gulp watch restart required. 'monaco.d.ts.recipe' is written before versioning was introduced.`);
+			logErr(`bun run watch restart required. 'monaco.d.ts.recipe' is written before versioning was introduced.`);
 		} else {
-			logErr(`gulp watch restart required. 'monaco.d.ts.recipe' v${version} does not match runtime v${dtsv}.`);
+			logErr(`bun run watch restart required. 'monaco.d.ts.recipe' v${version} does not match runtime v${dtsv}.`);
 		}
 		return null;
 	}

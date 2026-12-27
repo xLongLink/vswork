@@ -8,7 +8,7 @@ import { Readable } from 'stream';
 import path from 'path';
 import VinylFile from 'vinyl';
 import { suite, test } from 'node:test';
-import { filter } from '../gulp/facade.ts';
+import { filter } from '../fileTransforms.ts';
 
 function filterPaths(paths: readonly string[], pattern: string[], options?: { dot?: boolean }): Promise<string[]> {
 	const cwd = process.cwd();
@@ -22,9 +22,9 @@ function filterPaths(paths: readonly string[], pattern: string[], options?: { do
 	});
 }
 
-suite('gulp facade filter', () => {
+suite('package file filter', () => {
 
-	test('applies the patterns in order, like gulp-filter', async () => {
+	test('applies the patterns in order', async () => {
 		const paths = ['a.ts', 'a.md', 'docs/keep.md', 'docs/drop.md', '.github/x.yml'];
 		assert.deepStrictEqual({
 			ordered: await filterPaths(paths, ['**', '!**/*.md', 'docs/keep.md']),

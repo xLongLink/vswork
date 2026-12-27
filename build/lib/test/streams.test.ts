@@ -10,7 +10,7 @@ import { suite, test } from 'node:test';
 import { mapStream, merge, through } from '../streams.ts';
 import { collectStream } from './collectStream.ts';
 
-suite('gulp streams', () => {
+suite('build streams', () => {
 	test('merges legacy and native sources, waiting for the last source', async () => {
 		const last = through();
 		const result = collectStream<string>(merge([Readable.from(['first']), last]));

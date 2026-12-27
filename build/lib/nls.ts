@@ -10,7 +10,6 @@ import duplexer from 'duplexer';
 import File from 'vinyl';
 import sm from 'source-map';
 import path from 'path';
-import { sort } from './gulp/facade.ts';
 import { type ISpan, analyzeLocalizeCalls, TextModel, parseLocalizeKeyOrValue } from './nls-analysis.ts';
 import { serializeNlsData } from './nlsMessages.ts';
 
@@ -22,8 +21,15 @@ type FileWithSourcemap = File & { sourceMap: sm.RawSourceMap };
 export function nls(options: { preserveEnglish: boolean }): NodeJS.ReadWriteStream {
 	let base: string;
 	const input = through();
+	const files: FileWithSourcemap[] = [];
 	const output = input
-		.pipe(sort()) // IMPORTANT: to ensure stable NLS metadata generation, we must sort the files because NLS messages are globally extracted and indexed across all files
+		.pipe(through<FileWithSourcemap>(file => files.push(file), function () {
+			// Message indices depend on processing files in a stable order.
+			for (const file of files.sort((a, b) => a.path.localeCompare(b.path))) {
+				this.push(file);
+			}
+			this.push(null);
+		}))
 		.pipe(through(function (f: FileWithSourcemap) {
 			if (!f.sourceMap) {
 				return this.emit('error', new Error(`File ${f.relative} does not have sourcemaps.`));

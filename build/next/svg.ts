@@ -9,7 +9,7 @@ import type { OptimizeOptions } from 'svgo';
 import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from './transpile.ts';
 
 const svgOptions: OptimizeOptions = {
-	// Match the legacy gulp-svgmin preset, except for externally observable SVG contracts.
+	// Match the legacy SVG preset, except for externally observable SVG contracts.
 	plugins: [{
 		name: 'preset-default',
 		params: {

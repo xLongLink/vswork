@@ -13,8 +13,8 @@ import { createRequire } from 'module';
 import { pathToFileURL } from 'url';
 import { suite, test } from 'node:test';
 import { setTimeout as delay } from 'timers/promises';
-import { createExtensionTasks } from '../../gulpfile.extensions.ts';
-import * as task from '../gulp/task.ts';
+import { createExtensionTasks } from '../../tasks.extensions.ts';
+import * as task from '../task.ts';
 
 suite('extension transpilation pipeline', () => {
 	test('watcher recompiles source edits and recovers from compiler errors', async () => {
@@ -33,8 +33,8 @@ suite('extension transpilation pipeline', () => {
 
 			const child = spawn(process.execPath, ['--input-type=module', '-e', `
 				process.once('message', () => process.exit(0));
-				const { createExtensionTasks } = await import(${JSON.stringify(new URL('../../gulpfile.extensions.ts', import.meta.url).href)});
-				const task = await import(${JSON.stringify(new URL('../gulp/task.ts', import.meta.url).href)});
+				const { createExtensionTasks } = await import(${JSON.stringify(new URL('../../tasks.extensions.ts', import.meta.url).href)});
+				const task = await import(${JSON.stringify(new URL('../task.ts', import.meta.url).href)});
 				await task.series(createExtensionTasks('extensions/watch-fixture/tsconfig.json', process.cwd()).watchTask)();
 			`], { cwd: root, env: process.env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
 			const exited = once(child, 'exit');

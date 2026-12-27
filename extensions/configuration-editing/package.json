@@ -21,8 +21,8 @@
   "main": "./out/configurationEditingMain",
   "browser": "./dist/browser/configurationEditingMain",
   "scripts": {
-    "compile": "gulp compile-extension:configuration-editing",
-    "watch": "gulp watch-extension:configuration-editing",
+    "compile": "bun run --cwd ../.. task compile-extension:configuration-editing",
+    "watch": "bun run --cwd ../.. task watch-extension:configuration-editing",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "node ./esbuild.browser.mts",
     "typecheck-web": "node ../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.browser.json --noEmit",

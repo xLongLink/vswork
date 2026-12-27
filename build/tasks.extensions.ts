@@ -11,7 +11,7 @@ EventEmitter.defaultMaxListeners = 100;
 import { buildWebExtensions } from './lib/extensionMedia.ts';
 import * as path from 'path';
 import * as ext from './lib/extensions.ts';
-import * as task from './lib/gulp/task.ts';
+import * as task from './lib/task.ts';
 import * as util from './lib/util.ts';
 import { extensionProjectName, extensionProjects } from './lib/extensionProjects.ts';
 import { buildExtension } from './next/extensions.ts';

@@ -39,7 +39,7 @@ if [[ "$1" == "" ]]; then
 	AUTHORITY=vscode-remote://test+test
 	EXT_PATH=$ROOT/extensions
 	# Load remote node
-	bun run gulp node
+	bun run task node
 else
 	AUTHORITY=$1
 	EXT_PATH=$2

@@ -17,8 +17,8 @@
     "terminalQuickFixProvider"
   ],
   "scripts": {
-    "compile": "gulp compile-extension:npm",
-    "watch": "gulp watch-extension:npm",
+    "compile": "bun run --cwd ../.. task compile-extension:npm",
+    "watch": "bun run --cwd ../.. task watch-extension:npm",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "node ./esbuild.browser.mts",
     "typecheck-web": "node ../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.browser.json --noEmit",

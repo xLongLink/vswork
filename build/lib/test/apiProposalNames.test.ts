@@ -9,7 +9,7 @@ import os from 'os';
 import path from 'path';
 import { before, suite, test, type TestContext } from 'node:test';
 import { checkApiProposalNames, generateApiProposalNames } from '../apiProposalNames.ts';
-import * as task from '../gulp/task.ts';
+import * as task from '../task.ts';
 import { runCoreCI } from '../../ci/core.ts';
 
 const expectedRegistry = `/*---------------------------------------------------------------------------------------------
@@ -122,7 +122,7 @@ suite('API proposal registry', () => {
 				fs.renameSync(originalPath, newPath);
 			}
 			assertReadOnly(fixture.root, () => assert.throws(() => checkApiProposalNames(fixture.root), {
-				message: `API proposal registry ${fixture.registryPath} is out of date. Run "bun run gulp compile-api-proposal-names" from the repository root and include the updated registry with your change.`
+				message: `API proposal registry ${fixture.registryPath} is out of date. Run "bun run task compile-api-proposal-names" from the repository root and include the updated registry with your change.`
 			}));
 		});
 	}
@@ -138,7 +138,7 @@ suite('API proposal registry', () => {
 		test(`rejects stale ${description} without writes`, context => {
 			const fixture = createFixture(context, registry);
 			assertReadOnly(fixture.root, () => assert.throws(() => checkApiProposalNames(fixture.root), {
-				message: /is out of date.*bun run gulp compile-api-proposal-names/
+				message: /is out of date.*bun run task compile-api-proposal-names/
 			}));
 		});
 	}
@@ -152,7 +152,7 @@ suite('API proposal registry', () => {
 			}
 			assertReadOnly(fixture.root, () => assert.throws(() => checkApiProposalNames(fixture.root), error => {
 				return error instanceof Error
-					&& error.message === `Cannot read API proposal registry ${fixture.registryPath}. Run "bun run gulp compile-api-proposal-names" from the repository root and include the updated registry with your change.`
+					&& error.message === `Cannot read API proposal registry ${fixture.registryPath}. Run "bun run task compile-api-proposal-names" from the repository root and include the updated registry with your change.`
 					&& error.cause instanceof Error;
 			}));
 		});
@@ -208,7 +208,7 @@ async function inDirectory(directory: string, action: () => Promise<void>): Prom
 
 suite('API proposal registry tasks', () => {
 	before(async () => {
-		await import('../../gulpfile.ts');
+		await import('../../tasks.ts');
 	});
 
 	for (const pr of [true, false]) {
@@ -236,7 +236,7 @@ suite('API proposal registry tasks', () => {
 			await inDirectory(fixture.root, () => assert.rejects(runCoreCI(pr, {
 				prepare: unexpected, typecheck: unexpected, transpile: unexpected, bundle: unexpected
 			}), {
-				message: /is out of date.*bun run gulp compile-api-proposal-names/
+				message: /is out of date.*bun run task compile-api-proposal-names/
 			}));
 			assert.deepStrictEqual(snapshot(fixture.root), before);
 		});

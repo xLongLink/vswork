@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { gulp, filter } from './lib/gulp/facade.ts';
+import vfs from 'vinyl-fs';
+import { filter } from './lib/fileTransforms.ts';
 import * as path from 'path';
-import * as task from './lib/gulp/task.ts';
+import * as task from './lib/task.ts';
 import * as util from './lib/util.ts';
-import electron from '@vscode/gulp-electron';
-import { config } from './lib/electron.ts';
+import { extractElectron } from './lib/electron.ts';
 import * as deps from './lib/dependencies.ts';
 import { existsSync, readdirSync } from 'fs';
 
@@ -44,19 +44,19 @@ BUILD_TARGETS.forEach(buildTarget => {
 	tasks.push(util.rimraf(destinationExe), util.rimraf(destinationPdb));
 
 	// electron
-	tasks.push(() => electron.dest(destinationExe, { ...config, platform, arch: arch === 'armhf' ? 'arm' : arch }));
+	tasks.push(() => extractElectron(destinationExe, platform, arch ?? 'x64'));
 
 	// pdbs for windows
 	if (platform === 'win32') {
 		tasks.push(
-			() => electron.dest(destinationPdb, { ...config, platform, arch: arch === 'armhf' ? 'arm' : arch, pdbs: true }),
+			() => extractElectron(destinationPdb, platform, arch!, 'pdb'),
 			() => confirmPdbsExist(destinationExe, destinationPdb)
 		);
 	}
 
 	if (platform === 'linux') {
 		tasks.push(
-			() => electron.dest(destinationPdb, { ...config, platform, arch: arch === 'armhf' ? 'arm' : arch, symbols: true })
+			() => extractElectron(destinationPdb, platform, arch!, 'symbols')
 		);
 	}
 
@@ -78,7 +78,7 @@ BUILD_TARGETS.forEach(buildTarget => {
 function getProductionDependencyFiles(): NodeJS.ReadWriteStream {
 	const productionDependencies = deps.getProductionDependencies(root);
 	const sources = productionDependencies.map(d => path.relative(root, d.source)).map(d => [`${d}/**`, `!${d}/**/{test,tests}/**`]).flat();
-	return gulp.src(sources, { base: '.', dot: true })
+	return vfs.src(sources, { base: '.', dot: true })
 		.pipe(deps.toPackagedLayout(productionDependencies));
 }
 
@@ -92,14 +92,14 @@ function nodeModules(destinationExe: string, destinationPdb: string, platform: s
 				// We don't build the prebuilt node files so we don't scan them
 				'!**/prebuilds/**/*.node'
 			]))
-			.pipe(gulp.dest(destinationExe));
+			.pipe(vfs.dest(destinationExe));
 	};
 
 	if (platform === 'win32') {
 		const pdb = () => {
 			return getProductionDependencyFiles()
 				.pipe(filter(['**/*.pdb']))
-				.pipe(gulp.dest(destinationPdb));
+				.pipe(vfs.dest(destinationPdb));
 		};
 
 		return task.parallel(exe, pdb) as task.CallbackTask;
@@ -109,7 +109,7 @@ function nodeModules(destinationExe: string, destinationPdb: string, platform: s
 		const pdb = () => {
 			return getProductionDependencyFiles()
 				.pipe(filter(['**/*.sym']))
-				.pipe(gulp.dest(destinationPdb));
+				.pipe(vfs.dest(destinationPdb));
 		};
 
 		return task.parallel(exe, pdb) as task.CallbackTask;

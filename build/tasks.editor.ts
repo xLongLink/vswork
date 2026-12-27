@@ -3,13 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { gulp, filter } from './lib/gulp/facade.ts';
+import vfs from 'vinyl-fs';
+import { filter } from './lib/fileTransforms.ts';
 import { licenseSection } from './lib/licenses.ts';
 import { Readable } from 'node:stream';
 import path from 'path';
 import * as util from './lib/util.ts';
 import { getVersion } from './lib/getVersion.ts';
-import * as task from './lib/gulp/task.ts';
+import * as task from './lib/task.ts';
 import { through, merge } from './lib/streams.ts';
 import File from 'vinyl';
 import * as i18n from './lib/i18n.ts';
@@ -83,7 +84,7 @@ const compileEditorESMTask = task.define('compile-editor-esm', () => {
 	const out = 'out-monaco-editor-core/esm';
 
 	const compile = compilation.createEditorCompile(src);
-	const srcPipe = gulp.src(`${src}/**`, { base: `${src}` });
+	const srcPipe = vfs.src(`${src}/**`, { base: `${src}` });
 
 	return (
 		srcPipe
@@ -94,7 +95,8 @@ const compileEditorESMTask = task.define('compile-editor-esm', () => {
 				languages: [...i18n.defaultLanguages, ...i18n.extraLanguages],
 			}))
 			.pipe(filter(['**', '!**/inlineEntryPoint*', '!**/tsconfig.json']))
-			.pipe(gulp.dest(out))
+			.pipe(util.skipDirectories())
+			.pipe(vfs.dest(out, { mode: 0o666 & ~process.umask() }))
 	);
 });
 
@@ -146,11 +148,11 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 				path: path.join(root, name),
 				contents: Buffer.from(licenseSection(`build/monaco/${name}`))
 			}))),
-			gulp.src('src/vs/monaco.d.ts')
-		).pipe(gulp.dest('out-monaco-editor-core')),
+			vfs.src('src/vs/monaco.d.ts')
+		).pipe(vfs.dest('out-monaco-editor-core')),
 
 		// place the .d.ts in the esm folder
-		gulp.src('src/vs/monaco.d.ts')
+		vfs.src('src/vs/monaco.d.ts')
 			.pipe(through(function (data: File.BufferFile) {
 				this.emit('data', new File({
 					path: data.path.replace(/monaco\.d\.ts/, 'editor.api.d.ts'),
@@ -158,10 +160,10 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 					contents: Buffer.from(toExternalDTS(data.contents.toString()))
 				}));
 			}))
-			.pipe(gulp.dest('out-monaco-editor-core/esm/vs/editor')),
+			.pipe(vfs.dest('out-monaco-editor-core/esm/vs/editor')),
 
 		// package.json
-		gulp.src('build/monaco/package.json')
+		vfs.src('build/monaco/package.json')
 			.pipe(through(function (data: File.BufferFile) {
 				const json = JSON.parse(data.contents.toString());
 				json.private = false;
@@ -176,15 +178,15 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 				data.contents = Buffer.from(JSON.stringify(json, null, '  '));
 				this.emit('data', data);
 			}))
-			.pipe(gulp.dest('out-monaco-editor-core')),
+			.pipe(vfs.dest('out-monaco-editor-core')),
 
 		// version.txt
-		gulp.src('build/monaco/version.txt')
+		vfs.src('build/monaco/version.txt')
 			.pipe(through(function (data) {
 				data.contents = Buffer.from(`monaco-editor-core: https://github.com/microsoft/vscode/tree/${sha1}`);
 				this.emit('data', data);
 			}))
-			.pipe(gulp.dest('out-monaco-editor-core')),
+			.pipe(vfs.dest('out-monaco-editor-core')),
 	);
 });
 
@@ -220,7 +222,7 @@ task.task('monacodts-check', task.define('monacodts-check', () => {
 	const normalizedCurrentEnums = currentEnums.replace(/\r\n/g, '\n');
 	const normalizedGeneratedEnums = result.enums.replace(/\r\n/g, '\n');
 	if (!result.isTheSame || normalizedCurrentEnums !== normalizedGeneratedEnums) {
-		throw new Error('Monaco declarations are no longer up to date. Run `bun run gulp monacodts` and commit the generated files.');
+		throw new Error('Monaco declarations are no longer up to date. Run `bun run task monacodts` and commit the generated files.');
 	}
 	return Promise.resolve(true);
 }));

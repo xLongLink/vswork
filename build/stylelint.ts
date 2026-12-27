@@ -20,13 +20,13 @@ interface FileWithLines {
 type Reporter = (message: string, isError: boolean) => void;
 
 /**
- * Stylelint gulpfile task. When `designTokensEverywhere` is `true` the
+ * Stylelint stream. When `designTokensEverywhere` is `true` the
  * design-token suggestions run on every linted file rather than only the
  * design-system area (`src/vs/sessions`); used when the caller explicitly
  * targets a path so the checks follow the requested scope. Set
  * `reportDesignTokenSuggestions` to `false` when only enforced checks should run.
  */
-export default function gulpstylelint(reporter: Reporter, designTokensEverywhere = false, reportDesignTokenSuggestions = true): NodeJS.ReadWriteStream {
+export default function stylelintStream(reporter: Reporter, designTokensEverywhere = false, reportDesignTokenSuggestions = true): NodeJS.ReadWriteStream {
 	const variableValidator = getVariableNameValidator();
 	let errorCount = 0;
 	const monacoWorkbenchPattern = /\.monaco-workbench/;
@@ -160,7 +160,7 @@ function stylelint(sources: string[] = Array.from(stylelintFilter), explicit = f
 		: 'Stylelint: checking CSS files in the default src and extensions scope.');
 	return vfs
 		.src(resolvedSources, { base: '.', follow: true, allowEmpty: !explicit })
-		.pipe(gulpstylelint((message, isError) => {
+		.pipe(stylelintStream((message, isError) => {
 			if (isError) {
 				console.error(message);
 			} else {

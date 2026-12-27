@@ -32,8 +32,8 @@
     }
   },
   "scripts": {
-    "watch": "gulp watch-extension:vscode-pr-pinger",
-    "compile": "gulp compile-extension:vscode-pr-pinger"
+    "watch": "bun run --cwd ../../.. task watch-extension:vscode-pr-pinger",
+    "compile": "bun run --cwd ../../.. task compile-extension:vscode-pr-pinger"
   },
   "license": "MIT",
   "dependencies": {

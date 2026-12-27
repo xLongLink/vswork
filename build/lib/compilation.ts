@@ -6,14 +6,15 @@
 import { through } from './streams.ts';
 import duplexer from 'duplexer';
 import fs from 'fs';
-import { bom, sourcemaps } from './gulp/facade.ts';
+import { UTF8_BOM } from '../next/transpile.ts';
+import type { RawSourceMap } from 'source-map';
 import path from 'path';
 import { watchClient, watchProposals, watchExtensionPoints, watchCodicons } from '../next/watchClient.ts';
 import * as nls from './nls.ts';
 import { createReporter } from './reporter.ts';
 import * as util from './util.ts';
 import File from 'vinyl';
-import * as task from './gulp/task.ts';
+import * as task from './task.ts';
 import ts from 'typescript';
 import * as tsb from './tsb/index.ts';
 import { checkApiProposalNames, writeApiProposalNames } from './apiProposalNames.ts';
@@ -51,17 +52,25 @@ export function createEditorCompile(src: string) {
 
 		const input = through();
 		const output = input
-			.pipe(util.$if(isUtf8Test, bom())) // this is required to preserve BOM in test files that loose it otherwise
+			.pipe(through(function (file: File) {
+				if (isUtf8Test(file) && file.isBuffer() && !file.contents.subarray(0, 3).equals(UTF8_BOM)) {
+					file.contents = Buffer.concat([UTF8_BOM, file.contents]);
+				}
+				this.push(file);
+			}))
 			.pipe(tsFilter)
 			.pipe(util.loadSourcemaps())
 			.pipe(compilation(token))
 			.pipe(noDeclarationsFilter)
 			.pipe(nls.nls({ preserveEnglish: true }))
 			.pipe(noDeclarationsFilter.restore)
-			.pipe(sourcemaps.write('.', {
-				addComment: false,
-				includeContent: true,
-				sourceRoot: overrideOptions.sourceRoot
+			.pipe(through(function (file: File & { sourceMap?: RawSourceMap }) {
+				if (file.sourceMap) {
+					file.sourceMap.file = path.basename(file.path);
+					file.sourceMap.sourceRoot = overrideOptions.sourceRoot;
+					this.push(new File({ base: file.base, path: file.path + '.map', contents: Buffer.from(JSON.stringify(file.sourceMap)) }));
+				}
+				this.push(file);
 			}))
 			.pipe(tsFilter.restore)
 			.pipe(reporter.end(true));
