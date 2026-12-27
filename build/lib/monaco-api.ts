@@ -5,8 +5,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import buildLog from './log.ts';
-import ansiColors from 'ansi-colors';
+import buildLog, { style } from './log.ts';
 import { type IFileMap, TypeScriptLanguageServiceHost } from './typeScriptLanguageServiceHost.ts';
 import ts from 'typescript';
 
@@ -17,7 +16,7 @@ export const RECIPE_PATH = path.join(import.meta.dirname, '../monaco/monaco.d.ts
 const DECLARATION_PATH = path.join(import.meta.dirname, '../../src/vs/monaco.d.ts');
 
 function logErr(message: any, ...rest: unknown[]): void {
-	buildLog(ansiColors.yellow(`[monaco.d.ts]`), message, ...rest);
+	buildLog(style('yellow', '[monaco.d.ts]'), message, ...rest);
 }
 
 type SourceFileGetter = (moduleId: string) => ts.SourceFile | null;

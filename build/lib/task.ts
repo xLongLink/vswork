@@ -4,8 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { once } from 'node:events';
-import log from './log.ts';
-import ansiColors from 'ansi-colors';
+import log, { style } from './log.ts';
 
 export interface Task {
 	(): void | Promise<unknown> | NodeJS.ReadableStream;
@@ -62,7 +61,7 @@ export function define(name: string, action: Task): Task {
 async function execute(action: Task) {
 	const name = action.taskName;
 	if (name) {
-		log('Starting', ansiColors.cyan(name), '...');
+		log('Starting', style('cyan', name), '...');
 	}
 	const start = performance.now();
 	const result = action();
@@ -74,6 +73,6 @@ async function execute(action: Task) {
 		await end;
 	}
 	if (name) {
-		log('Finished', ansiColors.cyan(name), 'after', ansiColors.magenta(`${Math.round(performance.now() - start)} ms`));
+		log('Finished', style('cyan', name), 'after', style('magenta', `${Math.round(performance.now() - start)} ms`));
 	}
 }

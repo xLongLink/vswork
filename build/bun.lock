@@ -18,7 +18,6 @@
         "@types/svgo": "2.6.4",
         "@types/xml2js": "0.0.33",
         "@vscode/vsce": "4.1.1",
-        "ansi-colors": "^3.2.3",
         "debug": "^4.3.2",
         "esbuild": "0.27.2",
         "extract-zip": "^2.0.1",
@@ -410,8 +409,6 @@
     "@xmldom/xmldom": ["@xmldom/xmldom@0.8.15", "", {}, "sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA=="],
 
     "agent-base": ["agent-base@7.1.4", "", {}, "sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ=="],
-
-    "ansi-colors": ["ansi-colors@3.2.4", "", {}, "sha512-hHUXGagefjN2iRrID63xckIvotOXOojhQKWIPUZ4mNUZ9nLZW+7FMNoE1lOkEhNWYsx/7ysGIuJYCiMAA9FnrA=="],
 
     "anynum": ["anynum@1.0.1", "", {}, "sha1-KqwA4I3603JsHUYuYNvC+DFlmkQ="],
 

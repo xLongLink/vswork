@@ -6,8 +6,7 @@
 import { spawn } from 'bun';
 import { globSync } from 'node:fs';
 import path from 'path';
-import log from './log.ts';
-import ansiColors from 'ansi-colors';
+import log, { style } from './log.ts';
 import { spawnTsgo } from './tsgo.ts';
 import { watchBuild } from './watchBuild.ts';
 
@@ -52,7 +51,7 @@ export async function esbuildExtensions(taskName: string, isWatch: boolean, scri
 		}
 		const proc = spawn(args, { cwd, stderr: 'inherit' });
 		for await (const text of proc.stdout.pipeThrough(new TextDecoderStream())) {
-			log(`${ansiColors.green(taskName)}: ${text}`);
+			log(`${style('green', taskName)}: ${text}`);
 		}
 		const code = await proc.exited;
 		if (code !== 0) {

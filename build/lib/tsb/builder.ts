@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import * as utils from './utils.ts';
-import colors from 'ansi-colors';
+import { style } from '../log.ts';
 import ts from 'typescript';
 import { BuildFile } from '../buildFiles.ts';
 import { type RawSourceMap, SourceMapConsumer, SourceMapGenerator } from 'source-map';
@@ -463,7 +463,7 @@ export function createTypeScriptBuilder(config: IConfiguration, projectFile: str
 			const MB = 1024 * 1024;
 			_log(
 				'[tsb]',
-				`time:  ${colors.yellow((Date.now() - t1) + 'ms')} + \nmem:  ${colors.cyan(Math.ceil(headNow / MB) + 'MB')} ${colors.bgCyan('delta: ' + Math.ceil((headNow - headUsed) / MB))}`
+				`time:  ${style('yellow', (Date.now() - t1) + 'ms')} + \nmem:  ${style('cyan', Math.ceil(headNow / MB) + 'MB')} ${style('bgCyan', 'delta: ' + Math.ceil((headNow - headUsed) / MB))}`
 			);
 			headUsed = headNow;
 		});

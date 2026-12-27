@@ -4,8 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { through } from './streams.ts';
-import buildLog from './log.ts';
-import ansiColors from 'ansi-colors';
+import buildLog, { style } from './log.ts';
 import fs from 'fs';
 import path from 'path';
 
@@ -25,7 +24,7 @@ class ErrorLog {
 		}
 
 		this.startTime = new Date().getTime();
-		buildLog(`Starting ${ansiColors.green('compilation')}${this.id ? ansiColors.blue(` ${this.id}`) : ''}...`);
+		buildLog(`Starting ${style('green', 'compilation')}${this.id ? style('blue', ` ${this.id}`) : ''}...`);
 	}
 
 	onEnd(): void {
@@ -43,11 +42,11 @@ class ErrorLog {
 		errors.map(err => {
 			if (!seen.has(err)) {
 				seen.add(err);
-				buildLog(`${ansiColors.red('Error')}: ${err}`);
+				buildLog(`${style('red', 'Error')}: ${err}`);
 			}
 		});
 
-		buildLog(`Finished ${ansiColors.green('compilation')}${this.id ? ansiColors.blue(` ${this.id}`) : ''} with ${errors.length} errors after ${ansiColors.magenta((Date.now() - this.startTime!) + ' ms')}`);
+		buildLog(`Finished ${style('green', 'compilation')}${this.id ? style('blue', ` ${this.id}`) : ''} with ${errors.length} errors after ${style('magenta', (Date.now() - this.startTime!) + ' ms')}`);
 
 		const regex = /^([^(]+)\((\d+),(\d+)\): (.*)$/s;
 		const messages = errors
