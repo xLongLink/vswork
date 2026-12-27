@@ -17,7 +17,7 @@ import {
 import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
-import * as sqlite3 from '@vscode/sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import type { Page } from '@playwright/test';
 import { createApp, parseVersion } from './utils';
 import { opts } from './options';
@@ -333,7 +333,7 @@ export async function getApplication({ recordVideo, workspacePath, userSettings,
 		extraEnv
 	});
 	try {
-		await preseedUserData(
+		preseedUserData(
 			application.userDataPath,
 			userSettings,
 			!!opts.web,
@@ -365,12 +365,7 @@ async function removeProfileData(userDataPath: string | undefined): Promise<void
 	}
 }
 
-async function preseedUserData(
-	userDataDir: string | undefined,
-	userSettings: Record<string, JSONValue> | undefined,
-	web: boolean,
-	agents: boolean
-): Promise<void> {
+function preseedUserData(userDataDir: string | undefined, userSettings: Record<string, JSONValue> | undefined, web: boolean, agents: boolean): void {
 	if (!userDataDir) {
 		throw new Error('Cannot pre-seed the isolated test profile without a user data directory.');
 	}
@@ -388,21 +383,14 @@ async function preseedUserData(
 
 	const globalStorageDir = path.join(userDir, 'globalStorage');
 	fs.mkdirSync(globalStorageDir, { recursive: true });
-	const database = await new Promise<sqlite3.Database>((resolve, reject) => {
-		const instance = new sqlite3.Database(path.join(globalStorageDir, 'state.vscdb'), error => (error ? reject(error) : resolve(instance)));
-	});
+	const database = new DatabaseSync(path.join(globalStorageDir, 'state.vscdb'));
 	try {
-		await new Promise<void>((resolve, reject) =>
-			database.exec(
-				[
-					'CREATE TABLE IF NOT EXISTS ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, value BLOB);',
-					`INSERT INTO ItemTable (key, value) VALUES ('builtinChatExtensionEnablementMigration', 'true');`
-				].join(' '),
-				error => (error ? reject(error) : resolve())
-			)
-		);
+		database.exec(`
+			CREATE TABLE IF NOT EXISTS ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, value BLOB);
+			INSERT INTO ItemTable (key, value) VALUES ('builtinChatExtensionEnablementMigration', 'true');
+		`);
 	} finally {
-		await new Promise<void>((resolve, reject) => database.close(error => (error ? reject(error) : resolve())));
+		database.close();
 	}
 }
 

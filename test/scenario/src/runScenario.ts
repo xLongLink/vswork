@@ -8,6 +8,7 @@ import * as path from 'path';
 import type { Application, Code, Workbench } from '../../automation';
 import { ApplicationService, JSONValue } from './application';
 import { EvidenceService, StepBlocker } from './evidence';
+import { scenarioArgument } from './options';
 import { resolveVideoTool, tryRenderChapters } from './renderEvidenceChapters';
 
 /**
@@ -29,7 +30,7 @@ function checkVideoTooling(): void {
 			`         The run still produces the raw video, screenshots, trace and report.\n` +
 			`         Install ffmpeg (${install}) and re-run. If it is already installed, a PATH change does not\n` +
 			`         reach an editor that was already running, so restart it or set FFMPEG_PATH and FFPROBE_PATH,\n` +
-			`         then annotate the finished run with: node test/scenario/out/renderEvidenceChapters.js <run-dir>`
+			`         then annotate the finished run with: bun test/scenario/src/renderEvidenceChapters.ts <run-dir>`
 	);
 }
 
@@ -41,7 +42,7 @@ function wait(milliseconds: number): Promise<void> {
  * Runs a UI validation scenario end to end and writes an evidence bundle.
  *
  * ```
- * node test/scenario/out/runScenario.js <scenario.cjs> [--build <app-root> | --dev]
+ * bun test/scenario/src/runScenario.ts <scenario.cjs> [--build <app-root> | --dev]
  * ```
  *
  * The scenario file is not part of this repository, so it can be written next to
@@ -242,9 +243,8 @@ export async function runScenario(scenario: Scenario): Promise<{ runPath: string
 }
 
 if (require.main === module) {
-	const scenarioArgument = process.argv.slice(2).find(argument => !argument.startsWith('--'));
 	if (!scenarioArgument) {
-		console.error('Usage: node test/scenario/out/runScenario.js <scenario.cjs> [--build <app-root> | --dev]');
+		console.error('Usage: bun test/scenario/src/runScenario.ts <scenario.cjs> [--build <app-root> | --dev]');
 		console.error('  (no target)      run the installed VS Code Insiders, else Stable');
 		console.error('  --build <path>   run a specific installed build');
 		console.error('  --dev            run the build from this checkout');
