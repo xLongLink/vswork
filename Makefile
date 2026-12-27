@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+
 .PHONY: web desktop install check test build
 
 PM := $(shell node -p "require('./package.json').packageManager.split('@')[0]")
