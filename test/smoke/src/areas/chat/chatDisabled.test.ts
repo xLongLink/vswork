@@ -8,43 +8,29 @@ import { installAllHandlers } from '../../utils';
 
 export function setup(logger: Logger) {
 	describe('Chat Disabled', () => {
-		// Shared before/after handling
 		installAllHandlers(logger);
 
-		it('can disable AI features', async function () {
+		it('keeps chat out of the editor even with legacy AI settings', async function () {
 			const app = this.app as Application;
-
-			await app.workbench.settingsEditor.addUserSetting('chat.disableAIFeatures', 'true');
-
-			// await for setting to apply in the UI
-			await app.code.waitForElements('.noauxiliarybar', true, elements => elements.length === 1);
-
-			// assert that AI related commands are not present
-			let expectedFound = false;
-			const unexpectedFound: Set<string> = new Set();
-			for (const term of ['chat', 'agent', 'copilot', 'mcp']) {
-				const commands = await app.workbench.quickaccess.getVisibleCommandNames(term);
-				for (const command of commands) {
-					if (command === 'Chat: Use AI Features with Copilot for free...') {
-						expectedFound = true;
-						continue;
-					}
-
-					if (command.includes('Chat') || command.includes('Agent') || command.includes('Copilot') || command.includes('MCP')) {
-						unexpectedFound.add(command);
-					}
-				}
-			}
-
-			if (!expectedFound) {
-				throw new Error(`Expected AI related command not found`);
-			}
-
-			if (unexpectedFound.size > 0) {
-				throw new Error(
-					`Unexpected AI related commands found after having disabled AI features: ${JSON.stringify(Array.from(unexpectedFound), undefined, 0)}`
-				);
-			}
+			await checkEditor(app);
+			await app.workbench.settingsEditor.addUserSetting('chat.disableAIFeatures', 'false');
+			await app.restart();
+			await checkEditor(app);
 		});
 	});
+}
+
+async function checkEditor(app: Application): Promise<void> {
+	await app.code.waitForElement('.monaco-workbench.noauxiliarybar');
+	const unexpected = new Set<string>();
+	for (const term of ['chat', 'agent', 'copilot', 'mcp']) {
+		for (const command of await app.workbench.quickaccess.getVisibleCommandNames(term)) {
+			if (/Chat|Agent|Copilot|MCP/.test(command)) {
+				unexpected.add(command);
+			}
+		}
+	}
+	if (unexpected.size) {
+		throw new Error('Unexpected AI commands: ' + [...unexpected].join(', '));
+	}
 }

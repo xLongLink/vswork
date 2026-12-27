@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import './chatServices.js';
 import { getDefaultModelManagedDefaultDescription, getDefaultModelPolicyDescription } from '../common/modelSelection.js';
 import { Event } from '../../../../base/common/event.js';
 import { createMarkdownCommandLink } from '../../../../base/common/htmlContent.js';
@@ -21,14 +22,11 @@ import '../../../../platform/agentHost/browser/agentHostEnablementService.js';
 import '../../../../platform/agentHost/common/agentHostEnablementService.js';
 import { AgentHostExternalSessionsMode } from '../../../../platform/agentHost/common/agentHostSchema.js';
 import { AgentMergeSettingId } from '../../../../platform/agentHost/common/agentMerge.js';
-
-import '../../../services/agentHost/browser/localModelService.js';
 import {
 	ChatMicrosoftAuthenticationEnabledSettingId,
 	ChatMicrosoftAuthenticationMode,
 	DEFAULT_EDIT_AUTO_APPROVE_PATTERNS
 } from '../../../../platform/chat/common/chatSettings.js';
-
 import { ChatSessionArchiveActionWordingSettingId } from '../../../../platform/chat/common/sessionArchiveActions.js';
 import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -41,7 +39,6 @@ import {
 } from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
-import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { IJSONContributionRegistry, Extensions as JSONExtensions } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
 import { DEFAULT_LOCAL_TRANSCRIPTION_MODEL } from '../../../../platform/localTranscription/common/localTranscription.js';
@@ -56,7 +53,6 @@ import {
 	mcpGalleryServiceEnablementConfig,
 	mcpGalleryServiceUrlConfig
 } from '../../../../platform/mcp/common/mcpManagement.js';
-import { AgentNetworkFilterService, IAgentNetworkFilterService } from '../../../../platform/networkFilter/common/networkFilterService.js';
 import { AgentNetworkDomainSettingId } from '../../../../platform/networkFilter/common/settings.js';
 import {
 	COPILOT_ALLOWED_MCP_SERVERS_KEY,
@@ -104,16 +100,10 @@ import {
 	mcpWorkspaceRootConfig
 } from '../../mcp/common/mcpConfiguration.js';
 import { autoApprovePolicyValue, getDefaultConfigurationPolicyDescription } from '../common/agentHostConfigPolicy.js';
-import { IChatVariablesService } from '../common/attachments/chatVariables.js';
-import { IChatDebugService } from '../common/chatDebugService.js';
-import { ChatDebugServiceImpl } from '../common/chatDebugServiceImpl.js';
-import { ChatModeService, IChatMode, IChatModeService, IChatModes } from '../common/chatModes.js';
+import { IChatMode, IChatModeService, IChatModes } from '../common/chatModes.js';
 import { IChatService } from '../common/chatService/chatService.js';
-import { ChatRequestOriginService, IChatRequestOriginService } from '../common/chatRequestOrigin.js';
-import { ChatService } from '../common/chatService/chatServiceImpl.js';
 import { chatNetworkDomainConfigurationMigrations, chatNetworkDomainConfigurationProperties } from './chatNetworkConfiguration.js';
 import { IChatSessionsService } from '../common/chatSessionsService.js';
-import { ChatSideChatService, IChatSideChatService } from '../common/chatSideChatService.js';
 import {
 	AgentsWindowGraphicVariant,
 	AgentsWindowSectionStyle,
@@ -132,16 +122,7 @@ import { agentsWindowHandoffConfigurationProperties } from './agentSessionsConfi
 import { chatProgressConfigurationProperties, legacyChatThinkingConfigurationProperties } from './chatProgressConfiguration.js';
 import { chatCustomizationsConfigurationMigrations, chatCustomizationsConfigurationProperties } from './aiCustomization/chatCustomizations.contribution.js';
 import { customizationMarketplaceConfigurationProperties } from './aiCustomization/customizationMarketplaceConfiguration.js';
-import { CodeMapperService, ICodeMapperService } from '../common/editing/chatCodeMapperService.js';
-import { IChatEditingService } from '../common/editing/chatEditingService.js';
-import { ChatSessionReviewPreferencesService, IChatSessionReviewPreferencesService } from '../common/editing/chatSessionReviewPreferences.js';
-import { ILanguageModelIgnoredFilesService, LanguageModelIgnoredFilesService } from '../common/ignoredFiles.js';
-import { ILanguageModelsService, LanguageModelsService } from '../common/languageModels.js';
-import { ChatTransferService, IChatTransferService } from '../common/model/chatTransferService.js';
-import { ChatAgentNameService, ChatAgentService, IChatAgentNameService, IChatAgentService } from '../common/participants/chatAgents.js';
-import { ChatSlashCommandService, IChatSlashCommandService } from '../common/participants/chatSlashCommands.js';
-import { ISessionChatPillVisibilityService, SessionChatPillVisibility } from '../common/sessionChatPills.js';
-import { AgentPluginDiscoveryPriority, IAgentPluginService, agentPluginDiscoveryRegistry } from '../common/plugins/agentPluginService.js';
+import { AgentPluginDiscoveryPriority, agentPluginDiscoveryRegistry } from '../common/plugins/agentPluginService.js';
 import { ChatPromptFilesExtensionPointHandler } from '../common/promptSyntax/chatPromptFilesContribution.js';
 import { PromptsConfig, isTildePath } from '../common/promptSyntax/config/config.js';
 import {
@@ -162,32 +143,11 @@ import {
 } from '../common/promptSyntax/config/promptFileLocations.js';
 import { HOOK_SCHEMA_URI, hookFileSchema } from '../common/promptSyntax/hookSchema.js';
 import { getDocumentationUrl, PromptFileSource, PromptsType } from '../common/promptSyntax/promptTypes.js';
-import { ICustomizationMigrationService } from '../common/promptSyntax/service/customizationMigrationService.js';
-import {
-	CustomizationMigrationTelemetryService,
-	ICustomizationMigrationTelemetryService
-} from '../common/promptSyntax/service/customizationMigrationTelemetryService.js';
-import { CustomizationMigrationService } from './aiCustomization/customizationMigrationServiceImpl.js';
-import { IPromptsService } from '../common/promptSyntax/service/promptsService.js';
-import { PromptsService } from '../common/promptSyntax/service/promptsServiceImpl.js';
-import { IChatExtensionCustomizationsService } from '../common/promptSyntax/service/chatExtensionCustomizationsService.js';
-import { ChatExtensionCustomizationsService } from '../common/promptSyntax/service/chatExtensionCustomizationsServiceImpl.js';
-import { IAgenticSkillsService, NullAgenticSkillsService } from '../common/promptSyntax/service/agenticSkillsService.js';
 import { BuiltinToolsContribution } from '../common/tools/builtinTools/tools.js';
-import { ChatArtifactsService, IChatArtifactsService } from '../common/tools/chatArtifactsService.js';
-import { ChatTodoListService, IChatTodoListService } from '../common/tools/chatTodoListService.js';
-import { ILanguageModelToolsConfirmationService } from '../common/tools/languageModelToolsConfirmationService.js';
 import { LanguageModelToolsExtensionPointHandler } from '../common/tools/languageModelToolsContribution.js';
 import { ILanguageModelToolsService } from '../common/tools/languageModelToolsService.js';
-import { IVoiceChatService, VoiceChatService } from '../common/voiceChatService.js';
 import '../common/widget/chatColors.js';
-import { IChatLayoutService } from '../common/widget/chatLayoutService.js';
-import {
-	ChatResponseResourceFileSystemProvider,
-	ChatResponseResourceWorkbenchContribution,
-	IChatResponseResourceFileSystemProvider
-} from '../common/widget/chatResponseResourceFileSystemProvider.js';
-import { ChatWidgetHistoryService, IChatWidgetHistoryService } from '../common/widget/chatWidgetHistoryService.js';
+import { ChatResponseResourceWorkbenchContribution } from '../common/widget/chatResponseResourceFileSystemProvider.js';
 import { registerChatAccessibilityActions } from './actions/chatAccessibilityActions.js';
 import {
 	AgentChatAccessibilityHelp,
@@ -202,8 +162,6 @@ import { ChatContextContributions } from './actions/chatContext.js';
 import { registerChatContextActions } from './actions/chatContextActions.js';
 import { ChatCopyActionRendering, registerChatCopyActions } from './actions/chatCopyActions.js';
 import { ChatModelFeedbackSurveyActionRendering, registerChatModelFeedbackSurveyActions } from './actions/chatModelFeedbackSurveyActions.js';
-import { ChatHarnessSwitchFeedbackSurveyService, IChatHarnessSwitchFeedbackSurveyService } from './feedbackSurvey/chatHarnessSwitchFeedbackSurveyService.js';
-import { ChatModelFeedbackSurveyService, IChatModelFeedbackSurveyService } from './feedbackSurvey/chatModelFeedbackSurveyService.js';
 import { ChatModelFeedbackSurveyPromptContribution } from './feedbackSurvey/chatModelFeedbackSurveyPromptContribution.js';
 import { registerChatDeveloperActions } from './actions/chatDeveloperActions.js';
 import { registerChatElicitationActions } from './actions/chatElicitationActions.js';
@@ -231,115 +189,56 @@ import './chatResources/chatResources.js';
 import './chatResources/chatResourceContributions.js';
 import { ChatDebugEditor } from './chatDebug/chatDebugEditor.js';
 import { ChatDebugEditorInput, ChatDebugEditorInputSerializer } from './chatDebug/chatDebugEditorInput.js';
-import { ChatGoalSummaryService, IChatGoalSummaryService } from './chatGoalSummaryService.js';
-import { ChatUtilityModelService, IChatUtilityModelService } from '../common/chatUtilityModelService.js';
-import { ChatThinkingTitleService, IChatThinkingTitleService } from '../common/chatThinkingTitleService.js';
-import {
-	CustomizationsTelemetryContribution,
-	CustomizationsTelemetryService,
-	ICustomizationsTelemetryService
-} from './aiCustomization/customizationsTelemetryService.js';
-import { ChatSubmitRequestHandlerService, IChatSubmitRequestHandlerService } from './chatSubmitRequestHandlerService.js';
+import { CustomizationsTelemetryContribution } from './aiCustomization/customizationsTelemetryService.js';
 import { PromptsDebugContribution } from './promptsDebugContribution.js';
 import { ChatCustomizationFileTelemetryContribution } from './promptSyntax/customizationFileTelemetry.js';
 import { PromptLanguageFeaturesProvider } from './promptSyntax/promptFileContributions.js';
 import { ChatSpeechToTextService, DICTATION_MAI_MODEL_ID, DictationSettingId, IChatSpeechToTextService } from './speechToText/chatSpeechToTextService.js';
-import { IVoiceCodeTranscriptionClient, VoiceCodeTranscriptionClient } from './speechToText/voiceCodeTranscriptionClient.js';
 import './telemetry/chatEditorTopologyTelemetry.js';
 import './telemetry/chatModelCountTelemetry.js';
-import { ChatToolRiskAssessmentService, IChatToolRiskAssessmentService } from './tools/chatToolRiskAssessmentService.js';
 import { ClientToolSetsContribution } from './tools/clientToolSetsContribution.js';
 import { RenameToolContribution } from './tools/renameTool.js';
 import { UsagesToolContribution } from './tools/usagesTool.js';
-import './voiceClient/micCaptureService.js';
-import './voiceClient/ttsPlaybackService.js';
-import './voiceClient/voiceClientService.js';
-import './voiceClient/voiceSessionController.js';
-import './voiceClient/voiceToolDispatchService.js';
-import './voiceInputMode/voiceInputMode.js';
 import {
 	ChatVoiceInputModeAction,
 	ChatVoiceInputModeToggleListenAction,
 	registerVoiceInputModeSimulateActions
 } from './voiceInputMode/voiceInputModeActionViewItem.js';
-
 import { ChatContextKeys } from '../common/actions/chatContextKeys.js';
 import { AICustomizationManagementCommands } from '../common/aiCustomizationWorkspaceService.js';
-
-import { ChatAccessibilityService } from './accessibility/chatAccessibilityService.js';
-import './aiCustomization/aiCustomizationItemsModel.js';
 import './aiCustomization/aiCustomizationManagement.contribution.js';
-import './aiCustomization/aiCustomizationWorkspaceService.js';
-import './aiCustomization/customizationHarnessService.js';
 import './attachments/chatAttachmentModel.js';
-import { ChatAttachmentResolveService, IChatAttachmentResolveService } from './attachments/chatAttachmentResolveService.js';
-import { ChatContextPickService, IChatContextPickService } from './attachments/chatContextPickService.js';
 import { ChatReferenceAttachmentWidgetContribution } from './attachments/chatReferenceAttachmentWidget.contribution.js';
 import { TranscriptContextAttachmentWidgetContribution } from './attachments/transcriptContextAttachmentWidget.contribution.js';
-import {
-	ChatViewId,
-	IChatAccessibilityService,
-	IChatCodeBlockContextProviderService,
-	IChatPasteTargetService,
-	IChatWidgetService,
-	IQuickChatService,
-	isIChatResourceViewContext,
-	isIChatViewViewContext
-} from './chat.js';
+import { ChatViewId, IChatWidgetService, isIChatResourceViewContext, isIChatViewViewContext } from './chat.js';
 import { ChatEditingEditorAccessibility } from './chatEditing/chatEditingEditorAccessibility.js';
 import { registerChatEditorActions } from './chatEditing/chatEditingEditorActions.js';
 import { ChatEditingEditorContextKeys } from './chatEditing/chatEditingEditorContextKeys.js';
 import { ChatEditingEditorOverlay } from './chatEditing/chatEditingEditorOverlay.js';
-import { ChatEditingService } from './chatEditing/chatEditingServiceImpl.js';
 import { ChatEditingNotebookFileSystemProviderContrib } from './chatEditing/notebook/chatEditingNotebookFileSystemProvider.js';
 import './chatManagement/chatManagement.contribution.js';
 import { ChatOutlineCreator } from './chatOutlineCreator.js';
-import { ChatLanguageModelsDataContribution, LanguageModelsConfigurationService } from './languageModelsConfigurationService.js';
-import { ChatMarkdownAnchorService, IChatMarkdownAnchorService } from './widget/chatContentParts/chatMarkdownAnchorService.js';
-import { ChatLayoutService } from './widget/chatLayoutService.js';
+import { ChatLanguageModelsDataContribution } from './languageModelsConfigurationService.js';
 import { ChatMcpAppEditor, ChatMcpAppEditorInput } from './widget/chatContentParts/toolInvocationParts/chatMcpAppEditor.js';
-import './widget/input/chatInputNoticeHub.js';
-import './widget/input/chatInputNotificationService.js';
 import { ChatInputBoxContentProvider } from './widget/input/editor/chatEditorInputContentProvider.js';
 import { ChatInputSessionLinkProvider } from './widget/input/editor/chatInputSessionLinkProvider.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { ChatEditor, IChatEditorOptions } from './widgetHosts/editor/chatEditor.js';
 import { ChatEditorInput, ChatEditorInputSerializer } from './widgetHosts/editor/chatEditorInput.js';
-
-import { ILanguageModelsConfigurationService } from '../common/languageModelsConfiguration.js';
-import { IAgentPluginRepositoryService } from '../common/plugins/agentPluginRepositoryService.js';
-import { AgentPluginEnablementService, IAgentPluginEnablementService } from '../common/plugins/agentPluginEnablement.js';
-import {
-	AgentPluginService,
-	ConfiguredAgentPluginDiscovery,
-	ExtensionAgentPluginDiscovery,
-	MarketplaceAgentPluginDiscovery
-} from '../common/plugins/agentPluginServiceImpl.js';
-import { IPluginGitService } from '../common/plugins/pluginGitService.js';
-import { IPluginInstallService } from '../common/plugins/pluginInstallService.js';
+import { ConfiguredAgentPluginDiscovery, ExtensionAgentPluginDiscovery, MarketplaceAgentPluginDiscovery } from '../common/plugins/agentPluginServiceImpl.js';
 import { DEFAULT_PLUGIN_MARKETPLACE } from '../common/plugins/marketplaceReference.js';
-import { IPluginMarketplaceService, PluginMarketplaceService } from '../common/plugins/pluginMarketplaceService.js';
-import { IWorkspacePluginSettingsService, WorkspacePluginSettingsService } from '../common/plugins/workspacePluginSettingsService.js';
 import { VALID_PROMPT_FOLDER_PATTERN } from '../common/promptSyntax/utils/promptFilesLocator.js';
-import { IToolResultCompressor } from '../common/tools/toolResultCompressor.js';
 import { ChatResponseAccessibleView } from './accessibility/chatResponseAccessibleView.js';
 import { ChatTerminalOutputAccessibleView } from './accessibility/chatTerminalOutputAccessibleView.js';
 import { ChatBackgroundShellOutputAccessibleView } from './accessibility/chatBackgroundShellOutputAccessibleView.js';
 import { AgentPluginCommandsContribution } from './agentPluginCommands.js';
 import { AgentPluginEditor } from './agentPluginEditor/agentPluginEditor.js';
 import { AgentPluginEditorInput } from './agentPluginEditor/agentPluginEditorInput.js';
-import { AgentPluginRepositoryService } from './agentPluginRepositoryService.js';
-import { AgentHostImportConversationStore, IAgentHostImportConversationStore } from './agentSessions/agentHost/agentHostImportConversationStore.js';
-import { ISessionSummaryHoverService, SessionSummaryHoverService } from './agentSessions/sessionSummaryHoverService.js';
 import { ChatDynamicVariableModel } from './attachments/chatDynamicVariables.js';
 import { ChatImplicitContextContribution } from './attachments/chatImplicitContext.js';
-import { ChatPasteTargetService } from './attachments/chatPasteTargetService.js';
-import { ChatVariablesService } from './attachments/chatVariables.js';
-import { ChatImageCarouselService, IChatImageCarouselService } from './chatImageCarouselService.js';
 import { EditorChatUsageContribution } from './editorChatUsage.contribution.js';
 import { CustomAgentUsageContribution } from './customAgentUsage.contribution.js';
 import { ChatDailyUsageContribution } from './chatDailyUsage.contribution.js';
-import { ChatOutputRendererService, IChatOutputRendererService } from './chatOutputItemRenderer.js';
 import { ChatCompatibilityNotifier, ChatExtensionPointHandler } from './chatParticipant.contribution.js';
 import {
 	ChatPetAchievementsAccessibilityHelp,
@@ -347,67 +246,46 @@ import {
 	ChatPetCustomizationAchievementContribution,
 	ChatPetEditingAchievementContribution
 } from './chatPetAchievements.contribution.js';
-import { ChatPetService, IChatPetService } from './chatPetService.js';
-import { ChatPetWidgetService, IChatPetWidgetService } from './widget/chatPetWidgetService.js';
 import { ChatPromoNotificationContribution } from './chatPromoNotification.js';
 import { ChatExpNotificationContribution } from './expNotification/chatExpNotificationContribution.js';
 import { ChatQuotaNotificationContribution } from './chatQuotaNotification.js';
 import { ChatRepoInfoContribution } from './chatRepoInfo.js';
 import { ChatSetupContribution, ChatTeardownContribution } from './chatSetup/chatSetupContributions.js';
 import { ChatEntitlementSimulationContribution, SimulateChatEntitlementAction } from './chatSetup/chatEntitlementSimulation.js';
-import {
-	ChatMicrosoftSignInProbeContribution,
-	ChatMicrosoftSignInProbeService,
-	IChatMicrosoftSignInProbeService
-} from './chatSetup/chatSetupMicrosoftProbe.js';
+import { ChatMicrosoftSignInProbeContribution } from './chatSetup/chatSetupMicrosoftProbe.js';
 import { ChatSessionOptionSlashCommandsContribution, ChatSlashCommandsContribution } from './chatSlashCommands.js';
 import { BtwSlashCommandContribution } from './btwSlashCommand.js';
 import { EditorSideChatProviderContribution } from './chatSideChatProvider.js';
 import { AskSelectionInSideChatAction, EditorResponseSelectionSideChatContribution } from './responseSelectionSideChatController.js';
 import { ChatStatusBarEntry } from './chatStatus/chatStatusEntry.js';
-import { ChatTipService, IChatTipService } from './chatTipService.js';
 import { ChatWindowNotifier } from './chatWindowNotifier.js';
 import { AIChatCustomizationsUrlHandler } from './aiCustomization/aiCustomizationUrlHandler.js';
 import { AgentPluginRecommendations } from './claudePluginRecommendations.js';
-import { ChatCodeBlockContextProviderService } from './codeBlockContextProviderService.js';
 import { ExploreAgentDefaultModel } from './exploreAgentDefaultModel.js';
 import { ChatDefaultModelNames } from './chatDefaultModelNames.js';
 import { HasByokModelsContribution } from './hasByokModelsContribution.js';
 import { PlanAgentDefaultModel } from './planAgentDefaultModel.js';
 import './planReviewFeedback/planReviewFeedbackEditorOverlay.js';
-import { IPlanReviewFeedbackService, PlanReviewFeedbackService } from './planReviewFeedback/planReviewFeedbackService.js';
 import { PluginAutoUpdate } from './pluginAutoUpdate.js';
-import { BrowserPluginGitCommandService } from './pluginGitCommandService.js';
-import { PluginInstallService } from './pluginInstallService.js';
 import { PluginUrlHandler } from './pluginUrlHandler.js';
 import './promptSyntax/promptCodingAgentActionContribution.js';
 import { PromptToolsCodeLensProvider } from './promptSyntax/promptToolsCodeLensProvider.js';
 import './promptSyntax/promptToolSetsCodeLensProvider.js';
 import { PromptUrlHandler } from './promptSyntax/promptUrlHandler.js';
 import './promptTimeline/promptTimeline.contribution.js';
-import { LanguageModelToolsConfirmationService } from './tools/languageModelToolsConfirmationService.js';
-import { LanguageModelToolsService, globalAutoApproveDescription } from './tools/languageModelToolsService.js';
-import { ToolResultCompressorService } from './tools/toolResultCompressorService.js';
+import { globalAutoApproveDescription } from './tools/languageModelToolsService.js';
 import { ConfigureToolSets, UserToolSetsContributions } from './tools/toolSetsContribution.js';
 import { UtilityModelContribution, UtilitySmallModelContribution } from './utilityModelContribution.js';
 import { ChatViewsWelcomeHandler } from './viewsWelcome/chatViewsWelcomeHandler.js';
 import './widget/chatContentParts/chatSubagentOpenChat.js';
 import { ChatFindAccessibilityHelp } from './widget/chatFind/chatFindAccessibilityHelp.js';
 import { ChatWidget } from './widget/chatWidget.js';
-import { ChatWidgetService } from './widget/chatWidgetService.js';
-import { IChatSuggestedRequestService, IChatInputSuggestionService, IChatSessionAttentionService } from '../common/sessionObserver/chatSessionObserver.js';
-import { ChatSuggestedRequestService } from './sessionObserver/chatSuggestedRequestService.js';
-import { ChatInputSuggestionService } from './sessionObserver/chatInputSuggestionService.js';
-import { ChatSessionAttentionService } from './sessionObserver/chatSessionAttentionService.js';
-import { IChatViewHostService } from './chatViewHost.js';
-import { ChatViewHostService } from './widgetHosts/viewPane/chatViewHostService.js';
 import { ChatQueuePickerRendering } from './widget/input/chatQueuePickerActionItem.js';
 import './widget/input/editor/chatInputCommandArgumentHint.js';
 import './widget/input/editor/chatInputCompletions.js';
 import './widget/input/editor/chatInputEditorContrib.js';
 import './widget/input/editor/chatInputEditorHover.js';
 import { ChatPasteProvidersFeature } from './widget/input/editor/chatPasteProviders.js';
-import { QuickChatService } from './widgetHosts/chatQuick.js';
 import { IRepositoryPickerOptions, PICK_REPOSITORY_COMMAND_ID, RepositoryPicker } from './agentSessions/repositoryPicker.js';
 
 CommandsRegistry.registerCommand(
@@ -3849,77 +3727,6 @@ registerEditorFeature(ChatPasteProvidersFeature);
 agentPluginDiscoveryRegistry.register(new SyncDescriptor(ConfiguredAgentPluginDiscovery), AgentPluginDiscoveryPriority.Configured);
 agentPluginDiscoveryRegistry.register(new SyncDescriptor(MarketplaceAgentPluginDiscovery), AgentPluginDiscoveryPriority.Marketplace);
 agentPluginDiscoveryRegistry.register(new SyncDescriptor(ExtensionAgentPluginDiscovery), AgentPluginDiscoveryPriority.Extension);
-
-registerSingleton(IChatResponseResourceFileSystemProvider, ChatResponseResourceFileSystemProvider, InstantiationType.Delayed);
-registerSingleton(IChatSpeechToTextService, ChatSpeechToTextService, InstantiationType.Eager);
-registerSingleton(IVoiceCodeTranscriptionClient, VoiceCodeTranscriptionClient, InstantiationType.Delayed);
-registerSingleton(IChatTransferService, ChatTransferService, InstantiationType.Delayed);
-registerSingleton(IChatService, ChatService, InstantiationType.Delayed);
-registerSingleton(IChatWidgetService, ChatWidgetService, InstantiationType.Delayed);
-registerSingleton(IChatSuggestedRequestService, ChatSuggestedRequestService, InstantiationType.Delayed);
-registerSingleton(IChatInputSuggestionService, ChatInputSuggestionService, InstantiationType.Delayed);
-registerSingleton(IChatSessionAttentionService, ChatSessionAttentionService, InstantiationType.Delayed);
-registerSingleton(IChatViewHostService, ChatViewHostService, InstantiationType.Delayed);
-registerSingleton(ISessionChatPillVisibilityService, SessionChatPillVisibility, InstantiationType.Delayed);
-registerSingleton(IChatSessionReviewPreferencesService, ChatSessionReviewPreferencesService, InstantiationType.Delayed);
-registerSingleton(IChatPasteTargetService, ChatPasteTargetService, InstantiationType.Delayed);
-registerSingleton(IChatSideChatService, ChatSideChatService, InstantiationType.Delayed);
-registerSingleton(IChatRequestOriginService, ChatRequestOriginService, InstantiationType.Delayed);
-registerSingleton(IChatHarnessSwitchFeedbackSurveyService, ChatHarnessSwitchFeedbackSurveyService, InstantiationType.Delayed);
-registerSingleton(IChatModelFeedbackSurveyService, ChatModelFeedbackSurveyService, InstantiationType.Delayed);
-registerSingleton(IChatPetService, ChatPetService, InstantiationType.Delayed);
-registerSingleton(IChatPetWidgetService, ChatPetWidgetService, InstantiationType.Delayed);
-registerSingleton(IQuickChatService, QuickChatService, InstantiationType.Delayed);
-registerSingleton(IChatAccessibilityService, ChatAccessibilityService, InstantiationType.Delayed);
-registerSingleton(IChatWidgetHistoryService, ChatWidgetHistoryService, InstantiationType.Delayed);
-registerSingleton(ILanguageModelsConfigurationService, LanguageModelsConfigurationService, InstantiationType.Delayed);
-registerSingleton(ILanguageModelsService, LanguageModelsService, InstantiationType.Delayed);
-registerSingleton(IChatSlashCommandService, ChatSlashCommandService, InstantiationType.Delayed);
-registerSingleton(IChatAgentService, ChatAgentService, InstantiationType.Delayed);
-registerSingleton(IChatAgentNameService, ChatAgentNameService, InstantiationType.Delayed);
-registerSingleton(IChatVariablesService, ChatVariablesService, InstantiationType.Delayed);
-registerSingleton(IAgentPluginEnablementService, AgentPluginEnablementService, InstantiationType.Delayed);
-registerSingleton(IAgentPluginService, AgentPluginService, InstantiationType.Delayed);
-registerSingleton(IPluginMarketplaceService, PluginMarketplaceService, InstantiationType.Delayed);
-registerSingleton(IWorkspacePluginSettingsService, WorkspacePluginSettingsService, InstantiationType.Delayed);
-registerSingleton(IAgentPluginRepositoryService, AgentPluginRepositoryService, InstantiationType.Delayed);
-registerSingleton(IPluginGitService, BrowserPluginGitCommandService, InstantiationType.Delayed);
-registerSingleton(IPluginInstallService, PluginInstallService, InstantiationType.Delayed);
-registerSingleton(ILanguageModelToolsService, LanguageModelToolsService, InstantiationType.Delayed);
-registerSingleton(IToolResultCompressor, ToolResultCompressorService, InstantiationType.Delayed);
-registerSingleton(ILanguageModelToolsConfirmationService, LanguageModelToolsConfirmationService, InstantiationType.Delayed);
-registerSingleton(IChatToolRiskAssessmentService, ChatToolRiskAssessmentService, InstantiationType.Delayed);
-registerSingleton(IChatGoalSummaryService, ChatGoalSummaryService, InstantiationType.Delayed);
-registerSingleton(IChatSubmitRequestHandlerService, ChatSubmitRequestHandlerService, InstantiationType.Delayed);
-registerSingleton(IVoiceChatService, VoiceChatService, InstantiationType.Delayed);
-registerSingleton(IChatCodeBlockContextProviderService, ChatCodeBlockContextProviderService, InstantiationType.Delayed);
-registerSingleton(ICodeMapperService, CodeMapperService, InstantiationType.Delayed);
-registerSingleton(IChatEditingService, ChatEditingService, InstantiationType.Delayed);
-registerSingleton(IChatMarkdownAnchorService, ChatMarkdownAnchorService, InstantiationType.Delayed);
-registerSingleton(IChatUtilityModelService, ChatUtilityModelService, InstantiationType.Delayed);
-registerSingleton(IChatThinkingTitleService, ChatThinkingTitleService, InstantiationType.Delayed);
-registerSingleton(IAgentNetworkFilterService, AgentNetworkFilterService, InstantiationType.Delayed);
-registerSingleton(ILanguageModelIgnoredFilesService, LanguageModelIgnoredFilesService, InstantiationType.Delayed);
-registerSingleton(IPromptsService, PromptsService, InstantiationType.Delayed);
-registerSingleton(IChatExtensionCustomizationsService, ChatExtensionCustomizationsService, InstantiationType.Delayed);
-registerSingleton(IAgenticSkillsService, NullAgenticSkillsService, InstantiationType.Delayed);
-registerSingleton(ICustomizationMigrationService, CustomizationMigrationService, InstantiationType.Delayed);
-registerSingleton(ICustomizationMigrationTelemetryService, CustomizationMigrationTelemetryService, InstantiationType.Delayed);
-registerSingleton(ICustomizationsTelemetryService, CustomizationsTelemetryService, InstantiationType.Delayed);
-registerSingleton(IChatContextPickService, ChatContextPickService, InstantiationType.Delayed);
-registerSingleton(IChatModeService, ChatModeService, InstantiationType.Delayed);
-registerSingleton(IChatAttachmentResolveService, ChatAttachmentResolveService, InstantiationType.Delayed);
-registerSingleton(IChatTodoListService, ChatTodoListService, InstantiationType.Delayed);
-registerSingleton(IChatArtifactsService, ChatArtifactsService, InstantiationType.Delayed);
-registerSingleton(IChatOutputRendererService, ChatOutputRendererService, InstantiationType.Delayed);
-registerSingleton(IChatLayoutService, ChatLayoutService, InstantiationType.Delayed);
-registerSingleton(IPlanReviewFeedbackService, PlanReviewFeedbackService, InstantiationType.Delayed);
-registerSingleton(IChatTipService, ChatTipService, InstantiationType.Delayed);
-registerSingleton(IChatDebugService, ChatDebugServiceImpl, InstantiationType.Delayed);
-registerSingleton(IChatImageCarouselService, ChatImageCarouselService, InstantiationType.Delayed);
-registerSingleton(IAgentHostImportConversationStore, AgentHostImportConversationStore, InstantiationType.Delayed);
-registerSingleton(ISessionSummaryHoverService, SessionSummaryHoverService, InstantiationType.Delayed);
-registerSingleton(IChatMicrosoftSignInProbeService, ChatMicrosoftSignInProbeService, InstantiationType.Delayed);
 
 ChatWidget.CONTRIBS.push(ChatDynamicVariableModel);
 ChatWidget.CONTRIBS.push(EditorResponseSelectionSideChatContribution);

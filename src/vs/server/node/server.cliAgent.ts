@@ -18,7 +18,7 @@ export function hasAgentCommand(args: readonly string[]): boolean {
 		if (arg === 'agent') {
 			return true;
 		}
-		if (Object.entries(OPTIONS).some(([id, option]) => id === arg && option.type === 'subcommand')) {
+		if (arg === 'chat' || Object.entries(OPTIONS).some(([id, option]) => id === arg && option.type === 'subcommand')) {
 			return false;
 		}
 		const option = getOption(arg);
@@ -39,10 +39,5 @@ function getOption(arg: string): Option<'boolean'> | Option<'string'> | Option<'
 			return option;
 		}
 	}
-	for (const [optionId, option] of Object.entries(OPTIONS.agent.options)) {
-		if (id === option.alias || id === optionId) {
-			return option;
-		}
-	}
-	return undefined;
+	return id === 'cli-data-dir' ? { type: 'string' } : undefined;
 }

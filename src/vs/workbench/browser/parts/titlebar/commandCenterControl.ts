@@ -24,10 +24,6 @@ import { WindowTitle } from './windowTitle.js';
 import { CommandCenterLabel } from './commandCenterLabel.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ChatAIDisabledSettingId } from '../../../../platform/chat/common/chatSettings.js';
-
-const AGENT_STATUS_ENABLED_SETTING = 'chat.agentsControl.enabled';
 
 export class CommandCenterControl {
 	private readonly _disposables = new DisposableStore();
@@ -111,8 +107,7 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 		@IHoverService private readonly _hoverService: IHoverService,
 		@IKeybindingService private _keybindingService: IKeybindingService,
 		@IInstantiationService private _instaService: IInstantiationService,
-		@IEditorGroupsService private _editorGroupService: IEditorGroupsService,
-		@IConfigurationService private _configurationService: IConfigurationService
+		@IEditorGroupsService private _editorGroupService: IEditorGroupsService
 	) {
 		super(undefined, _submenu.actions.find(action => action.id === 'workbench.action.quickOpenWithModes') ?? _submenu.actions[0], options);
 		this._hoverDelegate = options.hoverDelegate ?? getDefaultHoverDelegate('mouse');
@@ -172,21 +167,8 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 								container.role = 'button';
 								container.setAttribute('aria-description', this.getTooltip());
 
-								// When agent control mode is 'compact', hide search icon and left-align the label
-								// Backward compat: the old boolean setting (true) and the new default (undefined) both map to compact
-								const aiFeaturesDisabled = that._configurationService.getValue<boolean>(ChatAIDisabledSettingId) === true;
-								const aiCustomizationsDisabled =
-									that._configurationService.getValue<boolean>('disableAICustomizations') === true ||
-									that._configurationService.getValue<boolean>('workbench.disableAICustomizations') === true;
-								const forcedHidden = aiFeaturesDisabled && aiCustomizationsDisabled;
-								const agentControlValue = that._configurationService.getValue(AGENT_STATUS_ENABLED_SETTING);
-								const isCompactMode =
-									!forcedHidden && (agentControlValue === true || agentControlValue === undefined || agentControlValue === 'compact');
-								container.classList.toggle('compact-mode', isCompactMode);
-
 								const action = this.action;
 
-								// icon (search) - hidden in compact mode
 								const searchIcon = document.createElement('span');
 								searchIcon.ariaHidden = 'true';
 								searchIcon.className = action.class ?? '';
@@ -196,11 +178,7 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 								const labelElement = document.createElement('span');
 								labelElement.classList.add('search-label');
 								this._renderLabel(labelElement);
-								if (isCompactMode) {
-									reset(container, labelElement);
-								} else {
-									reset(container, searchIcon, labelElement);
-								}
+								reset(container, searchIcon, labelElement);
 
 								const hover = this._store.add(that._hoverService.setupManagedHover(that._hoverDelegate, container, this.getTooltip()));
 

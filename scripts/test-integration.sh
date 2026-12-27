@@ -166,6 +166,12 @@ fi
 # Check whether a given suite name matches the --suite filter.
 # Supports comma-separated patterns with shell globbing (e.g. "git*,api*").
 should_run_suite() {
+	case "${INTEGRATION_TEST_GROUP:-}" in
+		api) [[ "$1" == api-* ]] || return 1 ;;
+		other) [[ "$1" != api-* ]] || return 1 ;;
+		'') ;;
+		*) echo "Invalid INTEGRATION_TEST_GROUP" >&2; exit 1 ;;
+	esac
 	if [[ -z "$SUITE_FILTER" ]]; then
 		return 0
 	fi
@@ -363,25 +369,25 @@ suite_json() {
 
 # The API tests of a folder and of a workspace change the same folder, so they run in one group. The
 # estimated seconds, from the Linux CI runners, run the longest suites first in parallel.
-should_run_suite api-folder && add_suite api api-folder 45 "API tests (folder)" suite_api_folder
-should_run_suite api-workspace && add_suite api api-workspace 5 "API tests (workspace)" suite_api_workspace
+should_run_suite api-folder && add_suite api api-folder 51 "API tests (folder)" suite_api_folder
+should_run_suite api-workspace && add_suite api api-workspace 7 "API tests (workspace)" suite_api_workspace
 # The API tests wait a fixed time for tools to register and for browser pages to respond, which
 # another VS Code instance competing for the CPU delays past that time.
 run_group_alone api
-should_run_suite colorize && add_suite colorize colorize 30 "Colorize tests" suite_colorize
-should_run_suite terminal-suggest && add_suite terminal-suggest terminal-suggest 6 "Terminal Suggest tests" suite_terminal_suggest
-should_run_suite typescript && add_suite typescript typescript 5 "TypeScript tests" suite_typescript
-should_run_suite markdown && add_suite markdown markdown 14 "Markdown tests" suite_markdown
-should_run_suite emmet && add_suite emmet emmet 21 "Emmet tests" suite_emmet
-should_run_suite git && add_suite git git 12 "Git tests" suite_git
-should_run_suite git-base && add_suite git-base git-base 5 "Git Base tests" suite_git_base
-should_run_suite ipynb && add_suite ipynb ipynb 5 "Ipynb tests" suite_ipynb
-should_run_suite notebook-renderers && add_suite notebook-renderers notebook-renderers 6 "Notebook Output tests" suite_notebook_renderers
-should_run_suite configuration-editing && add_suite configuration-editing configuration-editing 6 "Configuration editing tests" suite_configuration_editing
-should_run_suite github-authentication && add_suite github-authentication github-authentication 6 "GitHub Authentication tests" suite_github_authentication
-should_run_suite css && add_suite css css 5 "CSS tests" suite_css
-should_run_suite html && add_suite html html 8 "HTML tests" suite_html
-should_run_suite json && add_suite json json 5 "JSON tests" suite_json
+should_run_suite colorize && add_suite colorize colorize 33 "Colorize tests" suite_colorize
+should_run_suite terminal-suggest && add_suite terminal-suggest terminal-suggest 8 "Terminal Suggest tests" suite_terminal_suggest
+should_run_suite typescript && add_suite typescript typescript 8 "TypeScript tests" suite_typescript
+should_run_suite markdown && add_suite markdown markdown 17 "Markdown tests" suite_markdown
+should_run_suite emmet && add_suite emmet emmet 24 "Emmet tests" suite_emmet
+should_run_suite git && add_suite git git 30 "Git tests" suite_git
+should_run_suite git-base && add_suite git-base git-base 7 "Git Base tests" suite_git_base
+should_run_suite ipynb && add_suite ipynb ipynb 7 "Ipynb tests" suite_ipynb
+should_run_suite notebook-renderers && add_suite notebook-renderers notebook-renderers 7 "Notebook Output tests" suite_notebook_renderers
+should_run_suite configuration-editing && add_suite configuration-editing configuration-editing 7 "Configuration editing tests" suite_configuration_editing
+should_run_suite github-authentication && add_suite github-authentication github-authentication 8 "GitHub Authentication tests" suite_github_authentication
+should_run_suite css && add_suite css css 3 "CSS tests" suite_css
+should_run_suite html && add_suite html html 11 "HTML tests" suite_html
+should_run_suite json && add_suite json json 3 "JSON tests" suite_json
 
 run_suites
 

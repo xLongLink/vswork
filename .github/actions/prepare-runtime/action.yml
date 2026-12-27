@@ -1,0 +1,74 @@
+name: Prepare test runtime
+description: Restore the client and Electron, or warm one baseline on main
+inputs:
+  shared:
+    default: 'false'
+    description: Use the client transpiled by the dependency job
+  suite:
+    required: true
+    description: Test suite or cache to prepare
+  electron:
+    required: true
+    description: Electron version and build
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v4
+      if: inputs.shared == 'true'
+      with:
+        name: compiled-client
+        path: ${{ runner.temp }}
+    - if: inputs.shared == 'true'
+      shell: bash
+      run: tar -xf "$RUNNER_TEMP/client.tar.zst"
+    - name: Restore compiled baseline
+      id: client
+      if: inputs.shared != 'true' && (inputs.suite == 'cache-client' || (github.event_name == 'pull_request' && !startsWith(inputs.suite, 'cache-')))
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          out
+          !out/vs/artcraft
+          .build/client-files.json
+        key: client-${{ hashFiles('build/next/*.ts', 'build/ci/client.ts', 'build/pnpm-lock.yaml', 'pnpm-lock.yaml', 'product.json', 'build/gulpfile.ts') }}
+    - name: Transpile client
+      if: inputs.shared != 'true' && (!startsWith(inputs.suite, 'cache-') || inputs.suite == 'cache-client')
+      shell: bash
+      run: node build/ci/client.ts
+    - if: inputs.suite == 'cache-client' && steps.client.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          out
+          !out/vs/artcraft
+          .build/client-files.json
+        key: ${{ steps.client.outputs.cache-primary-key }}
+    - name: Restore Electron
+      id: electron
+      if: inputs.suite != 'node' && inputs.suite != 'cache-client'
+      uses: actions/cache/restore@v4
+      with:
+        path: .build/electron
+        key: electron-${{ runner.os }}-${{ runner.arch }}-${{ inputs.electron }}-${{ hashFiles('build/checksums/electron.txt', 'product.json') }}
+    - if: inputs.suite == 'cache-electron' && steps.electron.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm run electron
+    - if: inputs.suite == 'cache-electron' && steps.electron.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: .build/electron
+        key: ${{ steps.electron.outputs.cache-primary-key }}
+    - name: Use Xvfb and allow Electron user namespaces
+      if: inputs.suite != 'node' && !startsWith(inputs.suite, 'cache-')
+      shell: bash
+      run: |
+        echo "XDG_SESSION_TYPE=x11" >> "$GITHUB_ENV"
+        echo "WAYLAND_DISPLAY=" >> "$GITHUB_ENV"
+        if [[ $(sysctl -n kernel.apparmor_restrict_unprivileged_userns) == 1 ]]; then
+          sudo apparmor_parser -r <<EOF
+        abi <abi/4.0>,
+        profile vswork-tests "$GITHUB_WORKSPACE/.build/electron/work" flags=(unconfined) {
+          userns,
+        }
+        EOF
+        fi

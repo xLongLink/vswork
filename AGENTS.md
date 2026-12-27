@@ -49,6 +49,7 @@ vswork/                # Repository root
 - DO keep custom code when replacements need extensive compatibility layers.
 - DO get approval before making unavoidable user-visible changes during cleanup.
 - DO preserve appearance, keyboard shortcuts, focus, accessibility, and pointer behavior.
+- DO consider only actively maintained replacement libraries with at least 1,000 GitHub stars.
 
 ## Support multiple AI agents
 

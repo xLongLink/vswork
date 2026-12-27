@@ -19,7 +19,6 @@ import { IProductService } from '../../product/common/productService.js';
 import { IThemeMainService } from '../../theme/electron-main/themeMainService.js';
 import {
 	AgentsWindowOpenSource,
-	ChatSessionToOpen,
 	IAgentsWindowDraft,
 	IAgentsWindowWorkspace,
 	IOpenEmptyWindowOptions,
@@ -146,12 +145,6 @@ export interface IOpenConfiguration extends IBaseOpenConfiguration {
 	readonly remoteAuthority?: string;
 	readonly forceProfile?: string;
 	readonly forceTempProfile?: boolean;
-	/**
-	 * A chat session to open in the window that opens the only
-	 * entry of {@link urisToOpen}. It is not opened anywhere when
-	 * that entry can't be opened.
-	 */
-	readonly chatSessionToOpen?: ChatSessionToOpen;
 }
 
 export interface IOpenEmptyConfiguration extends IBaseOpenConfiguration {}
