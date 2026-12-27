@@ -6,7 +6,6 @@
 import fs from 'fs';
 import path from 'path';
 import * as jsoncParser from 'jsonc-parser';
-import minimatch from 'minimatch';
 import { licenseSections } from './licenses.ts';
 import { getProductionDependencies, moduleIgnorePatterns } from './dependencies.ts';
 import { type IExtensionDefinition, ensureBuiltInExtension } from './builtInExtensions.ts';
@@ -83,9 +82,9 @@ export function createVscodeignoreFilter(extensionPath: string): (filePath: stri
 		...patterns.filter(pattern => !/(^|\/)[^/]*\*[^/]*$/.test(pattern)).map(pattern => pattern.endsWith('/') ? `${pattern}**` : `${pattern}/**`),
 	];
 	const ignored = allPatterns.filter(pattern => !pattern.startsWith('!'));
-	const negated = allPatterns.filter(pattern => pattern.startsWith('!')).map(pattern => pattern.slice(1));
-	const matches = (filePath: string, pattern: string) => minimatch(filePath, pattern, { dot: true });
-	return filePath => !ignored.some(pattern => matches(filePath, pattern)) || negated.some(pattern => matches(filePath, pattern));
+	const negated = allPatterns.filter(pattern => pattern.startsWith('!'));
+	const excluded = createGlobFilter([...ignored, ...negated]);
+	return filePath => !excluded(filePath);
 }
 
 function addGitDependency(extensionPath: string, entries: Map<string, string>) {

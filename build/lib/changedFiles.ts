@@ -87,7 +87,9 @@ function matchesAny(file: string, paths: readonly string[]): boolean {
 export function createGlobFilter(globs: readonly string[], dot = true): (file: string) => boolean {
 	const matchers = globs.map(glob => {
 		const negated = glob.startsWith('!');
-		return { negated, matcher: new minimatch.Minimatch(negated ? glob.slice(1) : glob, { dot }) };
+		const pattern = negated ? glob.slice(1) : glob;
+		// Bun.Glob.match always matches dotfiles.
+		return { negated, matcher: dot ? new Bun.Glob(pattern) : new minimatch.Minimatch(pattern) };
 	});
 	return file => {
 		let matched = false;
