@@ -964,6 +964,7 @@ suite('dom', () => {
 		test('exposes the keyboard event only while notifying listeners', () => {
 			const disposables = new DisposableStore();
 			const emitter = ModifierKeyEmitter.getInstance();
+			emitter.resetKeyStatus();
 			const received: (string | undefined)[] = [];
 			disposables.add(emitter.event(status => received.push(status.event?.type)));
 			try {
