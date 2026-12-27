@@ -107,6 +107,9 @@ suite('extension transpilation pipeline', () => {
 				values: [42, 42, 42],
 				resource: '{"resource":true}',
 			});
+
+			await fs.writeFile(path.join(source, 'entry.ts'), 'export const value = ;');
+			await assert.rejects(task.series(tasks.transpileTask)(), /Found 1 errors/);
 		} finally {
 			await fs.rm(root, { recursive: true, force: true });
 		}

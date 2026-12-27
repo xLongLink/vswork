@@ -24,7 +24,7 @@ const timestampRegex = /^\[\d{2}:\d{2}:\d{2}\]\s*/;
  */
 const ts7TscPath = path.join(path.dirname(createRequire(import.meta.url).resolve('@typescript/native/package.json')), 'bin', 'tsc');
 
-export function spawnTsgo(projectPath: string, config: { taskName: string; noEmit?: boolean }, onComplete?: () => Promise<void> | void): Promise<void> {
+export function spawnTsgo(projectPath: string, config: { taskName: string; noEmit?: boolean }): Promise<void> {
 	function runReporter(output: string) {
 		const lines = (output || '').split('\n');
 		const errorLines = lines.filter(line => /error \w+:/.test(line));
@@ -58,7 +58,7 @@ export function spawnTsgo(projectPath: string, config: { taskName: string; noEmi
 	});
 
 	return new Promise<void>((resolve, reject) => {
-		child.on('exit', code => {
+		child.on('close', code => {
 			const allOutput = stdoutData + '\n' + stderrData;
 			const lines = allOutput
 				.split(/\r?\n/)
@@ -70,7 +70,7 @@ export function spawnTsgo(projectPath: string, config: { taskName: string; noEmi
 			runReporter(lines.join('\n'));
 
 			if (code === 0) {
-				Promise.resolve().then(() => onComplete?.()).then(() => resolve(), reject);
+				resolve();
 			} else {
 				reject(new Error(`tsgo exited with code ${code ?? 'unknown'}`));
 			}
@@ -82,10 +82,10 @@ export function spawnTsgo(projectPath: string, config: { taskName: string; noEmi
 	});
 }
 
-export function createTsgoStream(projectPath: string, config: { taskName: string; noEmit?: boolean }, onComplete?: () => Promise<void> | void): NodeJS.ReadWriteStream {
+export function createTsgoStream(projectPath: string, config: { taskName: string; noEmit?: boolean }): NodeJS.ReadWriteStream {
 	const stream = through();
 
-	spawnTsgo(projectPath, config, onComplete).then(() => {
+	spawnTsgo(projectPath, config).then(() => {
 		stream.emit('end');
 	}).catch(err => {
 		stream.emit('error', err);
