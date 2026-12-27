@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import * as esbuild from 'esbuild';
+import { compileWorkbench } from '../standalone.ts';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -22,28 +22,21 @@ suite('SVG finishing', () => {
 		test(`covers emitted assets and copied resources (minify: ${minify})`, async context => {
 			const { sourceDir, outDir } = await createFixture(context);
 			await Promise.all([
+				fs.promises.writeFile(path.join(sourceDir, 'entry.ts'), 'import "./entry.css";'),
 				fs.promises.writeFile(path.join(sourceDir, 'emitted.svg'), sourceSvg),
 				fs.promises.writeFile(path.join(sourceDir, 'copied.svg'), sourceSvg),
 				fs.promises.writeFile(path.join(sourceDir, 'entry.css'), '.icon { background-image: url("./emitted.svg"); }'),
 			]);
 
-			const result = await esbuild.build({
-				stdin: { contents: 'import "./entry.css";', resolveDir: sourceDir, loader: 'ts' },
-				bundle: true,
-				minify,
-				outdir: outDir,
-				assetNames: 'media/[name]',
-				loader: { '.svg': 'file' },
-				write: false,
-			});
-			for (const file of result.outputFiles) {
+			const files = await compileWorkbench('entry', sourceDir, outDir, minify, false, []);
+			for (const file of files) {
 				await fs.promises.mkdir(path.dirname(file.path), { recursive: true });
 				await fs.promises.writeFile(file.path, file.contents);
 			}
 
 			const copiedPath = path.join(outDir, 'vs', 'feature', 'copied.svg');
 			await copyFile(path.join(sourceDir, 'copied.svg'), copiedPath);
-			const otherPaths = result.outputFiles.filter(file => !file.path.endsWith('.svg')).map(file => file.path);
+			const otherPaths = files.filter(file => !file.path.endsWith('.svg')).map(file => file.path);
 			const binaryPath = path.join(outDir, 'image.png');
 			const mapPath = path.join(outDir, 'copied.svg.map');
 			await fs.promises.writeFile(binaryPath, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0xff]));

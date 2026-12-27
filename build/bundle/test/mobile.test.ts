@@ -9,15 +9,13 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { suite, test, type TestContext } from 'node:test';
 import { gzipSync } from 'node:zlib';
-import * as esbuild from 'esbuild';
 import ts from 'typescript';
 import {
 	checkMobileBoundary, checkMobileBudgets, checkMobileDependencies, checkMobilePath, mobileDirectory,
-	mobileEntryPoint, mobileManifestName, mobilePlugin, mobileQuality,
+	mobileEntryPoint, mobileManifestName, mobileQuality,
 	packageMobileExtensions, prepareMobile, readMobileExtensions,
 	writeMobileManifest, type MobileAsset,
 } from '../mobile.ts';
-import { getBundleOptions } from '../bundle.ts';
 import { getBootstrapEntryPointsForTarget } from '../targets.ts';
 import { writeBunLockfile } from '../../lib/test/bunLockfileFixture.ts';
 import { getResourcePaths } from '../resources.ts';
@@ -157,16 +155,12 @@ suite('isolated mobile package', () => {
 		]), ['src/vs/sessions/contrib/mobile/browser/mobile.contribution.ts']);
 	});
 
-	test('dependency checks inspect transitive esbuild inputs, not just entry imports', async t => {
+	test('dependency checks inspect transitive inputs, not just entry imports', async t => {
 		const { root, write } = await createFixture(t);
 		await write('src/entry.ts', 'import \'./bridge.js\';');
 		await write('src/bridge.ts', 'import \'./vs/sessions/contrib/accidental/browser/accidental.contribution.js\';');
 		await write('src/vs/sessions/contrib/accidental/browser/accidental.contribution.ts', 'console.log("unexpected registration");');
-		await assert.rejects(esbuild.build({
-			...getBundleOptions(true, 'neutral'),
-			absWorkingDir: root, entryPoints: ['src/entry.ts'], outfile: path.join(root, 'out/entry.js'),
-			metafile: true, plugins: [mobilePlugin(root)], logLevel: 'silent',
-		}), /Unreviewed contribution/);
+		await assert.rejects(checkMobileBoundary(root, 'entry'), /Unreviewed contribution/);
 	});
 
 	test('the source boundary check rejects an unreviewed contribution and names the policy owner', async t => {
@@ -351,11 +345,14 @@ suite('isolated mobile package', () => {
 	test('new bare runtime imports cannot rely on the normal workbench import map', async t => {
 		const { root, write } = await createFixture(t);
 		await write('src/entry.ts', 'import { show } from \'desktop-widget\'; show();');
-		await assert.rejects(esbuild.build({
-			...getBundleOptions(true, 'neutral'),
-			absWorkingDir: root, entryPoints: ['src/entry.ts'], outfile: path.join(root, 'out/entry.js'),
-			metafile: true, plugins: [mobilePlugin(root)], logLevel: 'silent',
-		}), /Unpackaged mobile dependency: desktop-widget/);
+		await assert.rejects(checkMobileBoundary(root, 'entry'), /Unpackaged mobile dependency: desktop-widget/);
+	});
+
+	test('mobile styles cannot depend on remote stylesheets', async t => {
+		const { root, write } = await createFixture(t);
+		await write('src/entry.ts', 'import "./entry.css";');
+		await write('src/entry.css', '@import "https://example.org/theme.css";');
+		await assert.rejects(checkMobileBoundary(root, 'entry'), /Unpackaged mobile dependency: https:\/\/example.org\/theme.css/);
 	});
 
 	test('budgets accept the exact limit and fail one byte over it', () => {

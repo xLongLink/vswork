@@ -9,9 +9,8 @@ import * as fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import * as path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import type * as esbuild from 'esbuild';
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
-import { getBundleOptions } from './bundle.ts';
+import { compileWorkbench } from './standalone.ts';
 import policy from './mobilePolicy.json' with { type: 'json' };
 
 export const mobileDirectory = 'out-mobile';
@@ -146,44 +145,36 @@ const mobilePolicyHelp = 'The mobile web package only takes reviewed workbench c
  * `bun run bundle mobile`, but without minification, localization or output.
  */
 export async function checkMobileBoundary(root: string, entryPoint = mobileEntryPoint): Promise<string[]> {
-	const { build } = await import('esbuild');
-	const result = await build({
-		...getBundleOptions(false, 'neutral'),
-		absWorkingDir: root,
-		metafile: true,
-		sourcemap: false,
-		entryPoints: [{ in: path.join(root, 'src', `${entryPoint}.ts`), out: entryPoint }],
-		outdir: path.join(root, mobileDirectory, 'out'),
-		loader: { '.ttf': 'file', '.svg': 'file', '.png': 'file', '.sh': 'file' },
-		assetNames: 'media/[name]',
-		plugins: [mobilePlugin(root)],
-		logLevel: 'silent',
-	}).catch((error: unknown) => {
-		// esbuild wraps errors thrown by plugins; surface the boundary report itself.
-		const messages = (error as esbuild.BuildFailure).errors?.map(message => message.text);
-		throw messages?.length ? new Error(messages.join('\n')) : error;
-	});
-	return checkMobileDependencies(Object.keys(result.metafile.inputs));
+	const inputs = new Set<string>();
+	await compileWorkbench(entryPoint, path.join(root, 'src'), path.join(root, mobileDirectory, 'out'), false, false, [mobilePlugin(root, inputs)]);
+	return checkMobileDependencies(inputs);
 }
 
 /** Uses emitted inputs, not type-only source imports, to enforce the component boundary. */
-export function mobilePlugin(root: string): esbuild.Plugin {
+export function mobilePlugin(root: string, inputs: Set<string>): Bun.BunPlugin {
 	return {
 		name: 'mobile-boundaries',
 		setup(build) {
-			build.onResolve({ filter: /codicon\.ttf$/ }, args => {
-				if (path.basename(args.importer) === 'codicon.css') {
-					return { path: path.join(root, 'node_modules/@vscode/codicons/dist/codicon.ttf') };
+			build.config.metafile = true;
+			build.onResolve({ filter: /^(?:[a-z][\w+.-]*:|\/\/)/i }, args => {
+				if ((args.kind === 'import-rule' || args.kind === 'url-token') && !args.path.startsWith('data:')) {
+					throw new Error(`Unpackaged mobile dependency: ${args.path}`);
 				}
-				return undefined;
 			});
-			build.onEnd(result => {
-				if (result.metafile) {
-					checkMobileDependencies(Object.keys(result.metafile.inputs));
-					for (const output of Object.values(result.metafile.outputs)) {
-						for (const dependency of output.imports) {
-							if (dependency.external && !dependency.path.startsWith('data:') &&
-								(dependency.kind !== 'dynamic-import' || !policy.externalModules.includes(dependency.path))) {
+			build.onEnd(async result => {
+				if (!result.success) {
+					return;
+				}
+				for (const file of Object.keys(result.metafile!.inputs)) {
+					inputs.add(path.relative(root, file).replaceAll('\\', '/'));
+				}
+				checkMobileDependencies(inputs);
+				// Bun's output metafile omits external imports. Inspect the emitted JavaScript.
+				const parser = new Bun.Transpiler({ loader: 'js' });
+				for (const output of result.outputs) {
+					if (output.path.endsWith('.js')) {
+						for (const dependency of parser.scanImports(await output.text())) {
+							if (!dependency.path.startsWith('data:') && (dependency.kind !== 'dynamic-import' || !policy.externalModules.includes(dependency.path))) {
 								throw new Error(`Unpackaged mobile dependency: ${dependency.path}`);
 							}
 						}
@@ -378,8 +369,19 @@ export async function packageMobileExtensions(root: string, names: readonly stri
 			if (/^(?:dist|out|node_modules)\//.test(file)) {
 				continue;
 			}
-			const contents = await readMobileFile(source, file);
-			const destination = path.join(output, file);
+			let contents = await readMobileFile(source, file);
+			let destination = path.join(output, file);
+			if (file.endsWith('.tmLanguage.json')) {
+				contents = Buffer.from(JSON.stringify(JSON.parse(contents.toString())));
+			}
+			if (name === 'theme-seti') {
+				if (file.startsWith('icons/artcraft/') && file.endsWith('.png')) {
+					destination = destination.replace(/\.png$/, '.webp');
+					contents = await new Bun.Image(contents).webp({ lossless: true }).buffer();
+				} else if (file === 'icons/vs-seti-icon-theme.json') {
+					contents = Buffer.from(contents.toString().replace(/(\.\/artcraft\/[^"]+)\.png"/g, '$1.webp"'));
+				}
+			}
 			await fs.mkdir(path.dirname(destination), { recursive: true });
 			await fs.writeFile(destination, contents);
 		}

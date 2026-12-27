@@ -5,7 +5,7 @@
 
 import { build, write, type BuildConfig } from 'bun';
 import * as path from 'path';
-import { fileHeader } from './bundle.ts';
+import { desktopWorkbenchEntryPoint, fileHeader } from './bundle.ts';
 import type { BuildTarget } from './resources.ts';
 import { rewriteSourceMappingURL } from './source-map-url.ts';
 
@@ -51,24 +51,65 @@ export function compileEarlyBootstraps(entrypoints: string[], outdir: string, mi
 	}, sourceMapBaseUrl);
 }
 
-export async function compileLocalizedScripts(outdir: string, sourceMaps: boolean, options: Pick<BuildConfig, 'entrypoints' | 'root' | 'target' | 'plugins' | 'minify'>) {
-	const { outputs, logs } = await build({
+export async function compileWorkbench(entry: string, root: string, outdir: string, minify: boolean, sourceMaps: boolean, plugins: Bun.BunPlugin[]) {
+	const assets = new Map<string, string>();
+	const media = path.posix.relative(path.posix.dirname(entry), 'media');
+	const assetPlugin: Bun.BunPlugin = {
+		name: 'workbench-media',
+		setup(builder) {
+			builder.onResolve({ filter: /\.(png|svg|ttf|sh)$/ }, args => {
+				const source = args.path === './codicon.ttf' && path.basename(args.importer) === 'codicon.css'
+					? path.resolve(root, '../node_modules/@vscode/codicons/dist/codicon.ttf')
+					: path.resolve(path.dirname(args.importer), args.path);
+				const name = path.basename(source);
+				if (assets.has(name) && assets.get(name) !== source) {
+					throw new Error(`Duplicate workbench asset: ${name}`);
+				}
+				assets.set(name, source);
+				return { path: `${media}/${name}`, external: true };
+			});
+		},
+	};
+	const outputs = await compileLocalizedScripts(outdir, sourceMaps, {
+		root, minify, entrypoints: [path.join(root, `${entry}.ts`)],
+		// The Bun printer escapes Unicode, keeping the desktop startup script one-byte.
+		target: minify && entry === desktopWorkbenchEntryPoint ? 'bun' : 'browser',
+		plugins: [...plugins, assetPlugin],
+		cssTarget: 'esnext',
+	});
+	for (const [name, source] of assets) {
+		outputs.push({ path: path.join(outdir, 'media', name), contents: Buffer.from(await Bun.file(source).arrayBuffer()), text: '' });
+	}
+	return outputs;
+}
+
+export async function compileLocalizedScripts(outdir: string, sourceMaps: boolean, options: Pick<BuildConfig, 'entrypoints' | 'root' | 'target' | 'plugins' | 'minify' | 'cssTarget' | 'files' | 'tsconfig'>) {
+	const { outputs, logs, success } = await build({
 		...options,
-		external: ['*.css'],
+		external: options.cssTarget ? [] : ['*.css'],
 		packages: 'external',
 		banner: fileHeader,
 		sourcemap: sourceMaps ? 'linked' : 'none',
 		inputSourcemaps: sourceMaps,
+		throw: false,
 	});
-	if (logs.length) {
-		throw new AggregateError(logs, logs.map(log => log.message).join('\n'));
+	// Bun preserves ::highlight with cssTarget esnext but still warns about the selector.
+	const errors = logs.filter(log => !success || options.cssTarget !== 'esnext' || log.message !== `Invalid selector. Unsupported pseudo-class or pseudo-element 'highlight'`);
+	if (!success || errors.length) {
+		throw new AggregateError(errors, errors.map(log => log.message).join('\n'));
 	}
 	return Promise.all(outputs.map(async output => {
 		const destination = path.join(outdir, output.path);
 		let text = await output.text();
+		if (output.path.endsWith('.css')) {
+			text = `${fileHeader}\n${text}`;
+		}
 		if (output.kind === 'sourcemap') {
 			// In-memory builds use the working directory as the source map base.
 			const map = JSON.parse(text);
+			if (output.path.endsWith('.css.map')) {
+				map.mappings = ';'.repeat(fileHeader.split('\n').length) + map.mappings;
+			}
 			map.sources = map.sources.map((source: string) => path.relative(path.dirname(destination), source).replaceAll('\\', '/'));
 			text = JSON.stringify(map);
 		}

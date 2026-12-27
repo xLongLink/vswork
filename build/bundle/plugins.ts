@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as path from 'path';
 import product from '../../product.json' with { type: 'json' };
@@ -75,20 +74,6 @@ export function inlineMinimistPlugin(): Bun.BunPlugin {
 	};
 }
 
-export function cssExternalPlugin(): esbuild.Plugin {
-	// Mark CSS imports as external so they stay as import statements
-	// The CSS files are copied separately and loaded by the browser at runtime
-	return {
-		name: 'css-external',
-		setup(build) {
-			build.onResolve({ filter: /\.css$/ }, (args) => ({
-				path: args.path,
-				external: true,
-			}));
-		},
-	};
-}
-
 /**
  * Inject build-time configuration before bundling strips the placeholder comments.
  */
@@ -99,7 +84,7 @@ export function fileContentMapperPlugin(target: BuildTarget, version: string, co
 
 	return {
 		name: 'file-content-mapper',
-		setup(build: esbuild.PluginBuild | Bun.PluginBuilder) {
+		setup(build: Bun.PluginBuilder) {
 			build.onLoad({ filter: /\.ts$/ }, async (args: { path: string }) => {
 				// Skip .d.ts files
 				if (args.path.endsWith('.d.ts')) {
