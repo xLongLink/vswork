@@ -146,12 +146,7 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/api/node/extHostExtensionService.ts',
 			'src/vs/workbench/api/node/extHostStoragePaths.ts',
 			'**/test/**',
-			'**/tests/**',
-			'**/fixtures/**',
 			'**/*.{test,spec,stest,integrationTest}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}',
-			'**/scripts/**',
-			'**/script/**',
-			'**/build/**',
 			'extensions/vscode-test-resolver/**',
 			'extensions/vscode-api-tests/**',
 			// These isolated CLI/askpass processes do not share the application's event loop.
@@ -238,14 +233,12 @@ const overrides: OxlintOverride[] = [
 		],
 		excludeFiles: [
 			'src/bootstrap-node.ts',
-			'build/lib/extensions.ts',
 			'build/lib/test/render.test.ts',
 			'extensions/debug-auto-launch/src/extension.ts',
 			'extensions/emmet/src/updateImageSize.ts',
 			'extensions/emmet/src/util.ts',
 			'extensions/github-authentication/src/node/fetch.ts',
 			'extensions/tunnel-forwarding/src/extension.ts',
-			'extensions/typescript-language-features/src/utils/platform.ts',
 			'extensions/typescript-language-features/web/src/webServer.ts',
 			'src/vs/base/browser/broadcast.ts',
 			'src/vs/base/browser/canIUse.ts',
@@ -258,24 +251,20 @@ const overrides: OxlintOverride[] = [
 			'src/vs/base/common/observableInternal/logging/consoleObservableLogger.ts',
 			'src/vs/base/common/observableInternal/logging/debugger/devToolsLogger.ts',
 			'src/vs/base/test/common/snapshot.ts',
-			'src/vs/base/test/common/timeTravelScheduler.ts',
 			'src/vs/editor/browser/controller/editContext/native/debugEditContext.ts',
 			'src/vs/editor/browser/gpu/gpuUtils.ts',
 			'src/vs/editor/browser/gpu/taskQueue.ts',
 			'src/vs/editor/browser/view.ts',
 			'src/vs/editor/browser/widget/diffEditor/diffEditorWidget.ts',
 			'src/vs/editor/browser/widget/diffEditor/utils.ts',
-			'src/vs/editor/browser/widget/multiDiffEditor/multiDiffEditorWidgetImpl.ts',
 			'src/vs/editor/common/config/editorOptions.ts',
 			'src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteContribution.ts',
 			'src/vs/editor/contrib/dropOrPasteInto/browser/copyPasteController.ts',
 			'src/vs/editor/contrib/dropOrPasteInto/browser/edit.ts',
 			'src/vs/editor/contrib/inlineCompletions/browser/model/provideInlineCompletions.ts',
-			'src/vs/editor/contrib/inlineCompletions/browser/view/ghostText/ghostTextView.ts',
 			'src/vs/editor/contrib/inlineCompletions/browser/view/inlineEdits/inlineEditsViews/debugVisualization.ts',
 			'src/vs/platform/accessibilitySignal/browser/accessibilitySignalService.ts',
 			'src/vs/platform/configuration/common/configuration.ts',
-			'src/vs/platform/configuration/common/configurationModels.ts',
 			'src/vs/platform/contextkey/browser/contextKeyService.ts',
 			'src/vs/platform/contextkey/test/common/scanner.test.ts',
 			'src/vs/platform/dataChannel/browser/forwardingTelemetryService.ts',
@@ -312,7 +301,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatReferencesContentPart.ts',
 			'src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatTreeContentPart.ts',
 			'src/vs/workbench/contrib/chat/browser/widget/chatContentParts/toolInvocationParts/abstractToolConfirmationSubPart.ts',
-			'src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingSession.ts',
 			'src/vs/workbench/contrib/chat/browser/chatEditing/chatEditingSessionStorage.ts',
 			'src/vs/workbench/contrib/chat/browser/widget/chatContentParts/chatInlineAnchorWidget.ts',
 			'src/vs/workbench/contrib/chat/browser/accessibility/chatResponseAccessibleView.ts',
@@ -339,7 +327,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/contrib/mcp/common/mcpResourceFilesystem.ts',
 			'src/vs/workbench/contrib/mcp/common/mcpSamplingLog.ts',
 			'src/vs/workbench/contrib/mcp/common/mcpServer.ts',
-			'src/vs/workbench/contrib/mcp/common/mcpServerRequestHandler.ts',
 			'src/vs/workbench/contrib/mcp/test/common/mcpRegistryTypes.ts',
 			'src/vs/workbench/contrib/mcp/test/common/mcpServerRequestHandler.test.ts',
 			'src/vs/workbench/contrib/notebook/browser/controller/cellOutputActions.ts',
@@ -347,7 +334,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/contrib/notebook/browser/controller/coreActions.ts',
 			'src/vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts',
 			'src/vs/workbench/contrib/notebook/browser/viewParts/notebookKernelView.ts',
-			'src/vs/workbench/contrib/output/browser/outputView.ts',
 			'src/vs/workbench/contrib/preferences/browser/settingsTree.ts',
 			'src/vs/workbench/contrib/remoteTunnel/electron-browser/remoteTunnel.contribution.ts',
 			'src/vs/workbench/contrib/testing/browser/explorerProjections/listProjection.ts',
@@ -367,7 +353,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/services/keybinding/common/keybindingIO.ts',
 			'src/vs/workbench/services/preferences/common/preferencesValidation.ts',
 			'src/vs/workbench/services/remote/common/tunnelModel.ts',
-			'src/vs/workbench/services/search/common/textSearchManager.ts',
 			'src/vs/workbench/test/browser/workbenchTestServices.ts',
 			'src/vs/platform/agentHost/common/state/protocol/**',
 			'test/automation/src/playwrightDriver.ts',
@@ -398,11 +383,6 @@ const overrides: OxlintOverride[] = [
 			// This directory is the validation boundary for typed metadata
 			// readers. Callers elsewhere must consume those readers.
 			'src/vs/platform/agentHost/common/meta/**',
-			// Copilot SDK metadata is already typed and is not an AHP `_meta`
-			// bag. Keep its access isolated in one adapter.
-			'src/vs/platform/agentHost/node/copilot/copilotSdkMeta.ts',
-			// Codex's own generated app-server protocol (not AHP `_meta`).
-			'src/vs/platform/agentHost/node/codex/protocol/**',
 		],
 		rules: {
 			'local/code-no-untyped-meta-access': 'warn',
@@ -457,12 +437,10 @@ const overrides: OxlintOverride[] = [
 			'src/vs/base/common/verifier.ts',
 			'src/vs/base/common/observableInternal/base.ts',
 			'src/vs/base/common/observableInternal/changeTracker.ts',
-			'src/vs/base/common/observableInternal/set.ts',
 			'src/vs/base/common/observableInternal/transaction.ts',
 			'src/vs/base/common/worker/webWorkerBootstrap.ts',
 			'src/vs/base/test/common/mock.ts',
 			'src/vs/base/test/common/snapshot.ts',
-			'src/vs/base/test/common/timeTravelScheduler.ts',
 			'src/vs/base/test/common/troubleshooting.ts',
 			'src/vs/base/test/common/utils.ts',
 			'src/vs/base/browser/ui/breadcrumbs/breadcrumbsWidget.ts',
@@ -497,7 +475,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/base/common/observableInternal/logging/debugger/rpc.ts',
 			'src/vs/base/test/browser/ui/grid/util.ts',
 			// Platform
-			'src/vs/platform/commands/common/commands.ts',
 			'src/vs/platform/contextkey/browser/contextKeyService.ts',
 			'src/vs/platform/contextkey/common/contextkey.ts',
 			'src/vs/platform/contextview/browser/contextView.ts',
@@ -527,7 +504,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/platform/policy/common/policyIpc.ts',
 			'src/vs/platform/profiling/common/profilingTelemetrySpec.ts',
 			'src/vs/platform/quickinput/browser/quickInputActions.ts',
-			'src/vs/platform/quickinput/common/quickInput.ts',
 			'src/vs/platform/registry/common/platform.ts',
 			'src/vs/platform/remote/browser/browserSocketFactory.ts',
 			'src/vs/platform/remote/browser/remoteAuthorityResolverService.ts',
@@ -535,7 +511,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/platform/remote/common/remoteAuthorityResolver.ts',
 			'src/vs/platform/remote/electron-browser/electronRemoteResourceLoader.ts',
 			'src/vs/platform/remote/electron-browser/remoteAuthorityResolverService.ts',
-			'src/vs/platform/remoteTunnel/node/remoteTunnelService.ts',
 			'src/vs/platform/request/common/request.ts',
 			'src/vs/platform/request/common/requestIpc.ts',
 			'src/vs/platform/request/electron-utility/requestService.ts',
@@ -543,7 +518,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/platform/telemetry/browser/errorTelemetry.ts',
 			'src/vs/platform/telemetry/common/errorTelemetry.ts',
 			'src/vs/platform/telemetry/common/remoteTelemetryChannel.ts',
-			'src/vs/platform/telemetry/node/errorTelemetry.ts',
 			'src/vs/platform/theme/common/iconRegistry.ts',
 			'src/vs/platform/theme/common/tokenClassificationRegistry.ts',
 			'src/vs/platform/update/common/updateIpc.ts',
@@ -561,7 +535,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/platform/userDataSync/common/userDataSync.ts',
 			'src/vs/platform/userDataSync/common/userDataSyncIpc.ts',
 			'src/vs/platform/userDataSync/common/userDataSyncServiceIpc.ts',
-			'src/vs/platform/webview/common/webviewManagerService.ts',
 			'src/vs/platform/instantiation/test/common/instantiationServiceMock.ts',
 			'src/vs/platform/keybinding/test/common/mockKeybindingService.ts',
 			// Editor
@@ -572,11 +545,9 @@ const overrides: OxlintOverride[] = [
 			'src/vs/editor/test/common/testTextModel.ts',
 			'src/vs/editor/contrib/bracketMatching/browser/bracketMatching.ts',
 			'src/vs/editor/contrib/codeAction/browser/codeAction.ts',
-			'src/vs/editor/contrib/codeAction/browser/codeActionCommands.ts',
 			'src/vs/editor/contrib/codeAction/common/types.ts',
 			'src/vs/editor/contrib/colorPicker/browser/colorDetector.ts',
 			'src/vs/editor/contrib/diffEditorBreadcrumbs/browser/contribution.ts',
-			'src/vs/editor/contrib/dropOrPasteInto/browser/dropIntoEditorContribution.ts',
 			'src/vs/editor/contrib/find/browser/findController.ts',
 			'src/vs/editor/contrib/find/browser/findModel.ts',
 			'src/vs/editor/contrib/gotoSymbol/browser/goToCommands.ts',
@@ -587,7 +558,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/editor/contrib/smartSelect/browser/smartSelect.ts',
 			'src/vs/editor/contrib/stickyScroll/browser/stickyScrollModelProvider.ts',
 			'src/vs/editor/contrib/unicodeHighlighter/browser/unicodeHighlighter.ts',
-			'src/vs/editor/contrib/wordHighlighter/browser/wordHighlighter.ts',
 			'src/vs/editor/standalone/common/monarch/monarchCommon.ts',
 			'src/vs/editor/standalone/common/monarch/monarchCompile.ts',
 			'src/vs/editor/standalone/common/monarch/monarchLexer.ts',
@@ -607,8 +577,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/api/common/extHostChatSessions.ts',
 			'src/vs/workbench/api/common/extHostCodeInsets.ts',
 			'src/vs/workbench/api/common/extHostCommands.ts',
-			'src/vs/workbench/api/common/extHostConsoleForwarder.ts',
-			'src/vs/workbench/api/common/extHostDataChannels.ts',
 			'src/vs/workbench/api/common/extHostDebugService.ts',
 			'src/vs/workbench/api/common/extHostExtensionActivator.ts',
 			'src/vs/workbench/api/common/extHostExtensionService.ts',
@@ -630,7 +598,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/api/common/extHostTelemetry.ts',
 			'src/vs/workbench/api/common/extHostTesting.ts',
 			'src/vs/workbench/api/common/extHostTextEditor.ts',
-			'src/vs/workbench/api/common/extHostTimeline.ts',
 			'src/vs/workbench/api/common/extHostTreeViews.ts',
 			'src/vs/workbench/api/common/extHostTypeConverters.ts',
 			'src/vs/workbench/api/common/extHostTypes.ts',
@@ -646,12 +613,10 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/api/node/extHostCLIServer.ts',
 			'src/vs/workbench/api/node/extHostConsoleForwarder.ts',
 			'src/vs/workbench/api/node/extHostDownloadService.ts',
-			'src/vs/workbench/api/node/extHostExtensionService.ts',
 			'src/vs/workbench/api/node/extHostMcpNode.ts',
 			'src/vs/workbench/api/node/extensionHostProcess.ts',
 			'src/vs/workbench/api/node/proxyResolver.ts',
 			'src/vs/workbench/api/test/common/testRPCProtocol.ts',
-			'src/vs/workbench/api/worker/extHostConsoleForwarder.ts',
 			'src/vs/workbench/api/worker/extHostExtensionService.ts',
 			'src/vs/workbench/api/worker/extensionHostWorker.ts',
 			'src/vs/workbench/contrib/accessibility/browser/accessibilityConfiguration.ts',
@@ -662,7 +627,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/contrib/bulkEdit/browser/preview/bulkEditPreview.ts',
 			'src/vs/workbench/contrib/codeEditor/browser/inspectEditorTokens/inspectEditorTokens.ts',
 			'src/vs/workbench/contrib/codeEditor/browser/outline/documentSymbolsOutline.ts',
-			'src/vs/workbench/contrib/codeEditor/electron-browser/selectionClipboard.ts',
 			'src/vs/workbench/contrib/commands/common/commands.contribution.ts',
 			'src/vs/workbench/contrib/comments/browser/commentsTreeViewer.ts',
 			'src/vs/workbench/contrib/comments/browser/commentsView.ts',
@@ -703,8 +667,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/contrib/extensions/common/extensions.ts',
 			'src/vs/workbench/contrib/extensions/electron-browser/runtimeExtensionsEditor.ts',
 			'src/vs/workbench/contrib/inlineChat/browser/inlineChatActions.ts',
-			'src/vs/workbench/contrib/inlineChat/browser/inlineChatController.ts',
-			'src/vs/workbench/contrib/inlineChat/browser/inlineChatStrategies.ts',
 			'src/vs/workbench/contrib/markdown/browser/markdownDocumentRenderer.ts',
 			'src/vs/workbench/contrib/markers/browser/markers.contribution.ts',
 			'src/vs/workbench/contrib/markers/browser/markersView.ts',
@@ -720,7 +682,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/contrib/notebook/browser/controller/chat/cellChatActions.ts',
 			'src/vs/workbench/contrib/notebook/browser/controller/coreActions.ts',
 			'src/vs/workbench/contrib/notebook/browser/controller/editActions.ts',
-			'src/vs/workbench/contrib/notebook/browser/controller/notebookIndentationActions.ts',
 			'src/vs/workbench/contrib/notebook/browser/controller/sectionActions.ts',
 			'src/vs/workbench/contrib/notebook/browser/diff/diffComponents.ts',
 			'src/vs/workbench/contrib/notebook/browser/diff/inlineDiff/notebookDeletedCellDecorator.ts',
@@ -731,10 +692,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/contrib/notebook/browser/view/renderers/backLayerWebView.ts',
 			'src/vs/workbench/contrib/notebook/browser/view/renderers/webviewMessages.ts',
 			'src/vs/workbench/contrib/notebook/browser/view/renderers/webviewPreloads.ts',
-			'src/vs/workbench/contrib/notebook/browser/viewModel/markupCellViewModel.ts',
-			'src/vs/workbench/contrib/notebook/browser/viewParts/notebookEditorStickyScroll.ts',
-			'src/vs/workbench/contrib/notebook/browser/viewParts/notebookHorizontalTracker.ts',
-			'src/vs/workbench/contrib/notebook/browser/viewParts/notebookKernelQuickPickStrategy.ts',
 			'src/vs/workbench/contrib/notebook/common/model/notebookCellTextModel.ts',
 			'src/vs/workbench/contrib/notebook/common/model/notebookMetadataTextModel.ts',
 			'src/vs/workbench/contrib/notebook/common/model/notebookTextModel.ts',
@@ -743,8 +700,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/contrib/notebook/test/browser/testNotebookEditor.ts',
 			'src/vs/workbench/contrib/performance/electron-browser/startupProfiler.ts',
 			'src/vs/workbench/contrib/preferences/browser/preferences.contribution.ts',
-			'src/vs/workbench/contrib/preferences/browser/preferencesRenderers.ts',
-			'src/vs/workbench/contrib/preferences/browser/settingsEditor2.ts',
 			'src/vs/workbench/contrib/preferences/browser/settingsTree.ts',
 			'src/vs/workbench/contrib/preferences/browser/settingsTreeModels.ts',
 			'src/vs/workbench/contrib/remote/browser/tunnelView.ts',
@@ -781,8 +736,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/contrib/testing/common/storedValue.ts',
 			'src/vs/workbench/contrib/testing/test/browser/testObjectTree.ts',
 			'src/vs/workbench/contrib/typeHierarchy/browser/typeHierarchy.contribution.ts',
-			'src/vs/workbench/contrib/typeHierarchy/common/typeHierarchy.ts',
-			'src/vs/workbench/contrib/webview/browser/overlayWebview.ts',
 			'src/vs/workbench/contrib/webview/browser/webview.ts',
 			'src/vs/workbench/contrib/webview/browser/webviewElement.ts',
 			'src/vs/workbench/contrib/webviewPanel/browser/webviewEditor.ts',
@@ -801,7 +754,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/services/extensions/common/polyfillNestedWorker.protocol.ts',
 			'src/vs/workbench/services/extensions/common/rpcProtocol.ts',
 			'src/vs/workbench/services/extensions/worker/polyfillNestedWorker.ts',
-			'src/vs/workbench/services/keybinding/browser/keybindingService.ts',
 			'src/vs/workbench/services/keybinding/browser/keyboardLayoutService.ts',
 			'src/vs/workbench/services/keybinding/common/keybindingEditing.ts',
 			'src/vs/workbench/services/keybinding/common/keymapInfo.ts',
@@ -877,15 +829,7 @@ const overrides: OxlintOverride[] = [
 			'src/vs/**/*.test.ts'
 		],
 		rules: {
-			'local/code-ensure-no-disposables-leak-in-test': [
-				'warn',
-				{
-					// Files should (only) be removed from the list they adopt the leak detector
-					'exclude': [
-						'src/vs/workbench/services/userActivity/test/browser/domActivityTracker.test.ts',
-					]
-				}
-			],
+			'local/code-ensure-no-disposables-leak-in-test': 'warn',
 			'local/code-run-with-faked-timers-whole-test': 'warn',
 			'local/code-no-timeout-polling-loop': [
 				'warn',
@@ -903,9 +847,6 @@ const overrides: OxlintOverride[] = [
 	{
 		files: [
 			'extensions/git/src/**/*.ts',
-		],
-		excludeFiles: [
-			'extensions/git/src/api/git.constants.ts',
 		],
 		rules: {
 			'no-restricted-imports': 'off',
@@ -1100,7 +1041,6 @@ const overrides: OxlintOverride[] = [
 			'local/code-no-static-node-module-import': [
 				'error',
 				// Files that run in separate processes, not on the electron-main startup path
-				'src/vs/platform/agentHost/node/**/*.ts',
 				'src/vs/platform/files/node/watcher/**/*.ts',
 				'src/vs/platform/terminal/node/**/*.ts',
 				// Files that use small, safe modules
@@ -2456,9 +2396,7 @@ const overrides: OxlintOverride[] = [
 		},
 	},
 	{
-		// `IAgentSessionsService` and the agent sessions model are provider-internal
-		// to Copilot. Only the Copilot chat sessions provider may consume them; the
-		// rest of the Agents window (sessions workbench) must stay provider-agnostic.
+		// Keep the Agents window independent of Copilot's internal session model.
 		// See src/vs/sessions/SESSIONS.md.
 		files: [
 			'src/vs/sessions/**/*.ts',
@@ -2466,10 +2404,6 @@ const overrides: OxlintOverride[] = [
 			'src/vs/workbench/contrib/sessionChanges/**/*.ts',
 			'src/vs/workbench/services/sessions/**/*.ts',
 			'src/vs/workbench/browser/parts/sessions/**/*.ts'
-		],
-		excludeFiles: [
-			'src/vs/sessions/contrib/providers/copilotChatSessions/**/*.ts',
-			'src/vs/workbench/contrib/sessions/providers/copilotChatSessions/**/*.ts'
 		],
 		rules: {
 			'no-restricted-imports': [
@@ -2482,7 +2416,7 @@ const overrides: OxlintOverride[] = [
 						},
 						{
 							'group': ['**/agentSessions/agentSessionsService', '**/agentSessions/agentSessionsService.js'],
-							'message': 'IAgentSessionsService is provider-internal to Copilot. Only contrib/providers/copilotChatSessions may import it; the rest of the Agents window must stay provider-agnostic. See src/vs/sessions/SESSIONS.md.'
+							'message': 'IAgentSessionsService is provider-internal to Copilot. The Agents window must stay provider-agnostic. See src/vs/sessions/SESSIONS.md.'
 						}
 					]
 				}
