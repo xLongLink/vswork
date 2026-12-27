@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
@@ -19,7 +20,7 @@ const success = '{"type":"vscode.build","version":1,"event":"finish","success":t
 const failure = '{"type":"vscode.build","version":1,"event":"finish","success":false}';
 
 test('a missing namespace export fails the webview build without replacing the last good bundle', async t => {
-	const root = await mkdtemp(join(import.meta.dirname, '.webview-test-'));
+	const root = await mkdtemp(join(tmpdir(), 'webview-test-'));
 	t.after(() => rm(root, { recursive: true, force: true }));
 	const webview = new URL('./esbuild-webview-common.mts', import.meta.url).href;
 	const build = () => exec('bun', ['-e',
@@ -39,7 +40,7 @@ test('a missing namespace export fails the webview build without replacing the l
 });
 
 test('build lifecycle includes asynchronous hooks and preserves opt-out behavior', async () => {
-	const root = await mkdtemp(join(import.meta.dirname, '.build-events-test-'));
+	const root = await mkdtemp(join(tmpdir(), 'build-events-test-'));
 	try {
 		const config = { srcDir: root, outdir: join(root, 'out'), entryPoints: [join(root, 'entry.js')] };
 		await writeFile(config.entryPoints[0], 'export const value = 1;');
@@ -74,7 +75,7 @@ test('build lifecycle includes asynchronous hooks and preserves opt-out behavior
 });
 
 test('overlapping builds include all postprocessing and retain plugin failures', async () => {
-	const root = await mkdtemp(join(import.meta.dirname, '.build-events-test-'));
+	const root = await mkdtemp(join(tmpdir(), 'build-events-test-'));
 	try {
 		const config = { srcDir: root, outdir: join(root, 'out'), entryPoints: [join(root, 'entry.js')] };
 		await writeFile(config.entryPoints[0], 'export const value = 1;');
@@ -107,7 +108,7 @@ test('overlapping builds include all postprocessing and retain plugin failures',
 });
 
 test('native watcher reports compilation and postprocessing failure and recovery', async () => {
-	const root = await mkdtemp(join(import.meta.dirname, '.build-events-watch-test-'));
+	const root = await mkdtemp(join(tmpdir(), 'build-events-watch-test-'));
 	await mkdir(join(root, 'src'));
 	const entry = join(root, 'src', 'entry.js');
 	await writeFile(entry, 'export const value = 1;');

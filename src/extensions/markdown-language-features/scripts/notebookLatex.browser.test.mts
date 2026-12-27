@@ -4,12 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { it } from 'node:test';
-import { promisify } from 'node:util';
 import MarkdownIt from 'markdown-it';
 import { chromium } from 'playwright';
 
@@ -23,9 +22,9 @@ it('renders IPython Latex matrices without treating all LaTeX or Markdown as mat
 		['../../markdown-math/esbuild.notebook.mts', 'katex.js'],
 	];
 	const [markdown, math] = await Promise.all(entries.map(async ([build, entry]) => {
-		const outputRoot = await mkdtemp(path.join(import.meta.dirname, '.notebook-latex-test-'));
+		const outputRoot = await mkdtemp(path.join(tmpdir(), 'notebook-latex-test-'));
 		try {
-			await promisify(execFile)(process.execPath, [path.resolve(import.meta.dirname, build), '--outputRoot', outputRoot]);
+			await Bun.$`bun ${path.resolve(import.meta.dirname, build)} --outputRoot ${outputRoot}`;
 			return await readFile(path.join(outputRoot, 'notebook-out', entry), 'utf8');
 		} finally {
 			await rm(outputRoot, { recursive: true, force: true });

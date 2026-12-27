@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { copyFile, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -15,7 +16,10 @@ import { promisify } from 'node:util';
 import { markdownEditorOverridePlugin, resolveMarkdownEditorPackage } from './markdownEditorPackage.mts';
 
 test('Markdown editor package selection without dependency links', async t => {
-	const root = await mkdtemp(join(import.meta.dirname, 'markdown-package-override-'));
+	// Keep the installed package reachable so an accidental fallback is observable.
+	const fixtures = join(import.meta.dirname, 'fixtures');
+	await mkdir(fixtures, { recursive: true });
+	const root = await mkdtemp(join(fixtures, 'markdown-package-override-'));
 	const previous = process.env.VSCODE_MARKDOWN_EDITOR_PATH;
 	try {
 		await t.test('uses the installed commands export by default', async () => {
@@ -124,7 +128,7 @@ test('Markdown editor package selection without dependency links', async t => {
 });
 
 test('package watching includes exported assets but excludes nested dependencies and Git metadata', async () => {
-	const root = await mkdtemp(join(import.meta.dirname, 'markdown-package-watch-'));
+	const root = await mkdtemp(join(tmpdir(), 'markdown-package-watch-'));
 	const srcDir = join(root, 'src');
 	const directory = join(root, 'node_modules', 'editor');
 	await mkdir(srcDir);
