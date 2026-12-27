@@ -9,14 +9,13 @@
     "compile": "cd ../automation && bun run compile && cd ../scenario && node ../../node_modules/typescript/bin/tsc6",
     "watch-automation": "cd ../automation && bun run watch",
     "watch-scenario": "node ../../node_modules/typescript/bin/tsc6 --watch --preserveWatchOutput",
-    "watch": "npm-run-all2 -lp watch-automation watch-scenario"
+    "watch": "bun run --parallel watch-automation watch-scenario"
   },
   "dependencies": {
     "@vscode/sqlite3": "5.1.12-vscode",
     "minimist": "^1.2.8"
   },
   "devDependencies": {
-    "@playwright/test": "^1.61.1",
-    "npm-run-all2": "^8.0.4"
+    "@playwright/test": "^1.61.1"
   }
 }

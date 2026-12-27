@@ -145,7 +145,7 @@ function getRemoteEnv(): NodeJS.ProcessEnv {
 }
 
 async function runWithConcurrency(tasks: (() => Promise<void>)[], concurrency: number): Promise<void> {
-	const errors: Error[] = [];
+	const errors: unknown[] = [];
 	let index = 0;
 
 	async function worker() {
@@ -154,7 +154,7 @@ async function runWithConcurrency(tasks: (() => Promise<void>)[], concurrency: n
 			try {
 				await tasks[i]();
 			} catch (err) {
-				errors.push(err as Error);
+				errors.push(err);
 			}
 		}
 	}
@@ -162,10 +162,10 @@ async function runWithConcurrency(tasks: (() => Promise<void>)[], concurrency: n
 	await Promise.all(Array.from({ length: Math.min(concurrency, tasks.length) }, () => worker()));
 
 	if (errors.length > 0) {
-		for (const err of errors) {
-			console.error(err.message);
+		for (const err of errors.slice(1)) {
+			console.error(err);
 		}
-		process.exit(1);
+		throw errors[0];
 	}
 }
 
@@ -251,29 +251,8 @@ async function main() {
 	// download headers into node-gyp's shared cache at the same time. Set
 	// VSCODE_SEQUENTIAL_NATIVE_INSTALLS to install them one at a time instead. Every install
 	// finishes before a failure is reported.
-	let nativeResults: PromiseSettledResult<void>[];
-	if (process.env['VSCODE_SEQUENTIAL_NATIVE_INSTALLS']) {
-		log('.', `Running ${nativeTasks.length} native bun installs one at a time (VSCODE_SEQUENTIAL_NATIVE_INSTALLS)...`);
-		nativeResults = [];
-		for (const task of nativeTasks) {
-			nativeResults.push(...await Promise.allSettled([task()]));
-		}
-	} else {
-		log('.', `Running ${nativeTasks.length} native bun installs in parallel...`);
-		nativeResults = await Promise.allSettled(nativeTasks.map(task => task()));
-	}
-	const nativeFailures = nativeResults.filter(result => result.status === 'rejected');
-	for (const failure of nativeFailures.slice(1)) {
-		console.error(failure.reason);
-	}
-	if (nativeFailures.length > 0) {
-		throw nativeFailures[0].reason;
-	}
-
-	// JS-only roots run in parallel
-	const concurrency = Math.min(os.cpus().length, 8);
-	log('.', `Running ${parallelTasks.length} bun installs with concurrency ${concurrency}...`);
-	await runWithConcurrency(parallelTasks, concurrency);
+	await runWithConcurrency(nativeTasks, process.env.VSCODE_SEQUENTIAL_NATIVE_INSTALLS ? 1 : nativeTasks.length);
+	await runWithConcurrency(parallelTasks, Math.min(os.availableParallelism(), 8));
 
 	// CI generates these after unpacking all three installations on the test runner.
 	if (!process.env.VSWORK_CACHED_ROOTS) {

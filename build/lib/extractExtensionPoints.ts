@@ -188,15 +188,12 @@ function findExtensionPointInVariable(sourceFile: ts.SourceFile, varName: string
 	return undefined;
 }
 
-// --- Standalone CLI ---
-
-const rootDir = path.resolve(import.meta.dirname, '..', '..');
-const srcDir = path.join(rootDir, 'src');
-const outputPath = path.join(srcDir, 'vs', 'workbench', 'services', 'extensions', 'common', 'extensionPoints.json');
-
 function scanDirectory(dir: string): string[] {
 	const names: string[] = [];
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		if (entry.name.startsWith('.')) {
+			continue;
+		}
 		const fullPath = path.join(dir, entry.name);
 		if (entry.isDirectory()) {
 			names.push(...scanDirectory(fullPath));
@@ -211,27 +208,20 @@ function scanDirectory(dir: string): string[] {
 	return names;
 }
 
-function normalize(s: string): string {
-	return s.replace(/\r\n/g, '\n');
-}
-
-function main(): void {
-	const names = scanDirectory(path.join(srcDir, 'vs', 'workbench'));
+export function writeExtensionPointNames(rootDir = process.cwd()): void {
+	const workbench = path.join(rootDir, 'src/vs/workbench');
+	const outputPath = path.join(workbench, 'services/extensions/common/extensionPoints.json');
+	const names = scanDirectory(workbench);
 	names.sort();
 	const output = JSON.stringify(names, undefined, '\t') + '\n';
-	try {
-		const existing = fs.readFileSync(outputPath, 'utf-8');
-		if (normalize(existing) === normalize(output)) {
-			console.log(`No changes to ${path.relative(rootDir, outputPath)}`);
-			return;
-		}
-	} catch {
-		// File doesn't exist yet, write it
+	if (fs.existsSync(outputPath) && fs.readFileSync(outputPath, 'utf8').replace(/\r\n/g, '\n') === output) {
+		return;
 	}
+	fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 	fs.writeFileSync(outputPath, output, 'utf-8');
 	console.log(`Wrote ${names.length} extension points to ${path.relative(rootDir, outputPath)}`);
 }
 
 if (import.meta.main) {
-	main();
+	writeExtensionPointNames(path.resolve(import.meta.dirname, '../..'));
 }

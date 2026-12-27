@@ -5,6 +5,7 @@
 
 import fs from 'fs';
 import glob from 'glob';
+import os from 'os';
 import path from 'path';
 
 export const apiProposalNamesSource = 'src/vscode-dts/**';
@@ -48,6 +49,17 @@ export function generateApiProposalNames(filePaths: Iterable<string>, eol: strin
 	].join(eol);
 }
 
+const registry = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
+
+export function writeApiProposalNames(): void {
+	const existing = fs.existsSync(registry) ? fs.readFileSync(registry, 'utf8') : '';
+	const contents = generateApiProposalNames(glob.sync(apiProposalNamesSource), existing.match(/\r?\n/)?.[0] ?? os.EOL);
+	if (contents !== existing) {
+		fs.mkdirSync(path.dirname(registry), { recursive: true });
+		fs.writeFileSync(registry, contents);
+	}
+}
+
 export function checkApiProposalNames(repoRoot: string): void {
 	const declarationsPath = path.join(repoRoot, 'src', 'vscode-dts');
 	// Globs allow missing directories, but validation must not silently accept missing inputs.
@@ -61,11 +73,10 @@ export function checkApiProposalNames(repoRoot: string): void {
 	}
 
 	for (const filePath of proposalFiles) {
-		// Generation reads the declarations too; do not let unreadable inputs pass validation.
 		fs.readFileSync(filePath);
 	}
 
-	const registryPath = path.join(repoRoot, 'src', 'vs', 'platform', 'extensions', 'common', 'extensionsApiProposals.ts');
+	const registryPath = path.join(repoRoot, registry);
 	const updateMessage = 'Run "bun run gulp compile-api-proposal-names" from the repository root and include the updated registry with your change.';
 	let existing: string;
 	try {

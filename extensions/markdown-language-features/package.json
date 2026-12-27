@@ -2279,8 +2279,8 @@
     ]
   },
   "scripts": {
-    "compile": "npm-run-all2 -lp build-ext build-webview build-notebook build-markdown-editor",
-    "watch": "npm-run-all2 -lp watch-ext watch-webview watch-notebook watch-markdown-editor",
+    "compile": "bun run --parallel build-ext build-webview build-notebook build-markdown-editor",
+    "watch": "bun run --parallel watch-ext watch-webview watch-notebook watch-markdown-editor",
     "build-ext": "gulp compile-extension:markdown-language-features",
     "watch-ext": "gulp watch-extension:markdown-language-features",
     "build-notebook": "node ./esbuild.notebook.mts",
@@ -2295,10 +2295,10 @@
     "test-markdown-editor-package-json": "node --test ./scripts/updateMarkdownEditorPackageJson.test.mts",
     "test-editor-title": "node --test ./scripts/editorTitle.test.mts",
     "test-markdown-editor-clipboard": "node --test ./scripts/clipboardMedia.test.mts ./scripts/markdownEditorMediaTransfer.test.mts",
-    "compile-web": "npm-run-all2 -lp bundle-web typecheck-web",
+    "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "node ./esbuild.browser.mts",
     "typecheck-web": "node ../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.browser.json --noEmit",
-    "watch-web": "npm-run-all2 -lp watch-bundle-web watch-typecheck-web",
+    "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
     "watch-bundle-web": "node ./esbuild.browser.mts --watch",
     "watch-typecheck-web": "node ../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.browser.json --noEmit --watch"
   },

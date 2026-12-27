@@ -10,7 +10,7 @@
   "private": true,
   "scripts": {
     "compile": "bun run copy-driver-definition && node ../../node_modules/typescript/bin/tsc6",
-    "watch": "npm-run-all2 -lp watch-driver-definition watch-tsc",
+    "watch": "bun run --parallel watch-driver-definition watch-tsc",
     "watch-tsc": "node ../../node_modules/typescript/bin/tsc6 --watch --preserveWatchOutput",
     "copy-driver-definition": "node tools/copy-driver-definition.mts",
     "watch-driver-definition": "nodemon --watch ../../src/vs/workbench/services/driver/common/driver.ts --exec node tools/copy-driver-definition.mts",
@@ -28,7 +28,6 @@
   "devDependencies": {
     "@types/ncp": "2.0.1",
     "@types/node": "24.x",
-    "nodemon": "^3.1.9",
-    "npm-run-all2": "^8.0.4"
+    "nodemon": "^3.1.9"
   }
 }
