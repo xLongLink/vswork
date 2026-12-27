@@ -12,6 +12,56 @@ RuleTester.it = test;
 
 const ruleTester = new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } });
 
+ruleTester.run('check-tag-names', plugin.rules['check-tag-names'], {
+	valid: [
+		'/** @hidden\n * @reference Foo\n * @note See {@link Foo}\n * @return A value */\ndeclare function f(): number;',
+		'/** Example:\n * ```ts\n * @decorator\n * ```\n * @template T */\ninterface Box<T> {}',
+	],
+	invalid: [
+		{
+			code: '/** @internal\n * @retruns A value */\ndeclare function f(): number;',
+			errors: [{ message: 'Invalid JSDoc tag @retruns.', line: 2, column: 3 }],
+		},
+		{
+			code: '/**@arg x */\n/** @inheritDoc */\ninterface Box {}',
+			errors: [{ message: 'Invalid JSDoc tag @arg.' }, { message: 'Invalid JSDoc tag @inheritDoc.' }],
+		},
+		{
+			code: '/** @\n ** @typo */\ndeclare const value: string;',
+			errors: [{ message: 'Invalid JSDoc tag @.' }, { message: 'Invalid JSDoc tag @typo.' }],
+		},
+	],
+});
+
+ruleTester.run('require-returns', plugin.rules['require-returns'], {
+	valid: [
+		'/** @returns A value */\nexport declare function f(): string;',
+		'/** @inheritdoc */\ndeclare function f(): number;',
+		'/** Checks the value. */\ndeclare function check(x: unknown): asserts x is number;',
+		'/** Completes. */\ndeclare function f(): Promise<void>;',
+		'/** Throws. */\ndeclare function fail(): never;',
+		'interface Box { /** A value. */ value(): number; }',
+	],
+	invalid: [
+		{
+			code: 'declare namespace api {\n/** A value. */\nexport function f(): number;\n}',
+			errors: [{ message: 'Missing JSDoc `@returns` declaration for function.', line: 3 }],
+		},
+		{
+			code: '/** @return A value */\ndeclare function f(): Thenable<void>;',
+			errors: [{ message: 'Missing JSDoc `@returns` declaration for function.' }],
+		},
+		{
+			code: '/** Completes. */\ndeclare function f(): Promise<(void)>;',
+			errors: [{ message: 'Missing JSDoc `@returns` declaration for function.' }],
+		},
+		{
+			code: '/** @returns First\n * @returns Second */\ndeclare function f(): Promise<string>;',
+			errors: [{ message: 'Duplicate `@returns` tags.', line: 2, column: 3 }],
+		},
+	],
+});
+
 ruleTester.run('no-types', plugin.rules['no-types'], {
 	valid: [
 		'/**\n * @param a The a.\n * @returns The result.\n */\nfunction f(a: string): number { return 1; }',
