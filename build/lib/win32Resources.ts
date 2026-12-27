@@ -8,8 +8,13 @@ import path from 'node:path';
 import { Data, NtExecutable, NtExecutableResource, Resource } from 'resedit';
 
 async function editResources(file: string, edit: (resources: NtExecutableResource) => void): Promise<void> {
+	const data = await readFile(file);
+	// Dependencies can ship ELF and Mach-O prebuilds alongside Windows addons.
+	if (file.endsWith('.node') && data.toString('latin1', 0, 2) !== 'MZ') {
+		return;
+	}
 	// Resource edits invalidate the original signature. Generate unsigned files before any signing stage.
-	const executable = NtExecutable.from(await readFile(file), { ignoreCert: true });
+	const executable = NtExecutable.from(data, { ignoreCert: true });
 	const resources = NtExecutableResource.from(executable);
 	edit(resources);
 	resources.outputResource(executable);

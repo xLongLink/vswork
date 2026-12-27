@@ -146,7 +146,17 @@ async function createCoverageReport(opts) {
 }
 
 async function loadModules(modules) {
-	for (const file of modules) {
+	for (const [index, file] of modules.entries()) {
+		// Fetch the next batch without evaluating modules outside their Mocha registration boundaries.
+		if (process.env.VSWORK_ELECTRON_SHARD && index % 32 === 0) {
+			for (const next of modules.slice(index, index + 32)) {
+				const link = document.createElement('link');
+				link.rel = 'modulepreload';
+				link.href = new URL(`./${next}.js`, globalThis._VSCODE_FILE_ROOT).href;
+				link.onload = link.onerror = () => link.remove();
+				document.head.appendChild(link);
+			}
+		}
 		mocha.suite.emit(Mocha.Suite.constants.EVENT_FILE_PRE_REQUIRE, globalThis, file, mocha);
 		const m = await loadFn(file);
 		mocha.suite.emit(Mocha.Suite.constants.EVENT_FILE_REQUIRE, m, file, mocha);
