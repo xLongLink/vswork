@@ -118,8 +118,7 @@ export const importPatterns: OxlintOverride[] = [
 					'when': 'test',
 					'allow': [
 						'assert',
-						'sinon',
-						'sinon-test'
+						'sinon'
 					]
 				},
 				// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

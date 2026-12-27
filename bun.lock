@@ -69,14 +69,12 @@
         "@playwright/test": "^1.61.1",
         "@types/chrome-remote-interface": "^0.33.0",
         "@types/cookie": "^0.3.3",
-        "@types/js-yaml": "^4.0.9",
         "@types/kerberos": "^1.1.2",
         "@types/minimist": "^1.2.1",
         "@types/mocha": "^10.0.10",
         "@types/node": "24.x",
         "@types/semver": "^7.5.8",
         "@types/sinon": "^10.0.2",
-        "@types/sinon-test": "^2.4.2",
         "@types/source-map-support": "^0.5.10",
         "@types/trusted-types": "^2.0.7",
         "@types/vscode-notebook-renderer": "^1.72.0",
@@ -112,7 +110,6 @@
         "playwright": "^1.61.1",
         "semver": "7.8.5",
         "sinon": "^12.0.1",
-        "sinon-test": "^3.1.3",
         "source-map-support": "^0.5.21",
         "tsec": "0.2.7",
         "typescript": "npm:@typescript/typescript6@^6.0.2",
@@ -1317,8 +1314,6 @@
 
     "@types/istanbul-lib-coverage": ["@types/istanbul-lib-coverage@2.0.6", "", {}, "sha512-2QF/t/auWm0lsy8XtKVPG19v3sSOQlJe/YHZgfjb/KBBHOGSV+J2q/S671rcq9uTBrLAXmZpqJiaQbMT+zNU1w=="],
 
-    "@types/js-yaml": ["@types/js-yaml@4.0.9", "", {}, "sha512-k4MGaQl5TGo/iipqb2UDG2UwjXziSWkh0uysQelTlJpX1qGlpUZYm8PnO4DxG1qBomtJUdYJ6qR6xdIah10JLg=="],
-
     "@types/jsdom": ["@types/jsdom@21.1.0", "", { "dependencies": { "@types/node": "24.12.4", "@types/tough-cookie": "4.0.2", "parse5": "7.1.2" } }, "sha512-leWreJOdnuIxq9Y70tBVm/bvTuh31DSlF/r4l7Cfi4uhVQqLHD0Q4v301GMisEMwwbMgF7ZKxuZ+Jbd4NcdmRw=="],
 
     "@types/json-schema": ["@types/json-schema@7.0.15", "", {}, "sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA=="],
@@ -1356,8 +1351,6 @@
     "@types/semver": ["@types/semver@7.5.8", "", {}, "sha512-I8EUhyrgfLrcTkzV3TSsGyl1tSuPrEDzr0yd5m90UgNxQkyDXULk3b6MlQqTCpZpNtWe1K0hzclnZkTcLBe2UQ=="],
 
     "@types/sinon": ["@types/sinon@10.0.2", "", { "dependencies": { "@sinonjs/fake-timers": "7.1.2" } }, "sha512-BHn8Bpkapj8Wdfxvh2jWIUoaYB/9/XhsL0oOvBfRagJtKlSl9NWPcFOz2lRukI9szwGxFtYZCTejJSqsGDbdmw=="],
-
-    "@types/sinon-test": ["@types/sinon-test@2.4.2", "", { "dependencies": { "@types/sinon": "10.0.2" } }, "sha512-3BX9mk5+o//Xzs5N4bFYxPT+QlPLrqbyNfDWkIGtk9pVIp2Nl8ctsIGXsY3F01DsCd1Zlin3FqAk6V5XqkCyJA=="],
 
     "@types/source-map-support": ["@types/source-map-support@0.5.10", "", { "dependencies": { "source-map": "0.6.1" } }, "sha512-tgVP2H469x9zq34Z0m/fgPewGhg/MLClalNOiPIzQlXrSS2YrKu/xCdSCKnEDwkFha51VKEKB6A9wW26/ZNwzA=="],
 
@@ -2800,8 +2793,6 @@
     "simple-get": ["simple-get@4.0.1", "", { "dependencies": { "decompress-response": "6.0.0", "once": "1.4.0", "simple-concat": "1.0.1" } }, "sha512-brv7p5WgH0jmQJr1ZDDfKDOSeWWg+OVypG99A/5vYGPqJ6pxiaHLy8nxtFjBA7oMa01ebA9gfh1uMCFqOuXxvA=="],
 
     "sinon": ["sinon@12.0.1", "", { "dependencies": { "@sinonjs/commons": "1.8.3", "@sinonjs/fake-timers": "8.1.0", "@sinonjs/samsam": "6.0.2", "diff": "5.2.2", "nise": "5.1.0", "supports-color": "7.2.0" } }, "sha512-iGu29Xhym33ydkAT+aNQFBINakjq69kKO6ByPvTsm3yyIACfyQttRTP03aBP/I8GfhFmLzrnKwNNkr0ORb1udg=="],
-
-    "sinon-test": ["sinon-test@3.1.3", "", { "peerDependencies": { "sinon": "2.x - 13.x" } }, "sha512-jBDvPVW2z8uAoiud3Nqc6+e8+WX6UTB1gPQuYXK00mSnp9m/JYyeLdBjLlqbnk1DVmsgRCAHSoXYPNLHp0t56Q=="],
 
     "smart-buffer": ["smart-buffer@4.2.0", "", {}, "sha512-94hK0Hh8rPqQl2xXc3HsaBoOXKV20MToPkcXvwbISWLEs+64sBq5kFgn2kJDHb1Pry9yrP0dxrCI9RRci7RXKg=="],
 
