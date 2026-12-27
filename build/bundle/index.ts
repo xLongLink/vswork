@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { Transpiler } from 'bun';
 import * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -149,7 +150,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 	// to be available when adjusting the .map.
 	const deferredMaps: { path: string; text: string; contents: Uint8Array }[] = [];
 	const syntaxErrors: string[] = [];
-	const oxc = await import('oxc-transform');
+	const parser = new Transpiler({ loader: 'js' });
 	for (const result of buildResults) {
 		if (!result.outputFiles) {
 			continue;
@@ -192,9 +193,15 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 				// Check the edited ESM in memory. Only diagnostics are needed.
 				if (mangleEdits.has(file.path) || nlsEdits.has(file.path)) {
 					const relative = path.relative(outDirPath, file.path);
-					const { errors } = oxc.transformSync(relative, content, { sourceType: 'module', target: 'esnext' });
-					for (const error of errors) {
-						syntaxErrors.push(`${relative}: ${error.codeframe ?? error.message}`);
+					try {
+						// Enforce module syntax even when tree shaking removed all imports and exports.
+						parser.scan(`${content}\nexport {};`);
+					} catch (error) {
+						for (const diagnostic of error instanceof AggregateError ? error.errors : [error]) {
+							const position = diagnostic instanceof BuildMessage && diagnostic.position;
+							const location = position ? `:${position.line}:${position.column}` : '';
+							syntaxErrors.push(`${relative}${location}: ${diagnostic}`);
+						}
 					}
 				}
 				await fs.promises.writeFile(file.path, content);
