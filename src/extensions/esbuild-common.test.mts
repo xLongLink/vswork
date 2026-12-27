@@ -34,6 +34,26 @@ test('packaged extensions can parse JSONC without loading relative dependencies 
 	}
 });
 
+test('a rejected extension build preserves the previous bundles and linked maps', async t => {
+	const root = await mkdtemp(join(tmpdir(), 'extension-rebuild-'));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	const outdir = join(root, 'out');
+	const entries = [join(root, 'first.ts'), join(root, 'second.ts')];
+	const build = () => exec('bun', ['-e', `
+		import { runBuild } from ${JSON.stringify(runner)};
+		await runBuild(${JSON.stringify({ srcDir: root, outdir, entryPoints: entries })}, { sourcemap: 'linked' }, []);`]);
+	await writeFile(entries[0], 'export const version = 1;');
+	await writeFile(entries[1], `import * as mod from './first'; console.log(mod.version);`);
+	await build();
+	const files = ['first.js', 'first.js.map', 'second.js', 'second.js.map'];
+	const read = () => Promise.all(files.map(file => readFile(join(outdir, file), 'utf8')));
+	const previous = await read();
+	assert.deepEqual(JSON.parse(previous[1]).sources, ['../first.ts']);
+	await writeFile(entries[0], 'export const other = 2;');
+	await assert.rejects(build(), /no matching export/);
+	assert.deepEqual(await read(), previous);
+});
+
 test('a missing namespace export fails the webview build without replacing the last good bundle', async t => {
 	const root = await mkdtemp(join(tmpdir(), 'webview-test-'));
 	t.after(() => rm(root, { recursive: true, force: true }));
