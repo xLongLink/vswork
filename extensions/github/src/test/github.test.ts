@@ -14,8 +14,6 @@ import type { API, Repository } from '../typings/git.d.ts';
 import { RefType } from '../typings/git.constants.js';
 
 suite('github smoke test', function () {
-	const cwd = workspace.workspaceFolders![0].uri;
-
 	suiteSetup(async function () {
 		const ext = extensions.getExtension('vscode.github');
 		await ext?.activate();
@@ -35,12 +33,16 @@ suite('github smoke test', function () {
 		];
 		expectedValuesSorted.sort();
 
-		const uris = await findPullRequestTemplates(cwd);
-
-		const urisSorted = uris.map(x => x.path.slice(cwd.path.length));
-		urisSorted.sort();
-
-		assert.deepStrictEqual(urisSorted, expectedValuesSorted);
+		const root = Uri.file(path.join(os.tmpdir(), `vscode-github-test-${Date.now()}`));
+		try {
+			for (const file of [...expectedValuesSorted, 'some-markdown.md', 'PULL_REQUEST_TEMPLATE/x.txt']) {
+				await workspace.fs.writeFile(Uri.joinPath(root, file), new Uint8Array());
+			}
+			const uris = await findPullRequestTemplates(root);
+			assert.deepStrictEqual(uris.map(uri => path.posix.relative(root.path, uri.path)).sort(), expectedValuesSorted);
+		} finally {
+			await workspace.fs.delete(root, { recursive: true });
+		}
 	});
 
 	test('should find lowercase template in .github folder', async function () {

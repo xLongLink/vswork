@@ -7,6 +7,7 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 import { joinLines } from './util';
 
+const root = vscode.Uri.joinPath(vscode.workspace.workspaceFolders![0].uri, `links-${Date.now()}`);
 const testFileA = workspaceFile('a.md');
 
 const debug = false;
@@ -18,7 +19,7 @@ function debugLog(...args: any[]) {
 }
 
 function workspaceFile(...segments: string[]) {
-	return vscode.Uri.joinPath(vscode.workspace.workspaceFolders![0].uri, ...segments);
+	return vscode.Uri.joinPath(root, ...segments);
 }
 
 async function getLinksForFile(file: vscode.Uri): Promise<vscode.DocumentLink[]> {
@@ -29,6 +30,17 @@ async function getLinksForFile(file: vscode.Uri): Promise<vscode.DocumentLink[]>
 }
 
 (vscode.env.uiKind === vscode.UIKind.Web ? suite.skip : suite)('Markdown Document links', () => {
+
+	suiteSetup(async () => {
+		await vscode.workspace.fs.writeFile(testFileA, new Uint8Array());
+		await vscode.workspace.fs.writeFile(workspaceFile('b.md'), Buffer.from('# b'));
+		await vscode.workspace.fs.writeFile(workspaceFile('sub', 'c.md'), Buffer.from('# First\n# Second'));
+		await vscode.workspace.fs.copy(vscode.Uri.joinPath(root, '../sub/foo.txt'), workspaceFile('sub', 'foo.txt'));
+	});
+
+	suiteTeardown(async () => {
+		await vscode.workspace.fs.delete(root, { recursive: true });
+	});
 
 	setup(async () => {
 		// the tests make the assumption that link providers are already registered

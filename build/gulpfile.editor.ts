@@ -183,17 +183,6 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 				this.emit('data', data);
 			}))
 			.pipe(gulp.dest('out-monaco-editor-core')),
-
-		// README.md
-		gulp.src('build/monaco/README-npm.md')
-			.pipe(through(function (data) {
-				this.emit('data', new File({
-					path: data.path.replace(/README-npm\.md/, 'README.md'),
-					base: data.base,
-					contents: data.contents
-				}));
-			}))
-			.pipe(gulp.dest('out-monaco-editor-core')),
 	);
 });
 
