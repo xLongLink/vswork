@@ -3,21 +3,45 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Duplex, Readable, Transform, type Stream } from 'stream';
-import createThrough from 'through';
-import mergeStream from 'merge-stream';
-import type File from 'vinyl';
+import { Duplex, PassThrough, Readable, Transform, type TransformCallback } from 'node:stream';
+import { type BuildFile as File } from './buildFiles.ts';
 
-export type ThroughStream = createThrough.ThroughStream;
+export type ThroughStream = Transform;
 
-// The callbacks use through's stream as their receiver, including during asynchronous flushes.
-export const through: <T = File>(write?: (this: ThroughStream, item: T) => void, end?: (this: ThroughStream) => void) => ThroughStream = createThrough;
+export function through<T = File>(write?: (this: Transform, item: T) => void, flush?: (this: Transform, done: TransformCallback) => void) {
+	return new Transform({
+		objectMode: true,
+		transform(item: T, _encoding, done) {
+			try {
+				if (write) {
+					write.call(this, item);
+				} else {
+					this.push(item);
+				}
+				done();
+			} catch (error) {
+				done(error);
+			}
+		},
+		flush
+	});
+}
 
-/** Some sources are legacy streams and some consumers only listen for `end`. */
-export function merge(...inputs: (Stream | Stream[])[]): Transform {
-	const output = mergeStream(...inputs);
-	if (output.isEmpty()) {
+export function merge(...inputs: (NodeJS.ReadableStream | NodeJS.ReadableStream[])[]): Transform {
+	const output = new PassThrough({ objectMode: true });
+	const sources = inputs.flat();
+	let pending = sources.length;
+	if (!pending) {
 		output.end();
+	}
+	for (const source of sources) {
+		source.once('error', error => output.destroy(error));
+		source.once('end', () => {
+			if (--pending === 0) {
+				output.end();
+			}
+		});
+		source.pipe(output, { end: false });
 	}
 	return output.resume();
 }

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import vfs from 'vinyl-fs';
+import { BuildFile as File, readFiles, writeFiles } from './lib/buildFiles.ts';
 import { filter } from './lib/fileTransforms.ts';
 import { licenseSection } from './lib/licenses.ts';
 import { Readable } from 'node:stream';
@@ -12,7 +12,6 @@ import * as util from './lib/util.ts';
 import { getVersion } from './lib/getVersion.ts';
 import * as task from './lib/task.ts';
 import { through, merge } from './lib/streams.ts';
-import File from 'vinyl';
 import * as i18n from './lib/i18n.ts';
 import * as standalone from './lib/standalone.ts';
 import { applyMonacoConditionals } from './lib/monacoConditionals.ts';
@@ -84,19 +83,17 @@ const compileEditorESMTask = task.define('compile-editor-esm', () => {
 	const out = 'out-monaco-editor-core/esm';
 
 	const compile = compilation.createEditorCompile(src);
-	const srcPipe = vfs.src(`${src}/**`, { base: `${src}` });
+	const srcPipe = readFiles(`${src}/**`, { base: `${src}` });
 
 	return (
-		srcPipe
-			.pipe(compile())
+		compile(srcPipe)
 			.pipe(i18n.processNlsFiles({
 				languageDirectory: path.join(root, '..', 'vscode-loc', 'i18n'),
 				fileHeader: BUNDLED_FILE_HEADER,
 				languages: [...i18n.defaultLanguages, ...i18n.extraLanguages],
 			}))
 			.pipe(filter(['**', '!**/inlineEntryPoint*', '!**/tsconfig.json']))
-			.pipe(util.skipDirectories())
-			.pipe(vfs.dest(out, { mode: 0o666 & ~process.umask() }))
+			.pipe(writeFiles(out, 0o666 & ~process.umask()))
 	);
 });
 
@@ -148,23 +145,23 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 				path: path.join(root, name),
 				contents: Buffer.from(licenseSection(`build/monaco/${name}`))
 			}))),
-			vfs.src('src/vs/monaco.d.ts')
-		).pipe(vfs.dest('out-monaco-editor-core')),
+			readFiles('src/vs/monaco.d.ts')
+		).pipe(writeFiles('out-monaco-editor-core')),
 
 		// place the .d.ts in the esm folder
-		vfs.src('src/vs/monaco.d.ts')
-			.pipe(through(function (data: File.BufferFile) {
-				this.emit('data', new File({
+		readFiles('src/vs/monaco.d.ts')
+			.pipe(through(function (data: File) {
+				this.push(new File({
 					path: data.path.replace(/monaco\.d\.ts/, 'editor.api.d.ts'),
 					base: data.base,
 					contents: Buffer.from(toExternalDTS(data.contents.toString()))
 				}));
 			}))
-			.pipe(vfs.dest('out-monaco-editor-core/esm/vs/editor')),
+			.pipe(writeFiles('out-monaco-editor-core/esm/vs/editor')),
 
 		// package.json
-		vfs.src('build/monaco/package.json')
-			.pipe(through(function (data: File.BufferFile) {
+		readFiles('build/monaco/package.json')
+			.pipe(through(function (data: File) {
 				const json = JSON.parse(data.contents.toString());
 				json.private = false;
 
@@ -176,17 +173,17 @@ const finalEditorResourcesTask = task.define('final-editor-resources', () => {
 				});
 
 				data.contents = Buffer.from(JSON.stringify(json, null, '  '));
-				this.emit('data', data);
+				this.push(data);
 			}))
-			.pipe(vfs.dest('out-monaco-editor-core')),
+			.pipe(writeFiles('out-monaco-editor-core')),
 
 		// version.txt
-		vfs.src('build/monaco/version.txt')
+		readFiles('build/monaco/version.txt')
 			.pipe(through(function (data) {
 				data.contents = Buffer.from(`monaco-editor-core: https://github.com/microsoft/vscode/tree/${sha1}`);
-				this.emit('data', data);
+				this.push(data);
 			}))
-			.pipe(vfs.dest('out-monaco-editor-core')),
+			.pipe(writeFiles('out-monaco-editor-core')),
 	);
 });
 

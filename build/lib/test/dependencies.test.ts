@@ -11,7 +11,7 @@ import { suite, test } from 'node:test';
 import { Readable } from 'stream';
 import { mapStreamSync } from '../streams.ts';
 import { collectStream } from './collectStream.ts';
-import VinylFile from 'vinyl';
+import { BuildFile } from '../buildFiles.ts';
 import { getProductionDependencies, getMixedInDistroDependencies, toFlatProductionDependencies, toPackagedLayout } from '../dependencies.ts';
 
 suite('dependencies', () => {
@@ -98,17 +98,17 @@ suite('dependencies', () => {
 		write(path.join(uuid.source, 'index.js'), '//# sourceMappingURL=index.js.map');
 		write(path.join(distro.source, 'index.js'), 'vsda');
 		const files = [path.join(a.source, 'index.js'), path.join(a.source, 'node_modules', '.bin', 'uuid'), path.join(uuid.source, 'index.js'), path.join(distro.source, 'index.js')]
-			.map(file => new VinylFile({ base: root, path: file, contents: fs.readFileSync(file) }));
+			.map(file => new BuildFile({ base: root, path: file, contents: fs.readFileSync(file) }));
 
 		// Like `rewriteSourceMappingURL`, change each file synchronously, from its packaged path.
-		const packaged = await collectStream<VinylFile>(Readable.from(files)
+		const packaged = await collectStream<BuildFile>(Readable.from(files)
 			.pipe(toPackagedLayout([a, uuid, b, bUuid, distro]))
-			.pipe(mapStreamSync((file: VinylFile) => {
-				file.contents = Buffer.from(file.contents!.toString().replace(/sourceMappingURL=(.*)$/, `sourceMappingURL=https://cdn/${path.dirname(file.relative).split(path.sep).join('/')}/$1`));
+			.pipe(mapStreamSync((file: BuildFile) => {
+				file.contents = Buffer.from(file.contents.toString().replace(/sourceMappingURL=(.*)$/, `sourceMappingURL=https://cdn/${path.dirname(file.relative).split(path.sep).join('/')}/$1`));
 				return file;
 			})));
 
-		assert.deepStrictEqual(packaged.map(file => [file.relative.split(path.sep).join('/'), file.contents!.toString()]), [
+		assert.deepStrictEqual(packaged.map(file => [file.relative.split(path.sep).join('/'), file.contents.toString()]), [
 			['node_modules/a/index.js', 'a'],
 			['node_modules/a/node_modules/uuid/index.js', '//# sourceMappingURL=https://cdn/node_modules/a/node_modules/uuid/index.js.map'],
 			['node_modules/b/node_modules/uuid/index.js', '//# sourceMappingURL=https://cdn/node_modules/b/node_modules/uuid/index.js.map'],

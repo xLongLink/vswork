@@ -3,50 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { through } from './streams.ts';
+import { mapStreamSync } from './streams.ts';
 import { basename } from 'path';
-import File from 'vinyl';
+import { type BuildFile as File } from './buildFiles.ts';
 
 export interface IInlineMetaContext {
 	readonly targetPaths: string[];
-	readonly packageJsonFn: () => string;
-	readonly productJsonFn: () => string;
+	readonly packageJson: string;
 }
 
 const packageJsonMarkerId = 'BUILD_INSERT_PACKAGE_CONFIGURATION';
 
-// TODO in order to inline `product.json`, more work is
-// needed to ensure that we cover all cases where modifications
-// are done to the product configuration during build. There are
-// at least 2 more changes that kick in very late:
-// - a `darwinUniversalAssetId` is added in`create-universal-app.ts`
-// - a `target` is added in `tasks.vscode.win32.js`
-// const productJsonMarkerId = 'BUILD_INSERT_PRODUCT_CONFIGURATION';
-
 export function inlineMeta(result: NodeJS.ReadableStream, ctx: IInlineMetaContext): NodeJS.ReadWriteStream {
-	return result.pipe(through(function (file: File) {
+	const marker = `${packageJsonMarkerId}:"${packageJsonMarkerId}"`;
+	const fields = JSON.stringify(JSON.parse(ctx.packageJson)).slice(1, -1);
+	return result.pipe(mapStreamSync((file: File) => {
 		if (matchesFile(file, ctx)) {
-			let content = file.contents!.toString();
-			let markerFound = false;
-
-			const packageMarker = `${packageJsonMarkerId}:"${packageJsonMarkerId}"`; // this needs to be the format after esbuild has processed the file (e.g. double quotes)
-			if (content.includes(packageMarker)) {
-				content = content.replace(packageMarker, JSON.stringify(JSON.parse(ctx.packageJsonFn())).slice(1, -1) /* trim braces */);
-				markerFound = true;
-			}
-
-			// const productMarker = `${productJsonMarkerId}:"${productJsonMarkerId}"`; // this needs to be the format after esbuild has processed the file (e.g. double quotes)
-			// if (content.includes(productMarker)) {
-			// 	content = content.replace(productMarker, JSON.stringify(JSON.parse(ctx.productJsonFn())).slice(1, -1) /* trim braces */);
-			// 	markerFound = true;
-			// }
-
-			if (markerFound) {
-				file.contents = Buffer.from(content);
+			const content = file.contents.toString();
+			if (content.includes(marker)) {
+				file.contents = Buffer.from(content.replace(marker, () => fields));
 			}
 		}
 
-		this.emit('data', file);
+		return file;
 	}));
 }
 

@@ -5,7 +5,7 @@
 
 import { through } from './lib/streams.ts';
 import glob from 'glob';
-import vfs from 'vinyl-fs';
+import { readFiles } from './lib/buildFiles.ts';
 import { stylelintFilter } from './filters.ts';
 import { findClassAttributeSubstringSelector, findRootAnchoredHas } from './lib/stylelint/validateHasSelectors.ts';
 import { getVariableNameValidator } from './lib/stylelint/validateVariableNames.ts';
@@ -116,8 +116,8 @@ export default function stylelintStream(reporter: Reporter, designTokensEverywhe
 			}
 		}
 
-		this.emit('data', file);
-	}, function () {
+		this.push(file);
+	}, function (done) {
 		if (errorCount > 0) {
 			reporter('All valid variable names are in `build/lib/stylelint/vscode-known-variables.json`\nTo update that file, run `./scripts/test-documentation.sh|bat.`', false);
 		}
@@ -136,7 +136,7 @@ export default function stylelintStream(reporter: Reporter, designTokensEverywhe
 				false
 			);
 		}
-		this.emit('end');
+		done();
 	});
 }
 
@@ -158,8 +158,7 @@ function stylelint(sources: string[] = Array.from(stylelintFilter), explicit = f
 	console.info(explicit
 		? `Stylelint: checking ${resolvedSources.length} CSS file${resolvedSources.length === 1 ? '' : 's'} matched by ${sources.length} requested path${sources.length === 1 ? '' : 's'}.`
 		: 'Stylelint: checking CSS files in the default src and extensions scope.');
-	return vfs
-		.src(resolvedSources, { base: '.', follow: true, allowEmpty: !explicit })
+	return readFiles(resolvedSources, { base: '.', allowEmpty: !explicit })
 		.pipe(stylelintStream((message, isError) => {
 			if (isError) {
 				console.error(message);
@@ -169,11 +168,11 @@ function stylelint(sources: string[] = Array.from(stylelintFilter), explicit = f
 		}, explicit))
 		.pipe(through(function (this, file: FileWithLines) {
 			fileCount++;
-			this.emit('data', file);
-		}, function () {
+			this.push(file);
+		}, function (done) {
 			console.info(`Stylelint: checked ${fileCount} CSS file${fileCount === 1 ? '' : 's'} in ${Date.now() - started}ms.`);
-			this.emit('end');
-		}));
+			done();
+		})).resume();
 }
 
 /**

@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { rename, replace, filter, jsonEditor } from './lib/fileTransforms.ts';
+import { rename, replace, filter, readManifest } from './lib/fileTransforms.ts';
 import * as fs from 'fs';
 import * as path from 'path';
-import { through, merge } from './lib/streams.ts';
-import vfs from 'vinyl-fs';
-import type File from 'vinyl';
+import { Readable } from 'node:stream';
+import { merge } from './lib/streams.ts';
+import { readFiles, writeFiles } from './lib/buildFiles.ts';
 import * as util from './lib/util.ts';
 import { getVersion } from './lib/getVersion.ts';
 import { readISODate, writeISODate } from './lib/date.ts';
@@ -108,7 +108,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 			'vs/code/electron-browser/workbench/workbench.js'
 		]);
 
-		const src = vfs.src(out + '/**', { base: '.' })
+		const src = readFiles(out + '/**', { base: '.' })
 			.pipe(rename(function (path) { path.dirname = path.dirname!.replace(new RegExp('^' + out), 'out'); }))
 			.pipe(util.setExecutableBit(['**/*.sh']));
 
@@ -121,7 +121,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 			return !set.has(platform);
 		}).map(ext => `!.build/extensions/${ext.name}/**`);
 
-		const extensions = vfs.src(['.build/extensions/**', ...platformSpecificBuiltInExtensionsExclusions], { base: '.build', dot: true });
+		const extensions = readFiles(['.build/extensions/**', ...platformSpecificBuiltInExtensionsExclusions], { base: '.build', dot: true });
 
 		const sourceFilterPattern = stripSourceMapsInPackagingTasks
 			? ['**', '!**/*.{js,css}.map']
@@ -136,44 +136,24 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 			packageJsonUpdates.desktopName = `${product.applicationName}.desktop`;
 		}
 
-		let packageJsonContents: string;
-		const packageJsonStream = vfs.src(['package.json'], { base: '.' })
-			.pipe(jsonEditor(packageJsonUpdates))
-			.pipe(through(function (file: File.BufferFile) {
-				packageJsonContents = file.contents.toString();
-				this.emit('data', file);
-			}));
+		const manifest = readManifest('package.json', packageJsonUpdates);
+		const dictationRuntime = readDictationRuntimeResults();
+		const productFile = readManifest('product.json', {
+			commit,
+			nlsMetadataHash: computeNLSMetadataHash(path.join(import.meta.dirname, '..', out), commit),
+			date: readISODate(out),
+			checksums,
+			version,
+			...(dictationRuntime && { dictationRuntime })
+		});
 
-		let productJsonContents: string;
-		const productJsonStream = vfs.src(['product.json'], { base: '.' })
-			.pipe(jsonEditor((json: Record<string, unknown>) => {
-				json.commit = commit;
-				json.nlsMetadataHash = computeNLSMetadataHash(path.join(import.meta.dirname, '..', out), commit);
-				json.date = readISODate(out);
-				json.checksums = checksums;
-				json.version = version;
-				// Stamp dictationRuntime from the per-platform results file
-				// produced by `build/dictation-runtime/produce.ts`. Local dev /
-				// unsupported target: file absent → undefined → not stamped.
-				const dictationRuntime = readDictationRuntimeResults();
-				if (dictationRuntime) {
-					json.dictationRuntime = dictationRuntime;
-				}
-				return json;
-			}))
-			.pipe(through(function (file: File.BufferFile) {
-				productJsonContents = file.contents.toString();
-				this.emit('data', file);
-			}));
-
-		const license = vfs.src([product.licenseFileName, 'ThirdPartyNotices.txt'], { base: '.', allowEmpty: true });
+		const license = readFiles([product.licenseFileName, 'ThirdPartyNotices.txt'], { base: '.', allowEmpty: true });
 
 		// TODO the API should be copied to `out` during compile, not here
-		const api = vfs.src('src/vscode-dts/vscode.d.ts').pipe(rename('out/vscode-dts/vscode.d.ts'));
+		const api = readFiles('src/vscode-dts/vscode.d.ts').pipe(rename('out/vscode-dts/vscode.d.ts'));
 
-		const telemetry = vfs.src('.build/telemetry/**', { base: '.build/telemetry', dot: true });
+		const telemetry = readFiles('.build/telemetry/**', { base: '.build/telemetry', dot: true });
 
-		const jsFilter = util.filter(data => !data.isDirectory() && /\.js$/.test(data.path));
 		const root = path.resolve(path.join(import.meta.dirname, '..'));
 		const productionDependencies = getProductionDependencies(root);
 		const dependenciesSrc = productionDependencies.map(d => path.relative(root, d.source)).map(d => [`${d}/**`, `!${d}/**/{test,tests}/**`]).flat().concat('!**/*.mk');
@@ -183,21 +163,19 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 			depFilterPattern.push('!**/*.{js,css}.map');
 		}
 
-		const cleanedDeps = vfs.src(dependenciesSrc, { base: '.', dot: true })
+		const cleanedDeps = readFiles(dependenciesSrc, { base: '.', dot: true })
 			.pipe(toPackagedLayout(productionDependencies))
 			.pipe(filter(depFilterPattern))
 			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '.moduleignore')))
 			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, `.moduleignore.${process.platform}`)));
 		ensureOSProxyResolverPlatformPackage(platform, arch);
-		const osProxyResolverPlatformPackage = vfs.src(getOSProxyResolverPlatformFiles(platform, arch), { base: '.', dot: true, allowEmpty: true });
+		const osProxyResolverPlatformPackage = readFiles(getOSProxyResolverPlatformFiles(platform, arch), { base: '.', dot: true, allowEmpty: true });
 
 		const deps = merge(cleanedDeps, osProxyResolverPlatformPackage)
 			.pipe(filter(getRipgrepExcludeFilter(platform, arch), { dot: true }))
 			.pipe(filter(getFoundryLocalExcludeFilter(), { dot: true }))
 			.pipe(filter(getOSProxyResolverExcludeFilter(platform, arch), { dot: true }))
-			.pipe(jsFilter)
-			.pipe(util.rewriteSourceMappingURL(sourceMappingURLBase))
-			.pipe(jsFilter.restore)
+			.pipe(util.updateDependencySourceMaps(sourceMappingURLBase))
 			.pipe(createAsar(path.join(process.cwd(), 'node_modules'), [
 				'**/*.node',
 				'**/@vscode/ripgrep-universal/bin/**',
@@ -229,8 +207,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 			], 'node_modules.asar'));
 
 		const mergeStreams = [
-			packageJsonStream,
-			productJsonStream,
+			Readable.from([manifest, productFile]),
 			license,
 			api,
 			telemetry,
@@ -240,7 +217,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 		let all = merge(...mergeStreams);
 
 		if (platform === 'win32') {
-			all = merge(all, vfs.src([
+			all = merge(all, readFiles([
 				'resources/win32/bower.ico',
 				'resources/win32/c.ico',
 				'resources/win32/code.ico',
@@ -273,45 +250,43 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 				'resources/win32/code_150x150.png'
 			], { base: '.' }));
 		} else if (platform === 'linux') {
-			const policyDest = vfs.src('.build/policies/linux/**', { base: '.build/policies/linux' })
+			const policyDest = readFiles('.build/policies/linux/**', { base: '.build/policies/linux' })
 				.pipe(rename(f => f.dirname = `policies/${f.dirname}`));
-			all = merge(all, vfs.src('resources/linux/code.png', { base: '.' }), policyDest);
+			all = merge(all, readFiles('resources/linux/code.png', { base: '.' }), policyDest);
 		} else if (platform === 'darwin') {
-			const shortcut = vfs.src('resources/darwin/bin/code.sh')
+			const shortcut = readFiles('resources/darwin/bin/code.sh')
 				.pipe(replace('@@APPNAME@@', product.applicationName))
 				.pipe(replace('@@NAME@@', product.nameShort))
 				.pipe(rename('bin/' + product.applicationName));
-			const policyDest = vfs.src('.build/policies/darwin/**', { base: '.build/policies/darwin' })
+			const policyDest = readFiles('.build/policies/darwin/**', { base: '.build/policies/darwin' })
 				.pipe(rename(f => f.dirname = `policies/${f.dirname}`));
 			all = merge(all, shortcut, policyDest);
 		}
 
 		let result: NodeJS.ReadWriteStream = all
-			.pipe(util.skipDirectories())
-			.pipe(util.fixWin32DirectoryPermissions())
 			.pipe(filter(['**', '!**/.github/**'], { dot: true })) // https://github.com/microsoft/vscode/issues/116523
 			.pipe(rename(file => file.dirname = path.join(app, file.dirname)));
 
 		if (platform === 'linux') {
-			result = merge(result, vfs.src('resources/completions/bash/code', { base: '.' })
+			result = merge(result, readFiles('resources/completions/bash/code', { base: '.' })
 				.pipe(replace('@@APPNAME@@', product.applicationName))
 				.pipe(rename(function (f) { f.basename = product.applicationName; })));
 
-			result = merge(result, vfs.src('resources/completions/zsh/_code', { base: '.' })
+			result = merge(result, readFiles('resources/completions/zsh/_code', { base: '.' })
 				.pipe(replace('@@APPNAME@@', product.applicationName))
 				.pipe(rename(function (f) { f.basename = '_' + product.applicationName; })));
 		}
 
 		if (platform === 'win32') {
-			result = merge(result, vfs.src('resources/win32/bin/code.js', { base: 'resources/win32', allowEmpty: true }));
+			result = merge(result, readFiles('resources/win32/bin/code.js', { base: 'resources/win32', allowEmpty: true }));
 
 			if (versionedResourcesFolder) {
-				result = merge(result, vfs.src('resources/win32/versioned/bin/code.cmd', { base: 'resources/win32/versioned' })
+				result = merge(result, readFiles('resources/win32/versioned/bin/code.cmd', { base: 'resources/win32/versioned' })
 					.pipe(replace('@@NAME@@', product.nameShort))
 					.pipe(replace('@@VERSIONFOLDER@@', versionedResourcesFolder))
 					.pipe(rename(function (f) { f.basename = product.applicationName; })));
 
-				result = merge(result, vfs.src('resources/win32/versioned/bin/code.sh', { base: 'resources/win32/versioned' })
+				result = merge(result, readFiles('resources/win32/versioned/bin/code.sh', { base: 'resources/win32/versioned' })
 					.pipe(replace('@@NAME@@', product.nameShort))
 					.pipe(replace('@@PRODNAME@@', product.nameLong))
 					.pipe(replace('@@VERSION@@', version))
@@ -322,11 +297,11 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 					.pipe(replace('@@QUALITY@@', quality!))
 					.pipe(rename(function (f) { f.basename = product.applicationName; f.extname = ''; })));
 			} else {
-				result = merge(result, vfs.src('resources/win32/bin/code.cmd', { base: 'resources/win32' })
+				result = merge(result, readFiles('resources/win32/bin/code.cmd', { base: 'resources/win32' })
 					.pipe(replace('@@NAME@@', product.nameShort))
 					.pipe(rename(function (f) { f.basename = product.applicationName; })));
 
-				result = merge(result, vfs.src('resources/win32/bin/code.sh', { base: 'resources/win32' })
+				result = merge(result, readFiles('resources/win32/bin/code.sh', { base: 'resources/win32' })
 					.pipe(replace('@@NAME@@', product.nameShort))
 					.pipe(replace('@@PRODNAME@@', product.nameLong))
 					.pipe(replace('@@VERSION@@', version))
@@ -337,18 +312,18 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 					.pipe(rename(function (f) { f.basename = product.applicationName; f.extname = ''; })));
 			}
 
-			result = merge(result, vfs.src('resources/win32/VisualElementsManifest.xml', { base: 'resources/win32' })
+			result = merge(result, readFiles('resources/win32/VisualElementsManifest.xml', { base: 'resources/win32' })
 				.pipe(replace('@@VERSIONFOLDER@@', versionedResourcesFolder ? `${versionedResourcesFolder}\\` : ''))
 				.pipe(rename(product.nameShort + '.VisualElementsManifest.xml')));
 
-			result = merge(result, vfs.src('.build/policies/win32/**', { base: '.build/policies/win32' })
+			result = merge(result, readFiles('.build/policies/win32/**', { base: '.build/policies/win32' })
 				.pipe(rename(f => f.dirname = `policies/${f.dirname}`)));
 
 			if (quality === 'stable' || quality === 'insider') {
-				result = merge(result, vfs.src('.build/win32/appx/**', { base: '.build/win32' }));
+				result = merge(result, readFiles('.build/win32/appx/**', { base: '.build/win32' }));
 				const rawVersion = version.replace(/-\w+$/, '').split('.');
 				const appxVersion = `${rawVersion[0]}.0.${rawVersion[1]}.${rawVersion[2]}`;
-				result = merge(result, vfs.src('resources/win32/appx/AppxManifest.xml', { base: '.' })
+				result = merge(result, readFiles('resources/win32/appx/AppxManifest.xml', { base: '.' })
 					.pipe(replace('@@AppxPackageName@@', product.win32AppUserModelId))
 					.pipe(replace('@@AppxPackageVersion@@', appxVersion))
 					.pipe(replace('@@AppxPackageDisplayName@@', product.nameLong))
@@ -361,7 +336,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 					.pipe(rename(f => f.dirname = `appx/manifest`)));
 			}
 		} else if (platform === 'linux') {
-			result = merge(result, vfs.src('resources/linux/bin/code.sh', { base: '.' })
+			result = merge(result, readFiles('resources/linux/bin/code.sh', { base: '.' })
 				.pipe(replace('@@PRODNAME@@', product.nameLong))
 				.pipe(replace('@@APPNAME@@', product.applicationName))
 				.pipe(rename('bin/' + product.applicationName)));
@@ -369,11 +344,10 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 
 		result = inlineMeta(result, {
 			targetPaths: getBootstrapEntryPointsForTarget('desktop').map(entry => `${entry}.js`),
-			packageJsonFn: () => packageJsonContents,
-			productJsonFn: () => productJsonContents
+			packageJson: manifest.contents.toString()
 		});
 
-		await util.streamToPromise(result.pipe(vfs.dest(destination)).resume());
+		await util.streamToPromise(result.pipe(writeFiles(destination)).resume());
 	};
 	task.taskName = `package-${platform}-${arch}`;
 	return task;
@@ -466,14 +440,14 @@ task.task(task.define(
 		compileAllExtensionsBuildTask,
 		function () {
 			const pathToMetadata = './out-build/nls.metadata.json';
-			const pathToExtensions = '.build/extensions/*';
+			const extensions = fs.globSync('.build/extensions/*');
 			const pathToSetup = 'build/win32/i18n/messages.en.isl';
 
 			return merge(
-				vfs.src(pathToMetadata).pipe(i18n.createXlfFilesForCoreBundle()),
-				vfs.src(pathToSetup).pipe(i18n.createXlfFilesForIsl()),
-				vfs.src(pathToExtensions).pipe(i18n.createXlfFilesForExtensions())
-			).pipe(vfs.dest('../vscode-translations-export'));
+				readFiles(pathToMetadata).pipe(i18n.createXlfFilesForCoreBundle()),
+				readFiles(pathToSetup).pipe(i18n.createXlfFilesForIsl()),
+				Readable.from(extensions).pipe(i18n.createXlfFilesForExtensions())
+			).pipe(writeFiles('../vscode-translations-export'));
 		}
 	)
 ));
@@ -487,9 +461,9 @@ task.task('vscode-translations-import', function () {
 	});
 	return merge([...i18n.defaultLanguages, ...i18n.extraLanguages].map(language => {
 		const id = language.id;
-		return vfs.src(`${options.location}/${id}/vscode-setup/messages.xlf`)
+		return readFiles(`${options.location}/${id}/vscode-setup/messages.xlf`)
 			.pipe(i18n.prepareIslFiles(language))
-			.pipe(vfs.dest(`./build/win32/i18n`));
+			.pipe(writeFiles(`./build/win32/i18n`));
 	}));
 });
 

@@ -7,7 +7,7 @@ import * as cp from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import { updateExecutableIcon } from './lib/win32Resources.ts';
-import vfs from 'vinyl-fs';
+import { readFiles, writeFiles } from './lib/buildFiles.ts';
 import pkg from '../package.json' with { type: 'json' };
 import product from '../product.json' with { type: 'json' };
 import { getVersion } from './lib/getVersion.ts';
@@ -140,8 +140,8 @@ defineWin32SetupTasks('arm64', 'user');
 
 function copyInnoUpdater(arch: string) {
 	return () => {
-		return vfs.src('build/win32/{inno_updater.exe,vcruntime140.dll}', { base: 'build/win32' })
-			.pipe(vfs.dest(path.join(buildPath(arch), 'tools')));
+		return readFiles('build/win32/{inno_updater.exe,vcruntime140.dll}', { base: 'build/win32' })
+			.pipe(writeFiles(path.join(buildPath(arch), 'tools')));
 	};
 }
 

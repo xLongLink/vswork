@@ -8,7 +8,7 @@ import { Readable } from 'stream';
 import { collectStream } from './collectStream.ts';
 import path from 'path';
 import { suite, test } from 'node:test';
-import File from 'vinyl';
+import { BuildFile as File } from '../buildFiles.ts';
 import { getBootstrapEntryPointsForTarget, type BuildTarget } from '../esbuild.ts';
 import { inlineMeta } from '../inlineMeta.ts';
 
@@ -30,8 +30,7 @@ suite('Bootstrap package metadata', () => {
 				contents: Buffer.from(original)
 			}))), {
 				targetPaths: getBootstrapEntryPointsForTarget(target).map(entry => `${entry}.js`),
-				packageJsonFn: () => packageJson,
-				productJsonFn: () => '{}'
+				packageJson
 			});
 			const output = await collectStream<File>(stream);
 			assert.deepStrictEqual(output.map(file => ({

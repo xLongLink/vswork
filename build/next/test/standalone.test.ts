@@ -14,8 +14,7 @@ import { Writable } from 'stream';
 import { pipeline } from 'stream/promises';
 import * as vm from 'vm';
 import { SourceMapConsumer, type RawSourceMap } from 'source-map';
-import type Vinyl from 'vinyl';
-import vfs from 'vinyl-fs';
+import { type BuildFile, readFiles, writeFiles } from '../../lib/buildFiles.ts';
 import { filter } from '../../lib/fileTransforms.ts';
 import { compileStandaloneFiles } from '../standalone.ts';
 import { transpileFile } from '../transpile.ts';
@@ -143,10 +142,10 @@ suite('standalone preloads', () => {
 
 		// Match upload-sourcemaps.ts: select maps relative to the output root and insert core/.
 		await pipeline(
-			vfs.src('**/*.map', { cwd: outDir, base: outDir }),
+			readFiles('**/*.map', { cwd: outDir, base: outDir }),
 			new Writable({
 				objectMode: true,
-				write(file: Vinyl, _encoding, callback) {
+				write(file: BuildFile, _encoding, callback) {
 					file.path = path.join(file.base, 'core', file.relative);
 					uploadedPaths.push(file.relative.replaceAll('\\', '/'));
 					callback();
@@ -156,9 +155,9 @@ suite('standalone preloads', () => {
 
 		// Match packageTask's CI filter, without assembling an Electron distribution.
 		await pipeline(
-			vfs.src('**', { cwd: outDir, base: outDir }),
+			readFiles('**', { cwd: outDir, base: outDir }),
 			filter(['**', '!**/*.{js,css}.map'], { dot: true }),
-			vfs.dest(packagedOut),
+			writeFiles(packagedOut),
 		);
 
 		const packagedContents = await Promise.all(javascriptFiles.map(file => fs.promises.readFile(path.join(packagedOut, file))));

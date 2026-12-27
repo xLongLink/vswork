@@ -6,7 +6,7 @@
 import { through } from './streams.ts';
 import fs from 'fs';
 import path from 'path';
-import VinylFile from 'vinyl';
+import { BuildFile } from './buildFiles.ts';
 import { createRequire } from 'node:module';
 
 const root = fs.realpathSync(path.resolve(import.meta.dirname, '../..'));
@@ -122,7 +122,7 @@ export function toPackagedLayout(dependencies: readonly IProductionDependency[])
 	if (moved.size === 0) {
 		return through();
 	}
-	return through(function (file: VinylFile) {
+	return through(function (file: BuildFile) {
 		for (let current = file.path; path.dirname(current) !== current; current = path.dirname(current)) {
 			const destinations = moved.get(current);
 			if (destinations) {
@@ -134,23 +134,24 @@ export function toPackagedLayout(dependencies: readonly IProductionDependency[])
 				// Create every copy before emitting any: the streams downstream can change a file
 				// synchronously when it is emitted (for example its source map URL).
 				const copies = destinations.map((dependency, index) => {
-					const copy = index === 0 ? file : new VinylFile({
+					const copy = index === 0 ? file : new BuildFile({
 						cwd: file.cwd,
 						base: file.base,
 						path: file.path,
-						stat: file.stat ? Object.assign(Object.create(Object.getPrototypeOf(file.stat)), file.stat) : undefined,
-						contents: Buffer.isBuffer(file.contents) ? Buffer.from(file.contents) : file.contents,
+						mode: file.mode,
+						mtime: file.mtime,
+						contents: Buffer.from(file.contents),
 					});
 					copy.path = path.join(dependency.folder, relative);
 					return copy;
 				});
 				for (const copy of copies) {
-					this.emit('data', copy);
+					this.push(copy);
 				}
 				return;
 			}
 		}
-		this.emit('data', file);
+		this.push(file);
 	});
 }
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { rename, replace, filter, jsonEditor } from './lib/fileTransforms.ts';
+import { rename, replace, filter, readManifest } from './lib/fileTransforms.ts';
 import { gunzipSync } from 'node:zlib';
 import * as path from 'path';
 import { Readable } from 'stream';
@@ -16,10 +16,9 @@ import { computeNLSMetadataHash } from './lib/nlsMetadata.ts';
 import product from '../product.json' with { type: 'json' };
 import { getProductionDependencies, toPackagedLayout } from './lib/dependencies.ts';
 import { readISODate, writeISODate } from './lib/date.ts';
-import vfs from 'vinyl-fs';
+import { BuildFile as File, readFiles, writeFiles } from './lib/buildFiles.ts';
 import packageJson from '../package.json' with { type: 'json' };
 import { untar } from './lib/util.ts';
-import File from 'vinyl';
 import * as fs from 'fs';
 import { patchWin32Dependencies } from './lib/win32Resources.ts';
 import { compileApiProposalNamesTask, copyCodiconsTask } from './lib/compilation.ts';
@@ -69,8 +68,7 @@ function extractAlpinefromDocker(nodeVersion: string, platform: string, arch: st
 	const imageName = arch === 'arm64' ? 'arm64v8/node' : 'node';
 	log(`Downloading node.js ${nodeVersion} ${platform} ${arch} from docker image ${imageName}`);
 	const contents = cp.execSync(`docker run --rm ${imageName}:${nodeVersion}-alpine /bin/sh -c 'cat \`which node\`'`, { maxBuffer: 100 * 1024 * 1024, encoding: 'buffer' });
-	// eslint-disable-next-line local/code-no-dangerous-type-assertions
-	return Readable.from([new File({ path: 'node', contents, stat: { mode: parseInt('755', 8) } as fs.Stats })]);
+	return Readable.from([new File({ path: 'node', contents, mode: 0o755 })]);
 }
 
 // WSL1 binfmt_elf rejects PT_LOAD segments with p_align > PAGE_SIZE (0x1000).
@@ -146,8 +144,7 @@ function fetchNodejsFromInternalFeed(feed: string, assetName: string, version: s
 					throw new Error(`Checksum mismatch for ${assetName} (expected ${checksumSha256}, actual ${actual})`);
 				}
 			}
-			result.emit('data', new File({ path: path.basename(filePath), contents }));
-			result.emit('end');
+			result.end(new File({ path: path.basename(filePath), contents }));
 		} catch (err) {
 			result.emit('error', err);
 		}
@@ -161,7 +158,7 @@ BUILD_TARGETS.forEach(({ platform, arch }) => {
 
 		if (!fs.existsSync(nodePath)) {
 			return nodejs(platform, arch)!
-				.pipe(vfs.dest(nodePath));
+				.pipe(writeFiles(nodePath));
 		}
 
 		return Promise.resolve(null);
@@ -176,7 +173,7 @@ if (defaultNodeTask) {
 }
 
 function decompressNode() {
-	return mapStreamSync<File.BufferFile, File>(file => {
+	return mapStreamSync<File, File>(file => {
 		file.contents = gunzipSync(file.contents);
 		return file;
 	});
@@ -256,7 +253,7 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 	const destination = path.join(BUILD_ROOT, destinationFolderName);
 
 	return () => {
-		const src = vfs.src(sourceFolderName + '/**', { base: '.' })
+		const src = readFiles(sourceFolderName + '/**', { base: '.' })
 			.pipe(rename(function (path) { path.dirname = path.dirname!.replace(new RegExp('^' + sourceFolderName), 'out'); }))
 			.pipe(util.setExecutableBit(['**/*.sh']))
 			.pipe(filter(['**', '!**/*.{js,css}.map']));
@@ -300,8 +297,8 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 		const extensionPaths = [...localWorkspaceExtensions, ...marketplaceExtensions]
 			.map(name => `.build/extensions/${name}/**`);
 
-		const extensions = vfs.src(extensionPaths, { base: '.build', dot: true });
-		const extensionsCommonDependencies = vfs.src('.build/extensions/node_modules/**', { base: '.build', dot: true });
+		const extensions = readFiles(extensionPaths, { base: '.build', dot: true });
+		const extensionsCommonDependencies = readFiles('.build/extensions/node_modules/**', { base: '.build', dot: true });
 		const sources = merge(src, extensions, extensionsCommonDependencies)
 			.pipe(filter(['**', '!**/*.{js,css}.map'], { dot: true }));
 
@@ -314,35 +311,20 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 
 		const name = product.nameShort;
 
-		let packageJsonContents = '';
-		const packageJsonStream = vfs.src(['runtimes/server/package.json'], { base: 'runtimes/server' })
-			.pipe(jsonEditor({ name, version, dependencies: undefined, optionalDependencies: undefined, type: 'module' }))
-			.pipe(through(function (file: File.BufferFile) {
-				packageJsonContents = file.contents.toString();
-				this.emit('data', file);
-			}));
+		const manifest = readManifest('runtimes/server/package.json', { name, version, dependencies: undefined, optionalDependencies: undefined, type: 'module' });
+		const productFile = readManifest('product.json', {
+			commit,
+			nlsMetadataHash: computeNLSMetadataHash(path.join(REPO_ROOT, sourceFolderName), commit),
+			date: readISODate(sourceFolderName),
+			version
+		});
 
-		let productJsonContents = '';
-		const productJsonStream = vfs.src(['product.json'], { base: '.' })
-			.pipe(jsonEditor((json: Record<string, unknown>) => {
-				json.commit = commit;
-				json.nlsMetadataHash = computeNLSMetadataHash(path.join(REPO_ROOT, sourceFolderName), commit);
-				json.date = readISODate(sourceFolderName);
-				json.version = version;
-				return json;
-			}))
-			.pipe(through(function (file: File.BufferFile) {
-				productJsonContents = file.contents.toString();
-				this.emit('data', file);
-			}));
+		const license = readFiles(['runtimes/server/LICENSE'], { base: 'runtimes/server', allowEmpty: true });
 
-		const license = vfs.src(['runtimes/server/LICENSE'], { base: 'runtimes/server', allowEmpty: true });
-
-		const jsFilter = util.filter(data => !data.isDirectory() && /\.js$/.test(data.path));
 
 		const productionDependencies = getProductionDependencies(REMOTE_FOLDER);
 		const dependenciesSrc = productionDependencies.map(d => path.relative(REPO_ROOT, d.source)).map(d => [`${d}/**`, `!${d}/**/{test,tests}/**`, `!${d}/.bin/**`]).flat();
-		const cleanedDeps = vfs.src(dependenciesSrc, { base: 'runtimes/server', dot: true })
+		const cleanedDeps = readFiles(dependenciesSrc, { base: 'runtimes/server', dot: true })
 			.pipe(toPackagedLayout(productionDependencies))
 			// filter out unnecessary files, no source maps in server build
 			.pipe(filter(['**', '!**/package-lock.json', '!**/*.{js,css}.map']))
@@ -350,12 +332,10 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, `.moduleignore.${process.platform}`)));
 		const deps = cleanedDeps
 			.pipe(filter(getRipgrepExcludeFilter(platform, arch)))
-			.pipe(jsFilter)
-			.pipe(util.stripSourceMappingURL())
-			.pipe(jsFilter.restore);
+			.pipe(util.updateDependencySourceMaps());
 
 		const nodePath = `.build/node/v${nodeVersion}/${platform}-${arch}`;
-		const node = vfs.src(`${nodePath}/**`, { base: nodePath, dot: true });
+		const node = readFiles(`${nodePath}/**`, { base: nodePath, dot: true });
 
 		let web: NodeJS.ReadWriteStream[] = [];
 		if (type === 'reh-web') {
@@ -364,12 +344,11 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 				'resources/server/code-192.png',
 				'resources/server/code-512.png',
 				'resources/server/manifest.json'
-			].map(resource => vfs.src(resource, { base: '.' }).pipe(rename(resource)));
+			].map(resource => readFiles(resource, { base: '.' }).pipe(rename(resource)));
 		}
 
-		const all = merge(
-			packageJsonStream,
-			productJsonStream,
+		let result: NodeJS.ReadWriteStream = merge(
+			Readable.from([manifest, productFile]),
 			license,
 			sources,
 			deps,
@@ -377,40 +356,36 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 			...web
 		);
 
-		let result = all
-			.pipe(util.skipDirectories())
-			.pipe(util.fixWin32DirectoryPermissions());
-
 		if (platform === 'win32') {
 			result = merge(result,
-				vfs.src('resources/server/bin/remote-cli/code.cmd', { base: '.' })
+				readFiles('resources/server/bin/remote-cli/code.cmd', { base: '.' })
 					.pipe(replace('@@VERSION@@', version))
 					.pipe(replace('@@COMMIT@@', commit || ''))
 					.pipe(replace('@@APPNAME@@', product.applicationName))
 					.pipe(rename(`bin/remote-cli/${product.applicationName}.cmd`)),
-				vfs.src('resources/server/bin/helpers/browser.cmd', { base: '.' })
+				readFiles('resources/server/bin/helpers/browser.cmd', { base: '.' })
 					.pipe(replace('@@VERSION@@', version))
 					.pipe(replace('@@COMMIT@@', commit || ''))
 					.pipe(replace('@@APPNAME@@', product.applicationName))
 					.pipe(rename(`bin/helpers/browser.cmd`)),
-				vfs.src('resources/server/bin/code-server.cmd', { base: '.' })
+				readFiles('resources/server/bin/code-server.cmd', { base: '.' })
 					.pipe(rename(`bin/${product.serverApplicationName}.cmd`)),
 			);
 		} else if (platform === 'linux' || platform === 'alpine' || platform === 'darwin') {
 			result = merge(result,
-				vfs.src(`resources/server/bin/remote-cli/${platform === 'darwin' ? 'code-darwin.sh' : 'code-linux.sh'}`, { base: '.' })
+				readFiles(`resources/server/bin/remote-cli/${platform === 'darwin' ? 'code-darwin.sh' : 'code-linux.sh'}`, { base: '.' })
 					.pipe(replace('@@VERSION@@', version))
 					.pipe(replace('@@COMMIT@@', commit || ''))
 					.pipe(replace('@@APPNAME@@', product.applicationName))
 					.pipe(rename(`bin/remote-cli/${product.applicationName}`))
 					.pipe(util.setExecutableBit()),
-				vfs.src(`resources/server/bin/helpers/${platform === 'darwin' ? 'browser-darwin.sh' : 'browser-linux.sh'}`, { base: '.' })
+				readFiles(`resources/server/bin/helpers/${platform === 'darwin' ? 'browser-darwin.sh' : 'browser-linux.sh'}`, { base: '.' })
 					.pipe(replace('@@VERSION@@', version))
 					.pipe(replace('@@COMMIT@@', commit || ''))
 					.pipe(replace('@@APPNAME@@', product.applicationName))
 					.pipe(rename(`bin/helpers/browser.sh`))
 					.pipe(util.setExecutableBit()),
-				vfs.src(`resources/server/bin/${platform === 'darwin' ? 'code-server-darwin.sh' : 'code-server-linux.sh'}`, { base: '.' })
+				readFiles(`resources/server/bin/${platform === 'darwin' ? 'code-server-darwin.sh' : 'code-server-linux.sh'}`, { base: '.' })
 					.pipe(rename(`bin/${product.serverApplicationName}`))
 					.pipe(util.setExecutableBit())
 			);
@@ -418,7 +393,7 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 
 		if (platform === 'linux' || platform === 'alpine') {
 			result = merge(result,
-				vfs.src(`resources/server/bin/helpers/check-requirements-linux.sh`, { base: '.' })
+				readFiles(`resources/server/bin/helpers/check-requirements-linux.sh`, { base: '.' })
 					.pipe(rename(`bin/helpers/check-requirements.sh`))
 					.pipe(util.setExecutableBit())
 			);
@@ -426,11 +401,10 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 
 		result = inlineMeta(result, {
 			targetPaths: getBootstrapEntryPointsForTarget(type === 'reh' ? 'server' : 'server-web').map(entry => `${entry}.js`),
-			packageJsonFn: () => packageJsonContents,
-			productJsonFn: () => productJsonContents
+			packageJson: manifest.contents.toString()
 		});
 
-		return result.pipe(vfs.dest(destination));
+		return result.pipe(writeFiles(destination));
 	};
 }
 

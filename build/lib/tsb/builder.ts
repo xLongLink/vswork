@@ -9,7 +9,7 @@ import crypto from 'crypto';
 import * as utils from './utils.ts';
 import colors from 'ansi-colors';
 import ts from 'typescript';
-import Vinyl from 'vinyl';
+import { BuildFile } from '../buildFiles.ts';
 import { type RawSourceMap, SourceMapConsumer, SourceMapGenerator } from 'source-map';
 
 export interface IConfiguration {
@@ -28,8 +28,8 @@ export const CancellationToken = new class {
 };
 
 export interface ITypeScriptBuilder {
-	build(out: (file: Vinyl) => void, onError: (err: ts.Diagnostic) => void, token?: CancellationToken): Promise<any>;
-	file(file: Vinyl): void;
+	build(out: (file: BuildFile) => void, onError: (err: ts.Diagnostic) => void, token?: CancellationToken): Promise<any>;
+	file(file: BuildFile): void;
 	languageService: ts.LanguageService;
 }
 
@@ -57,7 +57,7 @@ export function createTypeScriptBuilder(config: IConfiguration, projectFile: str
 	// always emit declaraction files
 	host.getCompilationSettings().declaration = true;
 
-	function file(file: Vinyl): void {
+	function file(file: BuildFile): void {
 		// attach source maps to emitted files
 		if (file.sourceMap) {
 			emitSourceMapsInStream = false;
@@ -67,12 +67,12 @@ export function createTypeScriptBuilder(config: IConfiguration, projectFile: str
 			host.removeScriptSnapshot(file.path);
 			delete lastBuildVersion[normalize(file.path)];
 		} else {
-			host.addScriptSnapshot(file.path, new VinylScriptSnapshot(file));
+			host.addScriptSnapshot(file.path, new FileScriptSnapshot(file));
 		}
 	}
 
 	function baseFor(snapshot: ScriptSnapshot): string {
-		if (snapshot instanceof VinylScriptSnapshot) {
+		if (snapshot instanceof FileScriptSnapshot) {
 			return cmd.options.outDir || snapshot.getBase();
 		} else {
 			return '';
@@ -87,7 +87,7 @@ export function createTypeScriptBuilder(config: IConfiguration, projectFile: str
 			|| /declare\s+module\s+('|")(.+)\1/.test(sourceFile.getText());
 	}
 
-	function build(out: (file: Vinyl) => void, onError: (err: any) => void, token = CancellationToken.None): Promise<any> {
+	function build(out: (file: BuildFile) => void, onError: (err: any) => void, token = CancellationToken.None): Promise<any> {
 
 		function checkSyntaxSoon(fileName: string): Promise<ts.Diagnostic[]> {
 			return new Promise<ts.Diagnostic[]>(resolve => {
@@ -113,7 +113,7 @@ export function createTypeScriptBuilder(config: IConfiguration, projectFile: str
 			});
 		}
 
-		function emitSoon(fileName: string): Promise<{ fileName: string; signature?: string; files: Vinyl[] }> {
+		function emitSoon(fileName: string): Promise<{ fileName: string; signature?: string; files: BuildFile[] }> {
 
 			return new Promise(resolve => {
 				process.nextTick(function () {
@@ -133,7 +133,7 @@ export function createTypeScriptBuilder(config: IConfiguration, projectFile: str
 					}
 
 					const output = service.getEmitOutput(fileName);
-					const files: Vinyl[] = [];
+					const files: BuildFile[] = [];
 					let signature: string | undefined;
 
 					for (const file of output.outputFiles) {
@@ -152,7 +152,7 @@ export function createTypeScriptBuilder(config: IConfiguration, projectFile: str
 							}
 						}
 
-						const vinyl = new Vinyl({
+						const outputFile = new BuildFile({
 							path: file.name,
 							contents: Buffer.from(file.text),
 							base: !config._emitWithoutBasePath && baseFor(host.getScriptSnapshot(fileName)) || undefined
@@ -162,9 +162,9 @@ export function createTypeScriptBuilder(config: IConfiguration, projectFile: str
 							const sourcemapFile = output.outputFiles.filter(f => /\.js\.map$/.test(f.name))[0];
 
 							if (sourcemapFile) {
-								const extname = path.extname(vinyl.relative);
-								const basename = path.basename(vinyl.relative, extname);
-								const dirname = path.dirname(vinyl.relative);
+								const extname = path.extname(outputFile.relative);
+								const basename = path.basename(outputFile.relative, extname);
+								const dirname = path.dirname(outputFile.relative);
 								const tsname = (dirname === '.' ? '' : dirname + '/') + basename + '.ts';
 
 								let sourceMap = JSON.parse(sourcemapFile.text) as RawSourceMap;
@@ -174,7 +174,7 @@ export function createTypeScriptBuilder(config: IConfiguration, projectFile: str
 								// in step 1 we extract all line edit from the input source map, and
 								// in step 2 we apply the line edits to the typescript source map
 								const snapshot = host.getScriptSnapshot(fileName);
-								if (snapshot instanceof VinylScriptSnapshot && snapshot.sourceMap) {
+								if (snapshot instanceof FileScriptSnapshot && snapshot.sourceMap) {
 									const inputSMC = new SourceMapConsumer(snapshot.sourceMap);
 									const tsSMC = new SourceMapConsumer(sourceMap);
 									let didChange = false;
@@ -234,19 +234,15 @@ export function createTypeScriptBuilder(config: IConfiguration, projectFile: str
 													smg.setSourceContent(sourceFile, sourceContent);
 												}
 											});
-										}); sourceMap = JSON.parse(smg.toString());
-
-										// const filename = '/Users/jrieken/Code/vscode/src2/' + vinyl.relative + '.map';
-										// fs.promises.mkdir(path.dirname(filename), { recursive: true }).then(async () => {
-										// 	await fs.promises.writeFile(filename, smg.toString());
-										// 	await fs.promises.writeFile('/Users/jrieken/Code/vscode/src2/' + vinyl.relative, vinyl.contents);
-										// });
+										});
+										sourceMap = JSON.parse(smg.toString());
 									}
 								}
 
-								(vinyl as Vinyl & { sourceMap?: RawSourceMap }).sourceMap = sourceMap;
+								outputFile.sourceMap = sourceMap;
 							}
-						} files.push(vinyl);
+						}
+						files.push(outputFile);
 					}
 
 					resolve({
@@ -507,14 +503,14 @@ class ScriptSnapshot implements ts.IScriptSnapshot {
 	}
 }
 
-class VinylScriptSnapshot extends ScriptSnapshot {
+class FileScriptSnapshot extends ScriptSnapshot {
 
 	private readonly _base: string;
 
 	readonly sourceMap?: RawSourceMap;
 
-	constructor(file: Vinyl & { sourceMap?: RawSourceMap }) {
-		super(file.contents!.toString(), file.stat!.mtime);
+	constructor(file: BuildFile) {
+		super(file.contents.toString(), file.mtime ?? new Date());
 		this._base = file.base;
 		this.sourceMap = file.sourceMap;
 	}
@@ -595,11 +591,11 @@ class LanguageServiceHost implements ts.LanguageServiceHost {
 		let result = this._snapshots[filename];
 		if (!result && resolve) {
 			try {
-				result = new VinylScriptSnapshot(new Vinyl({
+				result = new FileScriptSnapshot(new BuildFile({
 					path: filename,
 					contents: fs.readFileSync(filename),
 					base: this.getCompilationSettings().outDir,
-					stat: fs.statSync(filename)
+					mtime: fs.statSync(filename).mtime
 				}));
 				this.addScriptSnapshot(filename, result);
 			} catch (e) {

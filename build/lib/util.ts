@@ -4,14 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { moduleIgnorePatterns } from './dependencies.ts';
-import duplexer from 'duplexer';
-import { through, type ThroughStream, merge, mapStreamSync, mapStream } from './streams.ts';
+import { through, type ThroughStream, mapStreamSync, mapStream } from './streams.ts';
 import { filter as _filter, matchesFile } from './fileTransforms.ts';
 import path from 'path';
 import fs from 'fs';
-import VinylFile from 'vinyl';
-import sm from 'source-map';
-import ternaryStream from 'ternary-stream';
+import { BuildFile } from './buildFiles.ts';
 import type { Transform } from 'stream';
 import * as tar from 'tar';
 
@@ -21,31 +18,13 @@ export interface ICancellationToken {
 	isCancellationRequested(): boolean;
 }
 
-export function fixWin32DirectoryPermissions(): NodeJS.ReadWriteStream {
-	if (!/win32/.test(process.platform)) {
-		return through();
-	}
-
-	return mapStreamSync<VinylFile, VinylFile>(f => {
-		if (f.stat && f.stat.isDirectory && f.stat.isDirectory()) {
-			f.stat.mode = 16877;
-		}
-
-		return f;
-	});
-}
-
 export function setExecutableBit(pattern?: string | string[]): NodeJS.ReadWriteStream {
 	const matches = pattern && matchesFile(pattern);
-	return mapStreamSync<VinylFile, VinylFile>(f => {
+	return mapStreamSync<BuildFile, BuildFile>(f => {
 		if (matches && !matches(f)) {
 			return f;
 		}
-		if (!f.stat) {
-			const stat: Pick<fs.Stats, 'isFile' | 'mode'> = { isFile() { return true; }, mode: 0 };
-			f.stat = stat as fs.Stats;
-		}
-		f.stat!.mode = /* 100755 */ 33261;
+		f.mode = 0o755;
 		return f;
 	});
 }
@@ -60,111 +39,43 @@ export function toFileUri(filePath: string): string {
 	return 'file://' + filePath.replace(/\\/g, '/');
 }
 
-export function skipDirectories(): NodeJS.ReadWriteStream {
-	return mapStreamSync<VinylFile, VinylFile | undefined>(f => {
-		if (!f.isDirectory()) {
-			return f;
+export function cleanNodeModules(rulePath: string): NodeJS.ReadWriteStream {
+	const { excludes, includes } = moduleIgnorePatterns(rulePath);
+	return _filter(['**', ...excludes, ...includes]);
+}
+
+export function loadSourcemaps(): NodeJS.ReadWriteStream {
+	return mapStream<BuildFile, BuildFile>((file, done) => {
+		if (file.sourceMap) {
+			return done(undefined, file);
 		}
+		const contents = file.contents.toString();
+		const match = /\/\/# sourceMappingURL=(.*)$/.exec(contents);
+		if (!match) {
+			file.sourceMap = {
+				version: '3',
+				names: [],
+				mappings: '',
+				sources: [file.relative.replaceAll('\\', '/')],
+				sourcesContent: [contents]
+			};
+			return done(undefined, file);
+		}
+		file.contents = Buffer.from(contents.slice(0, match.index));
+		fs.promises.readFile(path.join(path.dirname(file.path), match[1]), 'utf8')
+			.then(text => { file.sourceMap = JSON.parse(text); })
+			.then(() => done(undefined, file), done);
 	});
 }
 
-export function cleanNodeModules(rulePath: string): NodeJS.ReadWriteStream {
-	const { excludes, includes } = moduleIgnorePatterns(rulePath);
-	const input = through();
-	const output = merge(
-		input.pipe(_filter(['**', ...excludes])),
-		input.pipe(_filter(includes))
-	);
-
-	return duplexer(input, output);
-}
-
-type FileSourceMap = VinylFile & { sourceMap: sm.RawSourceMap };
-
-export function loadSourcemaps(): NodeJS.ReadWriteStream {
-	const input = through();
-
-	const output = input
-		.pipe(mapStream<FileSourceMap, FileSourceMap | undefined>((f, cb): FileSourceMap | undefined => {
-			if (f.sourceMap) {
-				cb(undefined, f);
-				return;
-			}
-
-			if (!f.contents) {
-				cb(undefined, f);
-				return;
-			}
-
-			const contents = (f.contents as Buffer).toString('utf8');
-			const reg = /\/\/# sourceMappingURL=(.*)$/g;
-			let lastMatch: RegExpExecArray | null = null;
-			let match: RegExpExecArray | null = null;
-
-			while (match = reg.exec(contents)) {
-				lastMatch = match;
-			}
-
-			if (!lastMatch) {
-				f.sourceMap = {
-					version: '3',
-					names: [],
-					mappings: '',
-					sources: [f.relative.replace(/\\/g, '/')],
-					sourcesContent: [contents]
-				};
-
-				cb(undefined, f);
-				return;
-			}
-
-			f.contents = Buffer.from(contents.replace(/\/\/# sourceMappingURL=(.*)$/g, ''), 'utf8');
-
-			fs.readFile(path.join(path.dirname(f.path), lastMatch[1]), 'utf8', (err, contents) => {
-				if (err) { return cb(err); }
-
-				f.sourceMap = JSON.parse(contents);
-				cb(undefined, f);
-			});
-		}));
-
-	return duplexer(input, output);
-}
-
-export function stripSourceMappingURL(): NodeJS.ReadWriteStream {
-	const input = through();
-
-	const output = input
-		.pipe(mapStreamSync<VinylFile, VinylFile>(f => {
-			const contents = (f.contents as Buffer).toString('utf8');
-			f.contents = Buffer.from(contents.replace(/\n\/\/# sourceMappingURL=(.*)$/gm, ''), 'utf8');
-			return f;
-		}));
-
-	return duplexer(input, output);
-}
-
-/** Splits items in the stream based on the predicate, sending them to onTrue if true, or onFalse otherwise */
-export function $if(test: boolean | ((f: VinylFile) => boolean), onTrue: NodeJS.ReadWriteStream, onFalse: NodeJS.ReadWriteStream = through()) {
-	if (typeof test === 'boolean') {
-		return test ? onTrue : onFalse;
-	}
-
-	return ternaryStream(test, onTrue, onFalse);
-}
-
-export function rewriteSourceMappingURL(sourceMappingURLBase: string): NodeJS.ReadWriteStream {
-	const input = through();
-
-	const output = input
-		.pipe(mapStreamSync<VinylFile, VinylFile>(f => {
-			const contents = (f.contents as Buffer).toString('utf8');
-			const str = `//# sourceMappingURL=${sourceMappingURLBase}/${path.dirname(f.relative).replace(/\\/g, '/')}/$1`;
-			f.contents = Buffer.from(contents.replace(/\n\/\/# sourceMappingURL=(.*)$/gm, str));
-			return f;
-		}));
-
-	return duplexer(input, output);
+export function updateDependencySourceMaps(baseUrl?: string): NodeJS.ReadWriteStream {
+	return mapStreamSync<BuildFile, BuildFile>(file => {
+		if (file.path.endsWith('.js')) {
+			const url = baseUrl ? `//# sourceMappingURL=${baseUrl}/${path.dirname(file.relative).replaceAll('\\', '/')}/$1` : '';
+			file.contents = Buffer.from(file.contents.toString().replace(/\n\/\/# sourceMappingURL=(.*)$/gm, url));
+		}
+		return file;
+	});
 }
 
 export function rimraf(dir: string): () => Promise<void> {
@@ -181,7 +92,7 @@ export interface FilterStream extends NodeJS.ReadWriteStream {
 export function filter(fn: (data: any) => boolean): FilterStream {
 	const result = through(function (data) {
 		if (fn(data)) {
-			this.emit('data', data);
+			this.push(data);
 		} else {
 			result.restore.push(data);
 		}
@@ -204,59 +115,8 @@ export function getVersionedResourcesFolder(platform: string, commit: string): s
 	return useVersionedUpdate ? commit.substring(0, 10) : '';
 }
 
-export class VinylStat implements fs.Stats {
-
-	readonly dev: number;
-	readonly ino: number;
-	readonly mode: number;
-	readonly nlink: number;
-	readonly uid: number;
-	readonly gid: number;
-	readonly rdev: number;
-	readonly size: number;
-	readonly blksize: number;
-	readonly blocks: number;
-	readonly atimeMs: number;
-	readonly mtimeMs: number;
-	readonly ctimeMs: number;
-	readonly birthtimeMs: number;
-	readonly atime: Date;
-	readonly mtime: Date;
-	readonly ctime: Date;
-	readonly birthtime: Date;
-
-	constructor(stat: Partial<fs.Stats>) {
-		this.dev = stat.dev ?? 0;
-		this.ino = stat.ino ?? 0;
-		this.mode = stat.mode ?? 0;
-		this.nlink = stat.nlink ?? 0;
-		this.uid = stat.uid ?? 0;
-		this.gid = stat.gid ?? 0;
-		this.rdev = stat.rdev ?? 0;
-		this.size = stat.size ?? 0;
-		this.blksize = stat.blksize ?? 0;
-		this.blocks = stat.blocks ?? 0;
-		this.atimeMs = stat.atimeMs ?? 0;
-		this.mtimeMs = stat.mtimeMs ?? 0;
-		this.ctimeMs = stat.ctimeMs ?? 0;
-		this.birthtimeMs = stat.birthtimeMs ?? 0;
-		this.atime = stat.atime ?? new Date(0);
-		this.mtime = stat.mtime ?? new Date(0);
-		this.ctime = stat.ctime ?? new Date(0);
-		this.birthtime = stat.birthtime ?? new Date(0);
-	}
-
-	isFile(): boolean { return true; }
-	isDirectory(): boolean { return false; }
-	isBlockDevice(): boolean { return false; }
-	isCharacterDevice(): boolean { return false; }
-	isSymbolicLink(): boolean { return false; }
-	isFIFO(): boolean { return false; }
-	isSocket(): boolean { return false; }
-}
-
 export function untar(): Transform {
-	return through(function (this: ThroughStream, f: VinylFile) {
+	return through(function (this: ThroughStream, f: BuildFile) {
 		if (!f.contents || !Buffer.isBuffer(f.contents)) {
 			this.emit('error', new Error('Expected file with Buffer contents'));
 			return;
@@ -270,16 +130,13 @@ export function untar(): Transform {
 				const chunks: Buffer[] = [];
 				entry.on('data', (chunk: Buffer) => chunks.push(chunk));
 				entry.on('end', () => {
-					const file = new VinylFile({
+					const file = new BuildFile({
 						path: entry.path,
 						contents: Buffer.concat(chunks),
-						stat: new VinylStat({
-							mode: entry.mode,
-							mtime: entry.mtime,
-							size: entry.size
-						})
+						mode: entry.mode,
+						mtime: entry.mtime
 					});
-					self.emit('data', file);
+					self.push(file);
 				});
 			} else {
 				entry.resume();

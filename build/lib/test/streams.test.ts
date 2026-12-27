@@ -11,7 +11,7 @@ import { mapStream, merge, through } from '../streams.ts';
 import { collectStream } from './collectStream.ts';
 
 suite('build streams', () => {
-	test('merges legacy and native sources, waiting for the last source', async () => {
+	test('waits for the last source when merging streams', async () => {
 		const last = through();
 		const result = collectStream<string>(merge([Readable.from(['first']), last]));
 		setImmediate(() => last.end('last'));
@@ -20,6 +20,13 @@ suite('build streams', () => {
 
 	test('completes empty and non-empty merges for tasks that only listen for end', async () => {
 		await Promise.all([once(merge([]), 'end'), once(merge(Readable.from([1, 2])), 'end')]);
+	});
+
+	test('rejects the merge when an asynchronous flush fails', async () => {
+		const source = through(undefined, done => setImmediate(() => done(new Error('flush failed'))));
+		const result = collectStream(merge(source, Readable.from(['other'])));
+		source.end();
+		await assert.rejects(result, /flush failed/);
 	});
 
 	test('waits for async mapping and skips items with no output', async () => {

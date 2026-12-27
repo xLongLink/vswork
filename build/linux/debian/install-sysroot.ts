@@ -64,11 +64,7 @@ function getVSCodeSysrootChecksum(expectedName: string) {
 	return undefined;
 }
 
-/*
- * Do not use the fetch implementation from build/lib/fetch as it relies on vinyl streams
- * and vinyl-fs breaks the symlinks in the compiler toolchain sysroot. We use the native
- * tar implementation for that reason.
- */
+// Use native tar to preserve symlinks in the compiler toolchain sysroot.
 async function fetchUrl(options: IFetchOptions): Promise<void> {
 	const version = '20260212-405735';
 	const releaseUrl = `https://api.github.com/repos/Microsoft/vscode-linux-build-agent/releases/tags/v${version}`;
