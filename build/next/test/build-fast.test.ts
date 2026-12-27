@@ -224,7 +224,7 @@ suite('build-fast orchestration', () => {
 			runGit(repoRoot, ['config', 'user.email', 'build-fast@example.com']);
 			runGit(repoRoot, ['config', 'user.name', 'Build Fast Test']);
 			await write(repoRoot, '.gitignore', '.build/\nout/\n**/out/\n**/dist/\n');
-			await write(repoRoot, 'package.json', JSON.stringify({ type: 'module', scripts: { 'gulp-extensions': 'node build-task.ts' } }));
+			await write(repoRoot, 'package.json', JSON.stringify({ type: 'module' }));
 			await write(repoRoot, 'src/main.ts', 'export const value: number = 1;\n');
 			await write(repoRoot, 'src/data.json', '{"value":1}');
 			await write(repoRoot, 'extensions/git/src/git.ts', 'export const version = 1;');
@@ -238,8 +238,8 @@ suite('build-fast orchestration', () => {
 					if (existsSync(root + '/.build/prerequisite-late')) {
 						writeFileSync(root + '/src/late.ts', 'export const late = true;');
 					}
-					if (args.includes('compile-extensions')) { throw new Error('unexpected type check'); }
-					const output = args.includes('transpile-extensions')
+					if (args.includes('compile')) { throw new Error('unexpected type check'); }
+					const output = args.includes('transpile')
 						? '/extensions/configuration-editing/out/configurationEditingMain.js'
 						: undefined;
 					if (output) {
@@ -248,6 +248,7 @@ suite('build-fast orchestration', () => {
 					}
 				`);
 			await write(repoRoot, 'build/lib/prepareClient.ts', `import '../../build-task.ts';`);
+			await write(repoRoot, 'build/next/extensions.ts', `import '../../build-task.ts';`);
 			await write(repoRoot, 'build/next/index.ts', `
 					import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 					const root = new URL('../../', import.meta.url);
@@ -337,9 +338,9 @@ suite('build-fast orchestration', () => {
 				{ tasks: clientTasks, lanes: [true, false] },
 				{ tasks: [''], lanes: [true, false] },
 				{ tasks: [''], lanes: [true, false] },
-				{ tasks: ['transpile-extensions compile-extension-media'], lanes: [true, true] },
+				{ tasks: ['transpile'], lanes: [true, true] },
 				{ tasks: [''], lanes: [true, true] },
-				{ tasks: ['transpile-extensions compile-extension-media'], lanes: [true, true] },
+				{ tasks: ['transpile'], lanes: [true, true] },
 				{ tasks: [''], lanes: [true, true] },
 				{ tasks: clientTasks, lanes: [true, true] },
 				{ tasks: clientTasks, lanes: [true, true] },

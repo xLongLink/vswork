@@ -1,6 +1,7 @@
 {
 	"compilerOptions": {
 		"module": "commonjs",
+		"types": ["node"],
 		"target": "es2024",
 		"strict": true,
 		"noUnusedParameters": false,

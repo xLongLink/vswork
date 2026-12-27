@@ -10,13 +10,7 @@ import * as path from 'path';
 import { createRequire } from 'module';
 import { pathToFileURL } from 'url';
 import { suite, test } from 'node:test';
-import { Writable } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
-import ts from 'typescript';
-import Vinyl from 'vinyl';
-import { ESBuildTranspiler } from './transpiler.ts';
-import { getCompilerOptionsFromTsConfig } from '../tsconfigUtils.ts';
-import { create } from './index.ts';
+import { buildExtension } from '../../next/extensions.ts';
 
 suite('extension transpilation module formats', () => {
 	for (const { module, type, suffix, commonJS } of [
@@ -41,26 +35,17 @@ suite('extension transpilation module formats', () => {
 				}));
 				const source = path.join(sourceDir, `extension${suffix}`);
 				await fs.writeFile(source, 'export const value: number = 42;\nexport const load = () => import("./dependency.js");\n');
-				const config = ts.parseJsonConfigFileContent(ts.readConfigFile(configPath, ts.sys.readFile).config, ts.sys, extension);
-				const errors: string[] = [];
-				const transpiler = new ESBuildTranspiler(() => { }, error => errors.push(String(error)), configPath, config);
-				let output: Vinyl | undefined;
-				transpiler.onOutfile = file => output = file;
-				transpiler.transpile(new Vinyl({ path: source, base: sourceDir, contents: await fs.readFile(source) }));
-				await transpiler.join();
-				assert(output);
-				await fs.mkdir(path.dirname(output.path), { recursive: true });
-				await fs.writeFile(output.path, output.contents as Buffer);
+				await buildExtension(configPath, 'transpile');
+				const output = path.join(extension, 'out', `extension${suffix.replace(/ts$/, 'js')}`);
 				await fs.writeFile(path.join(extension, 'out', 'dependency.js'), type === 'module' ? 'export const dependency = true;' : 'exports.dependency = true;');
 				const loaded = commonJS
-					? createRequire(path.join(extension, 'package.json'))(output.path)
-					: await import(pathToFileURL(output.path).href);
+					? createRequire(path.join(extension, 'package.json'))(output)
+					: await import(pathToFileURL(output).href);
 				assert.deepStrictEqual({
-					errors,
 					value: loaded.value,
 					dependency: (await loaded.load()).dependency,
-					preservesDynamicImport: String(output.contents).includes('import("./dependency.js")'),
-				}, { errors: [], value: 42, dependency: true, preservesDynamicImport: !commonJS || module === 'nodenext' });
+					preservesDynamicImport: (await fs.readFile(output, 'utf8')).includes('import("./dependency.js")'),
+				}, { value: 42, dependency: true, preservesDynamicImport: !commonJS || module === 'nodenext' });
 			} finally {
 				await fs.rm(root, { recursive: true, force: true });
 			}
@@ -80,21 +65,8 @@ suite('extension transpilation module formats', () => {
 			await fs.writeFile(configPath, JSON.stringify({ extends: '../../tsconfig.json', compilerOptions: { rootDir: './src' }, include: ['src/**/*'] }));
 			await fs.writeFile(path.join(sourceDir, 'main.ts'), 'export const value = 1;');
 			await fs.writeFile(path.join(sourceDir, 'types.d.ts'), 'export interface Value { value: number; }');
-			const compiler = create(configPath, {}, { transpileOnly: true, transpileWithEsbuild: true }, error => {
-				throw new Error(error);
-			});
-			const emitted: string[] = [];
-			await pipeline(compiler.src({ base: sourceDir }), compiler(), new Writable({
-				objectMode: true,
-				write: (file: Vinyl, _encoding, callback) => {
-					emitted.push(path.relative(root, file.path));
-					callback();
-				},
-			}));
-			assert.deepStrictEqual({
-				outDir: path.relative(root, getCompilerOptionsFromTsConfig(configPath).outDir!),
-				emitted,
-			}, { outDir: path.join('extensions', 'out'), emitted: [path.join('extensions', 'out', 'main.js')] });
+			await buildExtension(configPath, 'transpile');
+			assert.deepStrictEqual(await fs.readdir(path.join(root, 'extensions', 'out')), ['main.js']);
 		} finally {
 			await fs.rm(root, { recursive: true, force: true });
 		}

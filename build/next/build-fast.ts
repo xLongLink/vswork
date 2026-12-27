@@ -18,7 +18,7 @@ const LOCK_STALE_AFTER_MS = 30_000;
 const BUILD_SCOPES = ['src', 'extensions', '.vscode/extensions', 'build', 'gulpfile.mjs', 'package.json', 'bun.lock', 'bunfig.toml'];
 const API_PROPOSALS_OUTPUT = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
 const EXTENSION_POINTS_OUTPUT = 'src/vs/workbench/services/extensions/common/extensionPoints.json';
-const EXTENSION_BUILD_ARGS = ['run', 'gulp-extensions', 'transpile-extensions', 'compile-extension-media'];
+const EXTENSION_BUILD_ARGS = ['build/next/extensions.ts', 'transpile'];
 
 type Fingerprint = string | null;
 type LaneMode = 'skip' | 'incremental' | 'full';
@@ -135,7 +135,7 @@ export async function runBuildFast(repoRoot: string, force: boolean, clientOnly 
 			tasks.push(runTimed('client', () => applyIncrementalClientChanges(repoRoot, 'out', prerequisites.clientChangedPaths)));
 		}
 		if (plan.extensions === 'full') {
-			tasks.push(runBun(repoRoot, EXTENSION_BUILD_ARGS, 'extensions'));
+			tasks.push(runCommand(repoRoot, 'node', EXTENSION_BUILD_ARGS, 'extensions'));
 		}
 
 		await waitForTasks(tasks);
@@ -394,7 +394,7 @@ function validateSelectedOutputs(plan: BuildFastPlan, outputs: OutputStatus): vo
 }
 
 function prepareClient(repoRoot: string, tasks: readonly string[]): Promise<void> {
-	return runBun(repoRoot, ['build/lib/prepareClient.ts', ...tasks], 'prerequisites');
+	return runCommand(repoRoot, 'bun', ['build/lib/prepareClient.ts', ...tasks], 'prerequisites');
 }
 
 async function runAllFull(repoRoot: string, clientOnly: boolean): Promise<void> {
@@ -402,13 +402,9 @@ async function runAllFull(repoRoot: string, clientOnly: boolean): Promise<void> 
 	await waitForTasks([
 		runCommand(repoRoot, process.execPath, [path.join(repoRoot, 'build', 'next', 'index.ts'), 'transpile'], 'client'),
 		...(!clientOnly ? [
-			runBun(repoRoot, EXTENSION_BUILD_ARGS, 'extensions'),
+			runCommand(repoRoot, 'node', EXTENSION_BUILD_ARGS, 'extensions'),
 		] : []),
 	]);
-}
-
-function runBun(cwd: string, args: readonly string[], label: string): Promise<void> {
-	return runCommand(cwd, 'bun', args, label);
 }
 
 async function runCommand(cwd: string, command: string, args: readonly string[], label: string): Promise<void> {

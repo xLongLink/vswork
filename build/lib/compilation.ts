@@ -6,28 +6,20 @@
 import { through } from './streams.ts';
 import duplexer from 'duplexer';
 import fs from 'fs';
-import { gulp, bom, sourcemaps } from './gulp/facade.ts';
+import { bom, sourcemaps } from './gulp/facade.ts';
 import path from 'path';
-import * as monacodts from './monaco-api.ts';
+import { watchClient, watchProposals, watchExtensionPoints, watchCodicons } from '../next/watchClient.ts';
 import * as nls from './nls.ts';
 import { createReporter } from './reporter.ts';
 import * as util from './util.ts';
-import fancyLog from 'fancy-log';
-import ansiColors from 'ansi-colors';
-import os from 'os';
 import File from 'vinyl';
 import * as task from './gulp/task.ts';
 import ts from 'typescript';
-import watch from './watch/index.ts';
 import * as tsb from './tsb/index.ts';
-import { createTsgoStream, spawnTsgo } from './tsgo.ts';
-import { apiProposalNamesSource, checkApiProposalNames, writeApiProposalNames } from './apiProposalNames.ts';
+import { checkApiProposalNames, writeApiProposalNames } from './apiProposalNames.ts';
 import { writeExtensionPointNames } from './extractExtensionPoints.ts';
 import { copyCodicons } from './prepareClient.ts';
-import debounce from 'debounce';
 
-
-// --- gulp-tsb: compile and transpile --------------------------------
 
 const reporter = createReporter();
 
@@ -46,211 +38,40 @@ function getTypeScriptCompilerOptions(src: string): ts.CompilerOptions {
 	return options;
 }
 
-interface ICompileTaskOptions {
-	readonly build: boolean;
-	readonly emitError: boolean;
-	readonly transpileOnly: boolean | { esbuild: boolean };
-	readonly preserveEnglish: boolean;
-}
-
-export function createCompile(src: string, { build, emitError, transpileOnly, preserveEnglish }: ICompileTaskOptions) {
+export function createEditorCompile(src: string) {
 	const projectPath = path.join(import.meta.dirname, '../../', src, 'tsconfig.json');
-	const overrideOptions = { ...getTypeScriptCompilerOptions(src), inlineSources: Boolean(build) };
-	if (!build) {
-		overrideOptions.inlineSourceMap = true;
-	}
-	const compilation = tsb.create(projectPath, overrideOptions, {
-		verbose: false,
-		transpileOnly: Boolean(transpileOnly),
-		transpileWithEsbuild: typeof transpileOnly !== 'boolean' && transpileOnly.esbuild
-	}, err => reporter(err));
+	const overrideOptions = { ...getTypeScriptCompilerOptions(src), inlineSources: true };
+	const compilation = tsb.create(projectPath, overrideOptions, err => reporter(err));
 
 	function pipeline(token?: util.ICancellationToken) {
 
 		const tsFilter = util.filter(data => /\.ts$/.test(data.path));
 		const isUtf8Test = (f: File) => /(\/|\\)test(\/|\\).*utf8/.test(f.path);
-		const isRuntimeJs = (f: File) => f.path.endsWith('.js') && !f.path.includes('fixtures');
 		const noDeclarationsFilter = util.filter(data => !(/\.d\.ts$/.test(data.path)));
 
 		const input = through();
 		const output = input
 			.pipe(util.$if(isUtf8Test, bom())) // this is required to preserve BOM in test files that loose it otherwise
-			.pipe(util.$if(!build && isRuntimeJs, util.appendOwnPathSourceURL()))
 			.pipe(tsFilter)
 			.pipe(util.loadSourcemaps())
 			.pipe(compilation(token))
 			.pipe(noDeclarationsFilter)
-			.pipe(util.$if(build, nls.nls({ preserveEnglish })))
+			.pipe(nls.nls({ preserveEnglish: true }))
 			.pipe(noDeclarationsFilter.restore)
-			.pipe(util.$if(!transpileOnly, sourcemaps.write('.', {
+			.pipe(sourcemaps.write('.', {
 				addComment: false,
-				includeContent: !!build,
+				includeContent: true,
 				sourceRoot: overrideOptions.sourceRoot
-			})))
+			}))
 			.pipe(tsFilter.restore)
-			.pipe(reporter.end(!!emitError));
+			.pipe(reporter.end(true));
 
 		return duplexer(input, output);
 	}
-	pipeline.projectPath = projectPath;
 	return pipeline;
 }
 
-export function transpileTask(src: string, out: string, esbuild?: boolean): task.StreamTask {
-
-	const task = () => {
-
-		const transpile = createCompile(src, { build: false, emitError: true, transpileOnly: { esbuild: !!esbuild }, preserveEnglish: false });
-		const srcPipe = gulp.src(`${src}/**`, { base: `${src}` });
-
-		return srcPipe
-			.pipe(transpile())
-			.pipe(gulp.dest(out));
-	};
-
-	task.taskName = `transpile-${path.basename(src)}`;
-	return task;
-}
-
-export function compileTask(src: string, out: string): task.Task {
-
-	const task = async () => {
-
-		if (os.totalmem() < 4_000_000_000) {
-			throw new Error('compilation requires 4GB of RAM');
-		}
-
-		const compile = createCompile(src, { build: false, emitError: true, transpileOnly: { esbuild: true }, preserveEnglish: false });
-		const srcPipe = gulp.src(`${src}/**`, { base: `${src}` });
-		const generator = new MonacoGenerator(false);
-		if (src === 'src') {
-			generator.execute();
-		}
-
-		const emit = util.streamToPromise(srcPipe
-			.pipe(generator.stream)
-			.pipe(compile())
-			.pipe(gulp.dest(out)));
-
-		const typecheck = spawnTsgo(compile.projectPath, { taskName: `compile-${path.basename(src)}`, noEmit: true });
-
-		await Promise.all([emit, typecheck]);
-	};
-
-	task.taskName = `compile-${path.basename(src)}`;
-	return task;
-}
-
-export function watchTypeCheckTask(src: string): task.Task {
-	return task.define(`watch-typecheck-${path.basename(src)}`, () => {
-		const projectPath = path.join(import.meta.dirname, '../../', src, 'tsconfig.json');
-		const generator = new MonacoGenerator(true);
-		generator.execute();
-		const watchInput = watch(`${src}/**`, { base: src, readDelay: 200 });
-		const tsgoStream = watchInput.pipe(generator.stream).pipe(util.debounce(() => {
-			const stream = createTsgoStream(projectPath, { taskName: 'watch-client-noEmit', noEmit: true });
-			const result = through();
-			stream.on('end', () => {
-				result.emit('end');
-			});
-			stream.on('error', err => {
-				reporter(err);
-				fancyLog.error(ansiColors.red('[tsgo] watch-client-noEmit failed'));
-				result.emit('end');
-			});
-			return result.pipe(reporter.end(false));
-		}));
-		return tsgoStream;
-	});
-}
-
-const REPO_SRC_FOLDER = path.join(import.meta.dirname, '../../src');
-
-class MonacoGenerator {
-	private readonly _isWatch: boolean;
-	public readonly stream: NodeJS.ReadWriteStream;
-
-	private readonly _watchedFiles: { [filePath: string]: boolean };
-	private readonly _fsProvider: monacodts.FSProvider;
-	private readonly _declarationResolver: monacodts.DeclarationResolver;
-
-	constructor(isWatch: boolean) {
-		this._isWatch = isWatch;
-		this.stream = through();
-		this._watchedFiles = {};
-		const onWillReadFile = (moduleId: string, filePath: string) => {
-			if (!this._isWatch) {
-				return;
-			}
-			if (this._watchedFiles[filePath]) {
-				return;
-			}
-			this._watchedFiles[filePath] = true;
-
-			fs.watchFile(filePath, () => {
-				this._declarationResolver.invalidateCache(moduleId);
-				this._executeSoon();
-			});
-		};
-		this._fsProvider = new class extends monacodts.FSProvider {
-			public readFileSync(moduleId: string, filePath: string): Buffer {
-				onWillReadFile(moduleId, filePath);
-				return super.readFileSync(moduleId, filePath);
-			}
-		};
-		this._declarationResolver = new monacodts.DeclarationResolver(this._fsProvider);
-
-		if (this._isWatch) {
-			fs.watchFile(monacodts.RECIPE_PATH, () => {
-				this._executeSoon();
-			});
-		}
-	}
-
-	private _executeSoonTimer: NodeJS.Timeout | null = null;
-	private _executeSoon(): void {
-		if (this._executeSoonTimer !== null) {
-			clearTimeout(this._executeSoonTimer);
-			this._executeSoonTimer = null;
-		}
-		this._executeSoonTimer = setTimeout(() => {
-			this._executeSoonTimer = null;
-			this.execute();
-		}, 20);
-	}
-
-	private _run(): monacodts.IMonacoDeclarationResult | null {
-		const r = monacodts.run3(this._declarationResolver);
-		if (!r && !this._isWatch) {
-			// The build must always be able to generate the monaco.d.ts
-			throw new Error(`monaco.d.ts generation error - Cannot continue`);
-		}
-		return r;
-	}
-
-	private _log(message: string, ...rest: unknown[]): void {
-		fancyLog(ansiColors.cyan('[monaco.d.ts]'), message, ...rest);
-	}
-
-	public execute(): void {
-		const startTime = Date.now();
-		const result = this._run();
-		if (!result) {
-			// nothing really changed
-			return;
-		}
-		if (result.isTheSame) {
-			return;
-		}
-
-		fs.writeFileSync(result.filePath, result.content);
-		fs.writeFileSync(path.join(REPO_SRC_FOLDER, 'vs/editor/common/standalone/standaloneEnums.ts'), result.enums);
-		this._log(`monaco.d.ts is changed - total time took ${Date.now() - startTime} ms`);
-		if (!this._isWatch) {
-			this.stream.emit('error', 'monaco.d.ts is no longer up to date. Please run gulp watch and commit the new file.');
-		}
-	}
-}
+export const watchTypeCheckTask = task.define('watch-typecheck-src', watchClient);
 
 export const checkApiProposalNamesTask = task.define('check-api-proposal-names', async () => {
 	checkApiProposalNames(process.cwd());
@@ -264,29 +85,13 @@ export const compileExtensionPointNamesTask = task.define('compile-extension-poi
 	writeExtensionPointNames();
 });
 
-function watchRegistry(source: string, generate: () => void) {
-	const watcher = watch(source, { readDelay: 200 });
-	watcher.on('data', debounce(() => generate(), 500));
-	generate();
-	return watcher;
-}
-
-export const watchExtensionPointNamesTask = task.define('watch-extension-point-names', () => {
-	return watchRegistry('src/vs/workbench/**/*.ts', writeExtensionPointNames);
-});
-
-export const watchApiProposalNamesTask = task.define('watch-api-proposal-names', () => {
-	return watchRegistry(apiProposalNamesSource, writeApiProposalNames);
-});
+export const watchExtensionPointNamesTask = task.define('watch-extension-point-names', watchExtensionPoints);
+export const watchApiProposalNamesTask = task.define('watch-api-proposal-names', watchProposals);
 
 export const copyCodiconsTask = task.define('copy-codicons', async () => {
 	copyCodicons();
 });
 task.task(copyCodiconsTask);
 
-export const watchCodiconsTask = task.define('watch-codicons', () => {
-	copyCodicons();
-	return watch('node_modules/@vscode/codicons/dist/**', { readDelay: 200 })
-		.on('data', copyCodicons);
-});
+export const watchCodiconsTask = task.define('watch-codicons', watchCodicons);
 task.task(watchCodiconsTask);

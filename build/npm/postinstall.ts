@@ -7,10 +7,11 @@ import * as fs from 'fs';
 import path from 'path';
 import * as os from 'os';
 import * as child_process from 'child_process';
+import { createHash } from 'node:crypto';
 import { separateRoots, distroRoots } from './dirs.ts';
 import { ensureElectronTypes } from './electronTypes.ts';
 import { finishCloudSandbox } from './cloudSandbox.ts';
-import { getNativeBuildEnv, nativeBuildKeys, nodeGypPath, readNativeBuildConfig } from './nativeBuildEnv.ts';
+import { getNativeBuildEnv, headerOverlayDir, nodeGypPath, readNativeBuildConfig } from './nativeBuildEnv.ts';
 import { getPinnedBunVersion } from '../lib/toolchain.ts';
 
 const root = fs.realpathSync.native(path.dirname(path.dirname(import.meta.dirname)));
@@ -117,31 +118,14 @@ function applyEnv(env: NodeJS.ProcessEnv, values: Record<string, string | undefi
 	return env;
 }
 
-function clearNativeBuildEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-	for (const key of nativeBuildKeys) {
-		delete env[`npm_config_${key}`];
-	}
-	return env;
-}
-
 function getRemoteEnv(): NodeJS.ProcessEnv {
-	const env: NodeJS.ProcessEnv = { ...process.env };
-	if (process.env['VSCODE_REMOTE_CC']) {
-		env.CC = process.env['VSCODE_REMOTE_CC'];
-	} else {
-		delete env.CC;
-	}
-	if (process.env['VSCODE_REMOTE_CXX']) {
-		env.CXX = process.env['VSCODE_REMOTE_CXX'];
-	} else {
-		delete env.CXX;
-	}
-	if (process.env['CXXFLAGS']) { delete env.CXXFLAGS; }
-	if (process.env['CFLAGS']) { delete env.CFLAGS; }
-	if (process.env['LDFLAGS']) { delete env.LDFLAGS; }
-	if (process.env['VSCODE_REMOTE_CXXFLAGS']) { env.CXXFLAGS = process.env['VSCODE_REMOTE_CXXFLAGS']; }
-	if (process.env['VSCODE_REMOTE_LDFLAGS']) { env.LDFLAGS = process.env['VSCODE_REMOTE_LDFLAGS']; }
-	return env;
+	return applyEnv({ ...process.env }, {
+		CC: process.env.VSCODE_REMOTE_CC || undefined,
+		CXX: process.env.VSCODE_REMOTE_CXX || undefined,
+		CFLAGS: undefined,
+		CXXFLAGS: process.env.VSCODE_REMOTE_CXXFLAGS || undefined,
+		LDFLAGS: process.env.VSCODE_REMOTE_LDFLAGS || undefined,
+	});
 }
 
 async function runWithConcurrency(tasks: (() => Promise<void>)[], concurrency: number): Promise<void> {
@@ -169,6 +153,12 @@ async function runWithConcurrency(tasks: (() => Promise<void>)[], concurrency: n
 	}
 }
 
+function nativeOutputs(cwd: string): string {
+	const release = path.join(cwd, 'build', 'Release');
+	const files = fs.globSync(['*.node', 'spawn-helper', 'conpty/*.dll', 'conpty/*.exe'], { cwd: release }).sort();
+	return JSON.stringify(files.map(file => [file, fs.statSync(path.join(release, file)).size]));
+}
+
 async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
 	const nativeBuild = readNativeBuildConfig(dir);
 	if (!nativeBuild?.modules) {
@@ -176,15 +166,29 @@ async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
 	}
 	const modules = path.join(dir, dir === root ? '' : 'server', 'node_modules');
 	const nodeGyp = nodeGypPath(root);
-	applyEnv(env, getNativeBuildEnv(dir));
+	const settings = getNativeBuildEnv(nativeBuild);
+	applyEnv(env, settings);
+	const inputs = createHash('sha256').update(JSON.stringify([
+		settings, process.platform, env.npm_config_arch ?? process.arch,
+		env.CC, env.CXX, env.CFLAGS, env.CXXFLAGS, env.LDFLAGS, env.npm_config_nodedir,
+		JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).devDependencies?.['node-gyp'],
+	]));
+	if (nativeBuild.runtime === 'electron') {
+		for (const file of fs.globSync('**/*.h', { cwd: headerOverlayDir }).sort()) {
+			inputs.update(file).update(fs.readFileSync(path.join(headerOverlayDir, file)));
+		}
+	}
 	for (const name of nativeBuild.modules) {
-		if (name === '@vscode/windows-ca-certs' && process.platform !== 'win32') {
+		if (process.platform !== 'win32' && (name.startsWith('@vscode/windows-') || name === '@vscode/deviceid')) {
+			continue;
+		}
+		if (name === '@vscode/fs-copyfile' && process.platform !== 'darwin') {
 			continue;
 		}
 		const cwd = fs.realpathSync(path.join(modules, name));
 		const stamp = path.join(cwd, 'build', '.vswork-target');
-		const target = JSON.stringify([nativeBuild.target, env.npm_config_arch ?? process.arch, nativeBuild.msBuildId, process.platform]);
-		if (fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === target) {
+		const target = inputs.copy().update(fs.readFileSync(path.join(cwd, 'package.json'))).digest('hex');
+		if (fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === target + nativeOutputs(cwd)) {
 			continue;
 		}
 		log(dir, 'Building ' + name);
@@ -192,7 +196,7 @@ async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
 		if (name === 'node-pty') {
 			await spawnAsync(process.execPath, ['scripts/post-install.js'], { cwd, env });
 		}
-		fs.writeFileSync(stamp, target);
+		fs.writeFileSync(stamp, target + nativeOutputs(cwd));
 	}
 }
 
@@ -229,7 +233,11 @@ async function main() {
 		const install = (env: NodeJS.ProcessEnv) => () => bunInstallAsync(dir, env);
 
 		if (dir === 'build') {
-			const env = applyEnv({ ...process.env }, getNativeBuildEnv(path.join(root, dir), { hostArch: true, runningNodeTarget: true }));
+			const env = applyEnv({ ...process.env }, {
+				...getNativeBuildEnv(readNativeBuildConfig(path.join(root, dir))),
+				npm_config_arch: process.arch,
+				npm_config_target: process.versions.node,
+			});
 			if (process.env['CC']) { env.CC = 'gcc'; }
 			if (process.env['CXX']) { env.CXX = 'g++'; }
 			if (process.env['CXXFLAGS']) { env.CXXFLAGS = ''; }
@@ -240,9 +248,9 @@ async function main() {
 				nativeTasks.push(install(getRemoteEnv()));
 			}
 		} else if (dir === '.build/distro/npm/remote') {
-			nativeTasks.push(install(applyEnv(getRemoteEnv(), getNativeBuildEnv(path.join(root, 'runtimes')))));
+			nativeTasks.push(install(applyEnv(getRemoteEnv(), getNativeBuildEnv(readNativeBuildConfig(path.join(root, 'runtimes'))))));
 		} else {
-			parallelTasks.push(install(clearNativeBuildEnv({ ...process.env })));
+			parallelTasks.push(install(applyEnv({ ...process.env }, getNativeBuildEnv())));
 		}
 	}
 

@@ -8,25 +8,6 @@ import path from 'path';
 import * as tss from './treeshaking.ts';
 import ts from 'typescript';
 
-const dirCache: { [dir: string]: boolean } = {};
-
-function writeFile(filePath: string, contents: Buffer | string): void {
-	function ensureDirs(dirPath: string): void {
-		if (dirCache[dirPath]) {
-			return;
-		}
-		dirCache[dirPath] = true;
-
-		ensureDirs(path.dirname(dirPath));
-		if (fs.existsSync(dirPath)) {
-			return;
-		}
-		fs.mkdirSync(dirPath);
-	}
-	ensureDirs(path.dirname(filePath));
-	fs.writeFileSync(filePath, contents);
-}
-
 export function extractEditor(options: tss.ITreeShakingOptions & { destRoot: string; tsOutDir: string; additionalFilesToCopyOut?: string[] }): void {
 	const tsConfig = JSON.parse(fs.readFileSync(path.join(options.sourcesRoot, 'tsconfig.monaco.json')).toString());
 	let compilerOptions: { [key: string]: any };
@@ -54,6 +35,15 @@ export function extractEditor(options: tss.ITreeShakingOptions & { destRoot: str
 	// Take the extra included .d.ts files from `tsconfig.monaco.json`
 	options.typings = (tsConfig.include as string[]).filter(includedFile => /\.d\.ts$/.test(includedFile));
 
+	const writeOutputFile = (fileName: string, contents: string | Buffer) => {
+		const relative = path.relative(options.sourcesRoot, path.resolve(options.sourcesRoot, fileName));
+		if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative) || relative.split(path.sep).includes('node_modules')) {
+			return;
+		}
+		const destination = path.join(options.destRoot, relative);
+		fs.mkdirSync(path.dirname(destination), { recursive: true });
+		fs.writeFileSync(destination, contents);
+	};
 	const result = tss.shake(options);
 	for (const fileName in result) {
 		if (result.hasOwnProperty(fileName)) {
@@ -63,8 +53,7 @@ export function extractEditor(options: tss.ITreeShakingOptions & { destRoot: str
 				/(new\s+URL\s*\(\s*['"`][^'"`]*?)\.ts(\?[^'"`]*['"`])/g,
 				'$1.js$2'
 			);
-			const relativePath = path.relative(options.sourcesRoot, fileName);
-			writeFile(path.join(options.destRoot, relativePath), fileContents);
+			writeOutputFile(fileName, fileContents);
 		}
 	}
 	const copied: { [fileName: string]: boolean } = {};
@@ -74,19 +63,7 @@ export function extractEditor(options: tss.ITreeShakingOptions & { destRoot: str
 		}
 		copied[fileName] = true;
 
-		if (path.isAbsolute(fileName)) {
-			const relativePath = path.relative(options.sourcesRoot, fileName);
-			const dstPath = path.join(options.destRoot, toFileName ?? relativePath);
-			writeFile(dstPath, fs.readFileSync(fileName));
-		} else {
-			const srcPath = path.join(options.sourcesRoot, fileName);
-			const dstPath = path.join(options.destRoot, toFileName ?? fileName);
-			writeFile(dstPath, fs.readFileSync(srcPath));
-		}
-	};
-	const writeOutputFile = (fileName: string, contents: string | Buffer) => {
-		const relativePath = path.isAbsolute(fileName) ? path.relative(options.sourcesRoot, fileName) : fileName;
-		writeFile(path.join(options.destRoot, relativePath), contents);
+		writeOutputFile(toFileName ?? fileName, fs.readFileSync(path.resolve(options.sourcesRoot, fileName)));
 	};
 	for (const fileName in result) {
 		if (result.hasOwnProperty(fileName)) {
