@@ -16,10 +16,8 @@ import { recommendedDeps as debianRecommendedDependencies } from '../linux/debia
 import { recommendedDeps as rpmRecommendedDependencies } from '../linux/rpm/dep-lists.ts';
 import * as path from 'path';
 import { globSync } from 'node:fs';
-import * as cp from 'child_process';
-import { promisify } from 'util';
+import { $ } from 'bun';
 
-const exec = promisify(cp.exec);
 const root = path.resolve(import.meta.dirname, '../..');
 const commit = getVersion(root);
 const linuxDesktopName = product.linuxDesktopName;
@@ -128,12 +126,13 @@ function prepareDebPackage(arch: string) {
 function buildDebPackage(arch: string) {
 	const debArch = getDebPackageArch(arch);
 	const cwd = `.build/linux/deb/${debArch}`;
+	const folder = `${product.applicationName}-${debArch}`;
 
 	return async () => {
-		await exec(`chmod 755 ${product.applicationName}-${debArch}/DEBIAN/postinst ${product.applicationName}-${debArch}/DEBIAN/prerm ${product.applicationName}-${debArch}/DEBIAN/postrm`, { cwd });
-		await exec(`chmod 644 ${product.applicationName}-${debArch}/usr/share/applications/*.desktop`, { cwd });
-		await exec('mkdir -p deb', { cwd });
-		await exec(`fakeroot dpkg-deb -Zxz -b ${product.applicationName}-${debArch} deb`, { cwd });
+		await $`chmod 755 ${folder}/DEBIAN/{postinst,prerm,postrm}`.cwd(cwd);
+		await $`chmod 644 ${folder}/usr/share/applications/*.desktop`.cwd(cwd);
+		await $`mkdir -p deb`.cwd(cwd);
+		await $`fakeroot dpkg-deb -Zxz -b ${folder} deb`.cwd(cwd);
 	};
 }
 
@@ -230,9 +229,9 @@ function buildRpmPackage(arch: string) {
 	const destination = `.build/linux/rpm/${rpmArch}`;
 
 	return async () => {
-		await exec(`mkdir -p ${destination}`);
-		await exec(`HOME="$(pwd)/${destination}" rpmbuild -bb ${rpmBuildPath}/SPECS/${product.applicationName}.spec --target=${rpmArch}`);
-		await exec(`cp "${rpmOut}/$(ls ${rpmOut})" ${destination}/`);
+		await $`mkdir -p ${destination}`;
+		await $`HOME=${path.resolve(destination)} rpmbuild -bb ${rpmBuildPath}/SPECS/${product.applicationName}.spec --target=${rpmArch}`;
+		await $`cp ${rpmOut}/*.rpm ${destination}/`;
 	};
 }
 
@@ -314,7 +313,9 @@ function prepareSnapPackage(arch: SnapArchitecture) {
 
 function buildSnapPackage(arch: SnapArchitecture) {
 	const cwd = getSnapBuildPath(arch);
-	return () => exec('snapcraft', { cwd });
+	return async () => {
+		await $`snapcraft`.cwd(cwd);
+	};
 }
 
 const BUILD_TARGETS: readonly { arch: LinuxPackageArchitecture }[] = [

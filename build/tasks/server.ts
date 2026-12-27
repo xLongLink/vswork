@@ -23,7 +23,6 @@ import * as fs from 'fs';
 import { patchWin32Dependencies } from '../lib/win32Resources.ts';
 import { compileApiProposalNamesTask, copyCodiconsTask } from '../lib/compilation.ts';
 import { cleanExtensionsBuildTask, compileNonNativeExtensionsBuildTask, compileNativeExtensionsBuildTask, compileExtensionMediaBuildTask } from './extensions.ts';
-import * as cp from 'child_process';
 import crypto from 'crypto';
 import log from '../lib/log.ts';
 import { runBundle } from '../bundle/run.ts';
@@ -68,7 +67,10 @@ function getNodeChecksum(expectedName: string): string | undefined {
 function extractAlpinefromDocker(nodeVersion: string, platform: string, arch: string) {
 	const imageName = arch === 'arm64' ? 'arm64v8/node' : 'node';
 	log(`Downloading node.js ${nodeVersion} ${platform} ${arch} from docker image ${imageName}`);
-	const contents = cp.execSync(`docker run --rm ${imageName}:${nodeVersion}-alpine /bin/sh -c 'cat \`which node\`'`, { maxBuffer: 100 * 1024 * 1024, encoding: 'buffer' });
+	const { stdout: contents, success, stderr } = Bun.spawnSync(['docker', 'run', '--rm', `${imageName}:${nodeVersion}-alpine`, '/bin/sh', '-c', 'cat "$(command -v node)"']);
+	if (!success) {
+		throw new Error(`Failed to extract Node from Docker: ${stderr}`);
+	}
 	return Readable.from([new File({ path: 'node', contents, mode: 0o755 })]);
 }
 
