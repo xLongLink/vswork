@@ -257,7 +257,7 @@ export abstract class VSCodeTestRunner {
 export class BrowserTestRunner extends VSCodeTestRunner {
 	/** @override */
 	protected binaryPath(): Promise<string> {
-		return Promise.resolve(process.execPath);
+		return Promise.resolve('bun');
 	}
 
 	/** @override */
@@ -265,7 +265,6 @@ export class BrowserTestRunner extends VSCodeTestRunner {
 		return {
 			...super.getEnvironment(remoteDebugPort),
 			PLAYWRIGHT_CHROMIUM_DEBUG_PORT: remoteDebugPort ? String(remoteDebugPort) : undefined,
-			ELECTRON_RUN_AS_NODE: '1',
 		};
 	}
 

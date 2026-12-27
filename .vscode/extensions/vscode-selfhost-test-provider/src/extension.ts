@@ -224,7 +224,7 @@ export async function activate(context: vscode.ExtensionContext) {
 		const cfg = ctrl.createRunProfile(
 			`Run in ${name}`,
 			vscode.TestRunProfileKind.Run,
-			createRunHandler(BrowserTestRunner, vscode.TestRunProfileKind.Run, [' --browser', arg]),
+			createRunHandler(BrowserTestRunner, vscode.TestRunProfileKind.Run, ['--browser', arg]),
 			undefined,
 			undefined,
 			true
