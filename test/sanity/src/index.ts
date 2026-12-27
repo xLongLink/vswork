@@ -4,16 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import fs from 'fs';
-import minimist from 'minimist';
 import Mocha, { MochaOptions } from 'mocha';
 import path from 'path';
 import { fileURLToPath } from 'url';
-
-const options = minimist(process.argv.slice(2), {
-	string: ['fgrep', 'grep', 'test-results', 'timeout', 'screenshots-dir', 'crash-dumps-dir'],
-	boolean: ['help'],
-	alias: { fgrep: 'f', grep: 'g', help: 'h', 'test-results': 't', 'screenshots-dir': 's', 'crash-dumps-dir': 'd' }
-});
+import { options } from './options.js';
 
 if (options.help) {
 	console.info(`Usage: bun ${path.basename(process.argv[1])} [options]`);
@@ -40,7 +34,7 @@ if (options.help) {
 const testResults = options['test-results'];
 const mochaOptions: MochaOptions = {
 	color: true,
-	timeout: (options.timeout ?? 10 * 60) * 1000,
+	timeout: Number(options.timeout ?? 600) * 1000,
 	slow: 3 * 60 * 1000,
 	grep: options.grep,
 	fgrep: options.fgrep,
@@ -54,6 +48,7 @@ if (testResults) {
 const mocha = new Mocha(mochaOptions);
 mocha.addFile(fileURLToPath(new URL('./main.js', import.meta.url)));
 await mocha.loadFilesAsync();
+const JUnitReporter = testResults && (await import('mocha-junit-reporter' as string)).default;
 const runner = mocha.run(failures => {
 	if (options.verbose) {
 		console.log(`Mocha test run finished: ${failures} failure(s)`);
@@ -69,8 +64,7 @@ const runner = mocha.run(failures => {
 });
 
 // Attach JUnit reporter for CI test result publishing (runs alongside the default spec reporter)
-if (testResults) {
-	const JUnitReporter = (await import('mocha-junit-reporter' as string)).default;
+if (JUnitReporter) {
 	new JUnitReporter(runner, { reporterOptions: { mochaFile: testResults, outputs: true } });
 }
 

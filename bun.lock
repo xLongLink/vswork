@@ -738,16 +738,13 @@
       "name": "code-oss-dev-sanity-test",
       "version": "0.1.0",
       "dependencies": {
-        "minimist": "^1.2.8",
         "mocha": "^11.7.5",
         "mocha-junit-reporter": "^2.2.1",
         "playwright": "^1.57.0",
       },
       "devDependencies": {
-        "@types/minimist": "^1.2.5",
         "@types/mocha": "^10.0.10",
         "@types/node": "24.x",
-        "typescript": "^6.0.0-dev.20251110",
       },
     },
     "test/scenario": {
@@ -3289,13 +3286,9 @@
 
     "clone-deep/is-plain-object": ["is-plain-object@2.0.4", "", { "dependencies": { "isobject": "3.0.1" } }, "sha512-h5PpgXkWitc38BBMYawTYMWJHFZJVnBquFE57xFpjB8pJFiF6gZ+bU+WyI/yqXiFR5mdLsgYNaPe8uao6Uv9Og=="],
 
-    "code-oss-dev-sanity-test/@types/minimist": ["@types/minimist@1.2.5", "", {}, "sha512-hov8bUuiLiyFPGyFPE1lwWhmzYbirOXQNNo40+y3zow8aFVTeyn3VWL0VFFfdNddA8S4Vf0Tc062rzyNr7Paag=="],
-
     "code-oss-dev-sanity-test/mocha": ["mocha@11.8.0", "", { "dependencies": { "browser-stdout": "1.3.1", "chokidar": "4.0.3", "debug": "4.4.3", "diff": "7.0.0", "escape-string-regexp": "4.0.0", "find-up": "5.0.0", "glob": "10.5.0", "he": "1.2.0", "is-path-inside": "3.0.3", "js-yaml": "4.3.2", "log-symbols": "4.1.0", "minimatch": "9.0.9", "ms": "2.1.3", "picocolors": "1.1.1", "serialize-javascript": "7.1.4", "strip-json-comments": "3.1.1", "supports-color": "8.1.1", "workerpool": "9.3.2", "yargs": "17.7.2", "yargs-parser": "21.1.1", "yargs-unparser": "2.0.0" }, "bin": { "mocha": "bin/mocha.js", "_mocha": "bin/_mocha" } }, "sha512-VyCeUdGN3A9lmCTTgG4yuvY9ixxaDk+xt2R/7/+1AP6EqNG+G9OKkzBwhVtVYoNX8YsxNSgAl8mOv3IAeOpFbw=="],
 
     "code-oss-dev-sanity-test/playwright": ["playwright@1.57.0", "", { "dependencies": { "playwright-core": "1.57.0" }, "optionalDependencies": { "fsevents": "2.3.2" }, "bin": { "playwright": "cli.js" } }, "sha512-ilYQj1s8sr2ppEJ2YVadYBN0Mb3mdo9J0wQ+UuDhzYqURwSoW4n1Xs5vs7ORwgDGmyEh33tRMeS8KhdkMoLXQw=="],
-
-    "code-oss-dev-sanity-test/typescript": ["typescript@6.0.0-dev.20260113", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-frXm5LJtstQlM511cGZLCalQjX5YUdUhvNSQAEcI4EuHoflAaqvCa2KIzPKNbyH3KmFPjA3EOs9FphTSKNc4CQ=="],
 
     "color-convert/color-name": ["color-name@1.1.4", "", {}, "sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA=="],
 

@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import minimist from 'minimist';
 import os from 'os';
 import { setup as setupCliTests } from './cli.test.js';
 import { TestContext } from './context.js';
@@ -12,20 +11,14 @@ import { setup as setupServerTests } from './server.test.js';
 import { setup as setupServerWebTests } from './serverWeb.test.js';
 import { setup as setupWSLTests } from './wsl.test.js';
 import { setup as setupDevTunnelTests } from './devTunnel.test.js';
-
-const options = minimist(process.argv.slice(2), {
-	string: ['commit', 'quality', 'screenshots-dir', 'crash-dumps-dir', 'artifacts-dir'],
-	boolean: ['cleanup', 'verbose', 'signing-check', 'headless', 'detection', 'setuid-sandbox'],
-	alias: { commit: 'c', quality: 'q', verbose: 'v', 'screenshots-dir': 's', 'crash-dumps-dir': 'd' },
-	default: { cleanup: true, verbose: false, 'signing-check': true, headless: true, 'detection': true }
-});
+import { options } from './options.js';
 
 if (!options.commit) {
 	throw new Error('--commit is required');
 }
 
-if (!options.quality) {
-	throw new Error('--quality is required');
+if (options.quality !== 'stable' && options.quality !== 'insider' && options.quality !== 'exploration') {
+	throw new Error('--quality must be stable, insider or exploration');
 }
 
 const context = new TestContext({
