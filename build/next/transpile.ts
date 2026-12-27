@@ -7,7 +7,7 @@ import * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
+export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 
 /** Keeps build I/O comfortably below the Windows CRT's 8192 file-handle limit. */
 export const MAX_CONCURRENT_FILE_OPERATIONS = 256;
@@ -164,7 +164,7 @@ function adjustEsmUrl(code: string): string {
 	return code.replace(/\.ts(\?esm['"])/g, '.js$1');
 }
 
-function needsBomAdded(filePath: string): boolean {
+export function needsBomAdded(filePath: string): boolean {
 	return /([\/\\])test\1.*utf8/.test(filePath);
 }
 

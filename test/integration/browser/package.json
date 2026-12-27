@@ -4,7 +4,7 @@
   "license": "MIT",
   "main": "./index.js",
   "scripts": {
-    "compile": "node ../../../node_modules/typescript/bin/tsc6"
+    "compile": "bun run tsc"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",

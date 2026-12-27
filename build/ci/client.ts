@@ -34,6 +34,6 @@ if (previous.size && existsSync('out/date') && [...previous.keys()].every(isClie
 	await applyIncrementalClientChanges(process.cwd(), 'out', changed);
 	writeFileSync('out/date', getGitCommitDate());
 } else {
-	execFileSync('bun', ['run', 'gulp', 'transpile-client-esbuild'], { stdio: 'inherit' });
+	execFileSync('bun', ['run', 'transpile-client-esbuild'], { stdio: 'inherit' });
 }
 writeFileSync(manifest, JSON.stringify([...current]));

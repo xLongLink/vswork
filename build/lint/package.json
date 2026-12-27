@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc6 -p tsconfig.json --noEmit"
+    "typecheck": "bun run tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@oxlint/plugins": "1.90.0",

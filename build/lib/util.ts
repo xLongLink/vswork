@@ -5,13 +5,11 @@
 
 import duplexer from 'duplexer';
 import { through, type ThroughStream, merge, mapStreamSync, mapStream } from './streams.ts';
-import _debounce from 'debounce';
 import { filter as _filter } from './gulp/facade.ts';
 import path from 'path';
 import fs from 'fs';
 import VinylFile from 'vinyl';
 import sm from 'source-map';
-import { pathToFileURL } from 'url';
 import ternaryStream from 'ternary-stream';
 import type { Transform } from 'stream';
 import * as tar from 'tar';
@@ -20,41 +18,6 @@ const root = path.dirname(path.dirname(import.meta.dirname));
 
 export interface ICancellationToken {
 	isCancellationRequested(): boolean;
-}
-
-export function debounce(task: () => NodeJS.ReadWriteStream, duration = 500): NodeJS.ReadWriteStream {
-	const input = through();
-	const output = through();
-	let state = 'idle';
-
-	const run = () => {
-		state = 'running';
-
-		task()
-			.pipe(through(undefined, () => {
-				const shouldRunAgain = state === 'stale';
-				state = 'idle';
-
-				if (shouldRunAgain) {
-					eventuallyRun();
-				}
-			}))
-			.pipe(output);
-	};
-
-	run();
-
-	const eventuallyRun = _debounce(() => run(), duration);
-
-	input.on('data', () => {
-		if (state === 'idle') {
-			eventuallyRun();
-		} else {
-			state = 'stale';
-		}
-	});
-
-	return duplexer(input, output);
 }
 
 export function fixWin32DirectoryPermissions(): NodeJS.ReadWriteStream {
@@ -203,23 +166,6 @@ export function $if(test: boolean | ((f: VinylFile) => boolean), onTrue: NodeJS.
 	}
 
 	return ternaryStream(test, onTrue, onFalse);
-}
-
-/** Operator that appends the js files' original path a sourceURL, so debug locations map */
-export function appendOwnPathSourceURL(): NodeJS.ReadWriteStream {
-	const input = through();
-
-	const output = input
-		.pipe(mapStreamSync<VinylFile, VinylFile>(f => {
-			if (!(f.contents instanceof Buffer)) {
-				throw new Error(`contents of ${f.path} are not a buffer`);
-			}
-
-			f.contents = Buffer.concat([f.contents, Buffer.from(`\n//# sourceURL=${pathToFileURL(f.path)}`)]);
-			return f;
-		}));
-
-	return duplexer(input, output);
 }
 
 export function rewriteSourceMappingURL(sourceMappingURLBase: string): NodeJS.ReadWriteStream {

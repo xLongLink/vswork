@@ -42,7 +42,7 @@ jobs:
           path: .build/artcraft.tar.gz
           key: artcraft-${{ hashFiles('build/artcraft/install.sh') }}
       - run: |
-          bun run gulp transpile-client-esbuild
+          bun run transpile-client-esbuild
           bash build/artcraft/install.sh .
           bun run test-node --workers 4
       - if: runner.os == 'macOS'

@@ -359,7 +359,7 @@ export async function packageMobileExtensions(root: string, names: readonly stri
 	}));
 	checkExtensionDependencies(manifests);
 
-	const { esbuildExtensions } = await import('../lib/extensions.ts');
+	const { esbuildExtensions } = await import('../lib/extensionMedia.ts');
 	const mobileRoot = path.join(root, mobileDirectory);
 	await fs.mkdir(path.join(mobileRoot, 'extensions'), { recursive: true });
 	await esbuildExtensions('mobile extensions', false, names.flatMap((name, index) => manifests[index].browser ? [{

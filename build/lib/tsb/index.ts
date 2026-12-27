@@ -11,9 +11,6 @@ import { Readable, Writable, Duplex } from 'stream';
 import { dirname } from 'path';
 import { strings } from './utils.ts';
 import { readFileSync, statSync } from 'fs';
-import log from 'fancy-log';
-import { ESBuildTranspiler, type ITranspiler, TscTranspiler } from './transpiler.ts';
-import colors from 'ansi-colors';
 
 export interface IncrementalCompiler {
 	(token?: any): Readable & Writable;
@@ -36,7 +33,6 @@ const _defaultOnError = (err: string) => console.log(JSON.stringify(err, null, 4
 export function create(
 	projectPath: string,
 	existingOptions: Partial<ts.CompilerOptions>,
-	config: { verbose?: boolean; transpileOnly?: boolean; transpileOnlyIncludesDts?: boolean; transpileWithEsbuild?: boolean },
 	onError: (message: string) => void = _defaultOnError
 ): IncrementalCompiler {
 
@@ -69,12 +65,6 @@ export function create(
 		return createNullCompiler();
 	}
 
-	function logFn(topic: string, message: string): void {
-		if (config.verbose) {
-			log(colors.cyan(topic), message);
-		}
-	}
-
 	// FULL COMPILE stream doing transpile, syntax and semantic diagnostics
 	function createCompileStream(builder: builder.ITypeScriptBuilder, token?: builder.CancellationToken): Readable & Writable {
 
@@ -96,46 +86,8 @@ export function create(
 		});
 	}
 
-	// TRANSPILE ONLY stream doing just TS to JS conversion
-	function createTranspileStream(transpiler: ITranspiler): Readable & Writable {
-		return through(function (this: through.ThroughStream & { queue(a: any): void }, file: Vinyl) {
-			// give the file to the compiler
-			if (file.isStream()) {
-				this.emit('error', 'no support for streams');
-				return;
-			}
-			if (!file.contents) {
-				return;
-			}
-			if (!config.transpileOnlyIncludesDts && /\.d\.[cm]?ts$/.test(file.path)) {
-				return;
-			}
-
-			if (!transpiler.onOutfile) {
-				transpiler.onOutfile = file => this.queue(file);
-			}
-
-			transpiler.transpile(file);
-
-		}, function (this: { queue(a: any): void }) {
-			transpiler.join().then(() => {
-				this.queue(null);
-				transpiler.onOutfile = undefined;
-			});
-		});
-	}
-
-
-	let result: IncrementalCompiler;
-	if (config.transpileOnly) {
-		const transpiler = !config.transpileWithEsbuild
-			? new TscTranspiler(logFn, printDiagnostic, projectPath, cmdLine)
-			: new ESBuildTranspiler(logFn, printDiagnostic, projectPath, cmdLine);
-		result = (() => createTranspileStream(transpiler)) as IncrementalCompiler;
-	} else {
-		const _builder = builder.createTypeScriptBuilder({ logFn }, projectPath, cmdLine);
-		result = ((token: builder.CancellationToken) => createCompileStream(_builder, token)) as IncrementalCompiler;
-	}
+	const compiler = builder.createTypeScriptBuilder({ logFn: () => {} }, projectPath, cmdLine);
+	const result: IncrementalCompiler = token => createCompileStream(compiler, token);
 
 	result.src = (opts?: { cwd?: string; base?: string }) => {
 		let _pos = 0;

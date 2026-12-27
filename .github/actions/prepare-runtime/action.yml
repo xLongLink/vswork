@@ -30,7 +30,7 @@ runs:
           out
           !out/vs/artcraft
           .build/client-files.json
-        key: client-${{ hashFiles('build/next/*.ts', '!build/next/build-fast.ts', 'build/ci/client.ts', 'build/bun.lock', 'bun.lock', 'product.json', 'build/gulpfile.ts') }}
+        key: client-${{ hashFiles('build/next/*.ts', '!build/next/build-fast.ts', 'build/ci/client.ts', 'build/bun.lock', 'bun.lock', 'product.json', 'build/lib/prepareClient.ts') }}
     - name: Transpile client
       if: inputs.shared != 'true' && (!startsWith(inputs.suite, 'cache-') || inputs.suite == 'cache-client')
       shell: bash

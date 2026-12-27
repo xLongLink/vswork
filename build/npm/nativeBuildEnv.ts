@@ -50,12 +50,6 @@ export interface NativeBuildConfig {
 	readonly forceProcessConfig?: boolean;
 }
 
-/**
- * The `npm_config_*` keys (without the prefix) that configure native module builds, set from the
- * fields of {@link NativeBuildConfig}.
- */
-export const nativeBuildKeys = ['disturl', 'target', 'ms_build_id', 'runtime', 'build_from_source', 'force_process_config'] as const;
-
 const nativeBuildFields: Readonly<Record<keyof NativeBuildConfig, 'string' | 'boolean' | 'array'>> = {
 	modules: 'array',
 	runtime: 'string',
@@ -102,47 +96,16 @@ export function readNativeBuildConfig(rootDir: string): NativeBuildConfig | unde
 	return config;
 }
 
-/**
- * Options of an install root that builds native modules.
- */
-export interface NativeBuildOptions {
-	/** Build for the architecture of the running Node.js, ignoring `npm_config_arch`. */
-	readonly hostArch?: boolean;
-	/**
-	 * Build for the version of the running Node.js (`npm_config_target`), for roots whose native
-	 * modules run in the Node.js that installs them (build scripts) and whose `nativeBuild` field
-	 * has no `target`.
-	 */
-	readonly runningNodeTarget?: boolean;
-}
-
-/**
- * Returns the `npm_config_*` variables for native module builds in the install root `rootDir`:
- * the fields of the `nativeBuild` field of its `package.json`, with the native build keys that it
- * doesn't set removed (so that they aren't inherited from another root). `undefined` means "unset".
- *
- */
-export function getNativeBuildEnv(rootDir: string, options: NativeBuildOptions = {}, platform: string = process.platform, arch: string = process.arch, nodeVersion: string = process.versions.node): Record<string, string | undefined> {
-	const config = readNativeBuildConfig(rootDir);
-	const values: Record<(typeof nativeBuildKeys)[number], string | undefined> = {
-		disturl: config?.disturl,
-		target: config?.target,
-		ms_build_id: config?.msBuildId,
-		runtime: config?.runtime,
-		build_from_source: config?.buildFromSource === undefined ? undefined : String(config.buildFromSource),
-		force_process_config: config?.forceProcessConfig && platform === 'darwin' ? 'true' : undefined,
+/** Undefined values clear inherited settings when switching install roots. */
+export function getNativeBuildEnv(config?: NativeBuildConfig): NodeJS.ProcessEnv {
+	return {
+		npm_config_disturl: config?.disturl,
+		npm_config_target: config?.target,
+		npm_config_ms_build_id: config?.msBuildId,
+		npm_config_runtime: config?.runtime,
+		npm_config_build_from_source: config?.buildFromSource?.toString(),
+		npm_config_force_process_config: config?.forceProcessConfig && process.platform === 'darwin' ? 'true' : undefined,
 	};
-	const result: Record<string, string | undefined> = Object.fromEntries(nativeBuildKeys.map(key => [`npm_config_${key}`, values[key]]));
-
-	if (options.hostArch) {
-		result.npm_config_arch = arch;
-	}
-
-	if (options.runningNodeTarget) {
-		result.npm_config_target = nodeVersion;
-	}
-
-	return result;
 }
 
 /**
