@@ -18,7 +18,7 @@ import { compileExtensionMediaTask, compileExtensionsTask, watchExtensionsTask }
 import * as compilation from './lib/compilation.ts';
 import * as task from './lib/task.ts';
 import { compileClient } from './next/compile.ts';
-import { runEsbuildTranspile } from './lib/esbuild.ts';
+import { runClientTranspile } from './lib/esbuild.ts';
 
 // Extension point names
 task.task(compilation.compileExtensionPointNamesTask);
@@ -29,12 +29,8 @@ task.task(compilation.compileApiProposalNamesTask);
 task.task(compilation.watchApiProposalNamesTask);
 
 // Client Transpile
-const transpileClientTask = task.series(
-	compilation.copyCodiconsTask,
-	task.define('esbuild-out-build', () => runEsbuildTranspile('out', false))
-);
-task.task('transpile-client-esbuild', transpileClientTask);
-task.task('transpile-client', transpileClientTask);
+task.task('transpile-client-esbuild', task.series(compilation.copyCodiconsTask, () => runClientTranspile('out', true)));
+task.task('transpile-client', task.series(compilation.copyCodiconsTask, () => runClientTranspile('out')));
 
 // Fast compile for development time
 const compileClientTask = task.define('compile-client', compileClient);

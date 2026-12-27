@@ -466,18 +466,14 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 	const bundleCssEntryPoints = getCssBundleEntryPointsForTarget(target);
 
 	// Collect all build results (with write: false)
-	const buildResults: { outPath: string; result: esbuild.BuildResult }[] = [];
+	const buildResults: esbuild.BuildResult[] = [];
 
 	// Create the file content mapper plugin (injects product config, builtin extensions)
 	const contentMapperPlugin = fileContentMapperPlugin(outDir, target);
 
 	// Bundle each entry point directly from TypeScript source
-	const bundleEntryPoint = async (entryPoint: string) => {
-		const entryPath = path.join(REPO_ROOT, SRC_DIR, `${entryPoint}.ts`);
-		const outPath = path.join(REPO_ROOT, outDir, `${entryPoint}.js`);
-
-		// Use CSS external plugin for entry points that don't need bundled CSS
-		const plugins: esbuild.Plugin[] = bundleCssEntryPoints.has(entryPoint) ? [] : [cssExternalPlugin()];
+	const bundleEntries = (entries: string[], bundleCss: boolean) => {
+		const plugins: esbuild.Plugin[] = bundleCss ? [] : [cssExternalPlugin()];
 		if (mobile) {
 			plugins.push(mobilePlugin(REPO_ROOT));
 		}
@@ -487,34 +483,24 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 			plugins.unshift(localization);
 		}
 
-		// For entry points that bundle CSS, we need to use outdir instead of outfile
-		// because esbuild can't produce multiple output files (JS + CSS) with outfile
-		const needsCssBundling = bundleCssEntryPoints.has(entryPoint);
-
-		const buildOptions: esbuild.BuildOptions = {
+		return esbuild.build({
 			...getBundleOptions(doMinify, 'neutral', sourceMaps),
 			...(mobile ? { absWorkingDir: REPO_ROOT, metafile: true } : {}),
-			entryPoints: needsCssBundling
-				? [{ in: entryPath, out: entryPoint }]
-				: [entryPath],
-			...(needsCssBundling
-				? { outdir: path.join(REPO_ROOT, outDir) }
-				: { outfile: outPath }),
+			entryPoints: entries.map(entry => ({ in: path.join(REPO_ROOT, SRC_DIR, `${entry}.ts`), out: entry })),
+			outdir: outDirPath,
 			loader: bundleAssetLoaders,
 			assetNames: 'media/[name]',
 			plugins,
-		};
-
-		const result = await esbuild.build(buildOptions);
-
-		buildResults.push({ outPath, result });
+		});
 	};
 	if (mobile) {
 		for (const entryPoint of allEntryPoints) {
-			await bundleEntryPoint(entryPoint);
+			buildResults.push(await bundleEntries([entryPoint], bundleCssEntryPoints.has(entryPoint)));
 		}
 	} else {
-		await Promise.all(allEntryPoints.map(bundleEntryPoint));
+		// Share parsing across entry points with the same loaders, without splitting chunks.
+		const groups = Map.groupBy(allEntryPoints, entry => bundleCssEntryPoints.has(entry));
+		buildResults.push(...await Promise.all([...groups].map(([css, entries]) => bundleEntries(entries, css))));
 	}
 
 	// Bundle bootstrap files (with minimist inlined) directly from TypeScript source
@@ -537,7 +523,7 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 			plugins: bootstrapPlugins,
 		});
 
-		buildResults.push({ outPath, result });
+		buildResults.push(result);
 	}
 
 	// Finalize NLS: sort entries, assign indices, write metadata files
@@ -553,7 +539,6 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 	}
 
 	// Post-process and write all output files
-	let bundled = 0;
 	const mangleStats: { file: string; result: ConvertPrivateFieldsResult }[] = [];
 	// Map from JS file path to pre-mangle content + edits, for source map adjustment
 	const mangleEdits = new Map<string, { preMangleCode: string; edits: readonly import('./private-to-property.ts').TextEdit[] }>();
@@ -564,7 +549,9 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 	// code-split chunks), and we need the NLS/mangle edits from the .js pass
 	// to be available when adjusting the .map.
 	const deferredMaps: { path: string; text: string; contents: Uint8Array }[] = [];
-	for (const { result } of buildResults) {
+	const syntaxErrors: string[] = [];
+	const oxc = doManglePrivates || doNls ? await import('oxc-transform') : undefined;
+	for (const result of buildResults) {
 		if (!result.outputFiles) {
 			continue;
 		}
@@ -603,6 +590,14 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 				// Rewrite sourceMappingURL to CDN URL if configured
 				content = rewriteSourceMappingURL(content, path.relative(path.join(REPO_ROOT, outDir), file.path), sourceMapBaseUrl);
 
+				// Check the edited ESM in memory. Only diagnostics are needed.
+				if (oxc && (mangleEdits.has(file.path) || nlsEdits.has(file.path))) {
+					const relative = path.relative(outDirPath, file.path);
+					const { errors } = oxc.transformSync(relative, content, { sourceType: 'module', target: 'esnext' });
+					for (const error of errors) {
+						syntaxErrors.push(`${relative}: ${error.codeframe ?? error.message}`);
+					}
+				}
 				await fs.promises.writeFile(file.path, content);
 			} else if (file.path.endsWith('.map')) {
 				// Defer .map processing until all .js files have been handled
@@ -612,7 +607,10 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 				await fs.promises.writeFile(file.path, file.contents);
 			}
 		}
-		bundled++;
+	}
+
+	if (syntaxErrors.length) {
+		throw new Error(`[bundle] Syntax errors in post-processed JS files:\n${syntaxErrors.sort().join('\n')}`);
 	}
 
 	// Second pass: process deferred .map files now that all mangle/NLS edits
@@ -642,29 +640,6 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 		assertOneByteStartupBundle(file, await fs.promises.readFile(file, 'utf8'), readSourceMap);
 	}
 
-	// Syntax-check JS files that were post-processed (mangle-privates, NLS).
-	// These steps do raw string surgery on bundled JS so a bug could silently
-	// produce syntactically broken output. Catch it here at build time.
-	// Uses esbuild.transform() as a parser since the bundles are ESM.
-	const postProcessedFiles = new Set([...mangleEdits.keys(), ...nlsEdits.keys()]);
-	if (postProcessedFiles.size > 0) {
-		const errors = (await Promise.all([...postProcessedFiles].map(async jsPath => {
-			try {
-				const src = await fs.promises.readFile(jsPath, 'utf-8');
-				await esbuild.transform(src, { loader: 'js', format: 'esm' });
-				return undefined;
-			} catch (e: unknown) {
-				const rel = path.relative(path.join(REPO_ROOT, outDir), jsPath);
-				const message = e instanceof Error ? e.message : String(e);
-				return { rel, message };
-			}
-		}))).filter(error => error !== undefined).sort((a, b) => a.rel.localeCompare(b.rel));
-		if (errors.length > 0) {
-			throw new Error(`[bundle] Syntax errors in post-processed JS files:\n${errors.map(e => `${e.rel}: ${e.message}`).join('\n')}`);
-		}
-		console.log(`[bundle] Syntax check passed for ${postProcessedFiles.size} post-processed JS files`);
-	}
-
 	// Log mangle-privates stats
 	if (doManglePrivates && mangleStats.length > 0) {
 		let totalClasses = 0, totalFields = 0, totalEdits = 0, totalElapsed = 0;
@@ -689,14 +664,14 @@ async function bundleToOutput(outDir: string, doMinify: boolean, doNls: boolean,
 
 	if (mobile) {
 		await copyMobileLibraries(REPO_ROOT);
-		const inputs = new Set(buildResults.flatMap(({ result }) => Object.keys(result.metafile?.inputs ?? {})));
+		const inputs = new Set(buildResults.flatMap(result => Object.keys(result.metafile?.inputs ?? {})));
 		if (!commit) {
 			throw new Error('Mobile requires a Git revision to identify the build.');
 		}
 		await writeMobileManifest(REPO_ROOT, { commit, version, date: buildDate, quality: mobileQuality(quality, process.env['VSCODE_QUALITY']) }, inputs);
 	}
 
-	console.log(`[bundle] Done in ${Date.now() - t1}ms (${bundled} bundles)`);
+	console.log(`[bundle] Done in ${Date.now() - t1}ms (${allEntryPoints.length + bootstrapEntryPoints.length} bundles)`);
 }
 
 // ============================================================================
@@ -750,7 +725,7 @@ Options for 'transpile':
 	--watch            Watch for changes and rebuild incrementally
 	--out <dir>        Output directory (default: out)
 	--exclude-tests    Exclude test files from transpilation
-	--esbuild          Use the same transform as CI for all files
+	--esbuild          Force esbuild instead of the default Oxc transform
 
 Options for 'bundle':
 	--minify           Minify bundles, copied JavaScript resources, and SVG assets

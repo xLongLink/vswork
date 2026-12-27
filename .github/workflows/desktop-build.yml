@@ -58,7 +58,7 @@ jobs:
           key: artcraft-${{ hashFiles('build/artcraft/install.sh') }}
       - if: matrix.task != 'package'
         run: |
-          bun run transpile-client-esbuild
+          bun run transpile-client
           bash build/artcraft/install.sh .
           bun run test-node --workers 4
       - if: runner.os == 'macOS'

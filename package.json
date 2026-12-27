@@ -65,7 +65,7 @@
     "watch-client": "bun build/next/watchClient.ts",
     "watch-clientd": "deemon bun run watch-client",
     "kill-watch-clientd": "deemon --kill bun run watch-client",
-    "transpile-client": "bun build/next/index.ts transpile",
+    "transpile-client": "bun build/lib/prepareClient.ts copy-codicons && bun build/next/index.ts transpile",
     "transpile-client-esbuild": "bun build/lib/prepareClient.ts copy-codicons && bun build/next/index.ts transpile --esbuild",
     "bundle-mobile": "node build/next/index.ts bundle-mobile",
     "test-mobile": "bun test build/next/test/mobile.test.ts",

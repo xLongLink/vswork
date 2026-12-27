@@ -62,7 +62,7 @@
 			"test/unit/**",
 			"!test/unit/**/*.md"
 		],
-		// Inputs for `bun run transpile-client-esbuild`.
+		// Inputs for `bun run transpile-client`.
 		"transpiler": [
 			"build/lib/prepareClient.ts",
 			"build/lib/apiProposalNames.ts",

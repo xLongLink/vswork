@@ -25,12 +25,12 @@ export function getBootstrapEntryPointsForTarget(target: BuildTarget): string[] 
 	}
 }
 
-export function runEsbuildTranspile(outDir: string, excludeTests: boolean): Promise<void> {
+export function runClientTranspile(outDir: string, forceEsbuild = false): Promise<void> {
 	return new Promise((resolve, reject) => {
 		const scriptPath = path.join(root, 'build/next/index.ts');
-		const args = [scriptPath, 'transpile', '--esbuild', '--out', outDir];
-		if (excludeTests) {
-			args.push('--exclude-tests');
+		const args = [scriptPath, 'transpile', '--out', outDir];
+		if (forceEsbuild) {
+			args.push('--esbuild');
 		}
 
 		const proc = cp.spawn(process.execPath, args, {
@@ -43,7 +43,7 @@ export function runEsbuildTranspile(outDir: string, excludeTests: boolean): Prom
 			if (code === 0) {
 				resolve();
 			} else {
-				reject(new Error(`esbuild transpile failed with exit code ${code} (outDir: ${outDir})`));
+				reject(new Error(`Client transpile failed with exit code ${code} (outDir: ${outDir})`));
 			}
 		});
 	});
