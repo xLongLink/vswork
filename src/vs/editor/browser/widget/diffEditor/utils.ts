@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../../base/common/types.js';
 import { IDimension } from '../../../../base/browser/dom.js';
 import { findLast } from '../../../../base/common/arraysFind.js';
 import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
@@ -304,7 +305,7 @@ export function applyStyle(domNode: HTMLElement, style: Partial<{ [TKey in keyof
 	return autorun(reader => {
 		/** @description applyStyle */
 		for (let [key, val] of Object.entries(style)) {
-			if (val && typeof val === 'object' && 'read' in val) {
+			if (val && typeof val === 'object' && hasKey(val, { read: true })) {
 				// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
 				val = val.read(reader) as any;
 			}

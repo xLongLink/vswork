@@ -15,7 +15,7 @@ import { ResourceSet } from '../../../../../../../base/common/map.js';
 import { Schemas } from '../../../../../../../base/common/network.js';
 import { basename } from '../../../../../../../base/common/resources.js';
 import { ThemeIcon } from '../../../../../../../base/common/themables.js';
-import { assertType } from '../../../../../../../base/common/types.js';
+import { assertType, hasKey } from '../../../../../../../base/common/types.js';
 import { URI } from '../../../../../../../base/common/uri.js';
 import { generateUuid } from '../../../../../../../base/common/uuid.js';
 import { ICodeEditor, getCodeEditor, isCodeEditor } from '../../../../../../../editor/browser/editorBrowser.js';
@@ -893,7 +893,7 @@ class StartParameterizedPromptAction extends Action2 {
 						input += message.content.text;
 						break;
 					case 'resource':
-						if ('text' in message.content.resource) {
+						if (hasKey(message.content.resource, { text: true })) {
 							await attachBlob(message.content.resource.mimeType, message.content.resource.text, message.content.resource.uri, true);
 						} else {
 							await attachBlob(message.content.resource.mimeType, message.content.resource.blob, message.content.resource.uri);

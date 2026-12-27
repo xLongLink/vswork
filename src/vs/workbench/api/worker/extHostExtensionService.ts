@@ -18,7 +18,7 @@ class WorkerRequireInterceptor extends RequireInterceptor {
 
 	protected _installInterceptor() { }
 
-	getModule(request: string, parent: URI): undefined | any {
+	getModule(request: string, parent: URI): unknown {
 		for (const alternativeModuleName of this._alternatives) {
 			const alternative = alternativeModuleName(request);
 			if (alternative) {
@@ -141,7 +141,7 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
 		}
 
 		const deadline = Date.now() + waitTimeout;
-		while (Date.now() < deadline && !('__jsDebugIsReady' in globalThis)) {
+		while (Date.now() < deadline && !Reflect.has(globalThis, '__jsDebugIsReady')) {
 			await timeout(10);
 		}
 	}

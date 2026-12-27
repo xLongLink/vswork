@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../../../base/common/types.js';
 import { VSBuffer } from '../../../../../base/common/buffer.js';
 import { hashAsync } from '../../../../../base/common/hash.js';
 import { ResourceMap } from '../../../../../base/common/map.js';
@@ -83,7 +84,7 @@ export class ChatEditingSessionStorage {
 		};
 		const deserializeChatEditingStopDTO = async (stopDTO: IChatEditingSessionStopDTO | IChatEditingSessionSnapshotDTO): Promise<IChatEditingSessionStop> => {
 			const entries = await deserializeSnapshotEntriesDTO(stopDTO.entries);
-			return { stopId: 'stopId' in stopDTO ? stopDTO.stopId : undefined, entries };
+			return { stopId: hasKey(stopDTO, { stopId: true }) ? stopDTO.stopId : undefined, entries };
 		};
 		const deserializeSnapshotEntry = async (entry: ISnapshotEntryDTO) => {
 			return {

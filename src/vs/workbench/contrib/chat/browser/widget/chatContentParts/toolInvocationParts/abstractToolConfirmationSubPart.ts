@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../../../../../base/common/types.js';
 import { Separator } from '../../../../../../../base/common/actions.js';
 import { Codicon } from '../../../../../../../base/common/codicons.js';
 import { onUnexpectedError } from '../../../../../../../base/common/errors.js';
@@ -245,7 +246,7 @@ export abstract class AbstractToolConfirmationSubPart extends BaseChatToolInvoca
 			this.context,
 			{
 				title: this.getTitle(),
-				icon: isMcpToolInvocation(toolInvocation) ? Codicon.mcp : tool?.icon && 'id' in tool.icon ? tool.icon : Codicon.tools,
+				icon: isMcpToolInvocation(toolInvocation) ? Codicon.mcp : tool?.icon && hasKey(tool.icon, { id: true }) ? tool.icon : Codicon.tools,
 				subtitle: config.subtitle,
 				buttons,
 				message: contentElement,
