@@ -32,7 +32,6 @@ import { NullTelemetryService } from '../../../../../../../platform/telemetry/co
 import { IWorkspaceContextService } from '../../../../../../../platform/workspace/common/workspace.js';
 import { IsSessionsWindowContext } from '../../../../../../common/contextkeys.js';
 import { ISCMService } from '../../../../../scm/common/scm.js';
-import { IAgentSdkSetupService } from '../../../../../../services/agentHost/browser/agentSdkSetupService.js';
 import { ICodexAccountService } from '../../../../../../services/agentHost/browser/codexAccountService.js';
 import { IChatEntitlementService } from '../../../../../../services/chat/common/chatEntitlementService.js';
 import { TestChatEntitlementService, TestContextService } from '../../../../../../test/common/workbenchTestServices.js';
@@ -135,7 +134,6 @@ suite('DelegationSessionPickerActionItem', () => {
 		instantiationService.stub(ILanguageModelsService, new class extends mock<ILanguageModelsService>() {
 			override getLanguageModelIds() { return []; }
 		}());
-		instantiationService.stub(IAgentSdkSetupService, { setups: [] });
 		instantiationService.stub(ICodexAccountService, { account: { status: 'unknown' } });
 		instantiationService.stub(ISCMService, new class extends mock<ISCMService>() {
 			override readonly repositories = [];
