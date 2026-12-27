@@ -13,6 +13,27 @@ import { suite, test } from 'node:test';
 import { buildExtension } from '../../extensions/compile.ts';
 
 suite('extension transpilation module formats', () => {
+	test('checked ES modules retain nested imports and link back to the TypeScript source', async t => {
+		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'extension esm-'));
+		t.after(() => fs.rm(root, { recursive: true, force: true }));
+		const project = path.join(root, 'tsconfig.json');
+		const source = 'export { value } from "../value.js";';
+		await Bun.write(project, JSON.stringify({
+			compilerOptions: { module: 'esnext', target: 'es2024', rootDir: 'src', outDir: 'out', types: [] },
+			include: ['src/**/*'],
+		}));
+		await Bun.write(path.join(root, 'src/value.ts'), 'export const value: number = 42;');
+		await Bun.write(path.join(root, 'src/node/main.ts'), source);
+		await buildExtension(project, 'compile');
+		const dir = path.join(root, 'out/node');
+		const js = await Bun.file(path.join(dir, 'main.js')).text();
+		assert.match(js, /\.\.\/value\.js/);
+		assert.match(js, /sourceMappingURL=main\.js\.map/);
+		const map = await Bun.file(path.join(dir, 'main.js.map')).json();
+		assert.strictEqual(path.resolve(dir, map.sources[0]), path.join(root, 'src/node/main.ts'));
+		assert.strictEqual(map.sourcesContent[0], source);
+	});
+
 	for (const { module, type, suffix, commonJS } of [
 		{ module: 'commonjs', type: 'commonjs', suffix: '.ts', commonJS: true },
 		{ module: 'esnext', type: 'module', suffix: '.ts', commonJS: false },

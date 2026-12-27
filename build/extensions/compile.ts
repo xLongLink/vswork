@@ -12,7 +12,6 @@ import { BuildLifecycle } from '../lib/buildEvents.ts';
 import { buildExtensionMedia } from '../lib/extensionMedia.ts';
 import { extensionProjectName, extensionProjects } from '../lib/extensionProjects.ts';
 import { copyCodicons } from '../lib/prepareClient.ts';
-import { createTransform } from '../lib/tsb/esbuild.ts';
 import { readTsConfig } from '../lib/tsconfigUtils.ts';
 import { runTypeScript } from '../lib/typescript.ts';
 import { watchBuild } from '../lib/watchBuild.ts';
@@ -24,11 +23,38 @@ const lifecycle = new BuildLifecycle(
 );
 
 const typescript = /\.[cm]?ts$/;
+type BuildMode = 'transpile' | 'compile' | 'watch';
 
-async function transpile(config: ts.ParsedCommandLine, project: string, source: string, out: string) {
+async function emit(config: ts.ParsedCommandLine, project: string, source: string, out: string, mode: BuildMode) {
+	const check = mode !== 'transpile';
+	if (mode === 'watch' && config.options.module === ts.ModuleKind.ESNext) {
+		config = readTsConfig(project);
+	}
+	const files = config.fileNames.filter(file => typescript.test(file) && !/\.d\.[cm]?ts$/.test(file) && !file.includes('/node_modules/'));
+	const { module, rootDir, declaration, composite } = config.options;
+	if (module === ts.ModuleKind.ESNext && rootDir && !declaration && !composite && files.every(file => file.endsWith('.ts'))) {
+		if (check) {
+			await runTypeScript(project, 'extensions');
+		}
+		if (files.length) {
+			await Bun.build({
+				root: rootDir,
+				outdir: out,
+				entrypoints: files,
+				tsconfig: project,
+				target: 'node',
+				external: ['*'],
+				sourcemap: check ? 'linked' : 'inline',
+			});
+		}
+		return;
+	}
+	if (check) {
+		return runTypeScript(project, 'extensions', { emit: true });
+	}
+	const { createTransform } = await import('../lib/tsb/esbuild.ts');
 	const transform = createTransform(config.options);
 	config.options.configFilePath = project;
-	const files = config.fileNames.filter(file => typescript.test(file) && !/\.d\.[cm]?ts$/.test(file) && !file.includes('/node_modules/'));
 	await mapWithConcurrency(files, 8, async file => {
 		const [output] = ts.getOutputFileNames(config, file, true);
 		const destination = config.options.outDir ? output : path.join(out, path.relative(source, output));
@@ -38,7 +64,7 @@ async function transpile(config: ts.ParsedCommandLine, project: string, source: 
 	});
 }
 
-export async function buildExtension(project: string, mode: 'transpile' | 'compile' | 'watch'): Promise<void> {
+export async function buildExtension(project: string, mode: BuildMode): Promise<void> {
 	const config = readTsConfig(project, { sourceMap: true, inlineSources: false });
 	const base = path.dirname(project);
 	const source = path.join(base, 'src');
@@ -51,10 +77,9 @@ export async function buildExtension(project: string, mode: 'transpile' | 'compi
 		dereference: true,
 		filter: file => !typescript.test(file)
 	});
-	const compile = () => runTypeScript(project, 'extensions', { emit: true });
 	if (mode !== 'watch') {
 		await resources();
-		return mode === 'transpile' ? transpile(config, project, source, out) : compile();
+		return emit(config, project, source, out, mode);
 	}
 
 	return watchBuild(source, async changes => {
@@ -76,7 +101,7 @@ export async function buildExtension(project: string, mode: 'transpile' | 'compi
 					await fs.copyFile(file, target);
 				}
 			}
-			await compile();
+			await emit(config, project, source, out, mode);
 			finish();
 		} catch (error) {
 			finish(true);
@@ -85,7 +110,7 @@ export async function buildExtension(project: string, mode: 'transpile' | 'compi
 	});
 }
 
-export async function buildExtensions(mode: 'transpile' | 'compile' | 'watch', names: string[] = []) {
+export async function buildExtensions(mode: BuildMode, names: string[] = []) {
 	const projects = names.length ? [...new Set(names)].map(name => {
 		const project = extensionProjects.find(file => extensionProjectName(file) === name);
 		if (!project) {
