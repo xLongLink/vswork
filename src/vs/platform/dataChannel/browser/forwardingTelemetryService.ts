@@ -89,8 +89,8 @@ export class DataChannelForwardingTelemetryService extends InterceptingTelemetry
 		super(telemetryService, (eventName, data) => {
 			// filter for extension
 			let forward = true;
-			if (data && shouldForwardToChannel in data) {
-				forward = Boolean(data[shouldForwardToChannel]);
+			if (data && Reflect.has(data, shouldForwardToChannel)) {
+				forward = Boolean(Reflect.get(data, shouldForwardToChannel));
 			}
 
 			if (forward) {

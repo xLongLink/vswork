@@ -362,7 +362,7 @@ export function getConfigurationValue<T>(config: IStringDictionary<unknown>, set
 export function merge(base: IStringDictionary<unknown>, add: IStringDictionary<unknown>, overwrite: boolean): void {
 	Object.keys(add).forEach(key => {
 		if (key !== '__proto__') {
-			if (key in base) {
+			if (Reflect.has(base, key)) {
 				if (types.isObject(base[key]) && types.isObject(add[key])) {
 					merge(base[key] as IStringDictionary<unknown>, add[key] as IStringDictionary<unknown>, overwrite);
 				} else if (overwrite) {

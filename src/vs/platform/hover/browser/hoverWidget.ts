@@ -21,7 +21,7 @@ import { IAccessibilityService } from '../../accessibility/common/accessibility.
 import { status } from '../../../base/browser/ui/aria/aria.js';
 import { HoverStyle, type IHoverOptions, type IHoverTarget, type IHoverWidget } from '../../../base/browser/ui/hover/hover.js';
 import { TimeoutTimer } from '../../../base/common/async.js';
-import { isNumber } from '../../../base/common/types.js';
+import { hasKey, isNumber } from '../../../base/common/types.js';
 
 const $ = dom.$;
 type TargetRect = {
@@ -123,7 +123,7 @@ export class HoverWidget extends Widget implements IHoverWidget {
 
 		this._linkHandler = options.linkHandler;
 
-		this._target = 'targetElements' in options.target ? options.target : new ElementHoverTarget(options.target);
+		this._target = hasKey(options.target, { targetElements: true }) ? options.target : new ElementHoverTarget(options.target);
 		this._clippingElement = options.position?.clippingElement;
 		this._anchorAlignment = options.position?.anchorAlignment ?? AnchorAlignment.LEFT;
 

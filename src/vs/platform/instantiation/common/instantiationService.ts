@@ -359,7 +359,7 @@ export class InstantiationService implements IInstantiationService {
 					}
 
 					// value already exists
-					if (key in target) {
+					if (Reflect.has(target, key)) {
 						return target[key];
 					}
 

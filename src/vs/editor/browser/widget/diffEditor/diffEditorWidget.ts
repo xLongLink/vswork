@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { hasKey } from '../../../../base/common/types.js';
 import { addDisposableListener, getWindow, h } from '../../../../base/browser/dom.js';
 import { IBoundarySashes } from '../../../../base/browser/ui/sash/sash.js';
 import { RunOnceScheduler } from '../../../../base/common/async.js';
@@ -576,7 +577,7 @@ export class DiffEditorWidget extends DelegatingEditor implements IDiffEditor {
 
 	override setModel(model: IDiffEditorModel | null | IDiffEditorViewModel): void {
 		const vm = !model ? null
-			: ('model' in model) ? RefCounted.create(model).createNewRef(this)
+			: hasKey(model, { model: true }) ? RefCounted.create(model).createNewRef(this)
 				: RefCounted.create(this.createViewModel(model), this);
 		this.setDiffModel(vm);
 	}

@@ -11,9 +11,12 @@ export interface IVisualizationEffect {
 	visualize(): IDisposable;
 }
 
+interface Visualizable {
+	$$visualization?: IVisualizationEffect;
+}
+
 export function setVisualization(data: object, visualization: IVisualizationEffect): void {
-	// eslint-disable-next-line local/code-no-any-casts
-	(data as any).$$visualization = visualization;
+	(data as Visualizable).$$visualization = visualization;
 }
 
 export function debugLogRects(rects: Record<string, Rect> | Rect[], elem: HTMLElement): object {
@@ -251,8 +254,8 @@ class HtmlRectVisualizer implements IVisualizationEffect {
 }
 
 export function debugView(value: unknown, reader: IReader): void {
-	if (typeof value === 'object' && value && '$$visualization' in value) {
-		const vis = value.$$visualization as IVisualizationEffect;
+	const vis = (value as Visualizable | null | undefined)?.$$visualization;
+	if (vis) {
 		debugReadDisposable(vis.visualize(), reader);
 	}
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { hasKey } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
 import { ResourceTextEdit } from '../../../browser/services/bulkEditService.js';
 import { DocumentDropEdit, DocumentPasteEdit, DropYieldTo, WorkspaceEdit } from '../../../common/languages.js';
@@ -39,7 +40,7 @@ export function sortEditsByYieldTo<T extends {
 	readonly yieldTo?: readonly DropYieldTo[];
 }>(edits: readonly T[]): T[] {
 	function yieldsTo(yTo: DropYieldTo, other: T): boolean {
-		if ('mimeType' in yTo) {
+		if (hasKey(yTo, { mimeType: true })) {
 			return yTo.mimeType === other.handledMimeType;
 		}
 		return !!other.kind && yTo.kind.contains(other.kind);

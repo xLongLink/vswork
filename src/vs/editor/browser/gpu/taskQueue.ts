@@ -156,7 +156,7 @@ class IdleTaskQueueInternal extends TaskQueue {
  *
  * This reverts to a {@link PriorityTaskQueue} if the environment does not support idle callbacks.
  */
-export const IdleTaskQueue = ('requestIdleCallback' in getActiveWindow()) ? IdleTaskQueueInternal : PriorityTaskQueue;
+export const IdleTaskQueue = Reflect.has(getActiveWindow(), 'requestIdleCallback') ? IdleTaskQueueInternal : PriorityTaskQueue;
 
 /**
  * An object that tracks a single debounced task that will run on the next idle frame. When called

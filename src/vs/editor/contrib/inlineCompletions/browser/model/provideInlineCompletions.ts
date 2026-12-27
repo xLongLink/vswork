@@ -10,7 +10,7 @@ import { CancellationToken, CancellationTokenSource } from '../../../../../base/
 import { groupByMap } from '../../../../../base/common/collections.js';
 import { BugIndicatingError, onUnexpectedError, onUnexpectedExternalError } from '../../../../../base/common/errors.js';
 import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { isDefined } from '../../../../../base/common/types.js';
+import { hasKey, isDefined } from '../../../../../base/common/types.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { prefixedUuid } from '../../../../../base/common/uuid.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
@@ -215,7 +215,7 @@ function toInlineSuggestData(
 			}
 
 			snippetInfo = undefined;
-		} else if ('snippet' in inlineCompletion.insertText) {
+		} else if (hasKey(inlineCompletion.insertText, { snippet: true })) {
 			const preBracketCompletionLength = inlineCompletion.insertText.snippet.length;
 
 			if (languageConfigurationService && inlineCompletion.completeBracketPairs) {
