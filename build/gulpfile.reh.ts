@@ -36,7 +36,7 @@ import { getServerNodeVersion } from './lib/node.ts';
 const REPO_ROOT = path.dirname(import.meta.dirname);
 const commit = getVersion(REPO_ROOT);
 const BUILD_ROOT = path.dirname(REPO_ROOT);
-const REMOTE_FOLDER = path.join(REPO_ROOT, 'remote');
+const REMOTE_FOLDER = path.join(REPO_ROOT, 'runtimes/server');
 
 // Targets
 
@@ -307,7 +307,7 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 		const name = product.nameShort;
 
 		let packageJsonContents = '';
-		const packageJsonStream = gulp.src(['remote/package.json'], { base: 'remote' })
+		const packageJsonStream = gulp.src(['runtimes/server/package.json'], { base: 'runtimes/server' })
 			.pipe(jsonEditor({ name, version, dependencies: undefined, optionalDependencies: undefined, type: 'module' }))
 			.pipe(through(function (file: File.BufferFile) {
 				packageJsonContents = file.contents.toString();
@@ -328,13 +328,13 @@ function packageTask(type: string, platform: string, arch: string, sourceFolderN
 				this.emit('data', file);
 			}));
 
-		const license = gulp.src(['remote/LICENSE'], { base: 'remote', allowEmpty: true });
+		const license = gulp.src(['runtimes/server/LICENSE'], { base: 'runtimes/server', allowEmpty: true });
 
 		const jsFilter = util.filter(data => !data.isDirectory() && /\.js$/.test(data.path));
 
 		const productionDependencies = getProductionDependencies(REMOTE_FOLDER);
 		const dependenciesSrc = productionDependencies.map(d => path.relative(REPO_ROOT, d.source)).map(d => [`${d}/**`, `!${d}/**/{test,tests}/**`, `!${d}/.bin/**`]).flat();
-		const cleanedDeps = gulp.src(dependenciesSrc, { base: 'remote', dot: true })
+		const cleanedDeps = gulp.src(dependenciesSrc, { base: 'runtimes/server', dot: true })
 			.pipe(toPackagedLayout(productionDependencies))
 			// filter out unnecessary files, no source maps in server build
 			.pipe(filter(['**', '!**/package-lock.json', '!**/*.{js,css}.map']))

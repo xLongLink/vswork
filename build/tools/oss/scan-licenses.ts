@@ -1233,7 +1233,7 @@ async function main(): Promise<void> {
 	let noLicense = 0;
 
 	// TODO(future): expand the scanner to walk EVERY node_modules folder in the
-	// repo (e.g. remote/node_modules and nested node_modules), not just the
+	// repo (e.g. runtimes/server/node_modules and nested node_modules), not just the
 	// extension + root roots below. The copilot extension folder has no
 	// node_modules, so it is naturally excluded. Walking all node_modules
 	// would make the presence index complete; until then the
@@ -1738,7 +1738,7 @@ async function main(): Promise<void> {
 	// both walk these.
 	const pbRoots = [
 		path.join(repoRoot, 'node_modules'),
-		path.join(repoRoot, 'remote', 'node_modules'),
+		path.join(repoRoot, 'runtimes/server', 'node_modules'),
 		path.join(repoRoot, 'build', 'node_modules'),
 		path.join(extensionsDir, 'node_modules'),
 	];
@@ -1971,7 +1971,7 @@ async function main(): Promise<void> {
 	// members, which are covered elsewhere).
 	const s6Projects = [
 		{ lockPath: path.join(repoRoot, 'pnpm-lock.yaml'), importer: '.' },
-		{ lockPath: path.join(repoRoot, 'remote', 'pnpm-lock.yaml'), importer: '.' },
+		{ lockPath: path.join(repoRoot, 'runtimes', 'pnpm-lock.yaml'), importer: 'server' },
 		{ lockPath: path.join(repoRoot, 'build', 'pnpm-lock.yaml'), importer: '.' },
 		{ lockPath: path.join(repoRoot, 'pnpm-lock.yaml'), importer: 'extensions' },
 	];

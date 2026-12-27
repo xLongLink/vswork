@@ -72,7 +72,7 @@ suite('changedFiles', () => {
 			assert.deepStrictEqual([
 				modified('oxlint.config.ts'),
 				modified('extensions/git/.oxlintrc.json'),
-				modified('.eslint-plugin-local/code-no-any-casts.ts'),
+				modified('build/lint/code-no-any-casts.ts'),
 				modified('package.json'),
 				deleted('pnpm-lock.yaml'),
 				modified('build/lib/i18n.resources.json'),
@@ -80,7 +80,7 @@ suite('changedFiles', () => {
 			].map(changes => getLintScope(changes, noFiles)), [
 				{ kind: 'full', reason: 'oxlint.config.ts changed' },
 				{ kind: 'full', reason: 'extensions/git/.oxlintrc.json changed' },
-				{ kind: 'full', reason: '.eslint-plugin-local/code-no-any-casts.ts changed' },
+				{ kind: 'full', reason: 'build/lint/code-no-any-casts.ts changed' },
 				{ kind: 'full', reason: 'package.json changed' },
 				{ kind: 'full', reason: 'pnpm-lock.yaml changed' },
 				{ kind: 'full', reason: 'build/lib/i18n.resources.json changed' },

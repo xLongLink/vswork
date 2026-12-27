@@ -14,7 +14,6 @@ import { existsSync } from 'fs';
  */
 export const workspaceMembers = [
 	'',
-	'.eslint-plugin-local',
 	'.vscode/extensions/vscode-selfhost-import-aid',
 	'.vscode/extensions/vscode-selfhost-test-provider',
 	'.vscode/extensions/vscode-pr-pinger',
@@ -81,29 +80,30 @@ export const workspaceMembers = [
  */
 export const layoutRoots = [
 	'extensions',
+	'runtimes/server',
 ];
 
 /**
  * Separate pnpm install roots (each with its own `pnpm-workspace.yaml` and `pnpm-lock.yaml`) that
  * the root postinstall installs after the workspace, in this order. They build native modules for a
  * different runtime than the workspace (see the `nativeBuild` field of their `package.json`, and
- * their `.pnpmfile.mjs`): `build` for the Node.js that runs the build scripts, `remote` for the
+ * their `.pnpmfile.mjs`): `build` for the Node.js that runs the build scripts, `runtimes` for the
  * Node.js of the server.
  */
 export const separateRoots = [
 	'build',
-	'remote',
+	'runtimes',
 ];
 
 /**
  * Members of the workspaces of separate roots, by root: they share the root's `pnpm-lock.yaml` and
  * are installed by its `pnpm install`. pnpm uses the nearest `pnpm-workspace.yaml` above a folder,
- * so folders inside a separate root can't be members of the main workspace. `remote/web` holds the
+ * so folders inside a separate root can't be members of the main workspace. `runtimes/web` holds the
  * dependencies of the web build, which packages them flat (see `getFlatProductionDependencies`).
  */
 export const separateRootMembers: Readonly<Record<string, readonly string[]>> = {
-	'build': ['build/rspack', 'build/vite'],
-	'remote': ['remote/web'],
+	'build': ['build/lint', 'build/rspack', 'build/vite'],
+	'runtimes': ['runtimes/server', 'runtimes/web'],
 };
 
 /**

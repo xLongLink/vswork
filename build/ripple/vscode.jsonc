@@ -44,7 +44,7 @@
 	// runners run too.
 	"runEverything": {
 		// The Electron and Node.js versions are the `target` of the `nativeBuild` field of package.json
-		// and remote/package.json; the node.js test runner requires the latter. ripple can't select tests
+		// and runtimes/package.json; the node.js test runner requires the latter. ripple can't select tests
 		// by that field, but an update of either version also updates the archives and checksums
 		// listed in build/checksums/.
 		"runtime version": [
@@ -87,7 +87,7 @@
 			"pnpm-lock.yaml",
 			"pnpm-workspace.yaml",
 			".pnpmfile.mjs",
-			"remote/.pnpmfile.mjs",
+			"runtimes/.pnpmfile.mjs",
 			"build/npm/**",
 			"build/.pnpmfile.mjs",
 			"build/.cachesalt"
