@@ -4,7 +4,7 @@
 		"lib": [
 			"ES2024"
 		],
-		"rootDir": ".",
+		"rootDir": "../..",
 		"module": "esnext",
 		"allowImportingTsExtensions": true,
 		"erasableSyntaxOnly": true,
@@ -24,6 +24,6 @@
 	],
 	"exclude": [
 		"node_modules/**",
-		"./tests/**"
+		"./tests/*-test.ts"
 	]
 }

@@ -4,7 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { Context, CreateRule, ESTree, RuleMeta, Visitor } from '@oxlint/plugins';
-import * as ts from 'typescript';
+
+const identifierName = /^[$_\p{ID_Start}][$\u200C\u200D\p{ID_Continue}]*$/u;
 
 /**
  * Prefer dot notation for identifier properties, including TypeScript private members.
@@ -25,17 +26,6 @@ export default new class NoBracketNotationForIdentifiers implements CreateRule {
 	};
 
 	create(context: Context): Visitor {
-
-		/**
-		 * Check if a string is a valid JavaScript identifier
-		 */
-		function isValidIdentifier(str: string): boolean {
-			const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, str);
-			const token = scanner.scan();
-			const isIdentifierName = token === ts.SyntaxKind.Identifier
-				|| (token >= ts.SyntaxKind.FirstKeyword && token <= ts.SyntaxKind.LastKeyword);
-			return isIdentifierName && scanner.getTokenText() === str && scanner.scan() === ts.SyntaxKind.EndOfFileToken;
-		}
 
 		return {
 			MemberExpression(node: ESTree.MemberExpression) {
@@ -65,8 +55,7 @@ export default new class NoBracketNotationForIdentifiers implements CreateRule {
 
 				const propertyName = memberExpr.property.value;
 
-				// If it's a valid identifier, report it
-				if (isValidIdentifier(propertyName)) {
+				if (identifierName.test(propertyName)) {
 					context.report({
 						node: memberExpr.property,
 						messageId: 'noBracketNotation',

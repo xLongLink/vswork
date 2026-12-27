@@ -6,9 +6,9 @@
 import assert from 'assert';
 import { suite, test } from 'node:test';
 import { RuleTester } from 'oxlint/plugins-dev';
-import { getRepositoryFileRules } from '../oxlintConfig.ts';
+import { getRepositoryFileRules } from '../../lib/oxlintConfig.ts';
 import * as path from 'path';
-import rule from '../../lint/code-no-legacy-notification-parsing.ts';
+import rule from '../code-no-legacy-notification-parsing.ts';
 
 
 RuleTester.describe = suite;

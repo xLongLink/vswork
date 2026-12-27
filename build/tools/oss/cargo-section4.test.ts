@@ -151,4 +151,6 @@ check('refs: default-branch fallbacks last', refs.includes('main') && refs.inclu
 // -- summary ------------------------------------------------------------------
 console.log('');
 console.log(`=== cargo-section4 unit checks: ${passed} passed, ${failed} failed ===`);
-process.exit(failed === 0 ? 0 : 1);
+if (failed > 0) {
+	process.exit(1);
+}

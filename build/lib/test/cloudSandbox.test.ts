@@ -744,14 +744,18 @@ suite('Cloud Sandbox install setup', () => {
 			fs.unlinkSync(path.join(root, 'calls'));
 			fs.rmSync(path.join(root, 'node_modules'), { recursive: true, force: true });
 		}
-		// node-gyp failures are retried with delays (see nodeGypHeaders.test.ts); a Node.js version check failure is not.
+		// Fail preinstall before the node-gyp retry loop. Bun skips the Node version check.
 		const manifest = path.join(root, 'package.json');
 		const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-		pkg.engines.node = '^24.999.0';
+		if (process.versions.bun) {
+			delete pkg.nativeBuild.disturl;
+		} else {
+			pkg.engines.node = '^24.999.0';
+		}
 		fs.writeFileSync(manifest, JSON.stringify(pkg));
 		const failedStartup = runSetup();
 		assert.notEqual(failedStartup.status, 0);
-		assert.match(failedStartup.stdout + failedStartup.stderr, /Please use Node\.js v24\.999\.0/);
+		assert.match(failedStartup.stdout + failedStartup.stderr, process.versions.bun ? /"disturl" is required/ : /Please use Node\.js v24\.999\.0/);
 		assert.ok(!failedStartup.stdout.includes('prerequisites are ready'));
 	});
 

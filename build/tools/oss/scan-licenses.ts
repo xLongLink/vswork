@@ -519,7 +519,7 @@ function collectPackagesInNodeModules(nmDir: string): string[] {
 	}
 
 	try {
-		for (const entry of fs.readdirSync(nmDir)) {
+		for (const entry of fs.readdirSync(nmDir).sort()) {
 			if (entry.startsWith('.')) {
 				continue;
 			}
@@ -531,7 +531,7 @@ function collectPackagesInNodeModules(nmDir: string): string[] {
 			if (entry.startsWith('@')) {
 				// Scoped package -- read subdirectories
 				try {
-					for (const sub of fs.readdirSync(full)) {
+					for (const sub of fs.readdirSync(full).sort()) {
 						const subFull = path.join(full, sub);
 						if (fs.statSync(subFull).isDirectory() && fs.existsSync(path.join(subFull, 'package.json'))) {
 							packages.push(`${entry}/${sub}`);
