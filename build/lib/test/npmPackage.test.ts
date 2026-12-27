@@ -3,299 +3,137 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from 'assert';
-import { createHash } from 'crypto';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { suite, test, type TestContext } from 'node:test';
-import { create } from 'tar';
 import { ensureNpmPackage, materializeNpmPackageVersion, type EnsureNpmPackageOptions } from '../npmPackage.ts';
 import { writeBunLockfile } from './bunLockfileFixture.ts';
 
-const packageName = '@github/copilot-darwin-arm64';
+const name = '@github/copilot-darwin-arm64';
 const version = '1.0.73';
+const archive = await new Bun.Archive({
+	'package/package.json': JSON.stringify({ name, version }),
+	'package/bin/tool': 'complete'
+}, { compress: 'gzip' }).bytes();
 
-function createFixture(t: TestContext, fromLockfile: boolean) {
+function integrity(bytes: Uint8Array) {
+	return 'sha512-' + createHash('sha512').update(bytes).digest('base64');
+}
+
+function fixture(t: TestContext) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-npm-package-test-'));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-
-	const packageRoot = path.join(root, 'package');
-	fs.mkdirSync(packageRoot);
-	fs.writeFileSync(path.join(packageRoot, 'package.json'), JSON.stringify({ version }));
-	const tarball = path.join(root, 'package.tgz');
-	create({ file: tarball, cwd: root, gzip: true, sync: true }, ['package']);
-	const integrity = 'sha512-' + createHash('sha512').update(fs.readFileSync(tarball)).digest('base64');
-	const nodeModulesRoot = path.join(root, 'node_modules');
-	const targetDir = path.join(nodeModulesRoot, ...packageName.split('/'));
-
-	return {
-		tarball,
-		targetDir,
-		materialize: (options: EnsureNpmPackageOptions, expectedIntegrity = integrity) => {
-			if (fromLockfile) {
-				writeBunLockfile(path.join(root, 'bun.lock'), { [packageName]: { version, integrity: expectedIntegrity } });
-				ensureNpmPackage(packageName, nodeModulesRoot, options);
-			} else {
-				materializeNpmPackageVersion(packageName, version, targetDir, expectedIntegrity, options);
-			}
-		}
-	};
+	const modules = path.join(root, 'node_modules');
+	const target = path.join(modules, name);
+	const lock = (hash: string) => writeBunLockfile(path.join(root, 'bun.lock'), { [name]: { version, integrity: hash } });
+	lock(integrity(archive));
+	return { modules, target, lock };
 }
 
 suite('npmPackage', () => {
-	for (const fromLockfile of [true, false]) {
-		suite(fromLockfile ? 'ensureNpmPackage' : 'materializeNpmPackageVersion', () => {
-			test('retries transient pack failures and verifies the recovered tarball', t => {
-				const fixture = createFixture(t, fromLockfile);
-				const calls: { packageName: string; version: string; stagedFiles: string[] }[] = [];
-				let stagingDir = '';
+	test('links the installed version from the Bun store without a download', async t => {
+		const { modules, target } = fixture(t);
+		const installed = path.join(modules, '.bun', 'node_modules', name);
+		fs.mkdirSync(installed, { recursive: true });
+		await Bun.write(path.join(installed, 'package.json'), JSON.stringify({ name, version }));
+		await ensureNpmPackage(name, modules, { fetch: async () => assert.fail('Unexpected download') });
+		assert.equal(fs.realpathSync(target), fs.realpathSync(installed));
+	});
 
-				fixture.materialize({
-					retryDelay: 0,
-					packPackage: (name, requestedVersion, tempDir) => {
-						stagingDir = tempDir;
-						calls.push({ packageName: name, version: requestedVersion, stagedFiles: fs.readdirSync(tempDir) });
-						if (calls.length < 3) {
-							fs.writeFileSync(path.join(tempDir, 'partial.tgz'), 'incomplete');
-							fs.mkdirSync(path.join(tempDir, 'partial'));
-							fs.writeFileSync(path.join(tempDir, 'partial', 'package.json'), 'incomplete');
-							throw Object.assign(new Error('npm pack failed'), { status: 1, stderr: Buffer.from('npm error code ECONNRESET') });
-						}
-						return fixture.tarball;
-					}
-				});
-
-				assert.deepStrictEqual({
-					calls,
-					packageJson: JSON.parse(fs.readFileSync(path.join(fixture.targetDir, 'package.json'), 'utf8')),
-					stagingExists: fs.existsSync(stagingDir),
-				}, {
-					calls: Array.from({ length: 3 }, () => ({ packageName, version, stagedFiles: [] })),
-					packageJson: { version },
-					stagingExists: false,
-				});
-			});
-
-			test('preserves private staging permissions when retrying', { skip: process.platform === 'win32' }, t => {
-				const fixture = createFixture(t, fromLockfile);
-				const permissions: number[] = [];
-
-				fixture.materialize({
-					retryDelay: 0,
-					packPackage: (_name, _version, tempDir) => {
-						permissions.push(fs.statSync(tempDir).mode & 0o777);
-						if (permissions.length === 1) {
-							throw Object.assign(new Error('npm pack failed'), { code: 'ECONNRESET' });
-						}
-						return fixture.tarball;
-					}
-				});
-
-				assert.deepStrictEqual(permissions, [0o700, 0o700]);
-			});
-
-			for (const { code, npmLogPrefix } of [
-				{ code: 'EAI_AGAIN', npmLogPrefix: 'npm error' },
-				{ code: 'ETIMEDOUT', npmLogPrefix: 'npm ERR!' },
-				{ code: 'E408', npmLogPrefix: 'npm error' },
-				{ code: 'E429', npmLogPrefix: 'npm error' },
-				{ code: 'E503', npmLogPrefix: 'npm \u001b[31merror\u001b[39m' },
-			]) {
-				test(`bounds retries for ${code} and preserves the final npm failure`, t => {
-					const fixture = createFixture(t, fromLockfile);
-					let attempts = 0;
-					let stagingDir = '';
-					let packError: Error | undefined;
-
-					assert.throws(() => fixture.materialize({
-						retryDelay: 0,
-						packPackage: (_name, _version, tempDir) => {
-							stagingDir = tempDir;
-							packError = Object.assign(new Error(`pack failure ${++attempts}`), {
-								status: 17,
-								stdout: Buffer.from('npm output'),
-								stderr: Buffer.from(`${npmLogPrefix} code ${code}\nrequest failed`),
-							});
-							throw packError;
-						}
-					}), (error: Error) => {
-						const helper = fromLockfile ? 'ensureNpmPackage' : 'materializeNpmPackageVersion';
-						const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-						assert.deepStrictEqual({
-							message: error.message,
-							cause: error.cause instanceof Error ? error.cause.cause : undefined,
-						}, {
-							message: `[${helper}] Failed to materialize ${packageName}@${version}: ${npm} pack ${packageName}@${version} --pack-destination ${stagingDir} --loglevel=error failed (attempt 3/3):\npack failure 3\nexit status: 17\nstdout:\nnpm output\nstderr:\n${npmLogPrefix} code ${code}\nrequest failed`,
-							cause: packError,
-						});
-						return true;
-					});
-
-					assert.deepStrictEqual({
-						attempts,
-						stagingExists: fs.existsSync(stagingDir),
-						targetExists: fs.existsSync(fixture.targetDir),
-					}, { attempts: 3, stagingExists: false, targetExists: false });
-				});
+	test('uses the locked version after a transient network failure and rate limit', async t => {
+		const { modules, target } = fixture(t);
+		let attempts = 0;
+		await ensureNpmPackage(name, modules, {
+			retryDelay: 0,
+			async fetch(url) {
+				assert.equal(url, `https://registry.npmjs.org/${name}/-/copilot-darwin-arm64-${version}.tgz`);
+				assert.equal(fs.existsSync(target), false);
+				if (++attempts === 1) {
+					throw Object.assign(new Error('reset'), { code: 'ECONNRESET' });
+				}
+				return attempts === 2 ? new Response(null, { status: 429 }) : new Response(archive);
 			}
+		});
+		assert.equal(attempts, 3);
+		assert.equal(await Bun.file(path.join(target, 'bin/tool')).text(), 'complete');
+		assert.deepEqual(fs.readdirSync(path.dirname(target)), [path.basename(target)]);
+	});
 
-			for (const code of ['E401', 'E403', 'E404', 'ETARGET', 'EINTEGRITY', 'EACCES', 'ENOENT', 'ENOTFOUND']) {
-				test(`does not retry ${code}`, t => {
-					const fixture = createFixture(t, fromLockfile);
-					let attempts = 0;
-					const packError = Object.assign(new Error('npm pack failed in /tmp/E503'), {
-						status: 1,
-						stdout: Buffer.from('ECONNRESET'),
-						stderr: `npm error code ${code}`,
-					});
-
-					assert.throws(() => fixture.materialize({
-						retryDelay: 0,
-						packPackage: () => {
-							attempts++;
-							throw packError;
-						}
-					}), (error: Error) => {
-						assert.match(error.message, /failed \(attempt 1\/3\)/);
-						assert.ok(error.message.includes(packError.stderr));
-						assert.strictEqual(error.cause instanceof Error ? error.cause.cause : undefined, packError);
-						return true;
-					});
-					assert.strictEqual(attempts, 1);
-				});
-			}
-
-			test('does not infer retryability from command arguments or stdout', t => {
-				const fixture = createFixture(t, fromLockfile);
-				let attempts = 0;
-
-				assert.throws(() => fixture.materialize({
-					retryDelay: 0,
-					packPackage: () => {
-						attempts++;
-						throw Object.assign(new Error('Command failed: npm pack econnreset@1.0.0'), {
-							status: 1,
-							stdout: Buffer.from('ETIMEDOUT'),
-						});
-					}
-				}), /failed \(attempt 1\/3\)/);
-				assert.strictEqual(attempts, 1);
-			});
-
-			test('does not retry a permanent process error despite transient npm output', t => {
-				const fixture = createFixture(t, fromLockfile);
-				let attempts = 0;
-
-				assert.throws(() => fixture.materialize({
-					retryDelay: 0,
-					packPackage: () => {
-						attempts++;
-						throw Object.assign(new Error('npm output exceeded maxBuffer'), {
-							code: 'ENOBUFS',
-							stderr: Buffer.from('npm error code ECONNRESET'),
-						});
-					}
-				}), /failed \(attempt 1\/3\)/);
-				assert.strictEqual(attempts, 1);
-			});
-
-			test('preserves a terminating signal without retrying', t => {
-				const fixture = createFixture(t, fromLockfile);
-				let attempts = 0;
-
-				assert.throws(() => fixture.materialize({
-					retryDelay: 0,
-					packPackage: () => {
-						attempts++;
-						throw Object.assign(new Error('npm pack terminated'), {
-							status: null,
-							signal: 'SIGTERM',
-							stderr: Buffer.from('npm error code ECONNRESET'),
-						});
-					}
-				}), /signal: SIGTERM/);
-				assert.strictEqual(attempts, 1);
-			});
-
-			test('preserves errors without child process metadata', t => {
-				const fixture = createFixture(t, fromLockfile);
-				let attempts = 0;
-
-				assert.throws(() => fixture.materialize({
-					retryDelay: 0,
-					packPackage: () => {
-						attempts++;
-						throw new Error('pack failed without child process metadata');
-					}
-				}), /failed \(attempt 1\/3\):\npack failed without child process metadata/);
-				assert.strictEqual(attempts, 1);
-			});
-
-			test('does not retry an integrity failure after a recovered pack', t => {
-				const fixture = createFixture(t, fromLockfile);
-				let attempts = 0;
-				let stagingDir = '';
-
-				assert.throws(() => fixture.materialize({
-					retryDelay: 0,
-					packPackage: (_name, _version, tempDir) => {
-						stagingDir = tempDir;
-						if (++attempts === 1) {
-							throw Object.assign(new Error('npm pack failed'), { code: 'ECONNRESET' });
-						}
-						return fixture.tarball;
-					}
-				}, 'sha512-invalid'), /integrity mismatch/);
-
-				assert.deepStrictEqual({
-					attempts,
-					stagingExists: fs.existsSync(stagingDir),
-					targetExists: fs.existsSync(fixture.targetDir),
-				}, { attempts: 2, stagingExists: false, targetExists: false });
-			});
-
-			test('does not retry extraction failures and cleans up the target', t => {
-				const fixture = createFixture(t, fromLockfile);
-				const contents = Buffer.from('not a tarball');
-				fs.writeFileSync(fixture.tarball, contents);
-				const integrity = 'sha512-' + createHash('sha512').update(contents).digest('base64');
-				let attempts = 0;
-				let stagingDir = '';
-
-				assert.throws(() => fixture.materialize({
-					retryDelay: 0,
-					packPackage: (_name, _version, tempDir) => {
-						attempts++;
-						stagingDir = tempDir;
-						return fixture.tarball;
-					}
-				}, integrity), /Unrecognized archive format/);
-
-				assert.deepStrictEqual({
-					attempts,
-					stagingExists: fs.existsSync(stagingDir),
-					targetExists: fs.existsSync(fixture.targetDir),
-				}, { attempts: 1, stagingExists: false, targetExists: false });
-			});
+	for (const status of [408, 429, 500, 503, 401, 403, 404]) {
+		test(`handles HTTP ${status} without publishing partial files`, async t => {
+			const { modules, target } = fixture(t);
+			let attempts = 0;
+			await assert.rejects(ensureNpmPackage(name, modules, {
+				retryDelay: 0,
+				async fetch() {
+					attempts++;
+					return new Response('ECONNRESET', { status });
+				}
+			}), new RegExp(`HTTP ${status}`));
+			assert.equal(attempts, [408, 429, 500, 503].includes(status) ? 3 : 1);
+			assert.equal(fs.existsSync(target), false);
 		});
 	}
 
-	test('ensureNpmPackage links the installed version from Bun\'s virtual store', t => {
-		const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-npm-package-test-'));
-		t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-		const nodeModulesRoot = path.join(root, 'node_modules');
-		writeBunLockfile(path.join(root, 'bun.lock'), { [packageName]: { version, integrity: 'sha512-unused' } });
-		// With the isolated linker, a package that isn't a direct dependency is only in the store, and
-		// linked from its hoisting folder.
-		const installed = path.join(nodeModulesRoot, '.bun', `@github+copilot-darwin-arm64@${version}`, 'node_modules', ...packageName.split('/'));
-		fs.mkdirSync(installed, { recursive: true });
-		fs.writeFileSync(path.join(installed, 'package.json'), JSON.stringify({ version }));
-		fs.mkdirSync(path.join(nodeModulesRoot, '.bun', 'node_modules', '@github'), { recursive: true });
-		fs.symlinkSync(installed, path.join(nodeModulesRoot, '.bun', 'node_modules', ...packageName.split('/')), 'junction');
+	for (const [code, expected] of [['EAI_AGAIN', 3], ['ETIMEDOUT', 3], ['ECONNREFUSED', 3], ['ENOTFOUND', 1], ['EACCES', 1], ['ABORT_ERR', 1], [undefined, 1]] as const) {
+		test(`preserves the final ${code ?? 'unclassified'} failure and ignores misleading message text`, async t => {
+			const { modules } = fixture(t);
+			let attempts = 0;
+			let lastError: Error;
+			await assert.rejects(ensureNpmPackage(name, modules, {
+				retryDelay: 0,
+				async fetch() {
+					lastError = Object.assign(new Error(`ECONNRESET ${++attempts}`), { code });
+					throw lastError;
+				}
+			}), error => error instanceof Error && error.cause === lastError);
+			assert.equal(attempts, expected);
+		});
+	}
 
-		ensureNpmPackage(packageName, nodeModulesRoot, { packPackage: () => { throw new Error('The installed version must not be downloaded.'); } });
+	test('rejects missing SHA-512 before requesting a package', async t => {
+		const { modules, lock } = fixture(t);
+		lock('sha1-unused');
+		await assert.rejects(ensureNpmPackage(name, modules, { fetch: async () => assert.fail('Unexpected download') }), /Missing SHA-512/);
+	});
 
-		assert.strictEqual(fs.realpathSync(path.join(nodeModulesRoot, ...packageName.split('/'))), fs.realpathSync(installed));
+	test('does not retry integrity failures after network recovery', async t => {
+		const { modules, target } = fixture(t);
+		let attempts = 0;
+		await assert.rejects(ensureNpmPackage(name, modules, {
+			retryDelay: 0,
+			async fetch() {
+				return ++attempts === 1 ? new Response(null, { status: 503 }) : new Response('corrupted');
+			}
+		}), /integrity mismatch/);
+		assert.equal(attempts, 2);
+		assert.equal(fs.existsSync(target), false);
+	});
+
+	test('keeps the old package through extraction and identity failures, then replaces it', async t => {
+		const { target } = fixture(t);
+		const old = path.join(target, 'old');
+		await Bun.write(old, 'previous');
+		let attempts = 0;
+		const install = (bytes: Uint8Array<ArrayBuffer>, requestedVersion = version) => {
+			const options: EnsureNpmPackageOptions = {
+				async fetch() {
+					attempts++;
+					return new Response(bytes);
+				}
+			};
+			return materializeNpmPackageVersion(name, requestedVersion, target, integrity(bytes), options);
+		};
+		await assert.rejects(install(Buffer.from('not a tarball')), /Failed to extract/);
+		await assert.rejects(install(archive, '0.0.1'), /Expected .*@0\.0\.1/);
+		assert.equal(attempts, 2);
+		assert.equal(await Bun.file(old).text(), 'previous');
+		assert.deepEqual(fs.readdirSync(path.dirname(target)), [path.basename(target)]);
+		await install(archive);
+		assert.equal(fs.existsSync(old), false);
+		assert.equal(await Bun.file(path.join(target, 'bin/tool')).text(), 'complete');
 	});
 });

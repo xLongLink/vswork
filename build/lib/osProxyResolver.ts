@@ -46,9 +46,9 @@ export function getOSProxyResolverExcludeFilter(platform: string, arch: string):
 	];
 }
 
-export function ensureOSProxyResolverPlatformPackage(platform: string, arch: string, nodeModulesRoot = 'node_modules', options: EnsureNpmPackageOptions = {}): void {
+export async function ensureOSProxyResolverPlatformPackage(platform: string, arch: string, nodeModulesRoot = 'node_modules', options: EnsureNpmPackageOptions = {}): Promise<void> {
 	const target = toOSProxyResolverPlatform(platform, arch);
 	if (target) {
-		ensureNpmPackage(`@vscode/os-proxy-resolver-${target}`, nodeModulesRoot, options);
+		await ensureNpmPackage(`@vscode/os-proxy-resolver-${target}`, nodeModulesRoot, options);
 	}
 }

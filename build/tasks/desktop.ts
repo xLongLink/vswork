@@ -98,6 +98,7 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 		const versionedResourcesFolder = util.getVersionedResourcesFolder(platform, commit!);
 		const quality = (product as { quality?: string }).quality;
 		const version = quality && quality !== 'stable' ? `${packageJson.version}-${quality}` : packageJson.version;
+		await ensureOSProxyResolverPlatformPackage(platform, arch);
 		const app = await prepareElectron(destination, platform, arch, version);
 
 		const checksums = computeChecksums(out, [
@@ -168,7 +169,6 @@ function packageTask(platform: string, arch: string, sourceFolderName: string, d
 			.pipe(filter(depFilterPattern))
 			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '..', '.moduleignore')))
 			.pipe(util.cleanNodeModules(path.join(import.meta.dirname, '..', `.moduleignore.${process.platform}`)));
-		ensureOSProxyResolverPlatformPackage(platform, arch);
 		const osProxyResolverPlatformPackage = readFiles(getOSProxyResolverPlatformFiles(platform, arch), { base: '.', dot: true, allowEmpty: true });
 
 		const deps = merge(cleanedDeps, osProxyResolverPlatformPackage)
