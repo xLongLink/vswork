@@ -50,6 +50,7 @@ export default {
 		},
 	},
 	resolve: {
+		extensions: ['...', '.ts'],
 		// Component Explorer fixtures live in `src` as `.ts` and import sibling
 		// modules via `.js` specifiers; try `.ts` first so those resolve, then
 		// fall back to `.js` for everything loaded from `out`.

@@ -6,7 +6,7 @@
 // Runs wsl.exe with a timeout so a hung WSL call cannot block the sanity test job until it is killed
 // without logs. Exits with 0 on success and 1 on failure or timeout, since wsl.exe can exit with -1,
 // which "if errorlevel 1" in batch files does not detect. Used by scripts/run-win32.cmd.
-// Usage: node out/runWsl.js <wsl arguments...>
+// Usage: bun src/runWsl.ts <wsl arguments...>
 
 import { spawnSync } from 'child_process';
 

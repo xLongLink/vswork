@@ -27,4 +27,4 @@ sudo systemctl start snapd.service
 
 echo "Running sanity tests"
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-node "$SCRIPT_DIR/../out/index.js" "$@"
+bun "$SCRIPT_DIR/../src/index.ts" "$@"
