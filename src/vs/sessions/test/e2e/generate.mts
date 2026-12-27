@@ -14,8 +14,8 @@
  * 5. Writes the compiled commands to a .commands.json file
  *
  * Usage:
- *   node generate.mts                    # compile all scenarios
- *   node generate.mts 01-repo-picker     # compile matching scenario(s)
+ *   bun generate.mts                    # compile all scenarios
+ *   bun generate.mts 01-chat-response   # compile matching scenario(s)
  */
 
 import fs from 'node:fs';
@@ -25,9 +25,9 @@ import {
 	APP_ROOT,
 	discoverScenarios,
 	runPlaywrightCli,
+	resolveSemanticCommand,
 	getSnapshot,
 	startServer,
-	waitForServer,
 	commandsPathForScenario,
 } from './common.mts';
 
@@ -92,35 +92,6 @@ function askCopilot(step: string, snapshot: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Resolve a semantic command to a ref-based command using a snapshot
-// ---------------------------------------------------------------------------
-
-function resolveSemanticCommand(cmd: string, snapshotText: string) {
-	// Match: <action> <role> "<label>"
-	const match = cmd.match(/^(click|focus)\s+(\w+)\s+"([^"]+)"$/);
-	if (!match) { return cmd; }
-
-	const [, action, role, label] = match;
-	const needle = label.replace(/[\uE000-\uF8FF]/g, '').trim().toLowerCase();
-
-	for (const line of snapshotText.split('\n')) {
-		const refMatch = line.match(/\[ref=(e\d+)\]/);
-		if (!refMatch) { continue; }
-		if (!line.includes(role)) { continue; }
-		const labelMatch = line.match(/"([^"]+)"/);
-		if (!labelMatch) { continue; }
-		const lineLabel = labelMatch[1].replace(/[\uE000-\uF8FF]/g, '').trim().toLowerCase();
-		if (lineLabel.includes(needle) || needle.includes(lineLabel)) {
-			return `${action} ${refMatch[1]}`;
-		}
-	}
-
-	// Fallback: return as-is (will likely fail, but gives a clear error)
-	console.error(`    ⚠ Could not resolve: ${cmd}`);
-	return cmd;
-}
-
-// ---------------------------------------------------------------------------
 // Compile a single scenario
 // ---------------------------------------------------------------------------
 
@@ -149,6 +120,10 @@ function compileScenario(scenario: ReturnType<typeof discoverScenarios>[number])
 			for (const cmd of commands) {
 				if (cmd.startsWith('#')) { continue; }
 				const resolved = resolveSemanticCommand(cmd, snapshot.stdout);
+				if (!resolved) {
+					console.error(`    ⚠ Could not resolve: ${cmd}`);
+					continue;
+				}
 				if (resolved !== cmd) {
 					console.log(`      [resolve] ${cmd} → ${resolved}`);
 				}
@@ -158,7 +133,7 @@ function compileScenario(scenario: ReturnType<typeof discoverScenarios>[number])
 				}
 			}
 
-			cp.spawnSync('sleep', ['1']);
+			Bun.sleepSync(1000);
 		} catch (err) {
 			const message = err instanceof Error ? err.message : String(err);
 			console.error(`    ✗ ${message}`);
@@ -196,8 +171,7 @@ async function main() {
 
 	// Start web server
 	console.log(`Starting sessions web server on port ${PORT}…`);
-	const server = startServer(PORT, { mock: true });
-	await waitForServer(`http://localhost:${PORT}/`, 30_000);
+	const server = await startServer(PORT);
 	console.log('Server ready.');
 
 	// Open browser
@@ -215,13 +189,13 @@ async function main() {
 	}
 
 	// Wait for workbench to render
-	cp.spawnSync('sleep', ['5']);
+	await Bun.sleep(5000);
 
 	for (const scenario of scenarios) {
 		// Reset state between scenarios
 		runPlaywrightCli(['press', 'Escape']);
 		runPlaywrightCli(['goto', BASE_URL]);
-		cp.spawnSync('sleep', ['3']);
+		await Bun.sleep(3000);
 
 		const compiled = compileScenario(scenario);
 		const outPath = commandsPathForScenario(scenario.filePath);

@@ -13,15 +13,7 @@ function code() {
 	# Sync built-in extensions
 	bun run download-builtin-extensions
 
-	NODE=$(bun build/lib/node.ts)
-	if [ ! -e $NODE ];then
-		# Load remote node
-		bun run task node
-	fi
-
-	NODE=$(bun build/lib/node.ts)
-
-	$NODE ./build/scripts/code-sessions-web.mts "$@"
+	exec bun ./build/scripts/code-sessions-web.mts "$@"
 }
 
 code "$@"

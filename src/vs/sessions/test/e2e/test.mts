@@ -9,8 +9,8 @@
  * No LLM calls. Just sequential playwright-cli commands and assertions.
  *
  * Usage:
- *   node test.mts                    # run all compiled scenarios
- *   node test.mts 01-repo-picker     # run matching scenario(s)
+ *   bun test.mts                    # run all compiled scenarios
+ *   bun test.mts 01-chat-response   # run matching scenario(s)
  */
 
 import fs from 'node:fs';
@@ -20,9 +20,10 @@ import {
 	APP_ROOT,
 	SCENARIOS_DIR,
 	runPlaywrightCli,
+	normalizeLabel,
+	resolveSemanticCommand,
 	getSnapshot,
 	startServer,
-	waitForServer,
 } from './common.mts';
 
 const PORT = 9100 + Math.floor(Math.random() * 900);
@@ -43,48 +44,6 @@ function discoverCommandFiles(filter: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Normalize label for assertion matching (strip codicons + trim + lowercase)
-// ---------------------------------------------------------------------------
-
-function normalizeLabel(text: string) {
-	return text.replace(/[\uE000-\uF8FF]/g, '').trim().toLowerCase();
-}
-
-// ---------------------------------------------------------------------------
-// Semantic command resolver — resolves role+label selectors to current refs
-// ---------------------------------------------------------------------------
-
-/**
- * Resolve a semantic command like `click button "Send"` to a ref-based
- * command like `click e170` using a fresh snapshot of the current page.
- *
- * Commands that don't match the semantic pattern (type, press, comments)
- * are returned as-is.
- */
-function resolveSemanticCommand(cmd: string, snapshotText: string) {
-	// Match: <action> <role> "<label>"
-	const match = cmd.match(/^(click|focus)\s+(\w+)\s+"([^"]+)"$/);
-	if (!match) { return { resolved: cmd, ok: true }; }
-
-	const [, action, role, label] = match;
-	const needle = normalizeLabel(label);
-
-	for (const line of snapshotText.split('\n')) {
-		const refMatch = line.match(/\[ref=(e\d+)\]/);
-		if (!refMatch) { continue; }
-		if (!line.includes(role)) { continue; }
-		const labelMatch = line.match(/"([^"]+)"/);
-		if (!labelMatch) { continue; }
-		const lineLabel = normalizeLabel(labelMatch[1]);
-		if (lineLabel.includes(needle) || needle.includes(lineLabel)) {
-			return { resolved: `${action} ${refMatch[1]}`, ok: true };
-		}
-	}
-
-	return { resolved: cmd, ok: false, message: `Could not find ${role} "${label}" in snapshot` };
-}
-
-// ---------------------------------------------------------------------------
 // Polling helper — retries a check function until it passes or times out
 // ---------------------------------------------------------------------------
 
@@ -95,7 +54,7 @@ function pollAssertion(checkFn: () => { ok: boolean; message?: string }) {
 	const deadline = Date.now() + ASSERT_TIMEOUT_MS;
 	let lastResult = checkFn();
 	while (!lastResult.ok && Date.now() < deadline) {
-		cp.spawnSync('sleep', [(ASSERT_POLL_MS / 1000).toString()]);
+		Bun.sleepSync(ASSERT_POLL_MS);
 		lastResult = checkFn();
 	}
 	return lastResult;
@@ -149,8 +108,8 @@ function executeCommand(cmd: string) {
 		return pollAssertion(() => {
 			const snap = getSnapshot();
 			if (!snap.stdout) { return { ok: false, message: 'Failed to get snapshot for command resolution' }; }
-			const { resolved, ok, message } = resolveSemanticCommand(cmd, snap.stdout);
-			if (!ok) { return { ok: false, message: message || `Could not resolve: ${cmd}` }; }
+			const resolved = resolveSemanticCommand(cmd, snap.stdout);
+			if (!resolved) { return { ok: false, message: `Could not resolve: ${cmd}` }; }
 			console.log(`    [resolve] ${cmd} → ${resolved}`);
 			const result = runPlaywrightCli(resolved);
 			if (!result.ok) {
@@ -178,7 +137,7 @@ async function main() {
 
 	if (commandFiles.length === 0) {
 		console.error('No .commands.json files found' + (filter ? ` matching "${filter}"` : ''));
-		console.error('Run "npm run generate" first to compile scenarios.');
+		console.error('Run "bun run generate" first to compile scenarios.');
 		process.exit(1);
 	}
 
@@ -186,8 +145,7 @@ async function main() {
 
 	// Start web server
 	console.log(`Starting sessions web server on port ${PORT}…`);
-	const server = startServer(PORT, { mock: true });
-	await waitForServer(`http://localhost:${PORT}/`, 30_000);
+	const server = await startServer(PORT);
 	console.log('Server ready.\n');
 
 	// Open browser
@@ -207,7 +165,7 @@ async function main() {
 	}
 
 	// Wait for workbench to render
-	cp.spawnSync('sleep', ['5']);
+	await Bun.sleep(5000);
 
 	let totalPassed = 0;
 	let totalFailed = 0;
@@ -219,13 +177,13 @@ async function main() {
 		// Reset state between scenarios
 		runPlaywrightCli(['press', 'Escape']);
 		runPlaywrightCli(['goto', BASE_URL]);
-		cp.spawnSync('sleep', ['3']);
+		await Bun.sleep(3000);
 
 		let scenarioPassed = true;
 
 		for (const [i, step] of data.steps.entries()) {
 			// Give the UI time to settle after each step (matches generate.mts behavior)
-			cp.spawnSync('sleep', ['1']);
+			await Bun.sleep(1000);
 			const label = `  step ${i + 1}: ${step.description}`;
 
 			if (step.error) {

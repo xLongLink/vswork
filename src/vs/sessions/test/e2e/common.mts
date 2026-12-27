@@ -7,7 +7,6 @@
  * Shared helpers for the Sessions E2E test infrastructure.
  */
 
-import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import cp from 'node:child_process';
@@ -50,18 +49,38 @@ function discoverScenarios() {
 // playwright-cli wrapper
 // ---------------------------------------------------------------------------
 
+export function normalizeLabel(text: string) {
+	return text.replace(/[\uE000-\uF8FF]/g, '').trim().toLowerCase();
+}
+
+export function resolveSemanticCommand(cmd: string, snapshot: string) {
+	const match = cmd.match(/^(click|focus)\s+(\w+)\s+"([^"]+)"$/);
+	if (!match) { return cmd; }
+	const [, action, role, label] = match;
+	const needle = normalizeLabel(label);
+	for (const line of snapshot.split('\n')) {
+		const item = line.match(/- (\w+) "([^"]+)".*?\[ref=((?:f\d+)?e\d+)\]/);
+		if (!item || item[1] !== role) { continue; }
+		const name = normalizeLabel(item[2]);
+		if (name && (name.includes(needle) || needle.includes(name))) {
+			return `${action} ${item[3]}`;
+		}
+	}
+	return undefined;
+}
+
 function runPlaywrightCli(args: string | string[]) {
 	const argList = Array.isArray(args)
 		? args
 		: (args.match(/"[^"]*"|\S+/g) || []).map(s => s.replace(/^"|"$/g, ''));
-	const result = cp.spawnSync('playwright-cli', argList, {
+	const command = argList[0] === 'focus' ? ['eval', 'element => element.focus()', argList[1]] : argList;
+	const result = cp.spawnSync(process.execPath, ['run', '--silent', '--bun', 'playwright-cli', ...command], {
 		cwd: APP_ROOT,
 		stdio: ['ignore', 'pipe', 'pipe'],
 		timeout: 30_000,
-		env: { ...process.env },
 	});
 	const stdout = (result.stdout || '').toString();
-	const stderr = (result.stderr || '').toString();
+	const stderr = result.error?.message ?? (result.stderr || '').toString();
 	return { ok: result.status === 0, stdout, stderr };
 }
 
@@ -96,34 +115,20 @@ function getSnapshot() {
 // Server management
 // ---------------------------------------------------------------------------
 
-function startServer(port: number, { mock = false } = {}) {
-	const args = ['--no-open', '--port', String(port)];
-	if (mock) { args.push('--mock'); }
-	const server = cp.spawn(process.execPath, [
-		path.join(APP_ROOT, 'scripts', 'code-sessions-web.mts'),
-		...args,
-	], {
-		cwd: APP_ROOT,
-		stdio: ['ignore', 'pipe', 'pipe'],
-		env: { ...process.env },
+async function startServer(port: number) {
+	const server = cp.spawn(process.execPath, ['build/scripts/code-sessions-web.mts', '--no-open', '--mock', '--port', String(port)], {
+		cwd: APP_ROOT, stdio: ['ignore', 'ignore', 'inherit']
 	});
-	server.stdout.on('data', () => { });
-	server.stderr.on('data', () => { });
-	return server;
-}
-
-async function waitForServer(url: string, timeoutMs: number) {
-	const deadline = Date.now() + timeoutMs;
-	while (Date.now() < deadline) {
-		const ok = await new Promise(resolve => {
-			const req = http.get(url, res => { res.resume(); resolve(res.statusCode === 200); });
-			req.on('error', () => resolve(false));
-			req.setTimeout(1000, () => { req.destroy(); resolve(false); });
-		});
-		if (ok) { return; }
-		await new Promise(r => setTimeout(r, 500));
+	const url = `http://localhost:${port}/`;
+	const deadline = Date.now() + 30_000;
+	while (Date.now() < deadline && server.exitCode === null) {
+		const response = await fetch(url, { signal: AbortSignal.timeout(1000) }).catch(() => undefined);
+		await response?.body?.cancel();
+		if (response?.status === 200) { return server; }
+		await Bun.sleep(500);
 	}
-	throw new Error(`Server at ${url} did not start within ${timeoutMs}ms`);
+	server.kill();
+	throw new Error(`Server at ${url} failed to start`);
 }
 
 // ---------------------------------------------------------------------------
@@ -144,6 +149,5 @@ export {
 	runPlaywrightCli,
 	getSnapshot,
 	startServer,
-	waitForServer,
 	commandsPathForScenario,
 };
