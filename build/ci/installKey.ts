@@ -17,7 +17,7 @@ const hashes = new Map(['root', ...separateRoots].map(name => [name, createHash(
 const manifests = new Set(workspaceMembers.map(dir => dir ? `${dir}/package.json` : 'package.json'));
 for (const entry of inputs.split('\0').filter(Boolean)) {
 	const file = entry.slice(entry.indexOf('\t') + 1);
-	if (file.startsWith('build/artcraft/patches/')) {
+	if (file.startsWith('build/artcraft/patches/') || /^build\/npm\/(update-all-grammars|update-distro|update-localization-extension|mixin-telemetry-docs)\.ts$/.test(file)) {
 		continue;
 	}
 	const shared = file.startsWith('build/npm/') || file.startsWith('build/lib/') || file.startsWith('build/checksums/') ||

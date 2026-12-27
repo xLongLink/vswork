@@ -72,7 +72,7 @@ runs:
         IFS=,
         echo "cached=${cached[*]}" >> "$GITHUB_OUTPUT"
     - name: Start Linux prerequisites while restoring Bun and compiler caches
-      if: steps.plan.outputs.missing != ''
+      if: steps.plan.outputs.missing != '' && steps.plan.outputs.missing != 'build'
       shell: bash
       run: |
         missing=()
@@ -126,14 +126,21 @@ runs:
         path: ~/.bun/install/cache
         key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/bun.lock') }}
         restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-
-    - if: steps.validate.outcome == 'success'
+    - if: steps.validate.outcome == 'success' && steps.plan.outputs.missing != 'build'
       id: native
       uses: actions/cache/restore@v4
       with:
         path: ~/.cache/ccache
         key: native-ubuntu24-${{ runner.arch }}-${{ hashFiles('bun.lock', 'build/bun.lock', 'runtimes/bun.lock', 'build/checksums/*', 'build/npm/headers/**') }}
         restore-keys: native-ubuntu24-${{ runner.arch }}-
-    - if: steps.validate.outcome == 'success'
+    - name: Install build tools without rebuilding native workspaces
+      if: steps.validate.outcome == 'success' && steps.plan.outputs.missing == 'build'
+      shell: bash
+      run: bun install --cwd build --frozen-lockfile
+      env:
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        GITHUB_TOKEN: ${{ inputs.token }}
+    - if: steps.native.outcome == 'success'
       shell: bash
       env:
         VSWORK_CACHED_ROOTS: ${{ steps.plan.outputs.cached }}
@@ -202,7 +209,7 @@ runs:
       with:
         key: ${{ steps.inputs.outputs.runtimes }}
         path: .build/runtimes.tar
-    - if: steps.archive.outcome == 'success' && github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.native.outputs.cache-hit != 'true'
+    - if: steps.archive.outcome == 'success' && steps.native.outcome == 'success' && github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.native.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         key: ${{ steps.native.outputs.cache-primary-key }}

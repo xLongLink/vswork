@@ -1,0 +1,52 @@
+name: Refresh Electron timings
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Find full checks for the merged revision
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          head=$(gh api "$repo/commits/$GITHUB_SHA" --jq '.parents[1].sha // empty')
+          if [[ -z "$head" ]]; then exit 0; fi
+          run=$(gh api "$repo/actions/workflows/checks.yml/runs?head_sha=$head&event=pull_request&status=success" \
+            --jq '.workflow_runs | map(select(.head_repository.id == .repository.id))[0].id // empty')
+          if [[ -z "$run" ]]; then exit 0; fi
+          reports=$(gh api "$repo/actions/runs/$run/artifacts?per_page=100" \
+            --jq '[.artifacts[] | select(.name | test("^report-electron-[1-6]-6-attempt-full$")) | select(.expired == false and .size_in_bytes < 1048576)] | length')
+          if [[ "$reports" == 6 ]]; then echo "run=$run" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/download-artifact@v4
+        if: steps.source.outputs.run != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run }}
+          pattern: report-electron-[1-6]-6-attempt-full
+          path: reports
+      - name: Validate and combine worker durations
+        if: steps.source.outputs.run != ''
+        run: |
+          mkdir -p .build/test-plan
+          jq -se '
+            select(length == 24 and all(.[]; .failures == [] and (.durations | type == "object"))) |
+            reduce (.[].durations | to_entries[]) as $item ({}; .[$item.key] += $item.value) |
+            select(length > 0 and all(to_entries[];
+              (.key | test("^vs/.+\\.test$")) and (.value | type == "number" and . >= 0 and . <= 3600000)))
+          ' reports/*/worker-[1-4].json > .build/test-plan/timings.json
+      - uses: actions/cache/save@v4
+        if: steps.source.outputs.run != ''
+        with:
+          key: electron-timings-${{ github.sha }}
+          path: .build/test-plan/timings.json
