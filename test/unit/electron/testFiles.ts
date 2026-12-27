@@ -47,7 +47,7 @@ async function findTestFiles(
 
 function selectShard(files: string[], shard: string, timings: Record<string, number>, shared = new Set<string>()): Set<string> {
 	const [index, count] = shard.split('/').map(Number);
-	if (!/^\d+\/[12468]$/.test(shard) || index < 1 || index > count || count > files.length) {
+	if (!/^\d+\/[1246]$/.test(shard) || index < 1 || index > count || count > files.length) {
 		throw new Error(`Invalid Electron file shard ${shard} for ${files.length} files`);
 	}
 	const weights = files.map(file => ({ file, weight: Math.max(1, timings[file] ?? 250) }));
