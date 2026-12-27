@@ -66,7 +66,7 @@ const path = require('path');
 const util = require('util');
 const coverage = require('../coverage.ts');
 const { trackTestFiles, distributeTestFiles } = require('../parallel.ts');
-const { findTestFiles } = require('./testFiles.ts');
+const { findTestFiles, selectShard } = require('./testFiles.ts');
 const { pathToFileURL } = require('url');
 
 // Disabled custom inspect. See #38847
@@ -554,7 +554,8 @@ async function runTests(opts) {
 	}
 
 	// a worker process of a parallel run (see parallel.ts) only runs the test files it claims
-	const testFiles = opts.workerDir ? trackTestFiles(mocha.suite) : undefined;
+	const shard = process.env.VSWORK_ELECTRON_SHARD;
+	const testFiles = opts.workerDir || shard ? trackTestFiles(mocha.suite) : undefined;
 
 	await loadTests(opts);
 
@@ -562,17 +563,50 @@ async function runTests(opts) {
 		shardTests(mocha.suite, opts.testShard);
 	}
 
-	if (testFiles) {
+	if (shard && testFiles) {
+		const timings = process.env.VSWORK_ELECTRON_TIMINGS;
+		const selected = selectShard([...testFiles.keys()], shard, timings ? JSON.parse(fs.readFileSync(timings, 'utf8')) : {});
+		// Keep registrations from all modules, but let workers claim only this shard's files.
+		const excluded = new Set();
+		for (const [file, { suites, tests }] of testFiles) {
+			if (!selected.has(file)) {
+				testFiles.delete(file);
+				for (const item of [...suites, ...tests]) {
+					excluded.add(item);
+				}
+			}
+		}
+		mocha.suite.suites = mocha.suite.suites.filter(suite => !excluded.has(suite));
+		mocha.suite.tests = mocha.suite.tests.filter(test => !excluded.has(test));
+	}
+
+	if (opts.workerDir && testFiles) {
 		distributeTestFiles(mocha.suite, testFiles, { workerId: opts.worker, workerDir: opts.workerDir });
 	}
 
+	const report = process.env.VSWORK_ELECTRON_REPORT;
+	/** @type {Map<string, number>} */
+	const durations = new Map();
+	/** @type {{file: string, title: string}[]} */
+	const failures = [];
 	const runner = mocha.run(async () => {
+		if (report) {
+			fs.writeFileSync(path.join(report, `worker-${opts.worker || 0}.json`), JSON.stringify({ durations: Object.fromEntries(durations), failures }));
+		}
 		await createCoverageReport(opts);
 		await writeIsolationFindings();
 		ipcRenderer.send('all done');
 	});
 
 	runner.on('test', test => currentTest = test);
+	if (report) {
+		runner.on('test end', test => {
+			if (test.file) {
+				durations.set(test.file, (durations.get(test.file) ?? 0) + (test.duration ?? 0));
+			}
+		});
+		runner.on('fail', test => failures.push({ file: test.file ?? '', title: test.fullTitle() }));
+	}
 
 	if (opts.dev) {
 		runner.on('fail', (test, err) => {
