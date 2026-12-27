@@ -4,4 +4,4 @@
  *--------------------------------------------------------------------------------------------*/
 import { buildWebview } from '../esbuild-webview-common.mts';
 
-await buildWebview(import.meta.dirname, 'preview-src', 'media', ['index.ts', 'pre.ts'], 'iife');
+await buildWebview(import.meta.dirname, 'preview-src', 'media', ['index.ts', 'pre.ts'], { format: 'iife' });

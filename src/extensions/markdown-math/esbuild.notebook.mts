@@ -5,10 +5,8 @@
 import fs from 'fs';
 import path from 'path';
 import { resolvePackageDirectory } from '../esbuild-common.mts';
-import { run } from '../esbuild-webview-common.mts';
+import { buildWebview } from '../esbuild-webview-common.mts';
 
-const srcDir = path.join(import.meta.dirname, 'notebook');
-const outDir = path.join(import.meta.dirname, 'notebook-out');
 // The Markdown preview shares these assets and renders with the plugin's KaTeX.
 const markdownItKatexDir = fs.realpathSync(resolvePackageDirectory(import.meta.dirname, '@vscode/markdown-it-katex'));
 const katexDir = resolvePackageDirectory(markdownItKatexDir, 'katex');
@@ -30,12 +28,13 @@ function postBuild(outDir: string) {
 	}
 }
 
-run({
-	entryPoints: [
-		path.join(srcDir, 'katex.ts'),
-	],
-	srcDir,
-	outdir: outDir,
-	// Both the notebook and its markdown-it plugin must use the KaTeX that supplies the fonts and CSS.
-	additionalOptions: { alias: { katex: katexDir } },
-}, process.argv, postBuild);
+await buildWebview(import.meta.dirname, 'notebook', 'notebook-out', ['katex.ts'], {
+	plugins: [{
+		name: 'shared-katex',
+		setup(build) {
+			// Resolve both import and require to the plugin's copy of KaTeX.
+			const entry = require.resolve('katex', { paths: [markdownItKatexDir] });
+			build.onResolve({ filter: /^katex$/ }, () => ({ path: entry }));
+		},
+	}],
+}, postBuild);

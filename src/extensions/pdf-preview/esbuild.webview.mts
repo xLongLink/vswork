@@ -5,10 +5,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { resolvePackageDirectory } from '../esbuild-common.mts';
-import { run } from '../esbuild-webview-common.mts';
-
-const srcDir = path.join(import.meta.dirname, 'preview-src');
-const outDir = path.join(import.meta.dirname, 'preview-out');
+import { buildWebview } from '../esbuild-webview-common.mts';
 
 /**
  * The CMaps of the CJK fonts that PDF libraries use without embedding them, such as the
@@ -35,14 +32,7 @@ function copyPdfJsFiles(outDir: string): void {
 	}
 }
 
-run({
-	entryPoints: {
-		'index': path.join(srcDir, 'index.ts'),
-	},
-	srcDir,
-	outdir: outDir,
-	additionalOptions: {
-		// The viewer styles of pdf.js refer to images of controls that the preview doesn't show
-		external: ['*.gif', '*.png', '*.svg'],
-	},
-}, process.argv, copyPdfJsFiles);
+await buildWebview(import.meta.dirname, 'preview-src', 'preview-out', ['index.ts'], {
+	// The viewer styles of pdf.js refer to images of controls that the preview doesn't show.
+	external: ['*.gif', '*.png', '*.svg'],
+}, copyPdfJsFiles);

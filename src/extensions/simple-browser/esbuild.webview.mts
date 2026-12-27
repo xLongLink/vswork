@@ -4,21 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 import path from 'path';
 import { resolvePackageDirectory } from '../esbuild-common.mts';
-import { run } from '../esbuild-webview-common.mts';
+import { buildWebview } from '../esbuild-webview-common.mts';
 
-const srcDir = path.join(import.meta.dirname, 'preview-src');
-const outDir = path.join(import.meta.dirname, 'media');
-
-run({
-	entryPoints: {
-		'index': path.join(srcDir, 'index.ts'),
-		'codicon': path.join(resolvePackageDirectory(import.meta.dirname, '@vscode/codicons'), 'dist', 'codicon.css'),
-	},
-	srcDir,
-	outdir: outDir,
-	additionalOptions: {
-		loader: {
-			'.ttf': 'dataurl',
-		}
-	}
-}, process.argv);
+const icons = path.join(resolvePackageDirectory(import.meta.dirname, '@vscode/codicons'), 'dist', 'codicon.css');
+await buildWebview(import.meta.dirname, 'preview-src', 'media', ['index.ts', icons], {
+	format: 'iife',
+	loader: { '.ttf': 'dataurl' },
+});
