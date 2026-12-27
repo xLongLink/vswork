@@ -48,7 +48,7 @@ const args = minimist<IArgs>(process.argv.slice(2), {
 });
 
 if (args.help) {
-	console.log(`Usage: node test/unit/node/index [options]
+	console.log(`Usage: bun run test-node [options]
 
 Options:
 --build          Run from out-build
@@ -118,7 +118,7 @@ const requiredNodeVersion = getMajorVersion(
 	JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'build/runtimes', 'package.json'), 'utf8')).nativeBuild?.target ?? ''
 );
 const currentNodeVersion = getMajorVersion(process.version);
-if (currentNodeVersion < requiredNodeVersion) {
+if (!process.versions.bun && currentNodeVersion < requiredNodeVersion) {
 	console.error(`node.js unit tests require a major node.js version of ${requiredNodeVersion} (your version is: ${currentNodeVersion})`);
 	process.exit(1);
 }
@@ -152,6 +152,11 @@ function findTestModules(): Promise<string[]> {
 function main() {
 	// VSCODE_GLOBALS: package/product.json
 	const _require = module.createRequire(import.meta.url);
+	if (process.versions.bun) {
+		// Bun's built-in Request ignores credentials and referrerPolicy.
+		const { Request, Response, Headers, fetch } = _require('undici/index.js');
+		Object.assign(globalThis, { Request, Response, Headers, fetch });
+	}
 	Object.assign(globalThis, {
 		_VSCODE_PRODUCT_JSON: _require(`${REPO_ROOT}/product.json`),
 		_VSCODE_PACKAGE_JSON: _require(`${REPO_ROOT}/package.json`)
@@ -503,7 +508,7 @@ function rerunFailedTests(result: IAttemptResult): number {
 }
 
 /**
- * Runs the tests of the plan in a new process, the same way `npm run test-node` runs
+ * Runs the tests of the plan in a new process, the same way `bun run test-node` runs
  * all of them, and returns its result, or `undefined` when it did not complete
  * normally or report one.
  */
@@ -511,16 +516,11 @@ function runInFreshProcess(plan: IRerunPlan): IAttemptResult | undefined {
 	const reportDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-node-rerun-'));
 	const reportPath = path.join(reportDir, 'result.json');
 	try {
-		const mochaCli = module.createRequire(import.meta.url).resolve('mocha/bin/mocha.js');
 		const child = spawnSync(
 			process.execPath,
 			[
 				...process.execArgv,
-				mochaCli,
 				fileURLToPath(import.meta.url),
-				'--delay',
-				'--ui=tdd',
-				'--exit',
 				...(args.build ? ['--build'] : []),
 				...(args.timeout !== undefined ? ['--timeout', args.timeout] : []),
 				// the = form keeps a grep that starts with a dash from reading as an option

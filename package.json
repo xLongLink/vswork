@@ -42,7 +42,7 @@
     "test": "bun run --cwd build test",
     "test-browser": "bun run playwright install && bun test/unit/browser/index.ts",
     "test-browser-no-install": "bun test/unit/browser/index.ts",
-    "test-node": "mocha test/unit/node/index.ts --delay --ui=tdd --exit",
+    "test-node": "bun test/unit/node/index.ts",
     "test-extension": "vscode-test",
     "markdown-editor-package-json-check": "bun run --cwd src/extensions/markdown-language-features check-markdown-editor-package-json",
     "check-cyclic-dependencies": "bun build/lib/checkCyclicDependencies.ts out",

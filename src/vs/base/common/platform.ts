@@ -222,7 +222,7 @@ export const regionalLocale = _regionalLocale;
  */
 export const translationsConfigFile = _translationsConfigFile;
 
-export const setTimeout0IsFaster = typeof $globalThis.postMessage === 'function' && !$globalThis.importScripts;
+export const setTimeout0IsFaster = $globalThis.window === $globalThis && typeof $globalThis.postMessage === 'function';
 
 /**
  * See https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#:~:text=than%204%2C%20then-,set%20timeout%20to%204,-.

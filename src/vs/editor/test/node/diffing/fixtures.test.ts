@@ -33,7 +33,7 @@ suite('diffing fixtures', () => {
 	// We want the dir in src, so we can directly update the source files if they disagree and create invalid files to capture the previous state.
 	// This makes it very easy to update the fixtures.
 	const fixturesSrcDir = resolve(fixturesOutDir).replaceAll('\\', '/').replace('/out/vs/editor/', '/src/vs/editor/');
-	const folders = readdirSync(fixturesSrcDir);
+	const folders = readdirSync(fixturesSrcDir).sort();
 
 	function readFixture(folder: string) {
 		const folderPath = join(fixturesSrcDir, folder);

@@ -8,20 +8,12 @@ else
 fi
 
 function code() {
-	cd $ROOT
+	cd "$ROOT" || return 1
 
 	# Sync built-in extensions
 	bun run download-builtin-extensions
 
-	NODE=$(bun build/lib/node.ts)
-	if [ ! -e $NODE ];then
-		# Load remote node
-		bun run task node
-	fi
-
-	NODE=$(bun build/lib/node.ts)
-
-	$NODE ./build/scripts/code-web.mts "$@"
+	bun ./build/scripts/code-web.mts "$@"
 }
 
 code "$@"

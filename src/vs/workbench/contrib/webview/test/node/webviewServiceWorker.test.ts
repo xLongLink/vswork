@@ -118,15 +118,20 @@ suite('Webview service worker', () => {
 			}
 		};
 		const caches = { ...storage, open: async () => cache };
+		// This fixture runs a single worker with no competing scopes.
+		const locks = navigator.locks ?? {
+			request: (name: string, _options: LockOptions, callback: LockGrantedCallback<void>) => callback({ name, mode: 'exclusive' })
+		};
 		const quietConsole = { log: () => {}, error: () => {}, warn: () => {} };
 		const limits: { bytes: number } = new Function(
 			'self',
 			'location',
 			'caches',
+			'navigator',
 			'console',
 			'performance',
 			`${readWorkerSource()}\nreturn resourceCacheLimits;`
-		)(self, location, caches, quietConsole, { mark: () => {} });
+		)(self, location, caches, { locks }, quietConsole, { mark: () => {} });
 		if (byteBudget !== undefined) {
 			limits.bytes = byteBudget;
 		}

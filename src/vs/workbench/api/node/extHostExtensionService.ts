@@ -25,6 +25,7 @@ import { generateUuid } from '../../../base/common/uuid.js';
 import { BidirectionalMap } from '../../../base/common/map.js';
 import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
 import { markNodeCompileCacheReady } from '../../../base/node/nodeCompileCache.js';
+import type { IBunPluginBuilder } from '../../../base/node/bunPlugin.js';
 const require = nodeModule.createRequire(import.meta.url);
 
 class NodeModuleRequireInterceptor extends RequireInterceptor {
@@ -94,6 +95,53 @@ class NodeModuleRequireInterceptor extends RequireInterceptor {
 				return apiInstances.getKey(key);
 			}
 		});
+
+		if (process.versions.bun) {
+			const bun = require('bun');
+			const namespace = 'vswork-extension-api';
+			let active = true;
+			this._store.add(
+				toDisposable(() => {
+					active = false;
+				})
+			);
+			bun.plugin({
+				name: namespace,
+				setup: (build: IBunPluginBuilder) => {
+					build.onResolve({ filter: /.*/ }, args => {
+						if (!active || !args.importer) {
+							return;
+						}
+						const name = applyAlternatives(args.path);
+						const factory = this._factories.get(name);
+						if (!factory) {
+							return name === args.path ? undefined : { path: bun.resolveSync(name, args.resolveDir) };
+						}
+						const instance = factory.load(name, URI.file(realpathSync(args.importer)), request =>
+							require(bun.resolveSync(request, args.resolveDir))
+						);
+						let key = apiInstances.get(instance);
+						if (!key) {
+							key = generateUuid();
+							apiInstances.set(instance, key);
+						}
+						return { path: key, namespace };
+					});
+					build.onLoad({ filter: /.*/, namespace }, args => {
+						const instance = apiInstances.getKey(args.path);
+						assertType(instance);
+						if (typeof instance !== 'function') {
+							return { loader: 'object', exports: instance };
+						}
+						return {
+							loader: 'js',
+							contents: `module.exports = globalThis.${NodeModuleRequireInterceptor._vscodeImportFnName}(${JSON.stringify(args.path)});`
+						};
+					});
+				}
+			});
+			return;
+		}
 
 		let apiModuleFactory: INodeModuleFactory | undefined;
 

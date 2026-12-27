@@ -92,6 +92,11 @@ export abstract class ErrorHandler {
 		const _wasWrapped = Symbol('prepareStackTrace wrapped');
 		let _prepareStackTrace = prepareStackTraceAndFindExtension;
 
+		// Bun captures the assigned function and ignores the accessor during stack formatting.
+		if (Object.hasOwn(globalThis, 'Bun')) {
+			Object.assign(Error, { prepareStackTrace: (error: Error, stack: errors.V8CallSite[]) => _prepareStackTrace(error, stack) });
+		}
+
 		Object.defineProperty(Error, 'prepareStackTrace', {
 			configurable: false,
 			get() {
