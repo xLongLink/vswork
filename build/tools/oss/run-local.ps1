@@ -47,20 +47,19 @@ $runLog     = Join-Path $OutDir 'run.log'
 
 # --- sanity checks ---------------------------------------------------------
 if (-not (Test-Path $ossDir))     { throw "OSS scripts not found at $ossDir" }
-node (Join-Path $RepoRoot 'build/lib/licenses.ts')
+bun (Join-Path $RepoRoot 'build/lib/licenses.ts')
 if ($LASTEXITCODE -ne 0) { throw "Failed to extract Component Governance files from LICENSE.txt" }
 if (-not (Test-Path (Join-Path $RepoRoot 'node_modules'))) {
     Write-Warning "No node_modules at $RepoRoot - run 'bun install' there first or the presence index will be empty."
 }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
-# Run a .ts pipeline script via tsx (handles ESM + .js import specifiers).
 function Invoke-OssScript {
     param([string]$Script, [string[]]$ScriptArgs)
     Push-Location $ossDir
     try {
-        Write-Host "==> tsx $Script $($ScriptArgs -join ' ')" -ForegroundColor Cyan
-        # bun/tsx write warnings to stderr; with ErrorActionPreference=Stop that
+        Write-Host "==> bun $Script $($ScriptArgs -join ' ')" -ForegroundColor Cyan
+        # Bun writes warnings to stderr; with ErrorActionPreference=Stop that
         # would become a terminating error. Scope it to Continue and rely on the
         # real exit code instead.
         $prevEAP = $ErrorActionPreference
