@@ -7394,12 +7394,14 @@ suite('VoiceSessionController', () => {
 		const configuration = new TestConfigurationService({ 'agents.voice.liveTranscript': liveTranscript, 'agents.voice.handsFree': false });
 		const controller = createController(client, undefined, undefined, undefined, mic, configuration, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, persisted);
 		await connectVoice(controller, client);
-		return { controller, persisted, client, beginTurn() {
-			controller.pttDown();
-			const turnId = mic.pttTurns.at(-1);
-			assert.ok(turnId);
-			return turnId;
-		} };
+		return {
+			controller, persisted, client, beginTurn() {
+				controller.pttDown();
+				const turnId = mic.pttTurns.at(-1);
+				assert.ok(turnId);
+				return turnId;
+			}
+		};
 	}
 
 	test('replaces cumulative partials and final exactly once', async () => {
