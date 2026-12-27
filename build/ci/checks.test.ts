@@ -13,7 +13,7 @@ const { selectShard } = createRequire(import.meta.url)('../../test/unit/electron
 test('Electron shards cover each file once regardless of discovery order and separate slow files', () => {
 	const files = ['slow', 'new', 'fast', 'slowest', 'empty', 'another'];
 	const timings = { slow: 900, slowest: 1000, fast: 50, empty: 0 };
-	for (const count of [1, 2, 4]) {
+	for (const count of [1, 2, 4, 6]) {
 		const shards = Array.from({ length: count }, (_, i) =>
 			[...selectShard(i % 2 ? files.toReversed() : files, `${i + 1}/${count}`, timings)]);
 		assert.deepEqual(shards.flat().sort(), files.toSorted());
@@ -51,6 +51,9 @@ test('each lockfile invalidates only its own install while shared native build c
 	assert.deepEqual(changed('runtimes/bun.lock'), ['runtimes']);
 	const manifest = (scripts: Record<string, string>) => JSON.stringify({ packageManager: 'bun@1.5.0', scripts });
 	assert.deepEqual(changed('package.json', manifest({ task: 'bun build/tasks.ts' })), []);
+	const postinstall = 'node build/npm/postinstall.ts';
+	assert.deepEqual(changed('package.json', manifest({ postinstall, hygiene: 'bun run task hygiene' })), ['root']);
+	assert.deepEqual(changed('package.json', manifest({ postinstall, hygiene: 'node build/ci/hygiene.ts', 'core-ci': 'node build/ci/core.ts' })), []);
 	assert.deepEqual(changed('package.json', manifest({ postinstall: 'bun run task' })), ['root']);
 	assert.deepEqual(changed('package.json', manifest({ postinstall: 'bun run task', task: 'bun build/tasks.ts' })), ['root']);
 	mkdirSync(join(cwd, '.github/actions/prepare-linux'), { recursive: true });

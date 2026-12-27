@@ -480,6 +480,9 @@ app.on('ready', async () => {
 			throw new Error('Focus test requires a BrowserWindow');
 		}
 		if (focused) {
+			if (isolateWorkerDisplays) {
+				window.focus();
+			}
 			event.sender.focus();
 			const view = focusTestViews.get(event.sender.id);
 			if (view) {

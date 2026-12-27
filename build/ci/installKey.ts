@@ -26,20 +26,12 @@ for (const entry of inputs.split('\0').filter(Boolean)) {
 	let value = entry;
 	if (entry.startsWith('100644 ') && manifests.has(file)) {
 		const manifest = JSON.parse(readFileSync(file, 'utf8'));
-		const scripts = Object.keys(manifest.scripts ?? {});
-		const hooks = scripts.filter(name => /^(pre|post)?(install|prepare)$/.test(name));
-		if (file === 'package.json' && hooks.every(name => name === 'postinstall' && manifest.scripts[name] === 'node build/npm/postinstall.ts')) {
-			// Only the known root hooks are independent of these commands.
-			for (const name of scripts) {
-				if (/^(test|smoketest|watch|perf|lint|task)(?:$|[:-])/.test(name)) {
-					delete manifest.scripts[name];
-					}
-				}
-				if (!Object.keys(manifest.scripts ?? {}).length) {
-					delete manifest.scripts;
-				}
-		} else if (file !== 'package.json' && hooks.length === 0) {
+		const hooks = Object.keys(manifest.scripts ?? {}).filter(name => /^(pre|post)?(install|prepare)$/.test(name));
+		if (!hooks.length) {
 			delete manifest.scripts;
+		} else if (file === 'package.json' && hooks.length === 1 && hooks[0] === 'postinstall' && manifest.scripts.postinstall === 'node build/npm/postinstall.ts') {
+			// Unknown install hooks can call arbitrary scripts. The standard hook invokes only build/npm code.
+			manifest.scripts = { postinstall: manifest.scripts.postinstall };
 		}
 		value = `${file}\0${JSON.stringify(manifest)}`;
 	}

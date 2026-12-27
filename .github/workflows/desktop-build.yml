@@ -35,7 +35,18 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: package.json
+      - name: Identify Windows build tools
+        if: runner.os == 'Windows'
+        id: toolchain
+        run: echo "version=$ImageVersion-$(node -v)-$(bun --version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        if: runner.os == 'Windows'
+        with:
+          path: .build/native-cache
+          key: native-windows-${{ runner.arch }}-${{ steps.toolchain.outputs.version }}-${{ hashFiles('bun.lock', 'runtimes/bun.lock', 'build/npm/**', '**/*.patch', 'build/checksums/**') }}
       - name: Install desktop dependencies
+        env:
+          VSWORK_NATIVE_CACHE: ${{ runner.os == 'Windows' && format('{0}/.build/native-cache', github.workspace) || '' }}
         run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 GITHUB_TOKEN="${{ github.token }}" bun install --frozen-lockfile
       - uses: actions/cache/restore@v4
         with:

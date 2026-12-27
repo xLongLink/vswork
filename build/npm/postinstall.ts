@@ -153,10 +153,9 @@ async function runWithConcurrency(tasks: (() => Promise<void>)[], concurrency: n
 	}
 }
 
-function nativeOutputs(cwd: string): string {
-	const release = path.join(cwd, 'build', 'Release');
+function nativeOutputs(release: string): [string, number][] {
 	const files = fs.globSync(['*.node', 'spawn-helper', 'conpty/*.dll', 'conpty/*.exe'], { cwd: release }).sort();
-	return JSON.stringify(files.map(file => [file, fs.statSync(path.join(release, file)).size]));
+	return files.map(file => [file, fs.statSync(path.join(release, file)).size]);
 }
 
 async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
@@ -188,15 +187,35 @@ async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
 		const cwd = fs.realpathSync(path.join(modules, name));
 		const stamp = path.join(cwd, 'build', '.vswork-target');
 		const target = inputs.copy().update(fs.readFileSync(path.join(cwd, 'package.json'))).digest('hex');
-		if (fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === target + nativeOutputs(cwd)) {
+		const release = path.join(cwd, 'build', 'Release');
+		if (fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === target + JSON.stringify(nativeOutputs(release))) {
 			continue;
+		}
+		const cache = env.VSWORK_NATIVE_CACHE && path.join(env.VSWORK_NATIVE_CACHE, target);
+		if (cache && fs.existsSync(path.join(cache, 'outputs.json'))) {
+			const files = nativeOutputs(cache);
+			if (files.length && fs.readFileSync(path.join(cache, 'outputs.json'), 'utf8') === JSON.stringify(files)) {
+				for (const [file] of files) {
+					fs.cpSync(path.join(cache, file), path.join(release, file));
+				}
+				fs.writeFileSync(stamp, target + JSON.stringify(files));
+				log(dir, 'Restored ' + name);
+				continue;
+			}
 		}
 		log(dir, 'Building ' + name);
 		await spawnAsync(process.execPath, [nodeGyp, 'rebuild', '--jobs=4'], { cwd, env });
 		if (name === 'node-pty') {
 			await spawnAsync(process.execPath, ['scripts/post-install.js'], { cwd, env });
 		}
-		fs.writeFileSync(stamp, target + nativeOutputs(cwd));
+		const outputs = nativeOutputs(release);
+		fs.writeFileSync(stamp, target + JSON.stringify(outputs));
+		if (cache && outputs.length) {
+			for (const [file] of outputs) {
+				fs.cpSync(path.join(release, file), path.join(cache, file));
+			}
+			fs.writeFileSync(path.join(cache, 'outputs.json'), JSON.stringify(outputs));
+		}
 	}
 }
 
