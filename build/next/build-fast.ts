@@ -19,6 +19,7 @@ const BUILD_SCOPES = ['src', 'extensions', '.vscode/extensions', 'build', 'gulpf
 const API_PROPOSALS_OUTPUT = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
 const EXTENSION_POINTS_OUTPUT = 'src/vs/workbench/services/extensions/common/extensionPoints.json';
 const EXTENSION_BUILD_ARGS = ['build/next/extensions.ts', 'transpile'];
+const CLIENT_BUILD_ARGS = ['build/next/index.ts', 'transpile'];
 
 type Fingerprint = string | null;
 type LaneMode = 'skip' | 'incremental' | 'full';
@@ -130,12 +131,12 @@ export async function runBuildFast(repoRoot: string, force: boolean, clientOnly 
 
 		const tasks: Promise<void>[] = [];
 		if (plan.client === 'full') {
-			tasks.push(runCommand(repoRoot, process.execPath, [path.join(repoRoot, 'build', 'next', 'index.ts'), 'transpile'], 'client'));
+			tasks.push(runCommand(repoRoot, CLIENT_BUILD_ARGS, 'client'));
 		} else if (plan.client === 'incremental') {
 			tasks.push(runTimed('client', () => applyIncrementalClientChanges(repoRoot, 'out', prerequisites.clientChangedPaths)));
 		}
 		if (plan.extensions === 'full') {
-			tasks.push(runCommand(repoRoot, 'node', EXTENSION_BUILD_ARGS, 'extensions'));
+			tasks.push(runCommand(repoRoot, EXTENSION_BUILD_ARGS, 'extensions'));
 		}
 
 		await waitForTasks(tasks);
@@ -394,22 +395,22 @@ function validateSelectedOutputs(plan: BuildFastPlan, outputs: OutputStatus): vo
 }
 
 function prepareClient(repoRoot: string, tasks: readonly string[]): Promise<void> {
-	return runCommand(repoRoot, 'bun', ['build/lib/prepareClient.ts', ...tasks], 'prerequisites');
+	return runCommand(repoRoot, ['build/lib/prepareClient.ts', ...tasks], 'prerequisites');
 }
 
 async function runAllFull(repoRoot: string, clientOnly: boolean): Promise<void> {
 	await prepareClient(repoRoot, createBuildFastPrerequisites(true, []).tasks);
 	await waitForTasks([
-		runCommand(repoRoot, process.execPath, [path.join(repoRoot, 'build', 'next', 'index.ts'), 'transpile'], 'client'),
+		runCommand(repoRoot, CLIENT_BUILD_ARGS, 'client'),
 		...(!clientOnly ? [
-			runCommand(repoRoot, 'node', EXTENSION_BUILD_ARGS, 'extensions'),
+			runCommand(repoRoot, EXTENSION_BUILD_ARGS, 'extensions'),
 		] : []),
 	]);
 }
 
-async function runCommand(cwd: string, command: string, args: readonly string[], label: string): Promise<void> {
+async function runCommand(cwd: string, args: readonly string[], label: string): Promise<void> {
 	return runTimed(label, () => new Promise<void>((resolve, reject) => {
-		const child = spawn(command, args, { cwd, stdio: 'inherit' });
+		const child = spawn(process.execPath, args, { cwd, stdio: 'inherit' });
 		child.on('error', reject);
 		child.on('close', code => {
 			if (code === 0) {
