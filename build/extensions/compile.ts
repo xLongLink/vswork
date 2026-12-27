@@ -76,6 +76,7 @@ async function emit(config: ts.ParsedCommandLine, project: string, out: string, 
 				tsconfig: project,
 				target: 'node',
 				format,
+				banner: format === 'cjs' ? `'use strict';` : undefined,
 				// Bun otherwise embeds the absolute source path in the generated module.
 				define: format === 'cjs'
 					? { __dirname: 'module.path', __filename: 'module.filename' }
