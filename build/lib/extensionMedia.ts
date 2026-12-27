@@ -73,7 +73,9 @@ export async function esbuildExtensions(taskName: string, isWatch: boolean, scri
 	});
 
 	await Promise.all(tasks);
-	if (slowest) {
+	if (scripts.length === 1) {
+		fancyLog(`${taskName}: ${slowest} (${elapsed}ms)`);
+	} else if (slowest) {
 		fancyLog(`${taskName}: ${scripts.length} scripts, slowest: ${slowest} (${elapsed}ms)`);
 	}
 }
