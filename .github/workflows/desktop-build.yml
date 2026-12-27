@@ -35,7 +35,7 @@ jobs:
       - run: |
           npm install -g "$(node -p 'require("./package.json").packageManager')" node-gyp
           export npm_config_node_gyp="$(npm root -g)/node-gyp/bin/node-gyp.js"
-          GITHUB_TOKEN="${{ github.token }}" pnpm install --frozen-lockfile
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 GITHUB_TOKEN="${{ github.token }}" pnpm install --frozen-lockfile
           pnpm run gulp transpile-client-esbuild
           bash build/artcraft/install.sh .
           pnpm run test-node --workers 4

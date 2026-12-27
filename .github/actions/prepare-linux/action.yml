@@ -8,7 +8,7 @@ inputs:
     description: Use restored dependencies on the preparation runner to transpile a shared client
     default: 'false'
   build-only:
-    description: Compile extensions without the server and web runtime dependencies
+    description: Omit server and web dependencies for jobs that only use the root and build workspaces
     default: 'false'
   artifact:
     description: Install roots supplied by this run instead of the main cache
@@ -73,26 +73,28 @@ runs:
         echo "missing=${missing[*]}" >> "$GITHUB_OUTPUT"
         IFS=,
         echo "cached=${cached[*]}" >> "$GITHUB_OUTPUT"
-    - if: inputs.prepare != 'true' || inputs.unpack == 'true' || steps.plan.outputs.missing != ''
-      shell: bash
-      run: npm install -g "$(node -p 'require("./package.json").packageManager')"
-    - if: inputs.artifact != ''
+    - if: inputs.artifact != '' && !(inputs.build-only == 'true' && inputs.artifact == 'runtimes')
       uses: actions/download-artifact@v4
       with:
         name: linux-install
         path: .build
-    - if: inputs.prepare != 'true' || inputs.unpack == 'true'
+    - if: inputs.prepare != 'true' || inputs.unpack == 'true' || steps.plan.outputs.missing != ''
       shell: bash
       env:
-        CACHED: ${{ steps.plan.outputs.cached }}
+        CACHED: ${{ (inputs.prepare != 'true' || inputs.unpack == 'true') && steps.plan.outputs.cached || '' }}
         ARTIFACT: ${{ inputs.artifact }}
       run: |
+        npm install -g "$(node -p 'require("./package.json").packageManager')" &
+        jobs=("$!")
         for dir in ${CACHED//,/ }; do
           archive=".build/$dir.tar"
           if [[ "$ARTIFACT" == *"$dir"* ]]; then archive+=.zst; fi
-          tar -xf "$archive"
-          rm "$archive"
+          (tar -xf "$archive" && rm "$archive") &
+          jobs+=("$!")
         done
+        status=0
+        for job in "${jobs[@]}"; do wait "$job" || status=$?; done
+        exit "$status"
     - if: steps.plan.outputs.missing != ''
       id: validate
       shell: bash
@@ -121,6 +123,7 @@ runs:
         VSWORK_CACHED_ROOTS: ${{ steps.plan.outputs.cached }}
         VSCODE_SKIP_REMOTE_INSTALL: ${{ inputs.build-only == 'true' && '1' || '0' }}
         PNPM_CONFIG_FROZEN_LOCKFILE: 'true'
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         CCACHE_COMPILERCHECK: content
         CCACHE_MAXSIZE: 300M
         GITHUB_TOKEN: ${{ inputs.token }}
@@ -150,14 +153,16 @@ runs:
       run: |
         for dir in $MISSING; do
           archive=".build/$dir.tar"
+          flags=(--exclude='*/build/Release/obj.target/*.o' --exclude='*/build/Release/.deps')
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            archive+=.zst
+            flags+=(-I 'zstd -T0 -1')
+          fi
           if [[ "$dir" == root ]]; then
             find . \( -path ./build -o -path ./runtimes \) -prune -o -name node_modules -prune -print0 |
-              tar -cf "$archive" .build/typings --null -T -
+              tar "${flags[@]}" -cf "$archive" .build/typings --null -T -
           else
-            find "$dir" -name node_modules -prune -print0 | tar -cf "$archive" --null -T -
-          fi
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            zstd -T0 -1 --rm "$archive"
+            find "$dir" -name node_modules -prune -print0 | tar "${flags[@]}" -cf "$archive" --null -T -
           fi
         done
     - if: steps.archive.outcome == 'success' && github.event_name == 'pull_request'
