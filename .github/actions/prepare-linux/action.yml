@@ -29,6 +29,13 @@ runs:
         lookup-only: ${{ inputs.prepare == 'true' && inputs.unpack != 'true' }}
         key: ${{ steps.inputs.outputs.root }}
         path: .build/root.tar
+    - name: Unpack root while restoring smaller workspaces
+      if: steps.root.outputs.cache-hit == 'true' && (inputs.prepare != 'true' || inputs.unpack == 'true')
+      shell: bash
+      run: |
+        exec 9>"$RUNNER_TEMP/root.lock"
+        flock 9
+        (tar -xf .build/root.tar && rm .build/root.tar) >"$RUNNER_TEMP/root.log" 2>&1 &
     - id: build
       uses: actions/cache/restore@v4
       with:
@@ -91,12 +98,18 @@ runs:
         npm install -g "$(node -p 'require("./package.json").packageManager')" &
         jobs=("$!")
         for dir in ${CACHED//,/ }; do
+          if [[ "$dir" == root ]]; then continue; fi
           archive=".build/$dir.tar"
           (tar -xf "$archive" && rm "$archive") &
           jobs+=("$!")
         done
         status=0
         for job in "${jobs[@]}"; do wait "$job" || status=$?; done
+        if [[ "$CACHED" == *root* ]]; then
+          flock -w 180 "$RUNNER_TEMP/root.lock" true
+          cat "$RUNNER_TEMP/root.log"
+          test ! -e .build/root.tar
+        fi
         exit "$status"
     - if: steps.plan.outputs.missing != ''
       id: validate
@@ -147,6 +160,17 @@ runs:
     - if: inputs.prepare != 'true' || inputs.unpack == 'true'
       shell: bash
       run: node build/npm/browserLibraries.ts
+    - name: Start shared client compilation while saving installs
+      if: inputs.prepare == 'true' && inputs.unpack == 'true'
+      shell: bash
+      run: |
+        exec 9>"$RUNNER_TEMP/client.lock"
+        flock 9
+        (
+          bun build/ci/client.ts
+          tar -cf - out | zstd -T0 -1 -o "$RUNNER_TEMP/client.tar.zst"
+          touch "$RUNNER_TEMP/client.ready"
+        ) >"$RUNNER_TEMP/client.log" 2>&1 &
     - if: inputs.prepare == 'true' && steps.validate.outcome == 'success'
       id: archive
       shell: bash
@@ -188,3 +212,10 @@ runs:
       with:
         key: ${{ steps.store.outputs.cache-primary-key }}
         path: ~/.bun/install/cache
+    - name: Check shared client compilation
+      if: inputs.prepare == 'true' && inputs.unpack == 'true'
+      shell: bash
+      run: |
+        flock -w 300 "$RUNNER_TEMP/client.lock" true
+        cat "$RUNNER_TEMP/client.log"
+        test -f "$RUNNER_TEMP/client.ready"

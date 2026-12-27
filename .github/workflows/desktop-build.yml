@@ -17,6 +17,10 @@ permissions:
 
 jobs:
   desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ${{ fromJSON(inputs.package && startsWith(inputs.os, 'windows-') && '["test","package"]' || '["combined"]') }}
     runs-on: ${{ inputs.os }}
     env:
       ARTCRAFT_ARCHIVE: .build/artcraft.tar.gz
@@ -52,20 +56,21 @@ jobs:
         with:
           path: .build/artcraft.tar.gz
           key: artcraft-${{ hashFiles('build/artcraft/install.sh') }}
-      - run: |
+      - if: matrix.task != 'package'
+        run: |
           bun run transpile-client-esbuild
           bash build/artcraft/install.sh .
           bun run test-node --workers 4
       - if: runner.os == 'macOS'
         run: ./scripts/test.sh --workers 4
-      - if: runner.os == 'Windows'
+      - if: runner.os == 'Windows' && matrix.task != 'package'
         shell: cmd
         run: call scripts\test.bat --workers 4
-      - if: inputs.package
+      - if: inputs.package && matrix.task != 'test'
         run: |
           VSCODE_NO_SOURCEMAP=1 bun run task vscode-min
           mkdir dist
-      - if: inputs.package && runner.os == 'Windows'
+      - if: matrix.task == 'package'
         run: |
           bash build/artcraft/install.sh ../VSCode-win32-x64/resources/app
           bun run task vscode-win32-x64-inno-updater
@@ -80,7 +85,7 @@ jobs:
           ln -s /Applications dmg/Applications
           hdiutil create -volname VSWork -srcfolder dmg dist/VSWork-mac-arm64.dmg
           hdiutil verify dist/VSWork-mac-arm64.dmg
-      - if: inputs.package
+      - if: inputs.package && matrix.task != 'test'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.os }}
