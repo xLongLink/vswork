@@ -11,6 +11,7 @@ import { gulp, filter, rename, buffer, vinylZip, jsonEditor } from './gulp/facad
 import path from 'path';
 import crypto from 'crypto';
 import { Readable, Stream } from 'stream';
+import { pipeline } from 'node:stream/promises';
 import File from 'vinyl';
 import { createStatsStream } from './stats.ts';
 import { licenseSections } from './licenses.ts';
@@ -405,8 +406,13 @@ export function isWebExtension(manifest: IExtensionManifest): boolean {
  * @param forWeb build the extensions that have web targets
  * @returns a stream
  */
-export function packageNonNativeLocalExtensionsStream(forWeb: boolean): Stream {
+export function packageNonNativeLocalExtensionsStream(forWeb: boolean) {
 	return doPackageLocalExtensionsStream(forWeb, false);
+}
+
+export async function packageNonNativeExtensions() {
+	await pipeline(packageMarketplaceExtensionsStream(false), gulp.dest('.build').resume());
+	await pipeline(packageNonNativeLocalExtensionsStream(false), gulp.dest('.build').resume());
 }
 
 /**
@@ -437,7 +443,7 @@ export function packageAllLocalExtensionsStream(forWeb: boolean): Stream {
  * @param forWeb build the extensions that have web targets
  * @param native build the extensions that are marked as having native dependencies
  */
-function doPackageLocalExtensionsStream(forWeb: boolean, native: boolean): Stream {
+function doPackageLocalExtensionsStream(forWeb: boolean, native: boolean) {
 	const nativeExtensionsSet = new Set(nativeExtensions);
 	const localExtensionsDescriptions = (
 		(glob.sync('extensions/*/package.json') as string[])
@@ -560,7 +566,7 @@ export function getSharedExtensionDependencyStream(folder: string, destination: 
 		}));
 }
 
-export function packageMarketplaceExtensionsStream(forWeb: boolean): Stream {
+export function packageMarketplaceExtensionsStream(forWeb: boolean) {
 	const marketplaceExtensionsDescriptions = [
 		...builtInExtensions.filter(({ name }) => (forWeb ? !marketplaceWebExtensionsExclude.has(name) : true)),
 		...(forWeb ? webBuiltInExtensions : [])

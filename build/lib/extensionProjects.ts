@@ -3,6 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import path from 'node:path';
+
+export function extensionProjectName(project: string) {
+	return path.posix.dirname(project.replace(/^(.*\/)?extensions\//i, '')).replace(/\//g, '-');
+}
+
 export const extensionProjects = [
 	'extensions/configuration-editing/tsconfig.json',
 	'extensions/css-language-features/client/tsconfig.json',
