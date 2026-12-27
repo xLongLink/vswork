@@ -71,7 +71,7 @@ export class Debugger implements IDebugger, IDebuggerMetadata {
 						if (isObject(destination[key]) && isObject(source[key])) {
 							mixin(destination[key], source[key], overwrite, level + 1);
 						} else {
-							if (key in destination) {
+							if (Reflect.has(destination, key)) {
 								if (overwrite) {
 									if (level === 0 && key === 'type') {
 										// don't merge the 'type' property

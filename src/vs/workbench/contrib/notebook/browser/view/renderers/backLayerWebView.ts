@@ -531,7 +531,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
 		return asWebviewUri(uri, fromExtension?.scheme === Schemas.vscodeRemote ? { isRemote: true, authority: fromExtension.authority } : undefined);
 	}
 
-	postKernelMessage(message: any) {
+	postKernelMessage(message: unknown) {
 		this._sendMessageToWebview({
 			__vscode_notebook_message: true,
 			type: 'customKernelMessage',
@@ -1286,7 +1286,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
 			return false;
 		}
 
-		if ('isOutputCollapsed' in cell && (cell as ICellViewModel).isOutputCollapsed) {
+		if (Reflect.has(cell, 'isOutputCollapsed') && (cell as ICellViewModel).isOutputCollapsed) {
 			return false;
 		}
 

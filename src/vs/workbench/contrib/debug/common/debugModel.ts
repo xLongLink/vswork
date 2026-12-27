@@ -1228,13 +1228,13 @@ export class DataBreakpoint extends BaseBreakpoint implements IDataBreakpoint {
 	public readonly accessType: DebugProtocol.DataBreakpointAccessType;
 
 	constructor(
-		opts: IDataBreakpointOptions,
+		opts: IDataBreakpointOptions & { dataId?: string },
 		id = generateUuid()
 	) {
 		super(id, opts);
 		this.description = opts.description;
-		if ('dataId' in opts) { //  back compat with old saved variables in 1.87
-			opts.src = { type: DataBreakpointSetType.Variable, dataId: opts.dataId as string };
+		if (opts.dataId !== undefined) { // Back compat with old saved variables in 1.87
+			opts.src = { type: DataBreakpointSetType.Variable, dataId: opts.dataId };
 		}
 		this.src = opts.src;
 		this.canPersist = opts.canPersist;

@@ -153,7 +153,7 @@ class MarketplaceThemesPicker implements IDisposable {
 		} catch (e) {
 			if (!isCancellationError(e)) {
 				this.logService.error(`Error while searching for themes:`, e);
-				this._searchError = 'message' in e ? e.message : String(e);
+				this._searchError = e?.message ?? String(e);
 			}
 		} finally {
 			this._searchOngoing = false;

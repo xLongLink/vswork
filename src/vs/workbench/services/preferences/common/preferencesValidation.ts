@@ -365,7 +365,7 @@ function getObjectValidator(prop: IConfigurationPropertySchema): ((value: any) =
 						}
 					}
 
-					if (properties && key in properties) {
+					if (properties && Reflect.has(properties, key)) {
 						const errorMessage = getErrorsForSchema(properties[key], data);
 						if (errorMessage) {
 							errors.push(`${key}: ${errorMessage}\n`);
