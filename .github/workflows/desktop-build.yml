@@ -52,13 +52,13 @@ jobs:
         run: call scripts\test.bat --workers 4
       - if: inputs.package
         run: |
-          VSCODE_NO_SOURCEMAP=1 bun run gulp vscode-min
+          VSCODE_NO_SOURCEMAP=1 bun run task vscode-min
           mkdir dist
       - if: inputs.package && runner.os == 'Windows'
         run: |
           bash build/artcraft/install.sh ../VSCode-win32-x64/resources/app
-          bun run gulp vscode-win32-x64-inno-updater
-          bun run gulp vscode-win32-x64-user-setup
+          bun run task vscode-win32-x64-inno-updater
+          bun run task vscode-win32-x64-user-setup
           cp .build/win32-x64/user-setup/*.exe dist/VSWork-win-x64.exe
       - if: inputs.package && runner.os == 'macOS'
         run: |

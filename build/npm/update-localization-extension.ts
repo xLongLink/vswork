@@ -6,7 +6,6 @@
 import * as i18n from '../lib/i18n.ts';
 import fs from 'fs';
 import path from 'path';
-import { gulp } from '../lib/gulp/facade.ts';
 import vfs from 'vinyl-fs';
 import minimist from 'minimist';
 
@@ -91,7 +90,7 @@ function update(options: Options) {
 
 		console.log(`Importing translations for ${languageId} form '${location}' to '${translationDataFolder}' ...`);
 		let translationPaths: TranslationPath[] | undefined = [];
-		gulp.src([
+		vfs.src([
 			path.join(location!, '**', languageId, '*.xlf'),
 			...i18n.EXTERNAL_EXTENSIONS.map((extensionId: string) => path.join(externalExtensionsLocation!, extensionId, languageId, '*-new.xlf'))
 		], { silent: false })

@@ -5,8 +5,23 @@
 
 import fancyLog from 'fancy-log';
 import ansiColors from 'ansi-colors';
-// eslint-disable-next-line local/code-no-direct-gulp-import
-import g from 'gulp';
+
+const tasks = new Map<string, Task>();
+
+export function names() {
+	return tasks.keys();
+}
+
+export async function run(names: string[]) {
+	const selected = names.map(name => {
+		const fn = tasks.get(name);
+		if (!fn) {
+			throw new Error(`Unknown build task: ${name}`);
+		}
+		return fn;
+	});
+	await parallel(...selected)();
+}
 
 export type Task = PromiseTask | StreamTask | CallbackTask;
 
@@ -32,7 +47,7 @@ export function task(name: string): Task | undefined;
 export function task(nameOrFn: string | Task, fn?: Task): Task | undefined {
 	// Lookup form: task('name')
 	if (typeof nameOrFn === 'string' && fn === undefined) {
-		return g.task(nameOrFn) as Task | undefined;
+		return tasks.get(nameOrFn);
 	}
 	const taskFn = typeof nameOrFn === 'string' ? fn! : nameOrFn;
 	const name = typeof nameOrFn === 'string'
@@ -45,7 +60,7 @@ export function task(nameOrFn: string | Task, fn?: Task): Task | undefined {
 		taskFn.displayName = name;
 	}
 
-	g.task(name, taskFn as g.TaskFunction);
+	tasks.set(name, taskFn);
 	return taskFn;
 }
 
@@ -135,6 +150,7 @@ async function _doExecute(task: Task): Promise<void> {
 		// this is a stream returning task
 		taskResult.on('end', _ => resolve());
 		taskResult.on('error', err => reject(err));
+		taskResult.resume();
 	});
 }
 

@@ -25,8 +25,8 @@
   "main": "./out/mergeConflictMain",
   "browser": "./dist/browser/mergeConflictMain",
   "scripts": {
-    "compile": "gulp compile-extension:merge-conflict",
-    "watch": "gulp watch-extension:merge-conflict",
+    "compile": "bun run --cwd ../.. task compile-extension:merge-conflict",
+    "watch": "bun run --cwd ../.. task watch-extension:merge-conflict",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "node ./esbuild.browser.mts",
     "typecheck-web": "node ../../node_modules/@typescript/native/lib/tsc.js --project ./tsconfig.json --noEmit",

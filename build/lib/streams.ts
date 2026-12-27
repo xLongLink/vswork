@@ -10,10 +10,10 @@ import type File from 'vinyl';
 
 export type ThroughStream = createThrough.ThroughStream;
 
-// The gulp callbacks use through's stream as their receiver, including during asynchronous flushes.
+// The callbacks use through's stream as their receiver, including during asynchronous flushes.
 export const through: <T = File>(write?: (this: ThroughStream, item: T) => void, end?: (this: ThroughStream) => void) => ThroughStream = createThrough;
 
-/** Some gulp sources are legacy streams and some consumers only listen for `end`. */
+/** Some sources are legacy streams and some consumers only listen for `end`. */
 export function merge(...inputs: (Stream | Stream[])[]): Transform {
 	const output = mergeStream(...inputs);
 	if (output.isEmpty()) {

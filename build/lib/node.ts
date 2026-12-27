@@ -27,7 +27,7 @@ export function getServerNodeVersion(rootDir: string = root): ServerNodeVersion 
 }
 
 /**
- * Where the server's Node.js for this platform goes (see `gulp node`).
+ * Where the server's Node.js for this platform goes (see `bun run task node`).
  */
 export function getServerNodePath(rootDir: string = root): string {
 	const node = process.platform === 'win32' ? 'node.exe' : 'node';

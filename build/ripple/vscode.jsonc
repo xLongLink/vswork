@@ -124,7 +124,7 @@
 		"testScripts": [
 			"install",
 			"prepare",
-			"gulp",
+			"task",
 			"electron",
 			"test-node",
 			"test-browser",

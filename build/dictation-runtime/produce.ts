@@ -6,10 +6,10 @@
 /**
  * Per-(vscode-platform, arch) dictation-runtime producer. On publish builds it
  * assembles + uploads this target's tarball to the CDN, and on ANY pipeline
- * build it writes a small JSON results file that the gulpfile-side `packageTask`
+ * build it writes a small JSON results file that the `packageTask`
  * reads to stamp `product.json`'s `dictationRuntime` field.
  *
- * Run before the gulp packaging step on the same agent.
+ * Run before the packaging step on the same agent.
  *
  * Two independent axes:
  *

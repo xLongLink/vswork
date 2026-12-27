@@ -58,7 +58,7 @@ export function createTypeScriptBuilder(config: IConfiguration, projectFile: str
 	host.getCompilationSettings().declaration = true;
 
 	function file(file: Vinyl): void {
-		// support gulp-sourcemaps
+		// attach source maps to emitted files
 		if (file.sourceMap) {
 			emitSourceMapsInStream = false;
 		}

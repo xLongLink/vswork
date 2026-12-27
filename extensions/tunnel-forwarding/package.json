@@ -40,8 +40,8 @@
   },
   "main": "./out/extension",
   "scripts": {
-    "compile": "gulp compile-extension:tunnel-forwarding",
-    "watch": "gulp watch-extension:tunnel-forwarding"
+    "compile": "bun run --cwd ../.. task compile-extension:tunnel-forwarding",
+    "watch": "bun run --cwd ../.. task watch-extension:tunnel-forwarding"
   },
   "devDependencies": {
     "@types/node": "24.x"

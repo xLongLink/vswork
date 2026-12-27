@@ -5,13 +5,15 @@
 
 import fs from 'fs';
 import path from 'path';
-import vfs from 'vinyl-fs';
-import { filter, jsonEditor } from './gulp/facade.ts';
-import * as util from './util.ts';
+import { downloadArtifact } from '@electron/get';
+import extract from 'extract-zip';
+import plist from 'plist';
+import { getVersionedResourcesFolder } from './util.ts';
+import { patchWindowsRuntime } from './win32Resources.ts';
+import packageJson from '../../package.json' with { type: 'json' };
 import { getElectronVersion } from './electronVersion.ts';
 import { getVersion } from './getVersion.ts';
 import { downloadFeedPackage } from './azureFeed.ts';
-import electron from '@vscode/gulp-electron';
 
 type DarwinDocumentSuffix = 'document' | 'script' | 'file' | 'source code';
 type DarwinDocumentType = {
@@ -30,9 +32,6 @@ function isDocumentSuffix(str?: string): str is DarwinDocumentSuffix {
 const root = path.dirname(path.dirname(import.meta.dirname));
 const product = JSON.parse(fs.readFileSync(path.join(root, 'product.json'), 'utf8'));
 const commit = getVersion(root);
-const useVersionedUpdate = process.platform === 'win32' && (product as typeof product & { win32VersionedUpdate?: boolean })?.win32VersionedUpdate;
-const versionedResourcesFolder = useVersionedUpdate ? commit!.substring(0, 10) : '';
-
 function createTemplate(input: string): (params: Record<string, string>) => string {
 	return (params: Record<string, string>) => {
 		return input.replace(/<%=\s*([^\s]+)\s*%>/g, (match, key) => {
@@ -104,60 +103,10 @@ function darwinBundleDocumentTypes(types: { [name: string]: string | string[] },
 
 const { electronVersion, msBuildId } = getElectronVersion();
 
-// In product builds, `@vscode/gulp-electron` is given an asset resolver (via the
-// `repo` option) that fetches the prebuilt Electron archives on demand from the
-// Azure Artifacts feed named by `product.electronArtifactFeed` using the `az`
-// CLI, instead of downloading them from electron's official GitHub releases
-// (which OSS builds use when no feed is configured). Each universal package
-// contains exactly one file, which is streamed back as a `Response` and
-// validated against the feed's `SHASUMS256.txt`.
 const electronFeed: string | undefined = product.electronArtifactFeed;
 
-// Maps the artifact file name `@vscode/gulp-electron` requests to the matching
-// universal package name in the feed, or `undefined` when it is not mirrored.
-function feedPackageName(fileName: string): string | undefined {
-	if (fileName === 'SHASUMS256.txt') {
-		return 'shasums256';
-	}
-	if (fileName.endsWith('-symbols.zip')) {
-		return undefined;
-	}
-	return fileName.replace(/\.zip$/, '');
-}
-
-const electronChecksumFile = path.join(root, 'build', 'checksums', 'electron.txt');
-
-// Without a feed, the archives come from electron's GitHub releases. `@electron/get` validates even an
-// archive it finds in its cache against a `SHASUMS256.txt` that it downloads again every time, so a
-// GitHub error for that one file makes it download the cached archive again, or fails the build.
-// Serve that file from the checksums pinned in this repository instead: `@vscode/gulp-electron`
-// validates the archive against the same file afterwards.
-const githubAssetResolver = async ({ url, fileName }: { url: string; fileName: string }): Promise<Response> => {
-	if (fileName === 'SHASUMS256.txt') {
-		return new Response(await fs.promises.readFile(electronChecksumFile));
-	}
-	return fetch(url);
-};
-
-const electronAssetResolver = electronFeed
-	? async ({ fileName }: { url: string; fileName: string }): Promise<Response> => {
-		const name = feedPackageName(fileName);
-		if (!name) {
-			return new Response(null, { status: 404 });
-		}
-		const version = `${electronVersion}-${msBuildId}`;
-		const filePath = await downloadFeedPackage(root, 'electron-feed', { feed: electronFeed, name, version });
-		const body = await fs.openAsBlob(filePath);
-		return new Response(body, { status: 200, headers: { 'Content-Length': String(body.size) } });
-	}
-	: githubAssetResolver;
-
-export const config = {
-	version: electronVersion,
-	productAppName: product.nameLong,
-	companyName: 'Microsoft Corporation',
+const config = {
 	copyright: 'Copyright (C) 2026 Microsoft. All rights reserved',
-	darwinExecutable: product.nameShort,
 	darwinIcon: 'resources/darwin/code.icns',
 	darwinBundleIdentifier: product.darwinBundleIdentifier,
 	darwinApplicationCategoryType: 'public.app-category.developer-tools',
@@ -246,45 +195,129 @@ export const config = {
 		name: product.nameLong,
 		urlSchemes: [product.urlProtocol]
 	}],
-	darwinForceDarkModeSupport: true,
 	darwinCredits: darwinCreditsTemplate ? Buffer.from(darwinCreditsTemplate({ commit: commit, date: new Date().toISOString() })) : undefined,
-	linuxExecutableName: product.applicationName,
-	winIcon: 'resources/win32/code.ico',
-	token: process.env['GITHUB_TOKEN'],
-	repo: electronAssetResolver,
-	validateChecksum: true,
-	checksumFile: electronChecksumFile,
-	createVersionedResources: useVersionedUpdate,
-	productVersionString: versionedResourcesFolder,
 };
 
-function getElectron(arch: string): () => NodeJS.ReadWriteStream {
-	return () => {
-		const electronOpts = {
-			...config,
-			platform: process.platform,
-			arch: arch === 'armhf' ? 'arm' : arch,
-			ffmpegChromium: false,
-			keepDefaultApp: true
-		};
-
-		return vfs.src('package.json')
-			.pipe(jsonEditor({ name: product.nameShort }))
-			.pipe(electron(electronOpts))
-			.pipe(filter(['**', '!**/app/package.json']))
-			.pipe(vfs.dest('.build/electron'));
-	};
+export async function extractElectron(destination: string, platform: string, arch: string, artifactSuffix?: 'symbols' | 'pdb') {
+	const checksums = Object.fromEntries(fs.readFileSync(path.join(root, 'build/checksums/electron.txt'), 'utf8')
+		.trim().split(/\r?\n/).map(line => line.split(/\s+\*?/).reverse()));
+	const feed = electronFeed;
+	const downloader = feed ? {
+		async download(url: string, target: string) {
+			const name = path.basename(new URL(url).pathname, '.zip');
+			const source = await downloadFeedPackage(root, 'electron-feed', { feed, name, version: `${electronVersion}-${msBuildId}` });
+			await fs.promises.copyFile(source, target);
+		}
+	} : undefined;
+	const archive = await downloadArtifact({
+		artifactName: 'electron', version: electronVersion, platform, arch: arch === 'armhf' ? 'armv7l' : arch,
+		artifactSuffix, checksums, downloader
+	});
+	await extract(archive, { dir: destination });
 }
 
-async function main(arch: string = process.arch): Promise<void> {
-	const electronPath = path.join(root, '.build', 'electron');
-	await util.rimraf(electronPath)();
-	await util.streamToPromise(getElectron(arch)());
+async function patchMacBundle(destination: string, version: string, development: boolean) {
+	const { rename, copyFile, rm, readdir, readFile, writeFile } = fs.promises;
+	const contents = path.join(destination, 'Electron.app/Contents');
+	const resources = path.join(contents, 'Resources');
+	const frameworks = path.join(contents, 'Frameworks');
+	const name = product.nameShort;
+	const infoPath = path.join(contents, 'Info.plist');
+	const info = plist.parse(await readFile(infoPath, 'utf8')) as plist.PlistObject;
+	Object.assign(info, {
+		CFBundleIdentifier: config.darwinBundleIdentifier,
+		LSApplicationCategoryType: config.darwinApplicationCategoryType,
+		CFBundleName: name,
+		CFBundleDisplayName: name,
+		CFBundleVersion: version,
+		CFBundleShortVersionString: version,
+		NSHumanReadableCopyright: config.copyright,
+		CFBundleIconFile: `${name}.icns`,
+		CFBundleExecutable: name,
+		CFBundleHelpBookFolder: config.darwinHelpBookFolder,
+		CFBundleHelpBookName: config.darwinHelpBookName,
+		NSRequiresAquaSystemAppearance: false,
+		CFBundleDocumentTypes: [
+			...(Array.isArray(info.CFBundleDocumentTypes) ? info.CFBundleDocumentTypes : []),
+			...config.darwinBundleDocumentTypes.map(type => ({
+				CFBundleTypeName: type.name, CFBundleTypeRole: type.role, CFBundleTypeOSTypes: type.ostypes,
+				CFBundleTypeExtensions: type.extensions, CFBundleTypeIconFile: path.basename(type.iconFile),
+				...(type.utis && { LSItemContentTypes: type.utis })
+			}))
+		],
+		CFBundleURLTypes: config.darwinBundleURLTypes.map(type => ({
+			CFBundleTypeRole: type.role, CFBundleURLName: type.name, CFBundleURLSchemes: type.urlSchemes
+		}))
+	});
+	await writeFile(infoPath, plist.build(info));
+	for (const icon of new Set(config.darwinBundleDocumentTypes.map(type => type.iconFile))) {
+		await copyFile(path.join(root, icon), path.join(resources, path.basename(icon)));
+	}
+	await rm(path.join(resources, 'electron.icns'), { force: true });
+	await copyFile(path.join(root, config.darwinIcon), path.join(resources, `${name}.icns`));
+	if (config.darwinCredits) {
+		await writeFile(path.join(resources, 'Credits.rtf'), config.darwinCredits);
+	}
+	await rename(path.join(destination, 'LICENSES.chromium.html'), path.join(resources, 'LICENSES.chromium.html'));
+	await rename(path.join(contents, 'MacOS/Electron'), path.join(contents, 'MacOS', name));
+	for (const helper of await readdir(frameworks)) {
+		if (!/^Electron Helper( \(\w+\))?\.app$/.test(helper)) {
+			continue;
+		}
+		const oldName = path.basename(helper, '.app');
+		const newName = oldName.replace(/^Electron/, name);
+		const dir = path.join(frameworks, helper, 'Contents');
+		const file = path.join(dir, 'Info.plist');
+		const metadata = { ...plist.parse(await readFile(file, 'utf8')) as plist.PlistObject };
+		metadata.CFBundleIdentifier = `${config.darwinBundleIdentifier}.helper`;
+		metadata.CFBundleName = metadata.CFBundleExecutable = newName;
+		if (metadata.CFBundleDisplayName) {
+			metadata.CFBundleDisplayName = newName;
+		}
+		await writeFile(file, plist.build(metadata));
+		await rename(path.join(dir, 'MacOS', oldName), path.join(dir, 'MacOS', newName));
+		await rename(path.join(frameworks, helper), path.join(frameworks, `${newName}.app`));
+	}
+	if (!development) {
+		await rm(path.join(contents, 'Applications'), { recursive: true, force: true });
+	}
+	await rename(path.join(destination, 'Electron.app'), path.join(destination, `${product.nameLong}.app`));
+}
+
+export async function prepareElectron(destination: string, platform: string, arch: string, version: string, development = false) {
+	const folder = getVersionedResourcesFolder(platform, commit!);
+	const runtime = path.join(destination, folder);
+	await extractElectron(runtime, platform, arch);
+	const { rename, rm, chmod } = fs.promises;
+	let resources = 'resources';
+	if (platform === 'darwin') {
+		await patchMacBundle(runtime, version, development);
+		resources = `${product.nameLong}.app/Contents/Resources`;
+	} else if (platform === 'win32') {
+		const exe = path.join(runtime, 'electron.exe');
+		if (process.platform === 'win32') {
+			await patchWindowsRuntime(runtime, version, product.nameLong, folder);
+		}
+		await rename(exe, path.join(destination, `${product.nameShort}.exe`));
+		if (!development) {
+			await rm(path.join(runtime, 'electron_proxy.exe'), { force: true });
+		}
+	} else {
+		await rename(path.join(runtime, 'electron'), path.join(runtime, product.applicationName));
+		await chmod(path.join(runtime, 'chrome-sandbox'), 0o4755);
+	}
+	if (!development) {
+		await rm(path.join(runtime, resources, 'default_app.asar'), { force: true });
+		if (!folder) {
+			await rm(path.join(runtime, 'LICENSE'), { force: true });
+			await rm(path.join(runtime, 'version'), { force: true });
+		}
+	}
+	return path.join(folder, resources, 'app');
 }
 
 if (import.meta.main) {
-	main(process.argv[2]).catch(err => {
-		console.error(err);
-		process.exit(1);
-	});
+	const destination = path.join(root, '.build/electron');
+	await fs.promises.rm(destination, { recursive: true, force: true, maxRetries: 5 });
+	await prepareElectron(destination, process.platform, process.argv[2] || process.arch, packageJson.version, true);
 }

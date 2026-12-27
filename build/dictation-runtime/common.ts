@@ -5,7 +5,7 @@
 
 /**
  * Shared helpers for the per-platform dictation-runtime build pipeline. Called
- * from `package.ts`, `upload.ts`, and `produce.ts`, plus the gulpfiles'
+ * from `package.ts`, `upload.ts`, and `produce.ts`, plus the build scripts'
  * `packageTask` (via `readDictationRuntimeResults`) so each VS Code build can
  * stamp its own `product.dictationRuntime` into the per-platform `product.json`
  * at packaging time.
@@ -151,7 +151,7 @@ export function getRuntimeTargetForBuild(vscodePlatform: string, arch: string): 
  *     Silicon — even though only the `darwin-arm64` job builds/uploads the
  *     payload. So `darwin-x64` stamps but does not produce.
  *   - non-publish product builds: packaging strips the SDK's native payload
- *     (`getFoundryLocalExcludeFilter` in `gulpfile.vscode.ts`), so a packaged
+ *     (`getFoundryLocalExcludeFilter` in `tasks.vscode.ts`), so a packaged
  *     build with no stamp would have no loadable runtime. Stamping regardless
  *     of `VSCODE_PUBLISH` gives the packaged app a usable CDN source; the payload
  *     for that version is uploaded (idempotently) by publish runs. Local
@@ -214,7 +214,7 @@ export function parseFlags(argv: readonly string[]): Map<string, string> {
 
 /**
  * The `product.dictationRuntime` entry, written by `produce.ts` and read by the
- * gulpfiles' `packageTask`. Shape matches `IDictationRuntimeProductConfig` in
+ * build scripts' `packageTask`. Shape matches `IDictationRuntimeProductConfig` in
  * `src/vs/base/common/product.ts`.
  */
 export interface IDictationRuntimeResult {

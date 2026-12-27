@@ -97,7 +97,7 @@ suite('build-fast planning', () => {
 		assert.deepStrictEqual([
 			createBuildPlan({ state: undefined, reason: 'incremental state is missing' }, environment, changes(), outputsPresent, false),
 			createBuildPlan(savedState(), environment, changes(['build/next/index.ts']), outputsPresent, false),
-			createBuildPlan(savedState(), environment, changes(['gulpfile.mjs']), outputsPresent, false),
+			createBuildPlan(savedState(), environment, changes(['build/tasks.ts']), outputsPresent, false),
 		], [
 			{
 				reason: 'incremental state is missing',
@@ -113,7 +113,7 @@ suite('build-fast planning', () => {
 			},
 			{
 				reason: 'build configuration or dependencies changed',
-				changedPaths: ['gulpfile.mjs'],
+				changedPaths: ['build/tasks.ts'],
 				client: 'full',
 				extensions: 'full',
 			}

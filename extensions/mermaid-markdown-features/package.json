@@ -260,10 +260,10 @@
     ]
   },
   "scripts": {
-    "compile": "gulp compile-extension:mermaid-markdown-features && bun run build-webview",
-    "watch": "bun run build-webview && gulp watch-extension:mermaid-markdown-features",
+    "compile": "bun run --cwd ../.. task compile-extension:mermaid-markdown-features && bun run build-webview",
+    "watch": "bun run build-webview && bun run --cwd ../.. task watch-extension:mermaid-markdown-features",
     "vscode:prepublish": "bun run build-ext && bun run build-webview",
-    "build-ext": "gulp compile-extension:mermaid-markdown-features",
+    "build-ext": "bun run --cwd ../.. task compile-extension:mermaid-markdown-features",
     "build-webview": "node ./esbuild.webview.mts",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "node ./esbuild.browser.mts",
