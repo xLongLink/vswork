@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { statSync, watch } from 'node:fs';
 import path from 'node:path';
-import { watch } from 'chokidar';
 
 export async function watchBuild(directory: string, build: (changes: string[]) => Promise<void>, accepts: (file: string) => boolean = () => true): Promise<void> {
 	const pending = new Set<string>();
@@ -34,27 +34,29 @@ export async function watchBuild(directory: string, build: (changes: string[]) =
 
 	const { promise, reject } = Promise.withResolvers<void>();
 	const root = path.resolve(directory);
-	const watcher = watch(root, {
-		ignoreInitial: true,
-		ignored: file => path.basename(file) === 'node_modules' || file.endsWith('.tsbuildinfo')
-			|| (root === path.resolve('src') && ['cli', 'extensions', 'resources'].includes(path.relative(root, file).split(path.sep)[0]))
+	const client = root === path.resolve('src');
+	const watcher = watch(root, { recursive: true }, (_, name) => {
+		if (!name || name.endsWith('.tsbuildinfo')) {
+			return;
+		}
+		const parts = name.split(path.sep);
+		if (parts.includes('node_modules') || (client && ['cli', 'extensions', 'resources'].includes(parts[0]))) {
+			return;
+		}
+		const file = path.join(root, name);
+		if (accepts(file) && !statSync(file, { throwIfNoEntry: false })?.isDirectory()) {
+			pending.add(file);
+			if (!running) {
+				schedule();
+			}
+		}
 	});
 	watcher.on('error', reject);
-	watcher.once('ready', () => {
-		watcher.on('all', (event, file) => {
-			if (event !== 'addDir' && event !== 'unlinkDir' && accepts(file)) {
-				pending.add(file);
-				if (!running) {
-					schedule();
-				}
-			}
-		});
-		void run();
-	});
+	void run();
 	try {
 		await promise;
 	} finally {
 		clearTimeout(timer);
-		await watcher.close();
+		watcher.close();
 	}
 }

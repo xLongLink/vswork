@@ -70,7 +70,7 @@ export async function buildExtension(project: string, mode: 'transpile' | 'compi
 				}
 				const target = path.join(out, relative);
 				if (!statSync(file, { throwIfNoEntry: false })) {
-					await fs.rm(target, { force: true });
+					await fs.rm(target, { recursive: true, force: true });
 				} else {
 					await fs.mkdir(path.dirname(target), { recursive: true });
 					await fs.copyFile(file, target);
