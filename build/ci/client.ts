@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: MIT */
 
 import { execFileSync } from 'node:child_process';
+import { hash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { getGitCommitDate } from '../lib/date.ts';
+import { browserLibraries } from '../npm/browserLibraries.ts';
 import { applyIncrementalClientChanges } from '../next/transpile.ts';
 
 const manifest = '.build/client-files.json';
@@ -16,6 +18,10 @@ for (const entry of index.split('\0').filter(Boolean)) {
 	if (isClientFile(file)) {
 		current.set(file, entry.slice(0, tab));
 	}
+}
+for (const entry of browserLibraries) {
+	const file = `${entry}.js`;
+	current.set(file, hash('sha256', readFileSync(file)));
 }
 if (previous.size && existsSync('out/date') && [...previous.keys()].every(isClientFile)) {
 	const changed = [...current.keys()].filter(file => current.get(file) !== previous.get(file));

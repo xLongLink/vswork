@@ -17,6 +17,9 @@ package-lock.json
 .vscode/extensions/**/out/
 extensions/**/dist/
 src/vs/base/browser/ui/codicons/codicon/codicon.ttf
+/src/vs/base/browser/dompurify/dompurify.js
+/src/vs/base/common/marked/marked.js
+/src/vs/base/common/semver/semver.js
 /out*/
 /extensions/**/out/
 build/node_modules
