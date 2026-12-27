@@ -5,14 +5,11 @@
 
 import type * as nbformat from '@jupyterlab/nbformat';
 
-export function encodeBase64(bytes: Uint8Array): string {
+export function encodeBase64(bytes: Uint8Array & { toBase64?(): string }): string {
 	if (typeof Buffer !== 'undefined') {
 		return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
 	}
-	if ('toBase64' in bytes && typeof bytes.toBase64 === 'function') {
-		return bytes.toBase64();
-	}
-	return btoa(bytes.reduce((text, byte) => text + String.fromCharCode(byte), ''));
+	return bytes.toBase64?.() ?? btoa(bytes.reduce((text, byte) => text + String.fromCharCode(byte), ''));
 }
 
 /**
