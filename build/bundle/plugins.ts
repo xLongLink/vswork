@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as esbuild from 'esbuild';
+import type * as esbuild from 'esbuild';
 import * as fs from 'fs';
 import * as path from 'path';
 import product from '../../product.json' with { type: 'json' };
@@ -63,7 +63,7 @@ async function scanBuiltinExtensions(extensionsRoot: string, required = false): 
 	return scannedExtensions;
 }
 
-export function inlineMinimistPlugin(): esbuild.Plugin {
+export function inlineMinimistPlugin(): Bun.BunPlugin {
 	return {
 		name: 'inline-minimist',
 		setup(build) {
@@ -90,20 +90,17 @@ export function cssExternalPlugin(): esbuild.Plugin {
 }
 
 /**
- * esbuild plugin that transforms source files to inject build-time configuration.
- * This runs during onLoad so the transformation happens before esbuild processes the content,
- * ensuring placeholders like `/*BUILD->INSERT_PRODUCT_CONFIGURATION* /` are replaced
- * before esbuild strips them as non-legal comments.
+ * Inject build-time configuration before bundling strips the placeholder comments.
  */
-export function fileContentMapperPlugin(target: BuildTarget, version: string, commit: string | undefined, date: string): esbuild.Plugin {
+export function fileContentMapperPlugin(target: BuildTarget, version: string, commit: string | undefined, date: string) {
 	// Cache the replacement strings (computed once)
 	let productConfigReplacement: string | undefined;
 	let builtinExtensionsReplacement: string | undefined;
 
 	return {
 		name: 'file-content-mapper',
-		setup(build) {
-			build.onLoad({ filter: /\.ts$/ }, async (args) => {
+		setup(build: esbuild.PluginBuild | Bun.PluginBuilder) {
+			build.onLoad({ filter: /\.ts$/ }, async (args: { path: string }) => {
 				// Skip .d.ts files
 				if (args.path.endsWith('.d.ts')) {
 					return undefined;
@@ -151,10 +148,9 @@ export function fileContentMapperPlugin(target: BuildTarget, version: string, co
 				}
 
 				if (modified) {
-					return { contents, loader: 'ts' };
+					return { contents, loader: 'ts' as const };
 				}
 
-				// No modifications, let esbuild handle normally
 				return undefined;
 			});
 		},

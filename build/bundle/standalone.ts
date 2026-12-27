@@ -51,6 +51,27 @@ export function compileEarlyBootstraps(entrypoints: string[], outdir: string, mi
 	}, sourceMapBaseUrl);
 }
 
+export async function compileLocalizedBootstraps(entrypoints: string[], outdir: string, minify: boolean, sourceMaps: boolean, plugins: Bun.BunPlugin[]) {
+	const { outputs } = await build({
+		entrypoints, plugins, minify,
+		target: 'node',
+		packages: 'external',
+		banner: fileHeader,
+		sourcemap: sourceMaps ? 'linked' : 'none',
+		inputSourcemaps: sourceMaps,
+	});
+	return Promise.all(outputs.map(async output => {
+		let text = await output.text();
+		if (output.kind === 'sourcemap') {
+			// In-memory builds use the working directory as the source map base.
+			const map = JSON.parse(text);
+			map.sources = map.sources.map((source: string) => path.relative(outdir, source).replaceAll('\\', '/'));
+			text = JSON.stringify(map);
+		}
+		return { path: path.join(outdir, output.path), text, contents: Buffer.from(text) };
+	}));
+}
+
 async function buildNodeScripts(options: BuildConfig & { outdir: string }, sourceMapBaseUrl?: string): Promise<void> {
 	const { outputs } = await build({ ...options, target: 'node', banner: fileHeader });
 	if (sourceMapBaseUrl && options.sourcemap === 'linked') {
