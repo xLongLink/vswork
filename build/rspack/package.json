@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "serve-out": "rspack serve --config rspack.serve-out.config.mts"
+    "serve-out": "bun run --bun rspack serve --config rspack.serve-out.config.mts"
   },
   "devDependencies": {
     "@rspack/cli": "^2.1.2",

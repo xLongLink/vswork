@@ -370,7 +370,8 @@
 					"regexp": ""
 				},
 				"background": {
-					"beginsPattern": ".*node .*",
+					"activeOnStart": true,
+					"beginsPattern": ".*bun .*",
 					"endsPattern": "Web UI available at .*"
 				}
 			},
@@ -397,7 +398,8 @@
 					"regexp": ""
 				},
 				"background": {
-					"beginsPattern": ".*node .*",
+					"activeOnStart": true,
+					"beginsPattern": ".*bun .*",
 					"endsPattern": "Listening on .*"
 				}
 			},
@@ -425,7 +427,8 @@
 					"regexp": ""
 				},
 				"background": {
-					"beginsPattern": ".*node .*",
+					"activeOnStart": true,
+					"beginsPattern": ".*bun .*",
 					"endsPattern": "Web UI available at .*"
 				}
 			},
@@ -593,7 +596,7 @@
 		{
 			"label": "Component Explorer Server",
 			"type": "shell",
-			"command": "bun run component-explorer serve -p ./test/componentFixtures/component-explorer.json -vv --kill-if-running",
+			"command": "bun run --bun component-explorer serve -p ./test/componentFixtures/component-explorer.json -vv --kill-if-running",
 			"isBackground": true,
 			"inAgents": true,
 			"problemMatcher": {

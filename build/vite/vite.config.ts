@@ -63,7 +63,7 @@ function injectBuiltinExtensionsPlugin(): Plugin {
 				}
 				const browserMainLocation = path.join(vsCodeDevLocation, 'src/extensions', ext.extensionPath, browserMain);
 				if (!fileExists(browserMainLocation)) {
-					console.log(`${browserMainLocation} not found. Make sure all extensions are compiled (use 'yarn watch-web').`);
+					console.log(`${browserMainLocation} not found. Make sure all extensions are compiled (use 'bun run watch-web').`);
 				}
 			}
 		}
@@ -163,6 +163,15 @@ logger.warn = (msg, options) => {
 export default defineConfig({
 	base: './',
 	plugins: [
+		{
+			name: 'theme-jsonc',
+			enforce: 'pre',
+			transform(code, id) {
+				if (/\/src\/extensions\/theme-[^/]+\/themes\/[^/]+\.json$/.test(id)) {
+					return JSON.stringify(Bun.JSONC.parse(code));
+				}
+			},
+		},
 		rollupEsmUrlPlugin({}),
 		injectBuiltinExtensionsPlugin(),
 		createHotClassSupport(),
