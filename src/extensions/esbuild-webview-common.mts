@@ -11,7 +11,7 @@ import type esbuild from 'esbuild';
 import path from 'node:path';
 import { runBuild, runBundle, type RunConfig } from './esbuild-common.mts';
 
-type WebviewOptions = Pick<BuildConfig, 'format' | 'external' | 'plugins' | 'loader'>;
+type WebviewOptions = Pick<BuildConfig, 'format' | 'external' | 'plugins' | 'loader' | 'files' | 'splitting'>;
 
 export async function bundleScripts(entrypoints: string[], options: WebviewOptions) {
 	const { outputs, logs } = await Bun.build({ entrypoints, target: 'browser', minify: true, naming: '[name].[ext]', ...options });

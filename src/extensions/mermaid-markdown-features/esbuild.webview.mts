@@ -2,59 +2,35 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import path from 'path';
-import esbuild, { type Plugin } from 'esbuild';
+import path from 'node:path';
 import { resolvePackageDirectory } from '../esbuild-common.mts';
-import { run } from '../esbuild-webview-common.mts';
+import { buildWebview, bundleScripts } from '../esbuild-webview-common.mts';
 
-const rootDir = import.meta.dirname;
-const previewSrcDir = path.join(rootDir, 'preview-src');
-const chatSrcDir = path.join(previewSrcDir, 'chat');
+const root = import.meta.dirname;
+const src = path.join(root, 'preview-src');
+const icons = path.join(resolvePackageDirectory(root, '@vscode/codicons'), 'dist', 'codicon.css');
+const loader = { '.ttf': 'dataurl', '.woff': 'dataurl', '.woff2': 'dataurl' } as const;
 
-const cssTextPlugin: Plugin = {
-	name: 'css-text',
-	setup(build) {
-		build.onLoad({ filter: /diagramStyles\.css$/ }, async args => {
-			const result = await esbuild.build({
-				entryPoints: [args.path],
-				bundle: true,
-				minify: true,
-				write: false,
-				loader: {
-					'.ttf': 'dataurl',
-					'.woff': 'dataurl',
-					'.woff2': 'dataurl',
-				},
-			});
-			const css = result.outputFiles[0].text;
-			return {
-				contents: `export default ${JSON.stringify(css)};`,
-				loader: 'js',
-			};
-		});
-	},
+// Notebook renderers can only load chunks from the folder of their entry module.
+const files = {
+	[path.join(src, 'markdown-preview.js')]: `import './markdown/index.ts';`,
+	[path.join(src, 'notebook.js')]: `export { activate } from './notebook/index.ts';`,
+	[path.join(src, 'markdown-editor.js')]: `import './markdownEditor/index.ts';`,
+	[path.join(src, 'chat.js')]: `import './chat/index.ts';`,
+	[path.join(src, 'diagram-editor.js')]: `import './chat/index-editor.ts';`,
 };
 
-const mermaidMarkdownBuildOptions: Partial<esbuild.BuildOptions> = {
-	loader: {
-		'.ttf': 'dataurl',
-	},
-	plugins: [cssTextPlugin],
+await buildWebview(root, 'preview-src', 'webview-out', [...Object.keys(files), icons], {
+	files,
+	loader,
 	splitting: true,
-};
-
-await run({
-	// All webviews, built together into one folder so that they share their chunks and the extension contains Mermaid once.
-	// The entry modules stay in the folder of the chunks: a notebook only loads a renderer's files from the folder of its entry module.
-	entryPoints: {
-		'markdown-preview': path.join(previewSrcDir, 'markdown', 'index.ts'),
-		'notebook': path.join(previewSrcDir, 'notebook', 'index.ts'),
-		'markdown-editor': path.join(previewSrcDir, 'markdownEditor', 'index.ts'),
-		'chat': path.join(chatSrcDir, 'index.ts'),
-		'diagram-editor': path.join(chatSrcDir, 'index-editor.ts'),
-		'codicon': path.join(resolvePackageDirectory(rootDir, '@vscode/codicons'), 'dist', 'codicon.css'),
-	},
-	srcDir: previewSrcDir,
-	outdir: path.join(rootDir, 'webview-out'),
-	additionalOptions: mermaidMarkdownBuildOptions,
-}, process.argv);
+	plugins: [{
+		name: 'diagram-styles',
+		setup(build) {
+			build.onLoad({ filter: /diagramStyles\.css$/ }, async args => {
+				const [css] = await bundleScripts([args.path], { loader });
+				return { contents: await css.text(), loader: 'text' };
+			});
+		},
+	}],
+});

@@ -9,9 +9,9 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { it } from 'node:test';
-import esbuild from 'esbuild';
 import MarkdownIt from 'markdown-it';
 import { chromium } from 'playwright';
 import { extendMarkdownItWithMermaid } from '../../mermaid-markdown-features/src/markdownMermaid/markdownIt.ts';
@@ -71,7 +71,7 @@ function escapeScript(value: string): string {
 	return value.replaceAll('</script', '<\\/script');
 }
 
-it('does not scroll the editor or the preview when content with a Mermaid diagram updates', async () => {
+it('does not scroll the editor or the preview when content with a Mermaid diagram updates', async t => {
 	// The preview's markdown-it adds the source line of every block, see `pluginSourceMap` in `markdownEngine.ts`.
 	const md = extendMarkdownItWithMermaid(new MarkdownIt({ html: true }), { languageIds: () => ['mermaid'] });
 	md.core.ruler.push('source_map_data_attribute', state => {
@@ -85,18 +85,10 @@ it('does not scroll the editor or the preview when content with a Mermaid diagra
 	const render = (text: string) => `<div class="markdown-body" dir="auto">${md.render(text)}</div>`;
 
 	// The Mermaid preview script ships as an ES module that is split into chunks, so it renders over several tasks.
-	const mermaidScript = await esbuild.build({
-		entryPoints: { index: path.join(mermaidExtensionDir, 'preview-src', 'markdown', 'index.ts') },
-		bundle: true,
-		format: 'esm',
-		platform: 'browser',
-		splitting: true,
-		write: false,
-		outdir: path.join(mermaidExtensionDir, 'markdown-preview-out'),
-		logLevel: 'silent',
-		loader: { '.ttf': 'dataurl', '.css': 'text' },
-	});
-	const scripts = new Map(mermaidScript.outputFiles.map(file => [`/mermaid/${path.basename(file.path)}`, file.text]));
+	const outputRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mermaid-preview-'));
+	t.after(() => fs.rmSync(outputRoot, { recursive: true, force: true }));
+	await Bun.$`bun ./esbuild.webview.mts --outputRoot ${outputRoot}`.cwd(mermaidExtensionDir);
+	const scripts = path.join(outputRoot, 'webview-out');
 
 	const source = 'file:///workspace/README.md';
 	const settings = { source, line: 0, scrollPreviewWithEditor: true, scrollEditorWithPreview: true, disableSecurityWarnings: true, doubleClickToSwitchToEditor: false, webviewResourceRoot: 'https://example.invalid/' };
@@ -119,7 +111,7 @@ it('does not scroll the editor or the preview when content with a Mermaid diagra
 		</head>
 		<body class="vscode-body scrollBeyondLastLine">
 			<script>${escapeScript(await bundlePreviewScript('index.ts'))}</script>
-			<script async type="module" src="/mermaid/index.js"></script>
+			<script async type="module" src="/mermaid/markdown-preview.js"></script>
 		</body>
 		</html>`;
 
@@ -128,8 +120,7 @@ it('does not scroll the editor or the preview when content with a Mermaid diagra
 		const page = await browser.newPage({ viewport: { width: 600, height: 400 } });
 		await page.route('https://preview.test/**', route => {
 			const pathname = new URL(route.request().url()).pathname;
-			const script = scripts.get(pathname);
-			return script !== undefined ? route.fulfill({ contentType: 'text/javascript', body: script })
+			return pathname.startsWith('/mermaid/') ? route.fulfill({ path: path.join(scripts, path.basename(pathname)) })
 				: pathname === '/' ? route.fulfill({ contentType: 'text/html', body: html })
 					: route.fulfill({ status: 404 });
 		});
