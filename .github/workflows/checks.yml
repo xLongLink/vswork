@@ -118,6 +118,11 @@ jobs:
           path: .build/test-plan/timings.json
           key: electron-timings-${{ github.run_id }}
           restore-keys: electron-timings-
+      - name: Seed slow files on a timing cache miss
+        if: steps.scope.outputs.lightweight != 'true' && env.CACHE_ONLY != 'true' && hashFiles('.build/test-plan/timings.json') == ''
+        run: |
+          mkdir -p .build/test-plan
+          cp build/ci/electron-timings.json .build/test-plan/timings.json
       - uses: actions/upload-artifact@v4
         id: upload
         if: steps.select.outcome == 'success' || hashFiles('.build/test-plan/timings.json') != ''
@@ -472,28 +477,36 @@ jobs:
       os: ${{ matrix.os }}
       revision: ${{ github.sha }}
 
+  timings:
+    needs: [prepare, tests]
+    if: needs.prepare.outputs.selected != 'true' && (github.event_name != 'push' || inputs.revision != '')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: report-electron-*-attempt-full
+          path: reports
+      - name: Collect Electron timings
+        run: |
+          mkdir -p .build/test-plan
+          jq -se 'reduce (.[].durations | to_entries[]) as $item
+            ({}; .[$item.key] += $item.value) | select(length > 0)' reports/*/*.json > .build/test-plan/timings.json
+      - uses: actions/cache/save@v4
+        with:
+          key: electron-timings-${{ github.run_id }}
+          path: .build/test-plan/timings.json
+
   checks:
     name: VSWork PR tests
-    needs: [prepare, dependencies, tests, extensions, desktop]
+    needs: [prepare, dependencies, tests, extensions, desktop, timings]
     if: always() && (github.event_name != 'push' || inputs.revision != '')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
-        if: needs.tests.result == 'failure' || (needs.tests.result == 'success' && needs.prepare.outputs.selected != 'true')
+        if: needs.tests.result == 'failure'
         with:
           pattern: report-electron-*-attempt-${{ needs.prepare.outputs.selected == 'true' && github.run_attempt || 'full' }}
           path: reports
-      - name: Collect Electron timings
-        id: timings
-        if: needs.prepare.outputs.selected != 'true' && needs.tests.result == 'success'
-        run: |
-          mkdir -p .build/test-plan
-          jq -se 'map(.durations) | add | select(length > 0)' reports/*/*.json > .build/test-plan/timings.json
-      - uses: actions/cache/save@v4
-        if: steps.timings.outcome == 'success'
-        with:
-          key: electron-timings-${{ github.run_id }}
-          path: .build/test-plan/timings.json
       - name: Restore previous Electron failures
         if: needs.tests.result == 'failure'
         uses: actions/cache/restore@v4
@@ -526,6 +539,7 @@ jobs:
       - run: |
           test '${{ needs.prepare.result }}' = success
           test '${{ needs.dependencies.result }}' = success
+          test '${{ needs.timings.result }}' != failure
           test '${{ needs.tests.result }}' = '${{ needs.prepare.outputs.lightweight == 'true' && 'skipped' || 'success' }}'
           test '${{ needs.extensions.result }}' = '${{ needs.prepare.outputs.extensions == 'true' && 'success' || 'skipped' }}'
           test '${{ needs.desktop.result }}' = '${{ (github.event_name == 'pull_request' || inputs.revision) && 'skipped' || 'success' }}'

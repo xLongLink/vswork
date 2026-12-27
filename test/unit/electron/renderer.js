@@ -564,8 +564,18 @@ async function runTests(opts) {
 	}
 
 	if (shard && testFiles) {
-		const timings = process.env.VSWORK_ELECTRON_TIMINGS;
-		const selected = selectShard([...testFiles.keys()], shard, timings ? JSON.parse(fs.readFileSync(timings, 'utf8')) : {});
+		const timingFile = process.env.VSWORK_ELECTRON_TIMINGS;
+		const timings = timingFile ? JSON.parse(fs.readFileSync(timingFile, 'utf8')) : {};
+		const shared = new Set();
+		for (const [file, { suites, tests }] of testFiles) {
+			if (!shard.endsWith('/1') && timings[file] >= 30000 && !tests.length && suites.length) {
+				for (const suite of suites) {
+					shardTests(suite, shard);
+				}
+				shared.add(file);
+			}
+		}
+		const selected = selectShard([...testFiles.keys()], shard, timings, shared);
 		// Keep registrations from all modules, but let workers claim only this shard's files.
 		const excluded = new Set();
 		for (const [file, { suites, tests }] of testFiles) {
@@ -578,7 +588,7 @@ async function runTests(opts) {
 		}
 		mocha.suite.suites = mocha.suite.suites.filter(suite => !excluded.has(suite));
 		mocha.suite.tests = mocha.suite.tests.filter(test => !excluded.has(test));
-		if (timings) {
+		if (timingFile) {
 			// selectShard yields the slowest files first. Only reorder the worker queue after registration.
 			const registered = testFiles;
 			testFiles = new Map(Array.from(selected, file => [file, registered.get(file)]));

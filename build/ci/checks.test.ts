@@ -22,6 +22,10 @@ test('Electron shards cover each file once regardless of discovery order and sep
 		}
 	}
 	assert.throws(() => selectShard(files, '3/2', timings));
+	const shared = new Set(['slowest']);
+	const shards = ['1/2', '2/2'].map(shard => [...selectShard(files, shard, timings, shared)]);
+	assert.ok(shards.every(shard => shard.includes('slowest')));
+	assert.deepEqual(shards.flat().sort(), [...files, 'slowest'].sort());
 });
 
 test('each lockfile invalidates only its own install while shared native build changes invalidate all', t => {
