@@ -75,8 +75,8 @@ function setupFingerprint(): string {
 	}
 	// The runtimes whose headers the preinstall downloads, without the rest of the manifests.
 	for (const file of ['package.json', 'build/runtimes/package.json']) {
-		const { nativeBuild, engines } = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
-		hash.update(file).update(JSON.stringify([nativeBuild, engines?.node]));
+		const { nativeBuild } = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+		hash.update(file).update(JSON.stringify(nativeBuild ?? null));
 	}
 	const customHeaders = path.join(root, 'build/npm/headers');
 	if (fs.existsSync(customHeaders)) {
