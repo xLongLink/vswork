@@ -8,7 +8,6 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { suite, test } from 'node:test';
-import { create } from 'tar';
 import { ensureOSProxyResolverPlatformPackage, getOSProxyResolverExcludeFilter, getOSProxyResolverPlatformFiles, osProxyResolverPlatforms } from '../osProxyResolver.ts';
 import { writeBunLockfile } from './bunLockfileFixture.ts';
 import { readBunLockfile } from '../bunLock.ts';
@@ -76,23 +75,20 @@ suite('osProxyResolver', () => {
 		assert.deepStrictEqual(lockedPlatforms, [...osProxyResolverPlatforms].sort());
 	});
 
-	test('materializes a missing target platform package', () => {
+	test('materializes a missing target platform package', async () => {
 		const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-os-proxy-resolver-platform-test-'));
 		const nodeModulesRoot = path.join(repoRoot, 'node_modules');
 		try {
 			fs.mkdirSync(nodeModulesRoot, { recursive: true });
-			writeBunLockfile(path.join(repoRoot, 'bun.lock'), { '@vscode/os-proxy-resolver-darwin-x64': { version: '0.2.0' } });
-
-			ensureOSProxyResolverPlatformPackage('darwin', 'x64', nodeModulesRoot, {
-				packPackage: (_packageName, _version, tempDir) => {
-					const packageRoot = path.join(tempDir, 'package');
-					fs.mkdirSync(packageRoot, { recursive: true });
-					fs.writeFileSync(path.join(packageRoot, 'os_proxy_resolver.node'), '');
-					const tarball = path.join(tempDir, 'os-proxy-resolver-darwin-x64.tgz');
-					create({ file: tarball, cwd: tempDir, gzip: true, sync: true }, ['package']);
-					return tarball;
-				}
-			});
+			const name = '@vscode/os-proxy-resolver-darwin-x64';
+			const version = '0.2.0';
+			const archive = await new Bun.Archive({
+				'package/package.json': JSON.stringify({ name, version }),
+				'package/os_proxy_resolver.node': 'native'
+			}, { compress: 'gzip' }).bytes();
+			const integrity = `sha512-${Bun.CryptoHasher.hash('sha512', archive, 'base64')}`;
+			writeBunLockfile(path.join(repoRoot, 'bun.lock'), { [name]: { version, integrity } });
+			await ensureOSProxyResolverPlatformPackage('darwin', 'x64', nodeModulesRoot, { fetch: async () => new Response(archive) });
 
 			assert(fs.existsSync(path.join(nodeModulesRoot, '@vscode', 'os-proxy-resolver-darwin-x64', 'os_proxy_resolver.node')));
 		} finally {

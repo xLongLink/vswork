@@ -32,7 +32,7 @@ async function compileCli() {
 		if (existsSync(libraries) || !String(error).includes('Could not find directory of OpenSSL installation')) {
 			throw error;
 		}
-		materializeNpmPackageVersion(
+		await materializeNpmPackageVersion(
 			'@vscode/openssl-prebuilt',
 			'0.0.11',
 			openssl,
