@@ -3,9 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { spawn } from 'child_process';
-import { createHash } from 'crypto';
-import * as esbuild from 'esbuild';
+import { $, SHA256, spawn } from 'bun';
+import esbuild from 'esbuild/package.json' with { type: 'json' };
 import * as fs from 'fs';
 import * as path from 'path';
 import { parseArgs } from 'node:util';
@@ -287,27 +286,17 @@ async function getCommittedPaths(repoRoot: string, savedHead: string, currentHea
 }
 
 async function runGit(repoRoot: string, args: readonly string[]): Promise<Buffer> {
-	return new Promise((resolve, reject) => {
-		const child = spawn('git', args, { cwd: repoRoot, stdio: ['ignore', 'pipe', 'pipe'] });
-		const stdout: Buffer[] = [];
-		const stderr: Buffer[] = [];
-		child.stdout.on('data', data => stdout.push(data));
-		child.stderr.on('data', data => stderr.push(data));
-		child.on('error', reject);
-		child.on('close', code => {
-			if (code === 0) {
-				resolve(Buffer.concat(stdout));
-			} else {
-				reject(new Error(`git ${args[0]} failed with exit code ${code}: ${Buffer.concat(stderr).toString('utf8').trim()}`));
-			}
-		});
-	});
+	const { stdout, stderr, exitCode } = await $`git ${args}`.cwd(repoRoot).quiet().nothrow();
+	if (exitCode !== 0) {
+		throw new Error(`git ${args[0]} failed with exit code ${exitCode}: ${stderr.toString().trim()}`);
+	}
+	return stdout;
 }
 
 async function fingerprintFile(filePath: string): Promise<Fingerprint> {
 	try {
 		const content = await fs.promises.readFile(filePath);
-		return createHash('sha256').update(content).digest('hex');
+		return SHA256.hash(content, 'hex');
 	} catch (error) {
 		if (isPathMissing(error) || isDirectoryRead(error)) {
 			return null;
@@ -412,17 +401,12 @@ async function runAllFull(repoRoot: string, clientOnly: boolean): Promise<void> 
 }
 
 async function runCommand(cwd: string, args: readonly string[], label: string): Promise<void> {
-	return runTimed(label, () => new Promise<void>((resolve, reject) => {
-		const child = spawn(process.execPath, args, { cwd, stdio: 'inherit' });
-		child.on('error', reject);
-		child.on('close', code => {
-			if (code === 0) {
-				resolve();
-			} else {
-				reject(new Error(`${label} build failed with exit code ${code}`));
-			}
-		});
-	}));
+	return runTimed(label, async () => {
+		const code = await spawn([process.execPath, ...args], { cwd, stdio: ['inherit', 'inherit', 'inherit'] }).exited;
+		if (code !== 0) {
+			throw new Error(`${label} build failed with exit code ${code}`);
+		}
+	});
 }
 
 async function waitForTasks(tasks: readonly Promise<void>[]): Promise<void> {
@@ -443,8 +427,7 @@ function readEnvironment(): string {
 	return [
 		`platform=${process.platform}`,
 		`arch=${process.arch}`,
-		`node=${process.version}`,
-		`bun=${process.versions.bun ?? ''}`,
+		`bun=${Bun.version}`,
 		`esbuild=${esbuild.version}`,
 	].join(';');
 }
