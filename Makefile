@@ -11,7 +11,7 @@ desktop: build
 	./build/scripts/code.sh
 
 install:
-	bun install --frozen-lockfile
+	bun run setup
 
 check:
 	bun run check

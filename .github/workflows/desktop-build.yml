@@ -48,7 +48,7 @@ jobs:
       - name: Install desktop dependencies
         env:
           VSWORK_NATIVE_CACHE: ${{ runner.os == 'Windows' && format('{0}/.build/native-cache', github.workspace) || '' }}
-        run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 GITHUB_TOKEN="${{ github.token }}" bun install --frozen-lockfile
+        run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 GITHUB_TOKEN="${{ github.token }}" bun run setup
       - uses: actions/cache/restore@v4
         with:
           path: .build/artcraft.tar.gz

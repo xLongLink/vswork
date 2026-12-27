@@ -195,7 +195,7 @@ async function main() {
 	}
 	const pinned = getPinnedBunVersion(root);
 	if (pinned && process.env.npm_config_user_agent?.split(' ')[0] !== `bun/${pinned}`) {
-		throw new Error(`Run bun install with Bun ${pinned}.`);
+		throw new Error(`Use "bun run setup" with Bun ${pinned}.`);
 	}
 	await import('./preinstall.ts');
 	await ensureElectronTypes();

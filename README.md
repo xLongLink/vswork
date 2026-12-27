@@ -51,7 +51,8 @@ One editor that can **open and edit any file**.
 
 ## Build from source
 
-Run `bun install --frozen-lockfile` from the repository root, then `bun run build`.
+Run `bun run setup` from the repository root, then `bun run build`.
+Setup uses the frozen lockfiles and runs dependency scripts through Bun.
 
 | Command | Purpose |
 | --- | --- |

@@ -429,7 +429,7 @@ suite('Cloud Sandbox install setup', () => {
 		`);
 		const inheritedEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(npm|bun)_config_/i.test(key)));
 		const env = {
-			...inheritedEnv, GITHUB_ENVIRONMENT_ID: '', VSCODE_SKIP_NODE_VERSION_CHECK: '', npm_config_user_agent: '',
+			...inheritedEnv, GITHUB_ENVIRONMENT_ID: '', npm_config_user_agent: '',
 			// The preinstall checks for Visual Studio on Windows; any existing folder passes.
 			vs2026_install: root,
 			npm_config_node_gyp: nodeGyp,
