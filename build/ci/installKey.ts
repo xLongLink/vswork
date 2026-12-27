@@ -22,7 +22,7 @@ for (const entry of inputs.split('\0').filter(Boolean)) {
 	}
 	const shared = file.startsWith('build/npm/') || file.startsWith('build/lib/') || file.startsWith('build/checksums/') ||
 		file === 'build/ci/installKey.ts' || file === '.npmrc' || file.endsWith('.patch');
-	const owner = separateRoots.find(dir => file.startsWith(`${dir}/`)) ?? 'root';
+	const owner = manifests.has(file) ? 'root' : separateRoots.findLast(dir => file.startsWith(`${dir}/`)) ?? 'root';
 	let value = entry;
 	if (entry.startsWith('100644 ') && manifests.has(file)) {
 		const manifest = JSON.parse(readFileSync(file, 'utf8'));
@@ -43,7 +43,8 @@ for (const entry of inputs.split('\0').filter(Boolean)) {
 }
 // Bump the archive version for incompatible install or packing changes in prepare-linux.
 for (const [name, hash] of hashes) {
-	console.log(`${name}=installed-v2-ubuntu24-${process.arch}-${name}-${hash.digest('hex')}`);
+	const key = name.split('/').pop();
+	console.log(`${key}=installed-v3-ubuntu24-${process.arch}-${key}-${hash.digest('hex')}`);
 }
 const { electronVersion, msBuildId } = getElectronVersion();
 console.log(`electron=${electronVersion}-${msBuildId}`);

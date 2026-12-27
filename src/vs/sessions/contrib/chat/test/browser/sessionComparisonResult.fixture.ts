@@ -162,7 +162,7 @@ function createComparison(options: { readonly synthesisStarted?: boolean } = {})
 				comparison:
 					'Attempt 1 fixes accumulating response `onDidChange` subscriptions in `VoiceSessionController`; Attempt 2 and 4 fix different UI listener sites, and Attempt 3 has no code changes.',
 				validation:
-					'Judge-run targeted tests passed for Attempts 1, 2, and 4 with `scripts/test.sh --grep`; Attempt 3 has no implementation or runnable validation evidence.',
+					'Judge-run targeted tests passed for Attempts 1, 2, and 4 with `build/scripts/test.sh --grep`; Attempt 3 has no implementation or runnable validation evidence.',
 				codeQuality:
 					'Attempt 1 uses `MutableDisposable` and `disposableTimeout` to keep one active listener and bounded watcher lifetime, with minimal, localized code edits.',
 				solution:

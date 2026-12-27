@@ -16,7 +16,7 @@ import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '..
 import { packageWebExtensions } from './extensions.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const runtime = path.join(root, 'runtimes/web');
+const runtime = path.join(root, 'build/runtimes/web');
 const destination = path.resolve(root, '../vscode-web');
 const assets = new Glob('**/*');
 
@@ -49,9 +49,9 @@ async function packageWeb(bundle: string) {
 		}
 	}
 	for (const name of ['favicon.ico', 'manifest.json', 'code-192.png', 'code-512.png']) {
-		files.set(name, path.join(root, 'resources/server', name));
+		files.set(name, path.join(root, 'src/resources/server', name));
 	}
-	const license = path.join(root, 'runtimes/LICENSE');
+	const license = path.join(root, 'build/runtimes/LICENSE');
 	if (await file(license).exists()) {
 		files.set('LICENSE', license);
 	}

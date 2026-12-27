@@ -20,7 +20,7 @@ suite('extension transpilation pipeline', () => {
 	test('watcher recompiles source edits and recovers from compiler errors', async () => {
 		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-extension-watch-'));
 		try {
-			const extension = path.join(root, 'extensions', 'watch-fixture');
+			const extension = path.join(root, 'src/extensions', 'watch-fixture');
 			const source = path.join(extension, 'src', 'entry.ts');
 			const output = path.join(extension, 'out', 'entry.js');
 			await fs.mkdir(path.dirname(source), { recursive: true });
@@ -35,7 +35,7 @@ suite('extension transpilation pipeline', () => {
 				process.once('message', () => process.exit(0));
 				const { createExtensionTasks } = await import(${JSON.stringify(new URL('../../tasks.extensions.ts', import.meta.url).href)});
 				const task = await import(${JSON.stringify(new URL('../task.ts', import.meta.url).href)});
-				await task.series(createExtensionTasks('extensions/watch-fixture/tsconfig.json', process.cwd()).watchTask)();
+				await task.series(createExtensionTasks('src/extensions/watch-fixture/tsconfig.json', process.cwd()).watchTask)();
 			`], { cwd: root, env: process.env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
 			const exited = once(child, 'exit');
 			let stdout = '';
@@ -89,7 +89,7 @@ suite('extension transpilation pipeline', () => {
 	test('emits loadable modules for ts, mts and cts without copying sources or declarations', async () => {
 		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-extension-pipeline-'));
 		try {
-			const extension = path.join(root, 'extensions', 'pipeline-fixture');
+			const extension = path.join(root, 'src/extensions', 'pipeline-fixture');
 			const source = path.join(extension, 'src');
 			const out = path.join(extension, 'out');
 			await fs.mkdir(source, { recursive: true });
@@ -103,7 +103,7 @@ suite('extension transpilation pipeline', () => {
 				await fs.writeFile(path.join(source, `types.d.${suffix}`), 'export interface Value { value: number; }');
 			}
 			await fs.writeFile(path.join(source, '.resource.json'), '{"resource":true}');
-			const tasks = createExtensionTasks(path.join('extensions', 'pipeline-fixture', 'tsconfig.json'), root);
+			const tasks = createExtensionTasks(path.join('src/extensions', 'pipeline-fixture', 'tsconfig.json'), root);
 			await task.series(tasks.transpileTask)();
 			const require = createRequire(path.join(extension, 'package.json'));
 			const esm = await import(pathToFileURL(path.join(out, 'entry.mjs')).href);

@@ -105,7 +105,7 @@ ruleTester.run('naming-convention', plugin.rules['naming-convention'], {
 	],
 });
 
-// The options of the extensions/git folder in oxlint.config.ts.
+// The options of the src/extensions/git folder in oxlint.config.ts.
 const gitMessage = 'Use \'import type\' for types from git.d.ts and import runtime const enum values from git.constants instead';
 const importOptions = [{ patterns: [{ group: ['*/api/git'], allowTypeImports: true, message: gitMessage }] }];
 const importError = (importSource: string, column = 0) => ({ message: `'${importSource}' import is restricted from being used by a pattern. ${gitMessage}`, column });

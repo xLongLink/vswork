@@ -1150,7 +1150,7 @@ async function main(): Promise<void> {
 	}
 
 	// Step 1: Find all built-in extensions
-	const extensionsDir = path.join(repoRoot, 'extensions');
+	const extensionsDir = path.join(repoRoot, 'src/extensions');
 	if (!fs.existsSync(extensionsDir)) {
 		console.error(`ERROR: extensions directory not found at ${extensionsDir}`);
 		process.exit(1);
@@ -1230,7 +1230,7 @@ async function main(): Promise<void> {
 	let noLicense = 0;
 
 	// TODO(future): expand the scanner to walk EVERY node_modules folder in the
-	// repo (e.g. runtimes/server/node_modules and nested node_modules), not just the
+	// repo (e.g. build/runtimes/server/node_modules and nested node_modules), not just the
 	// extension + root roots below. The copilot extension folder has no
 	// node_modules, so it is naturally excluded. Walking all node_modules
 	// would make the presence index complete; until then the
@@ -1240,7 +1240,7 @@ async function main(): Promise<void> {
 	// the isolated layout, their node_modules folders hold links into the store of
 	// the root node_modules, and each one lists the packages that its links reach
 	// (see collectInstalledPackages). The nested node_modules folders of
-	// extensions/node_modules are for the hoisted layout, which nests the packages
+	// src/extensions/node_modules are for the hoisted layout, which nests the packages
 	// that it can't hoist (e.g. `emmet`, whose name a workspace project has).
 	for (const ext of [...extensions, '(extensions)']) {
 		const nmDirs = ext === '(extensions)' ? [path.join(extensionsDir, 'node_modules'), ...collectNestedNodeModules(path.join(extensionsDir, 'node_modules'))] : [
@@ -1735,7 +1735,7 @@ async function main(): Promise<void> {
 	// both walk these.
 	const pbRoots = [
 		path.join(repoRoot, 'node_modules'),
-		path.join(repoRoot, 'runtimes/server', 'node_modules'),
+		path.join(repoRoot, 'build/runtimes/server', 'node_modules'),
 		path.join(repoRoot, 'build', 'node_modules'),
 		path.join(extensionsDir, 'node_modules'),
 	];
@@ -1965,9 +1965,9 @@ async function main(): Promise<void> {
 	// members, which are covered elsewhere).
 	const s6Projects = [
 		{ lockPath: path.join(repoRoot, 'bun.lock'), importer: '.' },
-		{ lockPath: path.join(repoRoot, 'runtimes', 'bun.lock'), importer: 'server' },
+		{ lockPath: path.join(repoRoot, 'build/runtimes', 'bun.lock'), importer: 'server' },
 		{ lockPath: path.join(repoRoot, 'build', 'bun.lock'), importer: '.' },
-		{ lockPath: path.join(repoRoot, 'bun.lock'), importer: 'extensions' },
+		{ lockPath: path.join(repoRoot, 'bun.lock'), importer: 'src/extensions' },
 	];
 	const s6Importers = new Map<string, Map<string, BunLockfilePackageEntry[]>>();
 	let s6Seeded = 0;

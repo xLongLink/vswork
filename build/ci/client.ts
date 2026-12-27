@@ -3,11 +3,11 @@
 import { $, CryptoHasher, file, write } from 'bun';
 import { getGitCommitDate } from '../lib/date.ts';
 import { browserLibraries } from '../npm/browserLibraries.ts';
-import { applyIncrementalClientChanges } from '../next/transpile.ts';
+import { isClientSource, applyIncrementalClientChanges } from '../next/transpile.ts';
 
 const manifest = file('.build/client-files.json');
 const previous = new Map<string, string>((await manifest.exists()) ? await manifest.json() : []);
-const isClientFile = (file: string) => file.startsWith('src/') && !file.endsWith('/') && !file.includes('/.') && !file.includes('/node_modules/');
+const isClientFile = (file: string) => isClientSource(file) && !file.endsWith('/') && !file.includes('/.') && !file.includes('/node_modules/');
 const current = new Map<string, string>();
 const index = await $`git ls-files -s -z -- src`.text();
 for (const entry of index.split('\0').filter(Boolean)) {

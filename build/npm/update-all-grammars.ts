@@ -17,9 +17,9 @@ async function spawn(cmd: string, args: string[], opts?: Parameters<typeof _spaw
 async function main() {
 	await spawn('bun', ['install', '--frozen-lockfile']);
 
-	for (const extension of readdirSync('extensions')) {
+	for (const extension of readdirSync('src/extensions')) {
 		try {
-			const packageJSON = JSON.parse(readFileSync(join('extensions', extension, 'package.json')).toString());
+			const packageJSON = JSON.parse(readFileSync(join('src/extensions', extension, 'package.json')).toString());
 			if (!(packageJSON && packageJSON.scripts && packageJSON.scripts['update-grammar'])) {
 				continue;
 			}
@@ -27,15 +27,15 @@ async function main() {
 			continue;
 		}
 
-		await spawn('bun', ['run', 'update-grammar'], { cwd: `extensions/${extension}` });
+		await spawn('bun', ['run', 'update-grammar'], { cwd: `src/extensions/${extension}` });
 	}
 
 	// run integration tests
 
 	if (process.platform === 'win32') {
-		_spawn('.\\scripts\\test-integration.bat', [], { shell: true, env: process.env, stdio: 'inherit' });
+		_spawn('.\\build\\scripts\\test-integration.bat', [], { shell: true, env: process.env, stdio: 'inherit' });
 	} else {
-		_spawn('/bin/bash', ['./scripts/test-integration.sh'], { env: process.env, stdio: 'inherit' });
+		_spawn('/bin/bash', ['./build/scripts/test-integration.sh'], { env: process.env, stdio: 'inherit' });
 	}
 }
 

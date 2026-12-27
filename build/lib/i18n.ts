@@ -479,7 +479,7 @@ export function createXlfFilesForCoreBundle(): ThroughStream {
 }
 
 function createL10nBundleForExtension(extensionFolderName: string, prefixWithBuildFolder: boolean): NodeJS.ReadWriteStream {
-	const prefix = prefixWithBuildFolder ? '.build/' : '';
+	const prefix = prefixWithBuildFolder ? '.build/' : 'src/';
 	const messages: l10nJsonFormat = Object.create(null);
 	return readFiles([
 			// For source code of extensions

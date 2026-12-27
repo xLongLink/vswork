@@ -134,8 +134,8 @@ async function main(): Promise<void> {
 	}
 
 	const codeScript = process.platform === 'win32'
-		? resolve(rootPath, 'scripts', 'code.bat')
-		: resolve(rootPath, 'scripts', 'code.sh');
+		? resolve(rootPath, 'build/scripts', 'code.bat')
+		: resolve(rootPath, 'build/scripts', 'code.sh');
 	const temporaryRoot = mkdtempSync(join(tmpdir(), 'vp-'));
 
 	try {

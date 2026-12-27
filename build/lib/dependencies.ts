@@ -91,7 +91,7 @@ export function getProductionDependencies(folderPath: string): IProductionDepend
 	// Account for distro npm dependencies. The lockfile doesn't know them, so they are taken from
 	// where the mixin put them (npm listed them there as extraneous packages).
 	const relativeFolderPath = path.relative(root, realFolderPath).split(path.sep).join('/');
-	const distroPath = relativeFolderPath === 'runtimes/server' ? 'remote' : relativeFolderPath === 'runtimes/web' ? 'remote/web' : relativeFolderPath;
+	const distroPath = relativeFolderPath === 'build/runtimes/server' ? 'remote' : relativeFolderPath === 'build/runtimes/web' ? 'remote/web' : relativeFolderPath;
 	const distroFolderPath = `${root}/.build/distro/npm/${distroPath}`;
 	for (const folder of getMixedInDistroDependencies(realFolderPath, distroFolderPath)) {
 		if (!result.some(dependency => dependency.folder === folder)) {

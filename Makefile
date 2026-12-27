@@ -6,10 +6,10 @@ PM := $(shell node -p "require('./package.json').packageManager.split('@')[0]")
 PORT ?= 8080-8090
 
 web: build
-	./scripts/code-server.sh --host localhost --port "$(PORT)" --launch
+	./build/scripts/code-server.sh --host localhost --port "$(PORT)" --launch
 
 desktop: build
-	./scripts/code.sh
+	./build/scripts/code.sh
 
 install:
 	$(PM) install --frozen-lockfile
@@ -19,7 +19,7 @@ check:
 	$(PM) run oxlint
 
 test: build
-	./scripts/test.sh $(ARGS)
+	./build/scripts/test.sh $(ARGS)
 
 build:
 	$(PM) run build-fast

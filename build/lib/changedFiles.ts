@@ -51,19 +51,19 @@ const lintConfigFile = /(^|\/)(oxlint\.config\.[cm]?[jt]s|\.oxlintrc\.json)$/;
  * change the type-aware results in other files, so a change to these extensions lints all of their files.
  */
 export const typeAwareLintFolders = [
-	'extensions/markdown-language-features/',
-	'extensions/mermaid-markdown-features/',
-	'extensions/pdf-preview/',
-	'extensions/simple-browser/',
-	'extensions/typescript-language-features/',
+	'src/extensions/markdown-language-features/',
+	'src/extensions/mermaid-markdown-features/',
+	'src/extensions/pdf-preview/',
+	'src/extensions/simple-browser/',
+	'src/extensions/typescript-language-features/',
 ];
 
 /** Files that the type information of the type-aware extensions depends on. */
 const typeAwareLintInputs = [
 	...typeAwareLintFolders,
 	'src/vscode-dts/',
-	'extensions/tsconfig.base.json',
-	'extensions/package.json',
+	'src/extensions/tsconfig.base.json',
+	'src/extensions/package.json',
 	// The versions of the extensions' dependencies, and of the TypeScript and typescript-eslint that
 	// run the type-aware lint.
 	'bun.lock',

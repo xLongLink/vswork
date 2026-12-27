@@ -58,7 +58,7 @@ function spawnAsync(command: string, args: string[], opts: child_process.SpawnOp
 }
 
 async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<void> {
-	if (process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'] && (dir === 'runtimes' || dir === '.build/distro/npm/remote')) {
+	if (process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME'] && (dir === 'build/runtimes' || dir === '.build/distro/npm/remote')) {
 		const syncOpts: child_process.SpawnSyncOptions = {
 			env,
 			cwd: root,
@@ -71,7 +71,7 @@ async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<voi
 			throw new Error('The root package.json must pin bun in its packageManager field.');
 		}
 		const storeDir = '/root/vscode/.build/bun-store-container';
-		const buildServer = dir === 'runtimes' ? ' && node /root/vscode/build/npm/postinstall.ts --server-native' : '';
+		const buildServer = dir === 'build/runtimes' ? ' && node /root/vscode/build/npm/postinstall.ts --server-native' : '';
 		const containerPlatform = process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_PLATFORM'];
 		log(dir, `Installing dependencies inside container ${process.env['VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME']}...`);
 
@@ -98,7 +98,7 @@ async function bunInstallAsync(dir: string, env: NodeJS.ProcessEnv): Promise<voi
 				log(dir, line);
 			}
 		}
-		if (dir === 'runtimes') {
+		if (dir === 'build/runtimes') {
 			await buildNativeModules(path.join(root, dir), env);
 		}
 	}
@@ -221,7 +221,7 @@ async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
 
 async function main() {
 	if (process.argv[2] === '--server-native') {
-		await buildNativeModules(path.join(root, 'runtimes'), getRemoteEnv());
+		await buildNativeModules(path.join(root, 'build/runtimes'), getRemoteEnv());
 		return;
 	}
 	const pinned = getPinnedBunVersion(root);
@@ -246,7 +246,7 @@ async function main() {
 		nativeTasks.push(() => buildNativeModules(root, { ...process.env }));
 	}
 	for (const dir of [...separateRoots, ...distroRoots]) {
-		if (cached.has(dir)) {
+		if (cached.has(dir === 'build/runtimes' ? 'runtimes' : dir)) {
 			continue;
 		}
 		const install = (env: NodeJS.ProcessEnv) => () => bunInstallAsync(dir, env);
@@ -262,12 +262,12 @@ async function main() {
 			if (process.env['CXXFLAGS']) { env.CXXFLAGS = ''; }
 			if (process.env['LDFLAGS']) { env.LDFLAGS = ''; }
 			nativeTasks.push(install(env));
-		} else if (dir === 'runtimes') {
+		} else if (dir === 'build/runtimes') {
 			if (process.env['VSCODE_SKIP_REMOTE_INSTALL'] !== '1') {
 				nativeTasks.push(install(getRemoteEnv()));
 			}
 		} else if (dir === '.build/distro/npm/remote') {
-			nativeTasks.push(install(applyEnv(getRemoteEnv(), getNativeBuildEnv(readNativeBuildConfig(path.join(root, 'runtimes'))))));
+			nativeTasks.push(install(applyEnv(getRemoteEnv(), getNativeBuildEnv(readNativeBuildConfig(path.join(root, 'build/runtimes'))))));
 		} else {
 			parallelTasks.push(install(applyEnv({ ...process.env }, getNativeBuildEnv())));
 		}

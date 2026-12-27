@@ -11,7 +11,7 @@
  *  Covers (no network required):
  *    1. isSpdxStub truth table — true for all 17 known CG stub bodies, false for
  *       real short license bodies and license prose.
- *    2. parseCargoLock — extracts packages from cli/Cargo.lock and
+ *    2. parseCargoLock — extracts packages from src/cli/Cargo.lock and
  *       build/win32/Cargo.lock; preserves workspace crates with no source;
  *       returns correct names, versions, and registry sources.
  *    3. getCrateRepository — override map returns mirror URLs.
@@ -101,16 +101,16 @@ check('real: whitespace only', isSpdxStub('   \n  ') === false);
 // -- 2. parseCargoLock --------------------------------------------------------
 console.log('parseCargoLock:');
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
-const cliLockPath = path.join(repoRoot, 'cli', 'Cargo.lock');
+const cliLockPath = path.join(repoRoot, 'src/cli', 'Cargo.lock');
 const win32LockPath = path.join(repoRoot, 'build', 'win32', 'Cargo.lock');
 
 const cliPkgs = parseCargoLock(fs.readFileSync(cliLockPath, 'utf8'));
-console.log(`  cli/Cargo.lock: ${cliPkgs.length} packages parsed`);
+console.log(`  src/cli/Cargo.lock: ${cliPkgs.length} packages parsed`);
 check('cli: parsed a substantial number of packages (>300)', cliPkgs.length > 300);
 
 const cliNoSource = cliPkgs.filter(p => !p.source);
 const cliWithSource = cliPkgs.filter(p => p.source);
-console.log(`  cli/Cargo.lock: ${cliNoSource.length} workspace crates (no source), ${cliWithSource.length} with source`);
+console.log(`  src/cli/Cargo.lock: ${cliNoSource.length} workspace crates (no source), ${cliWithSource.length} with source`);
 check('cli: at least one workspace crate (no source) present', cliNoSource.length >= 1);
 check('cli: most crates have a source', cliWithSource.length > 300);
 

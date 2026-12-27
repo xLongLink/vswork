@@ -6,31 +6,30 @@ for multiple AI agents.
 
 ## Repository layout
 
+- DO keep product code and assets in `src/`.
+- DO keep standalone test suites and automation in `test/`.
+- DO keep build tools, development scripts, and packaging inputs in `build/`.
+- DO preserve `extensions/` and `resources/` at the application root in packaged builds.
+
 ```text
 vswork/                # Repository root
 ├── .github/           # GitHub workflows, actions, and issue templates
 ├── build/             # Compilation, bundling, and release tooling
 │   ├── docker/        # Container image for VSWork Server
-│   └── lint/          # Custom Oxlint rules and their tests
-├── cli/               # Rust command-line client and remote tunnels
-├── extensions/        # Built-in extensions, themes, and language support
-├── resources/         # Assets and launchers shipped with VSWork
-│   ├── completions/   # Shell completions for the CLI
-│   ├── darwin/        # macOS icons and launchers
-│   ├── linux/         # Linux desktop integration and package templates
-│   ├── readme/        # Screenshots for the README
-│   ├── server/        # Server launchers and web app icons
-│   └── win32/         # Windows icons and application resources
-├── runtimes/          # Dependency manifests and installation settings
-│   ├── server/        # Node.js server dependencies
-│   └── web/           # Browser client dependencies
-├── scripts/           # Commands to launch, test, and maintain VSWork
-├── src/               # Editor, workbench, platform, and server source
+│   ├── lint/          # Custom Oxlint rules and their tests
+│   ├── packaging/     # Linux and Windows installer inputs
+│   ├── runtimes/      # Server and web dependency manifests
+│   └── scripts/       # Commands to launch, test, and maintain VSWork
+├── src/               # Product source and assets
+│   ├── cli/           # Rust command-line client and remote tunnels
+│   ├── extensions/    # Built-in extensions, themes, and language support
+│   ├── resources/     # Icons, launchers, completions, and README images
+│   └── vs/            # Editor, workbench, platform, and server
 ├── test/              # Test suites, fixtures, and automation
 ├── .build/            # Build caches, downloaded binaries, and logs
 ├── .vscode-test/      # Isolated user data and extensions for test runs
 ├── node_modules/      # Installed JavaScript dependencies
-└── out/               # JavaScript compiled from src/
+└── out/               # Compiled client and server
 ```
 
 ## Modernize the codebase

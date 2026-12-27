@@ -53,7 +53,7 @@ function injectBuiltinExtensionsPlugin(): Plugin {
 	async function getScannedBuiltinExtensions(vsCodeDevLocation: string) {
 		// use the build utility as to not duplicate the code
 		const extensionsUtil = await import(pathToFileURL(path.join(vsCodeDevLocation, 'build', 'lib', 'extensions.ts')).toString());
-		const localExtensions = extensionsUtil.scanBuiltinExtensions(path.join(vsCodeDevLocation, 'extensions'));
+		const localExtensions = extensionsUtil.scanBuiltinExtensions(path.join(vsCodeDevLocation, 'src/extensions'));
 		const prebuiltExtensions = extensionsUtil.scanBuiltinExtensions(path.join(vsCodeDevLocation, prebuiltExtensionsLocation));
 		for (const ext of localExtensions) {
 			let browserMain = ext.packageJSON.browser;
@@ -61,7 +61,7 @@ function injectBuiltinExtensionsPlugin(): Plugin {
 				if (!browserMain.endsWith('.js')) {
 					browserMain = browserMain + '.js';
 				}
-				const browserMainLocation = path.join(vsCodeDevLocation, 'extensions', ext.extensionPath, browserMain);
+				const browserMainLocation = path.join(vsCodeDevLocation, 'src/extensions', ext.extensionPath, browserMain);
 				if (!fileExists(browserMainLocation)) {
 					console.log(`${browserMainLocation} not found. Make sure all extensions are compiled (use 'yarn watch-web').`);
 				}

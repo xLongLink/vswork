@@ -119,7 +119,7 @@ export default {
 	plugins: [
 		...(isStaticComponentExplorerBuild ? [new CopyRspackPlugin({
 			patterns: builtInFileIconThemeDirectories.map(directory => ({
-				from: path.join(repoRoot, directory),
+				from: path.join(repoRoot, 'src', directory),
 				to: directory,
 			})),
 		})] : []),
@@ -170,6 +170,7 @@ export default {
 			writeToDisk: false,
 		},
 		static: [
+			{ directory: path.join(repoRoot, 'src/extensions'), publicPath: '/extensions' },
 			{
 				directory: repoRoot,
 				publicPath: '/',

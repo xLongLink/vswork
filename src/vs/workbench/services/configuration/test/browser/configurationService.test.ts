@@ -5758,7 +5758,7 @@ suite('WorkspaceConfigurationService-Multiroot', () => {
 					{
 						'label': 'Run Dev',
 						'type': 'shell',
-						'command': './scripts/code.sh',
+						'command': './build/scripts/code.sh',
 						'windows': {
 							'command': '.\\scripts\\code.bat'
 						},
@@ -5784,7 +5784,7 @@ suite('WorkspaceConfigurationService-Multiroot', () => {
 					{
 						'label': 'Run Dev',
 						'type': 'shell',
-						'command': './scripts/code.sh',
+						'command': './build/scripts/code.sh',
 						'windows': {
 							'command': '.\\scripts\\code.bat'
 						},

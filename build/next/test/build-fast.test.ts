@@ -19,8 +19,8 @@ const outputsPresent: OutputStatus = { client: true, extensions: true };
 suite('build-fast planning', () => {
 	test('parses NUL-separated Git paths', () => {
 		assert.deepStrictEqual(
-			parseNullSeparatedPaths(Buffer.from('src/one.ts\0extensions/two file.ts\0')),
-			['src/one.ts', 'extensions/two file.ts']
+			parseNullSeparatedPaths(Buffer.from('src/one.ts\0src/extensions/two file.ts\0')),
+			['src/one.ts', 'src/extensions/two file.ts']
 		);
 	});
 
@@ -78,13 +78,13 @@ suite('build-fast planning', () => {
 	test('routes client and extension changes independently', () => {
 		assert.deepStrictEqual(
 			createBuildPlan(savedState(), environment, changes([
-				'extensions/configuration-editing/src/configurationEditingMain.ts',
+				'src/extensions/configuration-editing/src/configurationEditingMain.ts',
 				'src/main.ts',
 			]), outputsPresent, false),
 			{
 				reason: '2 input path(s) changed',
 				changedPaths: [
-					'extensions/configuration-editing/src/configurationEditingMain.ts',
+					'src/extensions/configuration-editing/src/configurationEditingMain.ts',
 					'src/main.ts',
 				],
 				client: 'incremental',
@@ -145,8 +145,8 @@ suite('build-fast planning', () => {
 	});
 
 	test('client-only updates preserve pending extension and dependency changes', () => {
-		const previous = state({ 'extensions/git/src/git.ts': 'old' });
-		const snapshot: BuildFastSnapshot = { head: 'next', dirty: { 'extensions/git/src/git.ts': 'new' } };
+		const previous = state({ 'src/extensions/git/src/git.ts': 'old' });
+		const snapshot: BuildFastSnapshot = { head: 'next', dirty: { 'src/extensions/git/src/git.ts': 'new' } };
 		const updated = createBuildFastState(previous, environment, snapshot, true);
 		const pendingChanges = computeChangedPaths(updated.extensions, snapshot, ['bun.lock']);
 		const plan = createBuildPlan({ state: updated, reason: undefined }, environment, {
@@ -181,7 +181,7 @@ suite('build-fast planning', () => {
 	});
 
 	test('client-only no-op ignores missing extension outputs and extension edits', () => {
-		const plan = createBuildPlan(savedState(), environment, changes(['extensions/git/src/git.ts']), { client: true, extensions: false }, false, true);
+		const plan = createBuildPlan(savedState(), environment, changes(['src/extensions/git/src/git.ts']), { client: true, extensions: false }, false, true);
 		assert.deepStrictEqual(plan, {
 			reason: 'inputs and outputs are up to date',
 			changedPaths: [],
@@ -227,7 +227,7 @@ suite('build-fast orchestration', () => {
 			await write(repoRoot, 'package.json', JSON.stringify({ type: 'module' }));
 			await write(repoRoot, 'src/main.ts', 'export const value: number = 1;\n');
 			await write(repoRoot, 'src/data.json', '{"value":1}');
-			await write(repoRoot, 'extensions/git/src/git.ts', 'export const version = 1;');
+			await write(repoRoot, 'src/extensions/git/src/git.ts', 'export const version = 1;');
 			await write(repoRoot, 'build-task.ts', `
 					import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 					import { dirname } from 'node:path';
@@ -240,7 +240,7 @@ suite('build-fast orchestration', () => {
 					}
 					if (args.includes('compile')) { throw new Error('unexpected type check'); }
 					const output = args.includes('transpile')
-						? '/extensions/configuration-editing/out/configurationEditingMain.js'
+						? '/src/extensions/configuration-editing/out/configurationEditingMain.js'
 						: undefined;
 					if (output) {
 						mkdirSync(dirname(root + output), { recursive: true });
@@ -292,7 +292,7 @@ suite('build-fast orchestration', () => {
 			await runBuildFast(repoRoot, false);
 			await capture();
 
-			await write(repoRoot, 'extensions/git/src/git.ts', 'export const version = 2;');
+			await write(repoRoot, 'src/extensions/git/src/git.ts', 'export const version = 2;');
 			runGit(repoRoot, ['add', '.']);
 			runGit(repoRoot, ['commit', '-m', 'edit extension']);
 			await runBuildFast(repoRoot, false, true);

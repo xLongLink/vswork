@@ -9,21 +9,21 @@ build/lint/code-policy-localization-key-match.ts:
 build/tasks.reh.ts:
   187: 	// eslint-disable-next-line local/code-no-any-casts
 
-extensions/html-language-features/server/src/htmlServer.ts:
+src/extensions/html-language-features/server/src/htmlServer.ts:
   544: 		// eslint-disable-next-line local/code-no-any-casts
 
-extensions/markdown-language-features/notebook/index.ts:
+src/extensions/markdown-language-features/notebook/index.ts:
   383: 		// eslint-disable-next-line local/code-no-any-casts
 
-extensions/markdown-language-features/preview-src/index.ts:
+src/extensions/markdown-language-features/preview-src/index.ts:
    26: // eslint-disable-next-line local/code-no-any-casts
   253: 				// eslint-disable-next-line local/code-no-any-casts
   444: 				// eslint-disable-next-line local/code-no-any-casts
 
-extensions/markdown-language-features/src/markdownEngine.ts:
+src/extensions/markdown-language-features/src/markdownEngine.ts:
   146: 				// eslint-disable-next-line local/code-no-any-casts
 
-extensions/markdown-language-features/src/languageFeatures/diagnostics.ts:
+src/extensions/markdown-language-features/src/languageFeatures/diagnostics.ts:
   54: 					// eslint-disable-next-line local/code-no-any-casts
 
 scripts/playground-server.ts:

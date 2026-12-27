@@ -18,8 +18,8 @@ suite('stylelint', () => {
 		});
 
 		test('includes production extension CSS but excludes extension tests', () => {
-			assert.ok(stylelintFilter.includes('extensions/**/*.css'));
-			assert.ok(stylelintFilter.includes('!extensions/**/test/**'));
+			assert.ok(stylelintFilter.includes('src/extensions/**/*.css'));
+			assert.ok(stylelintFilter.includes('!src/extensions/**/test/**'));
 		});
 	});
 
@@ -47,8 +47,8 @@ suite('stylelint', () => {
 			hasClassAttributeSubstringError('src/vs/workbench/test/browser/componentFixtures/example.css'),
 			hasClassAttributeSubstringError('src/vs/workbench/test-data/example.css'),
 			hasClassAttributeSubstringError('src\\vs\\workbench\\test\\browser\\componentFixtures\\example.css'),
-			hasClassAttributeSubstringError('extensions/example/browser/example.css'),
-			hasClassAttributeSubstringError('extensions/example/test/example.css'),
+			hasClassAttributeSubstringError('src/extensions/example/browser/example.css'),
+			hasClassAttributeSubstringError('src/extensions/example/test/example.css'),
 		]);
 
 		assert.deepStrictEqual({

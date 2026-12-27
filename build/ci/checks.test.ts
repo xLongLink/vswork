@@ -34,7 +34,7 @@ test('each lockfile invalidates only its own install while shared native build c
 	const git = (...args: string[]) => execFileSync('git', args, { cwd });
 	git('init', '-q');
 	mkdirSync(join(cwd, 'build/npm'), { recursive: true });
-	mkdirSync(join(cwd, 'runtimes'));
+	mkdirSync(join(cwd, 'build/runtimes'));
 	writeFileSync(join(cwd, 'package.json'), '{"packageManager":"bun@1.5.0"}');
 	git('add', 'package.json');
 	const keys = () => Object.fromEntries(execFileSync(process.execPath, [join(import.meta.dirname, 'installKey.ts')], { cwd, encoding: 'utf8' })
@@ -48,7 +48,7 @@ test('each lockfile invalidates only its own install while shared native build c
 	};
 	assert.deepEqual(changed('bun.lock'), ['root']);
 	assert.deepEqual(changed('build/bun.lock'), ['build']);
-	assert.deepEqual(changed('runtimes/bun.lock'), ['runtimes']);
+	assert.deepEqual(changed('build/runtimes/bun.lock'), ['runtimes']);
 	const manifest = (scripts: Record<string, string>) => JSON.stringify({ packageManager: 'bun@1.5.0', scripts });
 	assert.deepEqual(changed('package.json', manifest({ task: 'bun build/tasks.ts' })), []);
 	const postinstall = 'node build/npm/postinstall.ts';

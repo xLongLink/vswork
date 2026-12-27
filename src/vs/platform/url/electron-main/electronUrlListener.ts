@@ -22,7 +22,7 @@ import { IWindowsMainService } from '../../windows/electron-main/windows.js';
  * - Windows: we use `app.setAsDefaultProtocolClient()` to register VSCode with the OS
  *            and additionally add the `open-url` command line argument to identify.
  * - macOS:   we rely on `app.on('open-url')` to be called by the OS
- * - Linux:   we have a special shortcut installed (`resources/linux/code-url-handler.desktop`)
+ * - Linux:   we have a special shortcut installed (`build/packaging/linux/code-url-handler.desktop`)
  *            that calls VSCode with the `open-url` command line argument
  *            (https://github.com/microsoft/vscode/pull/56727)
  */

@@ -228,7 +228,7 @@ export class WebClientServer {
 	}
 
 	private async _handleManifest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
-		const filePath = join(APP_ROOT, MANIFEST_PATH);
+		const filePath = join(APP_ROOT, this._environmentService.isBuilt ? '' : 'src', MANIFEST_PATH);
 		let manifest: IWebManifest;
 		try {
 			manifest = JSON.parse((await promises.readFile(filePath)).toString());
@@ -258,7 +258,11 @@ export class WebClientServer {
 		// Strip the this._staticRoute from the path
 		const normalizedPathname = decodeURIComponent(resourcePath); // support paths that are uri-encoded (e.g. spaces => %20)
 
-		const filePath = join(APP_ROOT, normalizedPathname); // join also normalizes the path
+		const filePath = join(
+			APP_ROOT,
+			!this._environmentService.isBuilt && /^\/?(?:resources|extensions)\//.test(normalizedPathname) ? 'src' : '',
+			normalizedPathname
+		); // join also normalizes the path
 		if (!isEqualOrParent(filePath, APP_ROOT, !isLinux)) {
 			return serveError(req, res, 400, `Bad request.`);
 		}

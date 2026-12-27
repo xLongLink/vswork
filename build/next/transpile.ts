@@ -105,10 +105,14 @@ export async function mapWithConcurrency<T, R>(items: readonly T[], concurrency:
 	return results;
 }
 
+export function isClientSource(file: string): boolean {
+	return file.startsWith('src/') && !/^src\/(cli|extensions|resources)\//.test(file);
+}
+
 export async function applyIncrementalClientChanges(repoRoot: string, outDir: string, changedPaths: readonly string[], mode: TransformMode = 'development'): Promise<void> {
 	const destinations = new Set<string>();
 	for (const changedPath of changedPaths) {
-		if (!changedPath.startsWith('src/')) {
+		if (!isClientSource(changedPath)) {
 			continue;
 		}
 		destinations.add(getOutputRelativePath(changedPath.slice('src/'.length)));

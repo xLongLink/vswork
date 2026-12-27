@@ -1381,7 +1381,7 @@ const PERSISTENT_PROGRESS_TERMINAL_TOOL: IFixtureMessage[] = [
 		assistant: [
 			{
 				kind: 'terminal',
-				command: 'scripts/test.sh --grep "persistent progress"'
+				command: 'build/scripts/test.sh --grep "persistent progress"'
 			}
 		],
 		responseComplete: false

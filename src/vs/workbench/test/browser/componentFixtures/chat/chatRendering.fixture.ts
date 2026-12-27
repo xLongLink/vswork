@@ -567,7 +567,7 @@ async function renderConversationSections(context: ComponentFixtureContext, comp
 
 			reason('plan', 'The card is rebuilt when the tool call completes, so the state it remembers has to be keyed by the invocation.', 23_000);
 			tool('build', 'Ran `pnpm run build-fast`', { kind: 'command' }, 30_000, 32_000);
-			tool('test', 'Ran `scripts/test.sh`', { kind: 'command' }, 31_000, 33_000);
+			tool('test', 'Ran `build/scripts/test.sh`', { kind: 'command' }, 31_000, 33_000);
 			tool('read', 'Read summary.ts', { kind: 'read', resources: [{ uri: URI.file('/workspace/summary.ts') }] }, 40_000, 41_000);
 			reason('compare', 'Both layouts collapse now, so the tests can cover them together.', 4000);
 			say('The card collapses in every layout.');

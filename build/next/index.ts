@@ -384,7 +384,7 @@ function fileContentMapperPlugin(outDir: string, target: BuildTarget): esbuild.P
 
 async function transpile(outDir: string, excludeTests: boolean): Promise<void> {
 	const cwd = path.join(REPO_ROOT, SRC_DIR);
-	const exclude = ['**/node_modules/**'];
+	const exclude = ['cli/**', 'extensions/**', 'resources/**', '**/node_modules/**'];
 	if (excludeTests) {
 		exclude.push('**/test/**');
 	}

@@ -57,7 +57,9 @@ export async function buildUserEnvironment(
 		VSCODE_NLS_CONFIG: JSON.stringify(nlsConfig)
 	};
 
-	const binFolder = environmentService.isBuilt ? join(environmentService.appRoot, 'bin') : join(environmentService.appRoot, 'resources', 'server', 'bin-dev');
+	const binFolder = environmentService.isBuilt
+		? join(environmentService.appRoot, 'bin')
+		: join(environmentService.appRoot, 'src', 'resources', 'server', 'bin-dev');
 	const remoteCliBinFolder = join(binFolder, 'remote-cli'); // contains the `code` command that can talk to the remote server
 
 	let PATH = readCaseInsensitive(env, 'PATH');

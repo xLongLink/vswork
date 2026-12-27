@@ -107,7 +107,7 @@ export const CONFIGURATION_KEY_PREFIX = 'remote.tunnels.access';
 export const CONFIGURATION_KEY_HOST_NAME = CONFIGURATION_KEY_PREFIX + '.hostNameOverride';
 export const CONFIGURATION_KEY_PREVENT_SLEEP = CONFIGURATION_KEY_PREFIX + '.preventSleep';
 
-/** Maximum length of a dev tunnel name, matching `MAX_TUNNEL_NAME_LENGTH` in the CLI's `cli/src/tunnels/dev_tunnels.rs`. */
+/** Maximum length of a dev tunnel name, matching `MAX_TUNNEL_NAME_LENGTH` in the CLI's `src/cli/src/tunnels/dev_tunnels.rs`. */
 export const MAX_TUNNEL_NAME_LENGTH = 20;
 
 /** Stand-in the CLI uses when a host name cleans down to almost nothing. */
@@ -116,7 +116,7 @@ const TUNNEL_NAME_PLACEHOLDER = 'remote-machine';
 /**
  * Derive a dev tunnel name from a machine's host name, mirroring
  * `clean_hostname_for_tunnel` and `get_placeholder_name` in the CLI's
- * `cli/src/tunnels/dev_tunnels.rs`: `-`, `_` and spaces all collapse to `-`,
+ * `src/cli/src/tunnels/dev_tunnels.rs`: `-`, `_` and spaces all collapse to `-`,
  * anything non-alphanumeric is dropped, and dashes are trimmed from both ends.
  *
  * `code tunnel` and in-editor remote session hosting must derive the same name

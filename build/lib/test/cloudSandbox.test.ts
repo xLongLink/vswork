@@ -677,8 +677,8 @@ suite('Cloud Sandbox install setup', () => {
 		updateLockfile(root);
 		const git = spawnSync('git', ['init', '--quiet'], { cwd: root, encoding: 'utf8' });
 		assert.equal(git.status, 0, git.stderr);
-		fs.mkdirSync(path.join(root, 'runtimes'));
-		fs.writeFileSync(path.join(root, 'runtimes', 'package.json'), '{}');
+		fs.mkdirSync(path.join(root, 'build/runtimes'), { recursive: true });
+		fs.writeFileSync(path.join(root, 'build/runtimes', 'package.json'), '{}');
 
 		const results = [];
 		for (const args of [['install'], ['install', '--frozen-lockfile']]) {
@@ -761,13 +761,13 @@ suite('Cloud Sandbox install setup', () => {
 			return;
 		}
 		const root = fixture(t);
-		fs.mkdirSync(path.join(root, 'scripts'));
-		fs.copyFileSync(path.join(repositoryRoot, 'scripts/code.sh'), path.join(root, 'scripts/code.sh'));
+		fs.mkdirSync(path.join(root, 'build/scripts'), { recursive: true });
+		fs.copyFileSync(path.join(repositoryRoot, 'build/scripts/code.sh'), path.join(root, 'build/scripts/code.sh'));
 		fs.mkdirSync(path.join(root, '.build/electron'), { recursive: true });
 		const fakeNode = path.join(root, 'host-bin/node');
 		fs.writeFileSync(fakeNode, '#!/bin/sh\nprintf "code\\n"\n', { mode: 0o755 });
 		fs.writeFileSync(path.join(root, '.build/electron/code'), '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 });
-		const result = spawnSync('bash', ['-c', 'OSTYPE=linux-gnu; source "$0" --test-launch', path.join(root, 'scripts/code.sh')], {
+		const result = spawnSync('bash', ['-c', 'OSTYPE=linux-gnu; source "$0" --test-launch', path.join(root, 'build/scripts/code.sh')], {
 			encoding: 'utf8', timeout: 10_000,
 			env: { ...process.env, PATH: `${path.dirname(fakeNode)}${path.delimiter}${process.env.PATH}`, GITHUB_ENVIRONMENT_ID: 'environment', VSCODE_SKIP_PRELAUNCH: '1' },
 		});
@@ -784,8 +784,8 @@ suite('Cloud Sandbox install setup', () => {
 		}
 		const root = fixture(t);
 		const npmDirectory = path.join(root, 'build/npm');
-		fs.mkdirSync(path.join(root, 'runtimes'));
-		fs.writeFileSync(path.join(root, 'runtimes/package.json'), '{}');
+		fs.mkdirSync(path.join(root, 'build/runtimes'), { recursive: true });
+		fs.writeFileSync(path.join(root, 'build/runtimes/package.json'), '{}');
 		// Run the header setup with the selected Node executable.
 		const selectedNode = path.join(root, 'selected', 'node');
 		fs.mkdirSync(path.dirname(selectedNode));
@@ -830,8 +830,8 @@ exec ${quote(process.execPath)} "$@"
 		test(`concurrent sessions serialize setup and reuse success (initial failure: ${failFirst})`, async t => {
 			const root = fixture(t);
 			const npmDirectory = path.join(root, 'build/npm');
-			fs.mkdirSync(path.join(root, 'runtimes'));
-			fs.writeFileSync(path.join(root, 'runtimes/package.json'), '{}');
+			fs.mkdirSync(path.join(root, 'build/runtimes'), { recursive: true });
+			fs.writeFileSync(path.join(root, 'build/runtimes/package.json'), '{}');
 			copyRepositoryFile(root, 'build/npm/cloudSandboxSetup.ts');
 			copyRepositoryFile(root, 'build/npm/nodeGypHeaders.ts');
 			copyRepositoryFile(root, 'build/lib/toolchain.ts');

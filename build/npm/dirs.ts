@@ -10,7 +10,7 @@ export const workspaceMembers: string[] = ['', ...manifest.workspaces];
 
 export const separateRoots = [
 	'build',
-	'runtimes',
+	'build/runtimes',
 ];
 
 /**

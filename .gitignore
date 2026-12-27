@@ -13,9 +13,9 @@ package-lock.json
 /extensionsCG/
 /cgmanifest.json
 /cglicenses.json
-/extensions/copilot/chat-lib/LICENSE.txt
+/src/extensions/copilot/chat-lib/LICENSE.txt
 .vscode/extensions/**/out/
-extensions/**/dist/
+src/extensions/**/dist/
 src/vs/base/browser/ui/codicons/codicon/codicon.ttf
 /src/vs/base/browser/dompurify/dompurify.js
 /src/vs/base/common/yaml-parser.js
@@ -23,7 +23,7 @@ src/vs/base/browser/ui/codicons/codicon/codicon.ttf
 /src/vs/base/common/semver/semver.js
 /src/vs/base/common/jsonc-parser.js
 /out*/
-/extensions/**/out/
+/src/extensions/**/out/
 build/node_modules
 build/darwin/.dmgbuild
 coverage/
@@ -33,8 +33,8 @@ test-results/
 test-results*.xml
 vscode.db
 /.profile-oss
-/cli/target
-/cli/openssl
+/src/cli/target
+/src/cli/openssl
 product.overrides.json
 *.snap.actual
 *.tsbuildinfo

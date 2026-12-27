@@ -348,12 +348,12 @@ export async function packageMobileExtensions(root: string, names: readonly stri
 	assert.ok(names.length > 0 && new Set(names).size === names.length, 'Mobile extensions must be an explicit, nonempty set');
 	const manifests = await Promise.all(names.map(async name => {
 		assert.match(name, /^[a-z0-9-]+$/, 'Invalid mobile extension folder');
-		const manifest: ExtensionManifest = JSON.parse((await readMobileFile(root, `extensions/${name}/package.json`)).toString());
+		const manifest: ExtensionManifest = JSON.parse((await readMobileFile(root, `src/extensions/${name}/package.json`)).toString());
 		extensionId(manifest);
 		assert.ok(!manifest.main || manifest.browser, `Mobile extension ${name} has no browser entry`);
 		if (manifest.browser) {
 			assert.match(manifest.browser, /^\.\/dist\/browser\/[a-zA-Z0-9_-]+\.js$/, `Unsupported browser build layout for ${name}`);
-			await readMobileFile(root, `extensions/${name}/esbuild.browser.mts`);
+			await readMobileFile(root, `src/extensions/${name}/esbuild.browser.mts`);
 		}
 		return manifest;
 	}));
@@ -363,14 +363,14 @@ export async function packageMobileExtensions(root: string, names: readonly stri
 	const mobileRoot = path.join(root, mobileDirectory);
 	await fs.mkdir(path.join(mobileRoot, 'extensions'), { recursive: true });
 	await esbuildExtensions('mobile extensions', false, names.flatMap((name, index) => manifests[index].browser ? [{
-		script: path.join(root, 'extensions', name, 'esbuild.browser.mts'),
+		script: path.join(root, 'src/extensions', name, 'esbuild.browser.mts'),
 		outputRoot: path.join(mobileRoot, 'extensions', name, 'dist'),
 	}] : []));
 
 	const vsce = createRequire(import.meta.url)('@vscode/vsce') as typeof import('@vscode/vsce');
 	const [license] = (await readMobileFile(root, 'LICENSE.txt')).toString().split(/^Third-party licenses and notices\r?$/m, 1);
 	for (const [index, name] of names.entries()) {
-		const source = path.join(root, 'extensions', name);
+		const source = path.join(root, 'src/extensions', name);
 		const output = path.join(mobileRoot, 'extensions', name);
 		const files = await vsce.listFiles({ cwd: source, packageManager: vsce.PackageManager.None });
 		for (const file of files) {

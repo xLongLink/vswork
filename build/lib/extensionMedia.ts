@@ -12,7 +12,7 @@ import { spawnTsgo } from './tsgo.ts';
 import { watchBuild } from './watchBuild.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const extensionsPath = path.join(root, 'extensions');
+const extensionsPath = path.join(root, 'src/extensions');
 
 export function getBuildRootsForExtension(extensionPath: string): string[] {
 	if (['css-language-features', 'html-language-features', 'json-language-features'].includes(path.basename(extensionPath))) {

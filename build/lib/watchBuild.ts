@@ -37,6 +37,7 @@ export async function watchBuild(directory: string, build: (changes: string[]) =
 	const watcher = watch(root, {
 		ignoreInitial: true,
 		ignored: file => path.basename(file) === 'node_modules' || file.endsWith('.tsbuildinfo')
+			|| (root === path.resolve('src') && ['cli', 'extensions', 'resources'].includes(path.relative(root, file).split(path.sep)[0]))
 	});
 	watcher.on('error', reject);
 	watcher.once('ready', () => {

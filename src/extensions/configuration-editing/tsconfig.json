@@ -1,0 +1,17 @@
+{
+	"extends": "../tsconfig.base.json",
+	"compilerOptions": {
+		"rootDir": "./src",
+		"outDir": "./out",
+		"types": [
+			"node",
+			"mocha"
+		]
+	},
+	"include": [
+		"src/**/*",
+		"../../vscode-dts/vscode.d.ts",
+		"../../vscode-dts/vscode.proposed.profileContentHandlers.d.ts",
+		"../../typings/internal-github.d.ts",
+	]
+}

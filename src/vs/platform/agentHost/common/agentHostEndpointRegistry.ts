@@ -12,7 +12,7 @@ import type { RemoteAgentHostLocationPreference } from './remoteAgentHostLocatio
  * one immutable entry file at `entries/<sha256hex>.json`; readers additionally
  * merge any legacy `metadata.json` array left by older builds (read-only). This
  * schema is shared with the Rust CLI
- * (`cli/src/tunnels/agent_host_registry.rs`); field renames or removals MUST be
+ * (`src/cli/src/tunnels/agent_host_registry.rs`); field renames or removals MUST be
  * coordinated across both languages.
  *
  * Version 1 was the editor-only, socket-path-only schema

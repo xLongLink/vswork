@@ -10,12 +10,12 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { getGitCommitDate } from '../lib/date.ts';
 
-import { applyIncrementalClientChanges, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from './transpile.ts';
+import { isClientSource, applyIncrementalClientChanges, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from './transpile.ts';
 
 const STATE_SCHEMA = 2;
 const BUILD_RECIPE = 4;
 const LOCK_STALE_AFTER_MS = 30_000;
-const BUILD_SCOPES = ['src', 'extensions', '.vscode/extensions', 'build', 'package.json', 'bun.lock', 'bunfig.toml'];
+const BUILD_SCOPES = ['src', '.vscode/extensions', 'build', 'package.json', 'bun.lock', 'bunfig.toml'];
 const API_PROPOSALS_OUTPUT = 'src/vs/platform/extensions/common/extensionsApiProposals.ts';
 const EXTENSION_POINTS_OUTPUT = 'src/vs/workbench/services/extensions/common/extensionPoints.json';
 const EXTENSION_BUILD_ARGS = ['build/next/extensions.ts', 'transpile'];
@@ -367,8 +367,8 @@ function affectsLane(filePath: string, lane: BuildLane): boolean {
 		return true;
 	}
 	switch (lane) {
-		case 'client': return filePath.startsWith('src/');
-		case 'extensions': return filePath.startsWith('extensions/') || filePath.startsWith('.vscode/extensions/');
+		case 'client': return isClientSource(filePath);
+		case 'extensions': return filePath.startsWith('src/extensions/') || filePath.startsWith('.vscode/extensions/');
 	}
 }
 
@@ -379,7 +379,7 @@ function fullPlan(reason: string, changedPaths: readonly string[], clientOnly: b
 async function getOutputStatus(repoRoot: string): Promise<OutputStatus> {
 	const [client, extensions] = await Promise.all([
 		pathExists(path.join(repoRoot, 'out', 'main.js')),
-		pathExists(path.join(repoRoot, 'extensions', 'configuration-editing', 'out', 'configurationEditingMain.js')),
+		pathExists(path.join(repoRoot, 'src/extensions', 'configuration-editing', 'out', 'configurationEditingMain.js')),
 	]);
 	return { client, extensions };
 }
