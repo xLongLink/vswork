@@ -5,7 +5,7 @@
 
 import cp from 'child_process';
 import { Readable } from 'stream';
-import { through, merge, mapStream } from './lib/streams.ts';
+import { through, merge } from './lib/streams.ts';
 import fs from 'fs';
 import { filter } from './lib/gulp/facade.ts';
 import pall from 'p-all';
@@ -14,7 +14,7 @@ import VinylFile from 'vinyl';
 import vfs from 'vinyl-fs';
 import { all, copyrightFilter, indentationFilter, lintFilter, stylelintFilter, tsFormattingFilter, unicodeFilter } from './filters.ts';
 import { checkNoNewJavaScriptFiles } from './lib/changedFiles.ts';
-import { Formatter } from './lib/formatter.ts';
+import { checkFormatting } from './lib/formatter.ts';
 import { oxlint } from './oxlint.ts';
 import gulpstylelint from './stylelint.ts';
 
@@ -32,7 +32,7 @@ interface VinylFileWithLines extends VinylFile {
 /**
  * Main hygiene function that runs checks on files
  */
-export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runOxlint = true): NodeJS.ReadWriteStream {
+export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runOxlint = true, staged = false): NodeJS.ReadWriteStream {
 	const started = Date.now();
 	const requestedPaths = Array.isArray(some) ? some : undefined;
 	const scope = requestedPaths ? `${requestedPaths.length} requested path${requestedPaths.length === 1 ? '' : 's'}` : some ? 'provided file stream' : 'full repository';
@@ -98,6 +98,8 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 				// good indent
 			} else if (/^[\t]* \*/.test(line)) {
 				// block comment using an extra space
+			} else if (file.extname === '.ts' && /^\t+  \S/.test(line)) {
+				// Bun aligns multiline unions and conditional expressions after the operator.
 			} else {
 				console.error(
 					file.relative + '(' + (i + 1) + ',1): Bad whitespace indentation'
@@ -120,22 +122,24 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		this.emit('data', file);
 	});
 
-	// Started for the first file that the formatting check covers.
-	let formatter: Promise<Formatter> | undefined;
-	const formatting = mapStream(function (file: VinylFile, cb) {
-		formatter ??= Formatter.start();
-		formatter
-			.then(f => f.verifyFormatting(file.path, file.contents!.toString('utf8')))
-			.then(formatted => {
-				if (!formatted) {
-					console.error(
-						`File not formatted. Run the 'Format Document' command to fix it:`,
-						file.relative
-					);
-					errorCount++;
-				}
-				cb(undefined, file);
-			}, err => cb(err));
+	const formatPaths: string[] = [];
+	const formatting = through(function (file: VinylFile) {
+		const name = file.relative.replace(/\\/g, '/');
+		if (staged && file.isBuffer() && !file.contents.equals(fs.readFileSync(file.path))) {
+			if (!checkFormatting([name], file.contents)) {
+				console.error(`Run bun fmt on the staged contents of ${name}`);
+				errorCount++;
+			}
+		} else {
+			formatPaths.push(name);
+		}
+		this.emit('data', file);
+	}, function () {
+		if (!checkFormatting(formatPaths)) {
+			console.error('Run pnpm run format to fix formatting.');
+			errorCount++;
+		}
+		this.emit('end');
 	});
 
 	let input: NodeJS.ReadableStream;
@@ -230,8 +234,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 				}
 				this.emit('data', data);
 			},
-			async function () {
-				await formatter?.then(f => f.dispose(), () => undefined);
+			function () {
 				process.stdout.write('\n');
 				console.log(`Hygiene checked ${checkedFiles.size} file${checkedFiles.size === 1 ? '' : 's'} in ${Date.now() - started}ms.`);
 				if (requestedPaths && checkedFiles.size === 0) {
@@ -325,7 +328,7 @@ if (import.meta.main) {
 						.then(
 							(vinyls) => {
 								return new Promise<void>((c, e) =>
-									hygiene(Readable.from(vinyls).pipe(filter(Array.from(all))))
+									hygiene(Readable.from(vinyls).pipe(filter(Array.from(all))), true, true)
 										.on('end', () => c())
 										.on('error', e)
 								);
