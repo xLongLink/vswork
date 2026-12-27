@@ -13,7 +13,7 @@ RuleTester.it = test;
 const ruleTester = new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } });
 
 // The options of the terminal folders in oxlint.config.ts.
-const namingOptions = [
+const namingOptions: RuleTester.ValidTestCase['options'] = [
 	{ selector: 'variable', format: ['camelCase', 'UPPER_CASE', 'PascalCase'] },
 	{ selector: 'variable', filter: '^I.+Service$', format: ['PascalCase'], prefix: ['I'] },
 	{ selector: 'memberLike', modifiers: ['private'], format: ['camelCase'], leadingUnderscore: 'require' },

@@ -15,7 +15,7 @@ const file = (path: string) => resolve(import.meta.dirname, '../../..', path);
 const commonFile = file('src/extensions/copilot/src/platform/git/common/gitService.ts');
 const platformFile = file('src/extensions/copilot/src/platform/git/vscode/gitService.ts');
 const message = 'Platform code must not depend on extension code.';
-const options = [{
+const options: RuleTester.ValidTestCase['options'] = [{
 	zones: [
 		{ target: '**/common/**', from: ['**/vscode/**', '**/node/**'] },
 		{ target: './src/extensions/copilot/src/platform', from: './src/extensions/copilot/src/extension', except: ['./allowed'], message },

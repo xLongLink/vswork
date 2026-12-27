@@ -165,4 +165,6 @@ check('no parent text -> undefined', parentTextIfCompatible('MIT', 'MIT', '') ==
 // -- summary ------------------------------------------------------------------
 console.log('');
 console.log(`=== platform-binary unit checks: ${passed} passed, ${failed} failed ===`);
-process.exit(failed === 0 ? 0 : 1);
+if (failed > 0) {
+	process.exit(1);
+}

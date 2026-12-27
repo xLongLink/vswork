@@ -7,7 +7,6 @@ import assert from 'assert';
 import { suite, test } from 'node:test';
 import { RuleTester } from 'oxlint/plugins-dev';
 import { getRepositoryFileRules } from '../../lib/oxlintConfig.ts';
-import { resolve } from 'path';
 import rule from '../code-prefer-event-or-observable.ts';
 
 RuleTester.describe = suite;
