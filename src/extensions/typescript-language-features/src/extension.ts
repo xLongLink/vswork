@@ -52,7 +52,7 @@ export function activate(context: vscode.ExtensionContext): Api {
 	}
 
 	// Register features that work in both TSGO and non-TSGO modes
-	import('./languageFeatures/tsconfig').then(module => {
+	import('./languageFeatures/tsconfig.js').then(module => {
 		context.subscriptions.push(module.register());
 	});
 
@@ -101,7 +101,7 @@ export function activate(context: vscode.ExtensionContext): Api {
 				// Register features
 				registerBaseCommands(commandManager, lazyClientHost, pluginManager, activeJsTsEditorTracker);
 
-				import('./task/taskProvider').then(module => {
+				import('./task/taskProvider.js').then(module => {
 					disposables.add(module.register(new Lazy(() => lazyClientHost.value.serviceClient)));
 				});
 

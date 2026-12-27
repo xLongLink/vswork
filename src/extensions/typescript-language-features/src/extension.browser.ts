@@ -101,7 +101,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Api> {
 
 	// context.subscriptions.push(task.register(lazyClientHost.map(x => x.serviceClient)));
 
-	import('./languageFeatures/tsconfig').then(module => {
+	import('./languageFeatures/tsconfig.js').then(module => {
 		context.subscriptions.push(module.register());
 	});
 

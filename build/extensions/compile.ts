@@ -46,10 +46,11 @@ function bundleFormat(options: ts.CompilerOptions, files: string[]) {
 		// Classic CommonJS needs TypeScript to lower dynamic imports to lazy require calls.
 		return files.some(hasDynamicImport) ? undefined : 'cjs';
 	}
-	if (options.module !== ts.ModuleKind.Node16 && options.module !== ts.ModuleKind.NodeNext) {
+	if (options.module !== ts.ModuleKind.Node16 && options.module !== ts.ModuleKind.NodeNext && options.module !== ts.ModuleKind.Preserve) {
 		return undefined;
 	}
-	const formats = new Set(files.map(file => ts.getImpliedNodeFormatForFile(file, undefined, ts.sys, options)));
+	// The extension host loads emitted files according to the nearest package.json, even with bundler resolution.
+	const formats = new Set(files.map(file => ts.getImpliedNodeFormatForFile(file, undefined, ts.sys, { moduleResolution: ts.ModuleResolutionKind.Node16 })));
 	if (formats.size !== 1) {
 		return undefined;
 	}
