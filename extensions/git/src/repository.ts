@@ -2148,6 +2148,11 @@ export class Repository implements Disposable {
 				return [];
 			}
 
+			const bindingPath = path.join(__dirname, 'worktree.node');
+			if (fs.existsSync(bindingPath)) {
+				const binding: typeof import('../../../native/worktree') = require(bindingPath);
+				return binding.selectPaths(ignoredOutput, includedOutput, directoryOutput ?? '', worktreeOutput, [...excludedFolders]);
+			}
 			return resolveWorktreeIncludePaths(ignoredOutput, includedOutput, directoryOutput, worktreeOutput, excludedFolders);
 		} finally {
 			try {

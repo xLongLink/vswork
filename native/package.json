@@ -1,0 +1,14 @@
+{
+  "name": "@vswork/worktree",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.26.0",
+  "napi": { "binaryName": "worktree" },
+  "scripts": {
+    "build": "napi build --manifest-path bindings/worktree/Cargo.toml --release --output-dir dist --dts ../worktree.d.ts -- --locked",
+    "test": "node --test worktree.test.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "3.12.0"
+  }
+}

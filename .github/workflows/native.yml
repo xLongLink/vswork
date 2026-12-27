@@ -1,0 +1,28 @@
+name: Native worktree binding
+on:
+  pull_request:
+    paths:
+      - 'native/**'
+      - 'extensions/git/src/worktreeInclude.ts'
+      - '.github/workflows/native.yml'
+      - '.github/workflows/release.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+      - shell: bash
+        run: |
+          npm install -g "$(node -p 'require("./package.json").packageManager')"
+          mkdir -p .build/app/extensions/git/dist
+          bash native/build.sh .build/app

@@ -63,12 +63,14 @@ jobs:
           mkdir dist
       - if: runner.os == 'Linux'
         run: |
+          bash native/build.sh ../VSCode-linux-x64/resources/app
           bash build/artcraft/install.sh ../VSCode-linux-x64/resources/app
           VSWORK_VERSION="${RELEASE_TAG#v}" bash scripts/vswork-deb.sh
         env:
           RELEASE_TAG: ${{ inputs.publish_tag || (github.ref_type == 'tag' && github.ref_name) || '0' }}
       - if: runner.os == 'Windows'
         run: |
+          bash native/build.sh ../VSCode-win32-x64/resources/app
           bash build/artcraft/install.sh ../VSCode-win32-x64/resources/app
           pnpm run gulp vscode-win32-x64-inno-updater
           pnpm run gulp vscode-win32-x64-user-setup
@@ -77,6 +79,7 @@ jobs:
         run: |
           mkdir dmg
           mv ../VSCode-darwin-arm64/VSWork.app dmg/
+          bash native/build.sh dmg/VSWork.app/Contents/Resources/app
           bash build/artcraft/install.sh dmg/VSWork.app/Contents/Resources/app
           codesign --force --deep --sign - dmg/VSWork.app
           ln -s /Applications dmg/Applications
@@ -112,6 +115,7 @@ jobs:
           # The separate remote install builds these modules for Node.js, not Electron.
           pnpm install --frozen-lockfile --allow-build='!@vscode/sqlite3,!@vscode/spdlog,!@parcel/watcher,!kerberos,!node-pty'
           VSCODE_NO_SOURCEMAP=1 pnpm run gulp "vscode-reh-web-linux-$(node -p process.arch)-min"
+          bash native/build.sh "../vscode-reh-web-linux-$(node -p process.arch)"
           bash build/artcraft/install.sh "../vscode-reh-web-linux-$(node -p process.arch)"
           GITHUB_REF_NAME="$RELEASE_TAG" bash scripts/vswork-server.sh
           sudo dpkg -i dist/*.deb
