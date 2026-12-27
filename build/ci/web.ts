@@ -66,7 +66,7 @@ async function packageWeb(bundle: string) {
 		const target = path.join(destination, relative);
 		await mkdir(path.dirname(target), { recursive: true });
 		await copyFile(source, target);
-		// Match vinyl-fs's UTF-8 BOM removal without decoding binary assets.
+		// Strip the UTF-8 BOM without decoding binary assets.
 		const input = file(source);
 		if (UTF8_BOM.equals(await input.slice(0, UTF8_BOM.length).bytes())) {
 			await write(target, await input.slice(UTF8_BOM.length).bytes());

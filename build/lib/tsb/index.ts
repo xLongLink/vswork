@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import Vinyl from 'vinyl';
+import { BuildFile } from '../buildFiles.ts';
 import through from 'through';
 import * as builder from './builder.ts';
 import ts from 'typescript';
@@ -68,12 +68,7 @@ export function create(
 	// FULL COMPILE stream doing transpile, syntax and semantic diagnostics
 	function createCompileStream(builder: builder.ITypeScriptBuilder, token?: builder.CancellationToken): Readable & Writable {
 
-		return through(function (this: through.ThroughStream, file: Vinyl) {
-			// give the file to the compiler
-			if (file.isStream()) {
-				this.emit('error', 'no support for streams');
-				return;
-			}
+		return through(function (this: through.ThroughStream, file: BuildFile) {
 			builder.file(file);
 
 		}, function (this: { queue(a: any): void }) {
@@ -101,10 +96,10 @@ export function create(
 				let path: string;
 				for (; more && _pos < _fileNames.length; _pos++) {
 					path = _fileNames[_pos];
-					more = this.push(new Vinyl({
+					more = this.push(new BuildFile({
 						path,
 						contents: readFileSync(path),
-						stat: statSync(path),
+						mtime: statSync(path).mtime,
 						cwd: opts && opts.cwd,
 						base: opts && opts.base || dirname(projectPath)
 					}));

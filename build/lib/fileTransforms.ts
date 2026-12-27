@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import path from 'node:path';
-import type File from 'vinyl';
+import { type BuildFile as File } from './buildFiles.ts';
 import { createGlobFilter } from './changedFiles.ts';
 import { mapStreamSync } from './streams.ts';
 import beautify from 'js-beautify';
@@ -44,9 +44,7 @@ export function rename(update: string | ((name: FileName) => void)) {
 
 export function replace(token: string, value: string) {
 	return mapStreamSync<File, File>(file => {
-		if (file.isBuffer()) {
-			file.contents = Buffer.from(file.contents.toString().replaceAll(token, () => value));
-		}
+		file.contents = Buffer.from(file.contents.toString().replaceAll(token, () => value));
 		return file;
 	});
 }
@@ -54,7 +52,7 @@ export function replace(token: string, value: string) {
 type Manifest = Record<string, unknown>;
 
 export function jsonEditor(update: Manifest | ((json: Manifest) => Manifest)) {
-	return mapStreamSync<File.BufferFile, File>(file => {
+	return mapStreamSync<File, File>(file => {
 		const source = file.contents.toString();
 		const json = JSON.parse(source);
 		const result = typeof update === 'function' ? update(json) : Object.assign(json, update);

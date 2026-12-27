@@ -7,12 +7,12 @@ import path from 'path';
 import { through } from './streams.ts';
 import pickle from 'chromium-pickle-js';
 import Filesystem from 'asar/lib/filesystem.js';
-import VinylFile from 'vinyl';
+import { BuildFile } from './buildFiles.ts';
 import minimatch from 'minimatch';
 
 export function createAsar(folderPath: string, unpackGlobs: string[], skipGlobs: string[], duplicateGlobs: string[], destFilename: string): NodeJS.ReadWriteStream {
 
-	const shouldUnpackFile = (file: VinylFile): boolean => {
+	const shouldUnpackFile = (file: BuildFile): boolean => {
 		for (let i = 0; i < unpackGlobs.length; i++) {
 			if (minimatch(file.relative, unpackGlobs[i], { dot: true })) {
 				return true;
@@ -21,7 +21,7 @@ export function createAsar(folderPath: string, unpackGlobs: string[], skipGlobs:
 		return false;
 	};
 
-	const shouldSkipFile = (file: VinylFile): boolean => {
+	const shouldSkipFile = (file: BuildFile): boolean => {
 		for (const skipGlob of skipGlobs) {
 			if (minimatch(file.relative, skipGlob)) {
 				return true;
@@ -32,7 +32,7 @@ export function createAsar(folderPath: string, unpackGlobs: string[], skipGlobs:
 
 	// Files that should be duplicated between
 	// node_modules.asar and node_modules
-	const shouldDuplicateFile = (file: VinylFile): boolean => {
+	const shouldDuplicateFile = (file: BuildFile): boolean => {
 		for (const duplicateGlob of duplicateGlobs) {
 			if (minimatch(file.relative, duplicateGlob)) {
 				return true;
@@ -85,39 +85,33 @@ export function createAsar(folderPath: string, unpackGlobs: string[], skipGlobs:
 	};
 
 	return through(function (file) {
-		if (file.isDirectory()) {
-			return;
-		}
-		if (!file.stat?.isFile() || !file.isBuffer()) {
-			throw new Error(`unknown item in stream!`);
-		}
 		if (shouldSkipFile(file)) {
-			this.push(new VinylFile({
+			this.push(new BuildFile({
 				base: '.',
 				path: file.path,
-				stat: file.stat,
+				mode: file.mode, mtime: file.mtime,
 				contents: file.contents
 			}));
 			return;
 		}
 		if (shouldDuplicateFile(file)) {
-			this.push(new VinylFile({
+			this.push(new BuildFile({
 				base: '.',
 				path: file.path,
-				stat: file.stat,
+				mode: file.mode, mtime: file.mtime,
 				contents: file.contents
 			}));
 		}
 		const shouldUnpack = shouldUnpackFile(file);
-		insertFile(file.relative, { size: file.contents.length, mode: file.stat.mode }, shouldUnpack);
+		insertFile(file.relative, { size: file.contents.length, mode: file.mode }, shouldUnpack);
 
 		if (shouldUnpack) {
 			// The file goes outside of xx.asar, in a folder xx.asar.unpacked
 			const relative = path.relative(folderPath, file.path);
-			this.push(new VinylFile({
+			this.push(new BuildFile({
 				base: '.',
 				path: path.join(destFilename + '.unpacked', relative),
-				stat: file.stat,
+				mode: file.mode, mtime: file.mtime,
 				contents: file.contents
 			}));
 		} else {
@@ -143,7 +137,7 @@ export function createAsar(folderPath: string, unpackGlobs: string[], skipGlobs:
 			const contents = Buffer.concat(out);
 			out.length = 0;
 
-			this.push(new VinylFile({
+			this.push(new BuildFile({
 				base: '.',
 				path: destFilename,
 				contents: contents

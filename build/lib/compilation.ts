@@ -4,16 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { through } from './streams.ts';
-import duplexer from 'duplexer';
 import fs from 'fs';
 import { UTF8_BOM } from '../next/transpile.ts';
-import type { RawSourceMap } from 'source-map';
 import path from 'path';
 import { watchClient, watchProposals, watchExtensionPoints, watchCodicons } from '../next/watchClient.ts';
 import * as nls from './nls.ts';
 import { createReporter } from './reporter.ts';
 import * as util from './util.ts';
-import File from 'vinyl';
+import { BuildFile as File } from './buildFiles.ts';
 import * as task from './task.ts';
 import ts from 'typescript';
 import * as tsb from './tsb/index.ts';
@@ -44,16 +42,15 @@ export function createEditorCompile(src: string) {
 	const overrideOptions = { ...getTypeScriptCompilerOptions(src), inlineSources: true };
 	const compilation = tsb.create(projectPath, overrideOptions, err => reporter(err));
 
-	function pipeline(token?: util.ICancellationToken) {
+	function pipeline(input: NodeJS.ReadableStream, token?: util.ICancellationToken) {
 
 		const tsFilter = util.filter(data => /\.ts$/.test(data.path));
 		const isUtf8Test = (f: File) => /(\/|\\)test(\/|\\).*utf8/.test(f.path);
 		const noDeclarationsFilter = util.filter(data => !(/\.d\.ts$/.test(data.path)));
 
-		const input = through();
-		const output = input
+		return input
 			.pipe(through(function (file: File) {
-				if (isUtf8Test(file) && file.isBuffer() && !file.contents.subarray(0, 3).equals(UTF8_BOM)) {
+				if (isUtf8Test(file) && !file.contents.subarray(0, 3).equals(UTF8_BOM)) {
 					file.contents = Buffer.concat([UTF8_BOM, file.contents]);
 				}
 				this.push(file);
@@ -64,7 +61,7 @@ export function createEditorCompile(src: string) {
 			.pipe(noDeclarationsFilter)
 			.pipe(nls.nls({ preserveEnglish: true }))
 			.pipe(noDeclarationsFilter.restore)
-			.pipe(through(function (file: File & { sourceMap?: RawSourceMap }) {
+			.pipe(through(function (file: File) {
 				if (file.sourceMap) {
 					file.sourceMap.file = path.basename(file.path);
 					file.sourceMap.sourceRoot = overrideOptions.sourceRoot;
@@ -74,8 +71,6 @@ export function createEditorCompile(src: string) {
 			}))
 			.pipe(tsFilter.restore)
 			.pipe(reporter.end(true));
-
-		return duplexer(input, output);
 	}
 	return pipeline;
 }

@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { through } from './streams.ts';
+import { mapStreamSync } from './streams.ts';
 import { basename } from 'path';
-import File from 'vinyl';
+import { type BuildFile as File } from './buildFiles.ts';
 
 export interface IInlineMetaContext {
 	readonly targetPaths: string[];
@@ -24,9 +24,9 @@ const packageJsonMarkerId = 'BUILD_INSERT_PACKAGE_CONFIGURATION';
 // const productJsonMarkerId = 'BUILD_INSERT_PRODUCT_CONFIGURATION';
 
 export function inlineMeta(result: NodeJS.ReadableStream, ctx: IInlineMetaContext): NodeJS.ReadWriteStream {
-	return result.pipe(through(function (file: File) {
+	return result.pipe(mapStreamSync((file: File) => {
 		if (matchesFile(file, ctx)) {
-			let content = file.contents!.toString();
+			let content = file.contents.toString();
 			let markerFound = false;
 
 			const packageMarker = `${packageJsonMarkerId}:"${packageJsonMarkerId}"`; // this needs to be the format after esbuild has processed the file (e.g. double quotes)
@@ -46,7 +46,7 @@ export function inlineMeta(result: NodeJS.ReadableStream, ctx: IInlineMetaContex
 			}
 		}
 
-		this.emit('data', file);
+		return file;
 	}));
 }
 

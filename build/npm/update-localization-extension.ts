@@ -6,7 +6,7 @@
 import * as i18n from '../lib/i18n.ts';
 import fs from 'fs';
 import path from 'path';
-import vfs from 'vinyl-fs';
+import { readFiles, writeFiles } from '../lib/buildFiles.ts';
 import minimist from 'minimist';
 
 interface Options {
@@ -90,10 +90,10 @@ function update(options: Options) {
 
 		console.log(`Importing translations for ${languageId} form '${location}' to '${translationDataFolder}' ...`);
 		let translationPaths: TranslationPath[] | undefined = [];
-		vfs.src([
+		readFiles([
 			path.join(location!, '**', languageId, '*.xlf'),
 			...i18n.EXTERNAL_EXTENSIONS.map((extensionId: string) => path.join(externalExtensionsLocation!, extensionId, languageId, '*-new.xlf'))
-		], { silent: false })
+		])
 			.pipe(i18n.prepareI18nPackFiles(translationPaths))
 			.on('error', (error: unknown) => {
 				console.log(`Error occurred while importing translations:`);
@@ -106,8 +106,8 @@ function update(options: Options) {
 					console.log('Unknown error');
 				}
 			})
-			.pipe(vfs.dest(translationDataFolder))
-			.on('end', function () {
+			.pipe(writeFiles(translationDataFolder))
+			.on('finish', function () {
 				if (translationPaths !== undefined) {
 					localization.translations = [];
 					for (const tp of translationPaths) {

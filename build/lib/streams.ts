@@ -6,7 +6,7 @@
 import { Duplex, Readable, Transform, type Stream } from 'stream';
 import createThrough from 'through';
 import mergeStream from 'merge-stream';
-import type File from 'vinyl';
+import { type BuildFile as File } from './buildFiles.ts';
 
 export type ThroughStream = createThrough.ThroughStream;
 

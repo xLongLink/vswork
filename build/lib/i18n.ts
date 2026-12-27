@@ -6,8 +6,7 @@
 import path from 'path';
 import fs from 'fs';
 import { through, type ThroughStream, merge, mapStream } from './streams.ts';
-import vfs from 'vinyl-fs';
-import File from 'vinyl';
+import { BuildFile as File, readFiles } from './buildFiles.ts';
 import xml2js from 'xml2js';
 import fancyLog from 'fancy-log';
 import ansiColors from 'ansi-colors';
@@ -380,7 +379,7 @@ export function processNlsFiles(opts: NLSBundleOptions): ThroughStream {
 		const fileName = path.basename(file.path);
 		if (fileName === 'nls.keys.json') {
 			try {
-				const contents = file.contents!.toString('utf8');
+				const contents = file.contents.toString('utf8');
 				const json = JSON.parse(contents);
 				if (isNLSKeysFormat(json)) {
 					processCoreBundleFormat(file.base, opts, json, this);
@@ -442,40 +441,35 @@ export function createXlfFilesForCoreBundle(): ThroughStream {
 	return through(function (this: ThroughStream, file: File) {
 		const basename = path.basename(file.path);
 		if (basename === 'nls.metadata.json') {
-			if (file.isBuffer()) {
-				const xlfs: Record<string, XLF> = Object.create(null);
-				const json: BundledFormat = JSON.parse((file.contents as Buffer).toString('utf8'));
-				for (const coreModule in json.keys) {
-					const projectResource = getResource(coreModule);
-					const resource = projectResource.name;
-					const project = projectResource.project;
+			const xlfs: Record<string, XLF> = Object.create(null);
+			const json: BundledFormat = JSON.parse(file.contents.toString('utf8'));
+			for (const coreModule in json.keys) {
+				const projectResource = getResource(coreModule);
+				const resource = projectResource.name;
+				const project = projectResource.project;
 
-					const keys = json.keys[coreModule];
-					const messages = json.messages[coreModule];
-					if (keys.length !== messages.length) {
-						this.emit('error', `There is a mismatch between keys and messages in ${file.relative} for module ${coreModule}`);
-						return;
-					} else {
-						let xlf = xlfs[resource];
-						if (!xlf) {
-							xlf = new XLF(project);
-							xlfs[resource] = xlf;
-						}
-						xlf.addFile(`src/${coreModule}`, keys, messages);
+				const keys = json.keys[coreModule];
+				const messages = json.messages[coreModule];
+				if (keys.length !== messages.length) {
+					this.emit('error', `There is a mismatch between keys and messages in ${file.relative} for module ${coreModule}`);
+					return;
+				} else {
+					let xlf = xlfs[resource];
+					if (!xlf) {
+						xlf = new XLF(project);
+						xlfs[resource] = xlf;
 					}
+					xlf.addFile(`src/${coreModule}`, keys, messages);
 				}
-				for (const resource in xlfs) {
-					const xlf = xlfs[resource];
-					const filePath = `${xlf.project}/${resource.replace(/\//g, '_')}.xlf`;
-					const xlfFile = new File({
-						path: filePath,
-						contents: Buffer.from(xlf.toString(), 'utf8')
-					});
-					this.push(xlfFile);
-				}
-			} else {
-				this.emit('error', new Error(`File ${file.relative} is not using a buffer content`));
-				return;
+			}
+			for (const resource in xlfs) {
+				const xlf = xlfs[resource];
+				const filePath = `${xlf.project}/${resource.replace(/\//g, '_')}.xlf`;
+				const xlfFile = new File({
+					path: filePath,
+					contents: Buffer.from(xlf.toString(), 'utf8')
+				});
+				this.push(xlfFile);
 			}
 		} else {
 			this.emit('error', new Error(`File ${file.relative} is not a core meta data file.`));
@@ -487,8 +481,7 @@ export function createXlfFilesForCoreBundle(): ThroughStream {
 function createL10nBundleForExtension(extensionFolderName: string, prefixWithBuildFolder: boolean): NodeJS.ReadWriteStream {
 	const prefix = prefixWithBuildFolder ? '.build/' : '';
 	const messages: l10nJsonFormat = Object.create(null);
-	return vfs
-		.src([
+	return readFiles([
 			// For source code of extensions
 			`${prefix}extensions/${extensionFolderName}/{src,client,server}/**/*.{ts,tsx}`,
 			// // For any dependencies pulled in (think vscode-css-languageservice or @vscode/emmet-helper)
@@ -498,11 +491,6 @@ function createL10nBundleForExtension(extensionFolderName: string, prefixWithBui
 		])
 		.pipe(mapStream(function (data, callback) {
 			const file = data as File;
-			if (!file.isBuffer()) {
-				// Not a buffer so we drop it
-				callback();
-				return;
-			}
 			const extension = path.extname(file.relative);
 			if (extension !== '.json') {
 				const contents = file.contents.toString('utf8');
@@ -542,7 +530,7 @@ function createL10nBundleForExtension(extensionFolderName: string, prefixWithBui
 
 			callback(undefined, file);
 		}))
-		.pipe(through(function (file: File.BufferFile) {
+		.pipe(through(function (file: File) {
 			const bundle: l10nJsonFormat = JSON.parse(file.contents.toString());
 			for (const [key, value] of Object.entries(bundle)) {
 				const previous = messages[key];
@@ -571,18 +559,18 @@ export function createXlfFilesForExtensions(): ThroughStream {
 	let counter: number = 0;
 	let folderStreamEnded: boolean = false;
 	let folderStreamEndEmitted: boolean = false;
-	return through(function (this: ThroughStream, extensionFolder: File) {
+	return through<string>(function (this: ThroughStream, extensionFolder) {
 		const folderStream = this;
-		const stat = fs.statSync(extensionFolder.path);
+		const stat = fs.statSync(extensionFolder);
 		if (!stat.isDirectory()) {
 			return;
 		}
-		const extensionFolderName = path.basename(extensionFolder.path);
+		const extensionFolderName = path.basename(extensionFolder);
 		if (extensionFolderName === 'node_modules') {
 			return;
 		}
 		// Get extension id and use that as the id
-		const manifest = fs.readFileSync(path.join(extensionFolder.path, 'package.json'), 'utf-8');
+		const manifest = fs.readFileSync(path.join(extensionFolder, 'package.json'), 'utf-8');
 		const manifestJson = JSON.parse(manifest);
 		const extensionId = manifestJson.publisher + '.' + manifestJson.name;
 
@@ -595,38 +583,36 @@ export function createXlfFilesForExtensions(): ThroughStream {
 			return _l10nMap;
 		}
 		merge(
-			vfs.src([`.build/extensions/${extensionFolderName}/package.nls.json`, `.build/extensions/${extensionFolderName}/**/nls.metadata.json`], { allowEmpty: true }),
+			readFiles([`.build/extensions/${extensionFolderName}/package.nls.json`, `.build/extensions/${extensionFolderName}/**/nls.metadata.json`], { allowEmpty: true }),
 			createL10nBundleForExtension(extensionFolderName, EXTERNAL_EXTENSIONS.includes(extensionId))
 		).pipe(through(function (file: File) {
-			if (file.isBuffer()) {
-				const buffer: Buffer = file.contents as Buffer;
-				const basename = path.basename(file.path);
-				if (basename === 'package.nls.json') {
-					const json: l10nJsonFormat = JSON.parse(buffer.toString('utf8'));
-					getL10nMap().set(`extensions/${extensionId}/package`, json);
-				} else if (basename === 'nls.metadata.json') {
-					const json: BundledExtensionFormat = JSON.parse(buffer.toString('utf8'));
-					const relPath = path.relative(`.build/extensions/${extensionFolderName}`, path.dirname(file.path));
-					for (const file in json) {
-						const fileContent = json[file];
-						const info: l10nJsonFormat = Object.create(null);
-						for (let i = 0; i < fileContent.messages.length; i++) {
-							const message = fileContent.messages[i];
-							const { key, comment } = isLocalizeInfo(fileContent.keys[i])
-								? fileContent.keys[i] as LocalizeInfo
-								: { key: fileContent.keys[i] as string, comment: undefined };
+			const buffer: Buffer = file.contents as Buffer;
+			const basename = path.basename(file.path);
+			if (basename === 'package.nls.json') {
+				const json: l10nJsonFormat = JSON.parse(buffer.toString('utf8'));
+				getL10nMap().set(`extensions/${extensionId}/package`, json);
+			} else if (basename === 'nls.metadata.json') {
+				const json: BundledExtensionFormat = JSON.parse(buffer.toString('utf8'));
+				const relPath = path.relative(`.build/extensions/${extensionFolderName}`, path.dirname(file.path));
+				for (const file in json) {
+					const fileContent = json[file];
+					const info: l10nJsonFormat = Object.create(null);
+					for (let i = 0; i < fileContent.messages.length; i++) {
+						const message = fileContent.messages[i];
+						const { key, comment } = isLocalizeInfo(fileContent.keys[i])
+							? fileContent.keys[i] as LocalizeInfo
+							: { key: fileContent.keys[i] as string, comment: undefined };
 
-							info[key] = comment ? { message, comment } : message;
-						}
-						getL10nMap().set(`extensions/${extensionId}/${relPath}/${file}`, info);
+						info[key] = comment ? { message, comment } : message;
 					}
-				} else if (basename === 'bundle.l10n.json') {
-					const json: l10nJsonFormat = JSON.parse(buffer.toString('utf8'));
-					getL10nMap().set(`extensions/${extensionId}/bundle`, json);
-				} else {
-					this.emit('error', new Error(`${file.path} is not a valid extension nls file`));
-					return;
+					getL10nMap().set(`extensions/${extensionId}/${relPath}/${file}`, info);
 				}
+			} else if (basename === 'bundle.l10n.json') {
+				const json: l10nJsonFormat = JSON.parse(buffer.toString('utf8'));
+				getL10nMap().set(`extensions/${extensionId}/bundle`, json);
+			} else {
+				this.emit('error', new Error(`${file.path} is not a valid extension nls file`));
+				return;
 			}
 		}, function () {
 			if (_l10nMap?.size > 0) {
@@ -667,7 +653,7 @@ export function createXlfFilesForIsl(): ThroughStream {
 			keys: string[] = [],
 			messages: string[] = [];
 
-		const model = new TextModel(file.contents!.toString());
+		const model = new TextModel(file.contents.toString());
 		let inMessageSection = false;
 		model.lines.forEach(line => {
 			if (line.length === 0) {

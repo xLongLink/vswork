@@ -6,8 +6,7 @@
 import * as ts from 'typescript';
 import lazy from 'lazy.js';
 import { through } from './streams.ts';
-import duplexer from 'duplexer';
-import File from 'vinyl';
+import { BuildFile as File } from './buildFiles.ts';
 import sm from 'source-map';
 import path from 'path';
 import { type ISpan, analyzeLocalizeCalls, TextModel, parseLocalizeKeyOrValue } from './nls-analysis.ts';
@@ -20,29 +19,17 @@ type FileWithSourcemap = File & { sourceMap: sm.RawSourceMap };
  */
 export function nls(options: { preserveEnglish: boolean }): NodeJS.ReadWriteStream {
 	let base: string;
-	const input = through();
 	const files: FileWithSourcemap[] = [];
-	const output = input
-		.pipe(through<FileWithSourcemap>(file => files.push(file), function () {
-			// Message indices depend on processing files in a stable order.
-			for (const file of files.sort((a, b) => a.path.localeCompare(b.path))) {
-				this.push(file);
-			}
-			this.push(null);
-		}))
-		.pipe(through(function (f: FileWithSourcemap) {
+	return through<FileWithSourcemap>(file => files.push(file), function () {
+		// Message indices depend on processing files in a stable order.
+		for (const f of files.sort((a, b) => a.path.localeCompare(b.path))) {
 			if (!f.sourceMap) {
 				return this.emit('error', new Error(`File ${f.relative} does not have sourcemaps.`));
 			}
 
-			let source = f.sourceMap.sources[0];
+			const source = f.sourceMap.sources[0];
 			if (!source) {
 				return this.emit('error', new Error(`File ${f.relative} does not have a source in the source map.`));
-			}
-
-			const root = f.sourceMap.sourceRoot;
-			if (root) {
-				source = path.join(root, source);
 			}
 
 			const typescript = f.sourceMap.sourcesContent![0];
@@ -52,42 +39,17 @@ export function nls(options: { preserveEnglish: boolean }): NodeJS.ReadWriteStre
 
 			base = f.base;
 			this.emit('data', _nls.patchFile(f, typescript, options));
-		}, function () {
-			for (const file of [
-				new File({
-					contents: Buffer.from(JSON.stringify({
-						keys: _nls.moduleToNLSKeys,
-						messages: _nls.moduleToNLSMessages,
-					}, null, '\t')),
-					base,
-					path: `${base}/nls.metadata.json`
-				}),
-				new File({
-					contents: Buffer.from(JSON.stringify(_nls.allNLSMessages)),
-					base,
-					path: `${base}/nls.messages.json`
-				}),
-				new File({
-					contents: Buffer.from(JSON.stringify(_nls.allNLSModulesAndKeys)),
-					base,
-					path: `${base}/nls.keys.json`
-				}),
-				new File({
-					contents: Buffer.from(`/*---------------------------------------------------------
+		}
+		const emit = (name: string, text: string) => this.push(new File({ base, path: `${base}/${name}`, contents: Buffer.from(text) }));
+		emit('nls.metadata.json', JSON.stringify({ keys: _nls.moduleToNLSKeys, messages: _nls.moduleToNLSMessages }, null, '\t'));
+		emit('nls.messages.json', JSON.stringify(_nls.allNLSMessages));
+		emit('nls.keys.json', JSON.stringify(_nls.allNLSModulesAndKeys));
+		emit('nls.messages.js', `/*---------------------------------------------------------
  * Copyright (C) Microsoft Corporation. All rights reserved.
  *--------------------------------------------------------*/
-globalThis._VSCODE_NLS_MESSAGES=${serializeNlsData(_nls.allNLSMessages)};`),
-					base,
-					path: `${base}/nls.messages.js`
-				})
-			]) {
-				this.emit('data', file);
-			}
-
-			this.emit('end');
-		}));
-
-	return duplexer(input, output);
+globalThis._VSCODE_NLS_MESSAGES=${serializeNlsData(_nls.allNLSMessages)};`);
+		this.push(null);
+	});
 }
 
 const _nls = (() => {
@@ -242,7 +204,7 @@ const _nls = (() => {
 		return { javascript, sourcemap, nlsKeys, nlsMessages };
 	}
 
-	function patchFile(javascriptFile: File, typescript: string, options: { preserveEnglish: boolean }): File {
+	function patchFile(javascriptFile: FileWithSourcemap, typescript: string, options: { preserveEnglish: boolean }): File {
 		// hack?
 		const moduleId = javascriptFile.relative
 			.replace(/\.js$/, '')

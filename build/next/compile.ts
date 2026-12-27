@@ -35,7 +35,7 @@ async function emitClient() {
 		const destination = path.join('out', getOutputRelativePath(path.relative('src', source)));
 		await fs.mkdir(path.dirname(destination), { recursive: true });
 		let contents = await fs.readFile(source);
-		// Vinyl stripped UTF-8 markers except on encoding test fixtures.
+		// Preserve UTF-8 markers only on encoding test fixtures.
 		if (contents.subarray(0, 3).equals(UTF8_BOM)) {
 			contents = contents.subarray(3);
 		}

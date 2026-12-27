@@ -10,7 +10,7 @@ import { tmpdir } from 'os';
 import { basename, join } from 'path';
 import { runInNewContext } from 'vm';
 import fancyLog from 'fancy-log';
-import File from 'vinyl';
+import { BuildFile as File } from '../buildFiles.ts';
 import * as i18n from '../i18n.ts';
 import { collectStream } from './collectStream.ts';
 
@@ -103,7 +103,7 @@ suite('Monaco NLS bundles', () => {
 		}));
 
 		const bundle = (await output).find(file => basename(file.path) === 'nls.messages.pt-br.js');
-		assert.ok(bundle?.isBuffer(), 'Expected a Brazilian Portuguese bundle');
+		assert.ok(bundle && Buffer.isBuffer(bundle.contents), 'Expected a Brazilian Portuguese bundle');
 		const context: { _VSCODE_NLS_LANGUAGE?: string; _VSCODE_NLS_MESSAGES: (string | null)[] } = { _VSCODE_NLS_MESSAGES: [] };
 		runInNewContext(bundle.contents.toString('utf8'), context);
 		return { language: context._VSCODE_NLS_LANGUAGE, messages: Array.from(context._VSCODE_NLS_MESSAGES) };

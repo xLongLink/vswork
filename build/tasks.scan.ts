@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import vfs from 'vinyl-fs';
+import { readFiles, writeFiles } from './lib/buildFiles.ts';
 import { filter } from './lib/fileTransforms.ts';
 import * as path from 'path';
 import * as task from './lib/task.ts';
@@ -78,7 +78,7 @@ BUILD_TARGETS.forEach(buildTarget => {
 function getProductionDependencyFiles(): NodeJS.ReadWriteStream {
 	const productionDependencies = deps.getProductionDependencies(root);
 	const sources = productionDependencies.map(d => path.relative(root, d.source)).map(d => [`${d}/**`, `!${d}/**/{test,tests}/**`]).flat();
-	return vfs.src(sources, { base: '.', dot: true })
+	return readFiles(sources, { base: '.', dot: true })
 		.pipe(deps.toPackagedLayout(productionDependencies));
 }
 
@@ -92,14 +92,14 @@ function nodeModules(destinationExe: string, destinationPdb: string, platform: s
 				// We don't build the prebuilt node files so we don't scan them
 				'!**/prebuilds/**/*.node'
 			]))
-			.pipe(vfs.dest(destinationExe));
+			.pipe(writeFiles(destinationExe));
 	};
 
 	if (platform === 'win32') {
 		const pdb = () => {
 			return getProductionDependencyFiles()
 				.pipe(filter(['**/*.pdb']))
-				.pipe(vfs.dest(destinationPdb));
+				.pipe(writeFiles(destinationPdb));
 		};
 
 		return task.parallel(exe, pdb) as task.CallbackTask;
@@ -109,7 +109,7 @@ function nodeModules(destinationExe: string, destinationPdb: string, platform: s
 		const pdb = () => {
 			return getProductionDependencyFiles()
 				.pipe(filter(['**/*.sym']))
-				.pipe(vfs.dest(destinationPdb));
+				.pipe(writeFiles(destinationPdb));
 		};
 
 		return task.parallel(exe, pdb) as task.CallbackTask;

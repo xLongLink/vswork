@@ -9,8 +9,7 @@ import { through, merge } from './lib/streams.ts';
 import fs from 'fs';
 import pall from 'p-all';
 import path from 'path';
-import VinylFile from 'vinyl';
-import vfs from 'vinyl-fs';
+import { BuildFile, readFiles } from './lib/buildFiles.ts';
 import { all, copyrightFilter, indentationFilter, lintFilter, stylelintFilter, tsFormattingFilter, unicodeFilter } from './filters.ts';
 import { checkNoNewJavaScriptFiles, createGlobFilter } from './lib/changedFiles.ts';
 import { checkFormatting } from './lib/formatter.ts';
@@ -24,13 +23,13 @@ const copyrightHeaderLines = [
 	' *--------------------------------------------------------------------------------------------*/',
 ];
 
-interface VinylFileWithLines extends VinylFile {
+interface BuildFileWithLines extends BuildFile {
 	__lines: string[];
 }
 
 function filter(globs: readonly string[]) {
 	const matches = createGlobFilter(globs, false);
-	return through(function (file: VinylFile) {
+	return through(function (file: BuildFile) {
 		if (matches(file.relative)) {
 			this.emit('data', file);
 		}
@@ -38,7 +37,7 @@ function filter(globs: readonly string[]) {
 }
 
 export function hygieneFiles(files: readonly string[]): NodeJS.ReadableStream {
-	return files.length ? vfs.src([...files], { base: '.', follow: true, allowEmpty: true }).pipe(filter(all)) : Readable.from([]);
+	return files.length ? readFiles([...files], { base: '.', allowEmpty: true }).pipe(filter(all)) : Readable.from([]);
 }
 
 /**
@@ -52,16 +51,13 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	let errorCount = 0;
 
 	const checkedFiles = new Set<string>();
-	const productJson = through(function (file: VinylFile) {
-		if (!file.stat || file.stat.isDirectory()) {
-			return;
-		}
+	const productJson = through(function (file: BuildFile) {
 		if (file.relative !== 'product.json' || process.env['BUILD_SOURCEVERSION']) {
 			this.emit('data', file);
 			return;
 		}
 		checkedFiles.add(file.relative);
-		const product = JSON.parse(file.contents!.toString('utf8'));
+		const product = JSON.parse(file.contents.toString('utf8'));
 
 		if (product.extensionsGallery && product.extensionsGallery.serviceUrl !== 'https://open-vsx.org/vscode/gallery') {
 			console.error('product.json: Expected the Open VSX extension gallery');
@@ -72,13 +68,13 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	});
 
 	const checkUnicode = createGlobFilter(unicodeFilter, false);
-	const unicode = through(function (file: VinylFileWithLines) {
+	const unicode = through(function (file: BuildFileWithLines) {
 		if (!checkUnicode(file.relative)) {
 			this.emit('data', file);
 			return;
 		}
 		checkedFiles.add(file.relative);
-		const lines = file.contents!.toString('utf8').split(/\r\n|\r|\n/);
+		const lines = file.contents.toString('utf8').split(/\r\n|\r|\n/);
 		file.__lines = lines;
 		const allowInComments = lines.some(line => /allow-any-unicode-comment-file/.test(line));
 		let skipNext = false;
@@ -114,8 +110,8 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		this.emit('data', file);
 	});
 
-	const indentation = through(function (file: VinylFileWithLines) {
-		const lines = file.__lines || file.contents!.toString('utf8').split(/\r\n|\r|\n/);
+	const indentation = through(function (file: BuildFileWithLines) {
+		const lines = file.__lines || file.contents.toString('utf8').split(/\r\n|\r|\n/);
 		file.__lines = lines;
 
 		lines.forEach((line, i) => {
@@ -125,7 +121,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 				// good indent
 			} else if (/^[\t]* \*/.test(line)) {
 				// block comment using an extra space
-			} else if (file.extname === '.ts' && /^\t+  \S/.test(line)) {
+			} else if (path.extname(file.path) === '.ts' && /^\t+  \S/.test(line)) {
 				// Bun aligns multiline unions and conditional expressions after the operator.
 			} else {
 				console.error(
@@ -138,7 +134,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		this.emit('data', file);
 	});
 
-	const copyrights = through(function (file: VinylFileWithLines) {
+	const copyrights = through(function (file: BuildFileWithLines) {
 		const lines = file.__lines;
 
 		const spdx = file.relative === 'Makefile' ? '# SPDX-License-Identifier: MIT' : '/* SPDX-License-Identifier: MIT */';
@@ -151,9 +147,9 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	});
 
 	const formatPaths: string[] = [];
-	const formatting = through(function (file: VinylFile) {
+	const formatting = through(function (file: BuildFile) {
 		const name = file.relative.replace(/\\/g, '/');
-		if (staged && file.isBuffer() && !file.contents.equals(fs.readFileSync(file.path))) {
+		if (staged && !file.contents.equals(fs.readFileSync(file.path))) {
 			if (!checkFormatting([name], file.contents)) {
 				console.error(`Run bun fmt on the staged contents of ${name}`);
 				errorCount++;
@@ -170,7 +166,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		this.emit('end');
 	});
 
-	const input = Array.isArray(some) ? hygieneFiles(some) : some ?? vfs.src([...all], { base: '.', follow: true, allowEmpty: true });
+	const input = Array.isArray(some) ? hygieneFiles(some) : some ?? readFiles([...all], { base: '.', allowEmpty: true });
 	const sourceFilter = filter([
 		'**',
 		'!**/*.{snap,snap.actual,patch}',
@@ -178,7 +174,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 		'!**/*.{pdf,pptx,xlsx,dxf,ecproj,fcproj}',
 		'!**/*.*craft',
 	]);
-	const trackCheckedFile = () => through(function (file: VinylFile) {
+	const trackCheckedFile = () => through(function (file: BuildFile) {
 		checkedFiles.add(file.relative);
 		this.emit('data', file);
 	});
@@ -205,7 +201,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 			result
 				.pipe(filter(lintFilter))
 				.pipe(trackCheckedFile())
-				.pipe(through(function (file: VinylFile) {
+				.pipe(through(function (file: BuildFile) {
 					lintPaths.push(file.relative.replace(/\\/g, '/'));
 					this.emit('data', file);
 				}, async function () {
@@ -257,11 +253,11 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	);
 }
 
-function createGitIndexVinyls(paths: string[]): Promise<VinylFile[]> {
+function createGitIndexBuildFiles(paths: string[]): Promise<BuildFile[]> {
 	const repositoryPath = process.cwd();
 
 	const fns = paths.map((relativePath) => () =>
-		new Promise<VinylFile | null>((c, e) => {
+		new Promise<BuildFile | null>((c, e) => {
 			const fullPath = path.join(repositoryPath, relativePath);
 
 			fs.stat(fullPath, (err, stat) => {
@@ -272,19 +268,18 @@ function createGitIndexVinyls(paths: string[]): Promise<VinylFile[]> {
 					return e(err);
 				}
 
-				cp.exec(
-					process.platform === 'win32' ? `git show :${relativePath}` : `git show ':${relativePath}'`,
+				cp.execFile('git', ['show', `:${relativePath}`],
 					{ maxBuffer: Math.max(stat.size * 2, 1024 * 1024), encoding: 'buffer' },
 					(err, out) => {
 						if (err) {
 							return e(err);
 						}
 
-						c(new VinylFile({
+						c(new BuildFile({
 							path: fullPath,
 							base: repositoryPath,
 							contents: out,
-							stat: stat,
+							mode: stat.mode,
 						}));
 					}
 				);
@@ -292,7 +287,7 @@ function createGitIndexVinyls(paths: string[]): Promise<VinylFile[]> {
 		})
 	);
 
-	return pall(fns, { concurrency: 4 }).then((r) => r.filter((p): p is VinylFile => !!p));
+	return pall(fns, { concurrency: 4 }).then((r) => r.filter((p): p is BuildFile => !!p));
 }
 
 // this allows us to run hygiene as a git pre-commit hook
@@ -332,11 +327,11 @@ if (import.meta.main) {
 						console.warn(`oxlint checks the unstaged changes of these files too: ${partiallyStaged.join(', ')}`);
 					}
 
-					createGitIndexVinyls(some)
+					createGitIndexBuildFiles(some)
 						.then(
-							(vinyls) => {
+							(files) => {
 								return new Promise<void>((c, e) =>
-									hygiene(Readable.from(vinyls).pipe(filter(all)), true, true)
+									hygiene(Readable.from(files).pipe(filter(all)), true, true)
 										.on('end', () => c())
 										.on('error', e)
 								);

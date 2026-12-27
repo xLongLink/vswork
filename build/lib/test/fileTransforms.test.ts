@@ -6,23 +6,59 @@
 import assert from 'assert';
 import { Readable } from 'stream';
 import path from 'path';
-import VinylFile from 'vinyl';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { pipeline } from 'node:stream/promises';
+import { BuildFile, readFiles, writeFiles } from '../buildFiles.ts';
 import { suite, test } from 'node:test';
-import { filter } from '../fileTransforms.ts';
+import { filter, rename } from '../fileTransforms.ts';
 
 function filterPaths(paths: readonly string[], pattern: string[], options?: { dot?: boolean }): Promise<string[]> {
 	const cwd = process.cwd();
 	return new Promise((resolve, reject) => {
 		const matched: string[] = [];
-		Readable.from(paths.map(p => new VinylFile({ cwd, base: cwd, path: path.join(cwd, p) })))
+		Readable.from(paths.map(p => new BuildFile({ path: path.join(cwd, p), contents: Buffer.alloc(0) })))
 			.pipe(filter(pattern, options))
-			.on('data', (file: VinylFile) => matched.push(file.relative.replace(/\\/g, '/')))
+			.on('data', (file: BuildFile) => matched.push(file.relative.replace(/\\/g, '/')))
 			.on('end', () => resolve(matched))
 			.on('error', reject);
 	});
 }
 
-suite('package file filter', () => {
+suite('package files', () => {
+
+	test('preserves binary bytes and executable permissions while stripping UTF-8 markers', async t => {
+		const cwd = await mkdtemp(path.join(tmpdir(), 'package-files-'));
+		t.after(() => rm(cwd, { recursive: true, force: true }));
+		const binary = Buffer.from([0, 255, 254, 128]);
+		await writeFile(path.join(cwd, 'asset.bin'), binary);
+		await writeFile(path.join(cwd, 'run.sh'), '\uFEFF#!/bin/sh\n', { mode: 0o755 });
+		const out = path.join(cwd, 'dist');
+		await pipeline(readFiles('*', { cwd }), writeFiles(out));
+		assert.deepStrictEqual(await readFile(path.join(out, 'asset.bin')), binary);
+		assert.strictEqual(await readFile(path.join(out, 'run.sh'), 'utf8'), '#!/bin/sh\n');
+		if (process.platform !== 'win32') {
+			assert.strictEqual((await stat(path.join(out, 'run.sh'))).mode & 0o777, (await stat(path.join(cwd, 'run.sh'))).mode & 0o777);
+		}
+	});
+
+	test('rejects a renamed output that would overwrite a source outside the destination', async t => {
+		const cwd = await mkdtemp(path.join(tmpdir(), 'package-files-'));
+		t.after(() => rm(cwd, { recursive: true, force: true }));
+		await writeFile(path.join(cwd, 'source'), 'original');
+		const files = Readable.from([new BuildFile({ cwd, path: 'output', contents: Buffer.from('changed') })]);
+		await assert.rejects(pipeline(files, rename('../source'), writeFiles(path.join(cwd, 'dist'))), /outside/);
+		assert.strictEqual(await readFile(path.join(cwd, 'source'), 'utf8'), 'original');
+	});
+
+	test('reads re-included files once and leaves other exclusions in place', async t => {
+		const cwd = await mkdtemp(path.join(tmpdir(), 'package-files-'));
+		t.after(() => rm(cwd, { recursive: true, force: true }));
+		await writeFile(path.join(cwd, 'keep.js'), '');
+		await writeFile(path.join(cwd, 'drop.js'), '');
+		const files = await readFiles(['*', '!*.js', 'keep.js', 'keep.*'], { cwd }).toArray();
+		assert.deepStrictEqual(files.map(file => file.relative), ['keep.js']);
+	});
 
 	test('applies the patterns in order', async () => {
 		const paths = ['a.ts', 'a.md', 'docs/keep.md', 'docs/drop.md', '.github/x.yml'];

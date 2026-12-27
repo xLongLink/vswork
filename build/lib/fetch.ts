@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { mapStream } from './streams.ts';
-import VinylFile from 'vinyl';
+import { BuildFile } from './buildFiles.ts';
 import log from 'fancy-log';
 import ansiColors from 'ansi-colors';
 import crypto from 'crypto';
@@ -37,10 +37,10 @@ export function fetchUrls(urls: string[] | string, options: IFetchOptions): Dupl
 		urls = [urls];
 	}
 
-	return Readable.from(urls).pipe(mapStream<string, VinylFile | void>((data: string, cb) => {
+	return Readable.from(urls).pipe(mapStream<string, BuildFile | void>((data: string, cb) => {
 		const url = [options.base, data].join('');
 		fetchUrl(url, options).then(contents => {
-			cb(undefined, new VinylFile({ cwd: '/', base: options.base, path: url, contents }));
+			cb(undefined, new BuildFile({ cwd: '/', base: options.base, path: url, contents }));
 		}, error => {
 			cb(error);
 		});
