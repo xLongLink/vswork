@@ -6,9 +6,8 @@
 // Check new dependency versions against the registry and release-age policies.
 // Older revisions use pnpm lockfiles and specify the minimum age in minutes.
 //
-//   node build/lib/dependencyReleaseAge.ts --base <commit> [--head <commit>] [--now <ISO date>]
+//   bun build/lib/dependencyReleaseAge.ts --base <commit> [--head <commit>] [--now <ISO date>]
 
-import { execFileSync } from 'child_process';
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { parseBunLockfile } from './bunLock.ts';
@@ -482,12 +481,15 @@ function decodeIniString(value: string): string | undefined {
 	return decoded.trim();
 }
 
-/**
- * Reads `minimumReleaseAge` and `minimumReleaseAgeExclude` from a pnpm-workspace.yaml. Throws when they are set to something
- * else than a number of minutes and a list of strings, so that a policy the check cannot read fails it.
- */
 function bunInstallSettings(text: string): Record<string, unknown> {
-	return JSON.parse(execFileSync('bun', ['-e', 'console.log(JSON.stringify(Bun.TOML.parse(await Bun.stdin.text()).install ?? {}))'], { input: text, encoding: 'utf8' }));
+	const config = Bun.TOML.parse(text);
+	if (!isRecord(config) || config.install === undefined) {
+		return {};
+	}
+	if (!isRecord(config.install)) {
+		throw new Error('bunfig.toml install must be a table');
+	}
+	return config.install;
 }
 
 export function parseReleaseAgePolicy(text: string, file: string): IReleaseAgePolicy {
@@ -688,7 +690,11 @@ export function createPublicRegistry(get: FetchJson = fetchJson, retryDelaysMs =
 }
 
 function git(cwd: string, ...args: string[]): string {
-	return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+	const result = Bun.spawnSync(['git', ...args], { cwd });
+	if (!result.success) {
+		throw new Error(result.stderr.toString().trim() || `git ${args[0]} failed`);
+	}
+	return result.stdout.toString();
 }
 
 function readAt(cwd: string, revision: string, file: string): string | undefined {
@@ -877,7 +883,7 @@ async function main(argv: readonly string[]): Promise<number> {
 	};
 	const base = option('--base');
 	if (!base) {
-		console.error('Usage: node build/lib/dependencyReleaseAge.ts --base <commit> [--head <commit>] [--now <ISO date>]');
+		console.error('Usage: bun build/lib/dependencyReleaseAge.ts --base <commit> [--head <commit>] [--now <ISO date>]');
 		return 2;
 	}
 	const head = option('--head') ?? 'HEAD';
@@ -926,8 +932,5 @@ async function main(argv: readonly string[]): Promise<number> {
 }
 
 if (import.meta.main) {
-	main(process.argv.slice(2)).then(code => process.exit(code), error => {
-		console.error(error);
-		process.exit(1);
-	});
+	process.exitCode = await main(process.argv.slice(2));
 }
