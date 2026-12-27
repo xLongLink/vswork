@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-const minimatch = require('minimatch');
 const fs = require('fs');
 const path = require('path');
 const iLibInstrument = require('istanbul-lib-instrument');
@@ -17,7 +16,7 @@ const REPO_PATH = toUpperDriveLetter(path.join(__dirname, '../../'));
 exports.initialize = function (loaderConfig: { nodeInstrumenter?: (contents: string, source: string) => string }) {
 	const instrumenter = iLibInstrument.createInstrumenter();
 	loaderConfig.nodeInstrumenter = function (contents, source) {
-		if (minimatch(source, '**/test/**')) {
+		if (path.matchesGlob(source, '**/test/**')) {
 			// tests don't get instrumented
 			return contents;
 		}

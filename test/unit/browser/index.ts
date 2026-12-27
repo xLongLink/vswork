@@ -11,7 +11,6 @@ const mocha = require('mocha');
 const createStatsCollector = require('mocha/lib/stats-collector');
 const MochaJUnitReporter = require('mocha-junit-reporter');
 const url: typeof import('url') = require('url');
-const minimatch: typeof import('minimatch') = require('minimatch');
 const fs: typeof import('fs') = require('fs');
 const playwright: typeof import('@playwright/test') = require('@playwright/test');
 const { applyReporter } = require('../reporter.ts');
@@ -223,7 +222,7 @@ const testModules = (async function () {
 
 	const modules = [];
 	for (const file of files) {
-		if (!minimatch(file, excludeGlob)) {
+		if (!path.matchesGlob(file, excludeGlob)) {
 			modules.push(file.replace(/\.js$/, ''));
 		} else if (!isDefaultModules) {
 			console.warn(`DROPPING ${file} because it cannot be run inside a browser`);
