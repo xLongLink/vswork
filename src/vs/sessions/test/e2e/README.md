@@ -154,9 +154,9 @@ Run `pnpm run generate` when:
 
 ```
 e2e/
-├── common.cjs               # Shared helpers (server, playwright-cli, parser)
-├── generate.cjs              # Compiles scenarios → .commands.json via Copilot CLI
-├── test.cjs                  # Replays .commands.json deterministically
+├── common.mts               # Shared helpers (server, playwright-cli, parser)
+├── generate.mts              # Compiles scenarios → .commands.json via Copilot CLI
+├── test.mts                  # Replays .commands.json deterministically
 ├── package.json              # npm scripts: generate, test
 ├── extensions/
 │   └── sessions-e2e-mock/    # Mock extension (auth + mock-fs:// file system)

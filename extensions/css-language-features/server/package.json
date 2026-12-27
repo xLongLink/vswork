@@ -23,6 +23,6 @@
     "compile": "gulp compile-extension:css-language-features-server",
     "watch": "gulp watch-extension:css-language-features-server",
     "update-dependencies": "pnpm install vscode-languageserver@latest && pnpm install vscode-css-languageservice@next",
-    "test": "node ./test/index.js"
+    "test": "node ./test/index.mts"
   }
 }

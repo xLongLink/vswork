@@ -42,8 +42,8 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	const productJson = through(function (file: VinylFile) {
 		const product = JSON.parse(file.contents!.toString('utf8'));
 
-		if (product.extensionsGallery) {
-			console.error(`product.json: Contains 'extensionsGallery'`);
+		if (product.extensionsGallery && product.extensionsGallery.serviceUrl !== 'https://open-vsx.org/vscode/gallery') {
+			console.error('product.json: Expected the Open VSX extension gallery');
 			errorCount++;
 		}
 
@@ -112,12 +112,9 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	const copyrights = through(function (file: VinylFileWithLines) {
 		const lines = file.__lines;
 
-		for (let i = 0; i < copyrightHeaderLines.length; i++) {
-			if (lines[i] !== copyrightHeaderLines[i]) {
-				console.error(file.relative + ': Missing or bad copyright statement');
-				errorCount++;
-				break;
-			}
+		if (lines[0] !== '/* SPDX-License-Identifier: MIT */' && !copyrightHeaderLines.every((line, i) => lines[i] === line)) {
+			console.error(file.relative + ': Missing or invalid MIT license header');
+			errorCount++;
 		}
 
 		this.emit('data', file);
@@ -154,8 +151,13 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 	}
 
 	const productJsonFilter = filter('product.json', { restore: true });
-	const snapshotFilter = filter(['**', '!**/*.snap', '!**/*.snap.actual']);
-	const yarnLockFilter = filter(['**', '!**/yarn.lock']);
+	const sourceFilter = filter([
+		'**',
+		'!**/*.{snap,snap.actual,patch}',
+		'!**/yarn.lock',
+		'!**/*.{pdf,pptx,xlsx,dxf,ecproj,fcproj}',
+		'!**/*.*craft',
+	]);
 	const unicodeFilterStream = filter(Array.from(unicodeFilter), { restore: true });
 	const checkedFiles = new Set<string>();
 	const trackCheckedFile = () => through(function (file: VinylFile) {
@@ -165,8 +167,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 
 	const result = input
 		.pipe(filter((f) => Boolean(f.stat && !f.stat.isDirectory())))
-		.pipe(snapshotFilter)
-		.pipe(yarnLockFilter)
+		.pipe(sourceFilter)
 		.pipe(productJsonFilter)
 		.pipe(process.env['BUILD_SOURCEVERSION'] ? through() : trackCheckedFile().pipe(productJson))
 		.pipe(productJsonFilter.restore)
@@ -236,12 +237,7 @@ export function hygiene(some: NodeJS.ReadableStream | string[] | undefined, runO
 				if (requestedPaths && checkedFiles.size === 0) {
 					this.emit('error', `No hygiene-eligible files matched the requested paths: ${requestedPaths.join(', ')}`);
 				} else if (errorCount > 0) {
-					this.emit(
-						'error',
-						'Hygiene failed with ' +
-						errorCount +
-						` errors. Check 'build / gulpfile.hygiene.js'.`
-					);
+					this.emit('error', `Hygiene failed with ${errorCount} errors. Check build/hygiene.ts.`);
 				} else {
 					this.emit('end');
 				}

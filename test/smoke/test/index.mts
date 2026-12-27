@@ -3,12 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-//@ts-check
-'use strict';
-
-const { join } = require('path');
-const Mocha = require('mocha');
-const minimist = require('minimist');
+import { join } from 'node:path';
+import Mocha from 'mocha';
+import minimist from 'minimist';
 
 const [, , ...args] = process.argv;
 const opts = minimist(args, {
@@ -18,7 +15,7 @@ const opts = minimist(args, {
 
 const suite = opts.web ? 'Browser Smoke Tests' : 'Desktop Smoke Tests';
 
-const options = {
+const options: Mocha.MochaOptions = {
 	color: true,
 	timeout: 2 * 60 * 1000,
 	slow: 30 * 1000,
@@ -32,7 +29,7 @@ if (process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || process.env.GITHUB_WORKSPACE) 
 		reporterEnabled: 'spec, mocha-junit-reporter',
 		mochaJunitReporterReporterOptions: {
 			testsuitesTitle: `${suite} ${process.platform}`,
-			mochaFile: join(process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || process.env.GITHUB_WORKSPACE || __dirname,
+			mochaFile: join(process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || process.env.GITHUB_WORKSPACE || import.meta.dirname,
 				`test-results/${process.platform}-${process.arch}-${suite.toLowerCase().replace(/[^\w]/g, '-')}-results.xml`)
 		}
 	};
@@ -41,13 +38,10 @@ if (process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || process.env.GITHUB_WORKSPACE) 
 const mocha = new Mocha(options);
 mocha.addFile('out/main.js');
 
-/** @type {Map<Mocha.Suite, number>} */
-const topLevelSuiteStartTimes = new Map();
-/** @type {{ title: string; duration: number }[]} */
-const topLevelSuiteDurations = [];
+const topLevelSuiteStartTimes: Map<Mocha.Suite, number> = new Map();
+const topLevelSuiteDurations: { title: string; duration: number }[] = [];
 
-/** @param {Mocha.Suite} suite */
-function isTopLevelSuite(suite) {
+function isTopLevelSuite(suite: Mocha.Suite) {
 	return !!suite.parent?.parent?.root && !suite.isPending();
 }
 
@@ -67,7 +61,7 @@ const runner = mocha.run(failures => {
 
 	// Indicate location of log files for further diagnosis
 	if (failures) {
-		const rootPath = join(__dirname, '..', '..', '..');
+		const rootPath = join(import.meta.dirname, '..', '..', '..');
 		const logPath = join(rootPath, '.build', 'logs');
 
 		if (process.env.BUILD_ARTIFACTSTAGINGDIRECTORY) {

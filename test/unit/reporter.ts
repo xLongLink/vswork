@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 const mocha = require('mocha');
-const FullJsonStreamReporter = require('./fullJsonStreamReporter');
+const FullJsonStreamReporter = require('./fullJsonStreamReporter.ts');
 const path = require('path');
 
-function parseReporterOption(value) {
+function parseReporterOption(value: string) {
 	const r = /^([^=]+)=(.*)$/.exec(value);
 	return r ? { [r[1]]: r[2] } : {};
 }
 
-exports.importMochaReporter = name => {
+exports.importMochaReporter = (name: string) => {
 	if (name === 'full-json-stream') {
 		return FullJsonStreamReporter;
 	}
@@ -21,7 +21,7 @@ exports.importMochaReporter = name => {
 	return require(reporterPath);
 };
 
-exports.applyReporter = (runner, argv) => {
+exports.applyReporter = (runner: NodeJS.EventEmitter, argv: { reporter: string; 'reporter-options': string | string[] }) => {
 	let Reporter;
 	try {
 		Reporter = exports.importMochaReporter(argv.reporter);
@@ -34,9 +34,7 @@ exports.applyReporter = (runner, argv) => {
 		}
 	}
 
-	let reporterOptions = argv['reporter-options'];
-	reporterOptions = typeof reporterOptions === 'string' ? [reporterOptions] : reporterOptions;
-	reporterOptions = reporterOptions.reduce((r, o) => Object.assign(r, parseReporterOption(o)), {});
-
+	const options = argv['reporter-options'];
+	const reporterOptions = Object.assign({}, ...[options].flat().map(parseReporterOption));
 	return new Reporter(runner, { reporterOptions });
 };

@@ -3,24 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// @ts-check
-
 /**
  * Shared helpers for the Sessions E2E test infrastructure.
  */
 
-const fs = require('fs');
-const path = require('path');
-const cp = require('child_process');
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import cp from 'node:child_process';
 
-const APP_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..');
-const SCENARIOS_DIR = path.join(__dirname, 'scenarios');
+const APP_ROOT = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
+const SCENARIOS_DIR = path.join(import.meta.dirname, 'scenarios');
 
 // ---------------------------------------------------------------------------
 // Scenario parser
 // ---------------------------------------------------------------------------
 
-function parseScenario(filePath) {
+function parseScenario(filePath: string) {
 	const raw = fs.readFileSync(filePath, 'utf-8');
 	const lines = raw.split('\n');
 	let name = path.basename(filePath, '.scenario.md');
@@ -51,7 +50,7 @@ function discoverScenarios() {
 // playwright-cli wrapper
 // ---------------------------------------------------------------------------
 
-function runPlaywrightCli(args) {
+function runPlaywrightCli(args: string | string[]) {
 	const argList = Array.isArray(args)
 		? args
 		: (args.match(/"[^"]*"|\S+/g) || []).map(s => s.replace(/^"|"$/g, ''));
@@ -84,7 +83,7 @@ function getSnapshot() {
 			if (!content.trim()) { console.error(`  [snapshot] file is empty`); }
 			return { stdout: content, path: pathStr };
 		} catch (e) {
-			console.error(`  [snapshot] failed to read: ${e.message}`);
+			console.error(`  [snapshot] failed to read: ${e instanceof Error ? e.message : String(e)}`);
 		}
 	}
 	return {
@@ -97,7 +96,7 @@ function getSnapshot() {
 // Server management
 // ---------------------------------------------------------------------------
 
-function startServer(port, { mock = false } = {}) {
+function startServer(port: number, { mock = false } = {}) {
 	const args = ['--no-open', '--port', String(port)];
 	if (mock) { args.push('--mock'); }
 	const server = cp.spawn(process.execPath, [
@@ -113,8 +112,7 @@ function startServer(port, { mock = false } = {}) {
 	return server;
 }
 
-async function waitForServer(url, timeoutMs) {
-	const http = require('http');
+async function waitForServer(url: string, timeoutMs: number) {
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
 		const ok = await new Promise(resolve => {
@@ -132,13 +130,13 @@ async function waitForServer(url, timeoutMs) {
 // Commands file paths
 // ---------------------------------------------------------------------------
 
-function commandsPathForScenario(scenarioPath) {
+function commandsPathForScenario(scenarioPath: string) {
 	const dir = path.join(path.dirname(scenarioPath), 'generated');
 	const name = path.basename(scenarioPath, '.scenario.md') + '.commands.json';
 	return path.join(dir, name);
 }
 
-module.exports = {
+export {
 	APP_ROOT,
 	SCENARIOS_DIR,
 	parseScenario,
