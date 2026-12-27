@@ -3,14 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { execFile } from 'node:child_process';
+import { $ } from 'bun';
 import path from 'node:path';
-import { parseArgs, promisify } from 'node:util';
-import { checkNoNewJavaScriptFiles, getChangedFilesScope, getLintScope, typeAwareLintFolders } from './lib/changedFiles.ts';
+import { parseArgs } from 'node:util';
+import { checkNoNewJavaScriptFiles, getChangedFilesScope, getLintScope, splitFiles, typeAwareLintFolders } from './lib/changedFiles.ts';
 
 const root = path.dirname(import.meta.dirname);
 const api = 'src/vscode-dts/vscode.d.ts';
-const run = promisify(execFile);
 const bunEnv = { ...process.env, VSWORK_BUN_LINT: '1' };
 
 interface Diagnostic {
@@ -47,17 +46,13 @@ export function formatCompact(diagnostics: readonly Diagnostic[], cwd: string): 
 
 async function lint(args: string[], jsdoc = false): Promise<{ diagnostics: Diagnostic[]; number_of_files: number }> {
 	const command = jsdoc ? ['run', '--bun', 'oxlint'] : ['lint', '--no-script'];
-	const { stdout } = await run('bun', [...command, '--format', 'json', '--max-warnings', '0', '--no-error-on-unmatched-pattern', ...args], {
-		cwd: root,
-		env: jsdoc ? process.env : bunEnv,
-		maxBuffer: 64 * 1024 * 1024
-	}).catch(error => {
-		if (error.code === 1 && error.stdout && JSON.parse(error.stdout).diagnostics?.length) {
-			return error;
-		}
-		throw error;
-	});
-	return JSON.parse(stdout);
+	const result = await $`${process.execPath} ${command} --format json --max-warnings 0 --no-error-on-unmatched-pattern ${args}`
+		.cwd(root).env(jsdoc ? process.env : bunEnv).quiet().nothrow();
+	const report = result.stdout.length && result.exitCode <= 1 ? result.json() : undefined;
+	if (!report || (result.exitCode && !report.diagnostics?.length)) {
+		throw new Error(result.stderr.toString() || result.text() || `Lint failed with exit code ${result.exitCode}`);
+	}
+	return report;
 }
 
 export async function oxlint(args: readonly string[]): Promise<number> {
@@ -82,9 +77,7 @@ export async function oxlint(args: readonly string[]): Promise<number> {
 	const files = new Set<string>();
 	if (!full) {
 		for (const batch of splitFiles(targets)) {
-			const { stdout } = await run('bun', ['lint', '--no-script', '--list-files', '--no-error-on-unmatched-pattern', ...batch], {
-				cwd: root, env: bunEnv, maxBuffer: 8 * 1024 * 1024
-			});
+			const stdout = await $`${process.execPath} lint --no-script --list-files --no-error-on-unmatched-pattern ${batch}`.cwd(root).env(bunEnv).text();
 			for (const file of stdout.split(/\r?\n/).filter(Boolean)) {
 				files.add(path.relative(root, file).replaceAll('\\', '/'));
 			}
@@ -112,21 +105,6 @@ export async function oxlint(args: readonly string[]): Promise<number> {
 	const count = results.reduce((sum, result) => sum + result.number_of_files, 0);
 	console.log(`Linted ${count} files in ${Date.now() - started}ms: ${diagnostics.length} problems.`);
 	return diagnostics.length;
-}
-
-// Leave room for flags and quoting within the Windows command line limit.
-export function splitFiles(files: readonly string[], maxLength = 24000): string[][] {
-	const batches: string[][] = [];
-	let length = 0;
-	for (const file of files) {
-		if (!length || length + file.length + 3 > maxLength) {
-			batches.push([]);
-			length = 0;
-		}
-		batches[batches.length - 1].push(file);
-		length += file.length + 3;
-	}
-	return batches;
 }
 
 if (import.meta.main) {
