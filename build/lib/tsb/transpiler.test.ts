@@ -55,13 +55,17 @@ suite('extension transpilation module formats', () => {
 					include: ['src/**/*'],
 				}));
 				const source = path.join(sourceDir, `extension${suffix}`);
-				await fs.writeFile(source, 'export const value: number = 42;\nexport const load = () => import("./dependency.js");\n');
+				await fs.writeFile(source, 'export const value: number = 42;\nexport const load = () => import("./dependency.js");\n' +
+					(commonJS ? 'export const location = [__dirname, __filename];\n' : ''));
 				await buildExtension(configPath, 'transpile');
 				const output = path.join(extension, 'out', `extension${suffix.replace(/ts$/, 'js')}`);
 				await fs.writeFile(path.join(extension, 'out', 'dependency.js'), type === 'module' ? 'export const dependency = true;' : 'exports.dependency = true;');
 				const loaded = commonJS
 					? createRequire(path.join(extension, 'package.json'))(output)
 					: await import(pathToFileURL(output).href);
+				if (commonJS) {
+					assert.deepStrictEqual(loaded.location, [path.dirname(output), output]);
+				}
 				assert.deepStrictEqual({
 					value: loaded.value,
 					dependency: (await loaded.load()).dependency,
