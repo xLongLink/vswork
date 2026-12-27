@@ -3,8 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { startServer } from './startServer.mts';
-import minimist from 'minimist';
+import { parseServerArgs, startServer } from './startServer.mts';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -18,27 +17,14 @@ const WEB_DEV_EXTENSIONS_ROOT = path.join(APP_ROOT, '.build', 'builtInWebDevExte
 const WEB_PLAYGROUND_VERSION = '0.0.13';
 
 async function main() {
-
-	const args = minimist(process.argv.slice(2), {
-		boolean: [
-			'help',
-			'playground'
-		],
-		string: [
-			'host',
-			'port',
-			'extensionPath',
-			'browser',
-			'browserType'
-		],
-	});
+	const { values: args, forwarded, enabled } = parseServerArgs('playground');
 
 	if (args.help) {
 		console.log(
 			'./build/scripts/code-web.sh|bat[, folderMountPath[, options]]\n' +
-			'                           Start with an empty workspace and no folder opened in explorer\n' +
-			'  folderMountPath          Open local folder (eg: use `.` to open current directory)\n' +
-			'  --playground             Include the vscode-web-playground extension\n'
+				'                           Start with an empty workspace and no folder opened in explorer\n' +
+				'  folderMountPath          Open local folder (eg: use `.` to open current directory)\n' +
+				'  --playground             Include the vscode-web-playground extension\n'
 		);
 		startServer(testWebLocation, ['--help']);
 		return;
@@ -46,8 +32,8 @@ async function main() {
 
 	const serverArgs = [];
 
-	const HOST = args.host ?? 'localhost';
-	const PORT = args.port ?? '8080';
+	const HOST = typeof args.host === 'string' ? args.host : 'localhost';
+	const PORT = typeof args.port === 'string' ? args.port : '8080';
 
 	if (args.host === undefined) {
 		serverArgs.push('--host', HOST);
@@ -57,10 +43,10 @@ async function main() {
 	}
 
 	// only use `./build/scripts/code-web.sh --playground` to add vscode-web-playground extension by default.
-	if (args.playground === true) {
+	if (enabled) {
 		serverArgs.push('--extensionPath', WEB_DEV_EXTENSIONS_ROOT);
 		serverArgs.push('--folder-uri', 'memfs:///sample-folder');
-		await ensureWebDevExtensions(args.verbose);
+		await ensureWebDevExtensions(!!args.verbose);
 	}
 
 	let openSystemBrowser = false;
@@ -84,7 +70,7 @@ async function main() {
 	}
 	serverArgs.push('--sourcesPath', sources);
 
-	serverArgs.push(...process.argv.slice(2).filter(v => !v.startsWith('--playground') && v !== '--no-playground'));
+	serverArgs.push(...forwarded);
 
 	startServer(testWebLocation, serverArgs);
 	if (openSystemBrowser) {
@@ -104,7 +90,6 @@ async function downloadPlaygroundFile(fileName: string, base: string, destinatio
 }
 
 async function ensureWebDevExtensions(verbose: boolean) {
-
 	// Playground (https://github.com/microsoft/vscode-web-playground)
 	const webDevPlaygroundRoot = path.join(WEB_DEV_EXTENSIONS_ROOT, 'vscode-web-playground');
 	let installedVersion: string | undefined;
@@ -119,10 +104,11 @@ async function ensureWebDevExtensions(verbose: boolean) {
 			console.log(`Web Development extensions: Downloading vscode-web-playground to ${webDevPlaygroundRoot}`);
 		}
 		const playgroundRepo = `https://raw.githubusercontent.com/microsoft/vscode-web-playground/main/`;
-		await Promise.all(['package.json', 'dist/extension.js', 'dist/extension.js.map'].map(
-			fileName => downloadPlaygroundFile(fileName, playgroundRepo, webDevPlaygroundRoot)
-		));
-
+		await Promise.all(
+			['package.json', 'dist/extension.js', 'dist/extension.js.map'].map(fileName =>
+				downloadPlaygroundFile(fileName, playgroundRepo, webDevPlaygroundRoot)
+			)
+		);
 	} else {
 		if (verbose) {
 			console.log(`Web Development extensions: Using existing vscode-web-playground in ${webDevPlaygroundRoot}`);
