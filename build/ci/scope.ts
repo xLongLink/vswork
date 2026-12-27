@@ -13,7 +13,7 @@ const docs = /^(?:[^/]+\.md|docs\/.*\.(?:md|png|svg|jpg)|resources\/readme\/.*\.
 const workflow = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const lightweight = changed.length > 0 && changed.every(file => docs.test(file) || (workflow.test(file) && file !== '.github/workflows/checks.yml'));
 const build = changed.some(file => /^(?:build\/|scripts\/|runtimes\/|\.github\/workflows\/|[^/]+$)/.test(file));
-const extensions = changed.some(file => file.startsWith('extensions/'));
+const extensions = changed.some(file => file.startsWith('extensions/') || /^scripts\/(test-integration|integration-test-suites)\.sh$/.test(file));
 const extensionSuites = new Set<string>();
 for (const file of changed) {
 	const match = /^extensions\/(github-authentication|git|git-base|configuration-editing|ipynb|emmet|terminal-suggest|notebook-renderers)\/src\/test\/.*\.test\.ts$/.exec(file);

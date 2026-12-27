@@ -1,34 +1,38 @@
 name: Clean up Actions caches
 
 on:
-  pull_request_target:
-    types: [closed]
+  workflow_dispatch:
   schedule:
     - cron: '42 2 * * *'
 
 permissions:
   actions: write
+  pull-requests: read
 
 jobs:
   cleanup:
-    if: github.event_name == 'pull_request_target'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Delete only caches scoped to this pull request
+      - name: Delete caches scoped to closed pull requests
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          ref="refs/pull/$PR_NUMBER/merge"
-          gh cache list --repo "$GITHUB_REPOSITORY" --ref "$ref" --limit 100 --json id,ref |
-            jq -r --arg ref "$ref" '.[] | select(.ref == $ref) | .id' > "$RUNNER_TEMP/cache-ids"
-          while read -r id; do
-            gh cache delete "$id" --repo "$GITHUB_REPOSITORY"
-          done < "$RUNNER_TEMP/cache-ids"
+          gh cache list --repo "$GITHUB_REPOSITORY" --limit 500 --json id,ref > "$RUNNER_TEMP/caches.json"
+          jq -r '.[].ref | select(test("^refs/pull/[0-9]+/merge$"))' "$RUNNER_TEMP/caches.json" | sort -u > "$RUNNER_TEMP/refs"
+          while read -r ref; do
+            number=${ref#refs/pull/}
+            state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/${number%/merge}" --jq .state)
+            if [[ "$state" == closed ]]; then
+              jq -r --arg ref "$ref" '.[] | select(.ref == $ref) | .id' "$RUNNER_TEMP/caches.json" |
+                while read -r id; do gh cache delete "$id" --repo "$GITHUB_REPOSITORY"; done
+            fi
+          done < "$RUNNER_TEMP/refs"
 
   prune-main:
-    if: github.event_name == 'schedule'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

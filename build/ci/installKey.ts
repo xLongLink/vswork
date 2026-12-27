@@ -9,7 +9,7 @@ import { getElectronVersion } from '../lib/electronVersion.ts';
 const inputs = execFileSync('git', ['ls-files', '-s', '-z', '--',
 	'*package.json', '*bun.lock', '*bunfig.toml', '*.npmrc',
 	'*.patch', 'build/npm', 'build/checksums', 'build/lib/electron*', 'build/lib/toolchain.ts',
-	'.github/actions/prepare-linux', 'build/ci/installKey.ts'
+	'build/ci/installKey.ts'
 ], { encoding: 'utf8' });
 
 const { packageManager } = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -21,7 +21,7 @@ for (const entry of inputs.split('\0').filter(Boolean)) {
 		continue;
 	}
 	const shared = file.startsWith('build/npm/') || file.startsWith('build/lib/') || file.startsWith('build/checksums/') ||
-		file.startsWith('.github/') || file === 'build/ci/installKey.ts' || file === '.npmrc' || file.endsWith('.patch');
+		file === 'build/ci/installKey.ts' || file === '.npmrc' || file.endsWith('.patch');
 	const owner = separateRoots.find(dir => file.startsWith(`${dir}/`)) ?? 'root';
 	let value = entry;
 	if (entry.startsWith('100644 ') && manifests.has(file)) {
@@ -46,6 +46,7 @@ for (const entry of inputs.split('\0').filter(Boolean)) {
 		}
 	}
 }
+// Bump the archive version for incompatible install or packing changes in prepare-linux.
 for (const [name, hash] of hashes) {
 	console.log(`${name}=installed-v2-ubuntu24-${process.arch}-${name}-${hash.digest('hex')}`);
 }
