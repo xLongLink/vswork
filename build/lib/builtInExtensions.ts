@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { createHash } from 'node:crypto';
-import extract from 'extract-zip';
+import { fromBuffer } from 'yauzl';
 import { fetchGithub, fetchUrl } from './fetch.ts';
 import { getCurrentExtensionTarget, getPlatformSpecificAssetName } from './extensionTarget.ts';
 import buildLog, { style } from './log.ts';
@@ -117,6 +117,29 @@ function resolvePlatformSpecificAsset(extension: IExtensionDefinition): { assetN
 	return { assetName: getPlatformSpecificAssetName(extension.name, target), sha256 };
 }
 
+// Bun.Archive.files() omits symlinks. Reject them before extracting any VSIX entries.
+function validateVsix(contents: Buffer, name: string): Promise<void> {
+	return new Promise((resolve, reject) => {
+		fromBuffer(contents, { lazyEntries: true }, (error, zip) => {
+			if (error) {
+				reject(error);
+				return;
+			}
+			zip.on('error', reject);
+			zip.on('end', resolve);
+			zip.on('entry', entry => {
+				if (((entry.externalFileAttributes >>> 16) & fs.constants.S_IFMT) === fs.constants.S_IFLNK) {
+					zip.close();
+					reject(new Error(`Unexpected symlink in ${name}: ${entry.fileName}`));
+					return;
+				}
+				zip.readEntry();
+			});
+			zip.readEntry();
+		});
+	});
+}
+
 export async function ensureBuiltInExtension(extension: IExtensionDefinition, parent = path.join(root, '.build', 'builtInExtensions')): Promise<string | undefined> {
 	if (!/^[\w-]+\.[\w-]+$/.test(extension.name)) {
 		throw new Error(`Invalid built-in extension name: ${extension.name}`);
@@ -130,21 +153,12 @@ export async function ensureBuiltInExtension(extension: IExtensionDefinition, pa
 	if (!contents) {
 		return undefined;
 	}
+	await validateVsix(contents, extension.name);
 	await fs.promises.mkdir(parent, { recursive: true });
 	const temp = await fs.promises.mkdtemp(path.join(parent, '.vsix-'));
 	try {
-		const archive = path.join(temp, 'download.vsix');
-		const dir = path.join(temp, 'unpacked');
-		await fs.promises.writeFile(archive, contents);
-		await extract(archive, {
-			dir,
-			onEntry(entry) {
-				if (((entry.externalFileAttributes >>> 16) & fs.constants.S_IFMT) === fs.constants.S_IFLNK) {
-					throw new Error(`Unexpected symlink in ${extension.name}: ${entry.fileName}`);
-				}
-			}
-		});
-		const source = path.join(dir, 'extension');
+		await new Bun.Archive(contents).extract(temp, { glob: 'extension/**' });
+		const source = path.join(temp, 'extension');
 		const manifest = path.join(source, 'package.json');
 		const data = JSON.parse(await fs.promises.readFile(manifest, 'utf8'));
 		if (data.version !== extension.version) {
